@@ -12,7 +12,7 @@ Agent Foundry is a serious game in which players build an application or an AI a
 | Choose the right approach | Can solve a mission with plain code, a workflow or an agent, and is scored on the fit | When to use agents, and when not |
 | See where it breaks | Faults and attacks play out as an animated trace with the cause highlighted | Real capabilities and limits |
 | Pay for choices | Build days, run cost, compute capacity and trust are all limited | Value of an agent |
-| Think in trust boundaries | Places each part inside or outside the company firewall | CDI agentic security positioning |
+| Think in trust boundaries | Places each part inside or outside the company firewall | The company's agentic security guidance |
 | Take something home | Exports a use-case card for a task from their own work | Candidate use cases, good practices |
 
 **Design rule:** every module solves one problem and creates at least one new one. There is no perfect build.
@@ -113,7 +113,7 @@ Each module is a card with a build cost, a run cost, what it fixes and what it c
 
 ## Models, hosting and the cost economy
 
-Models called through the internal gateway (taken here to be Synapse) are charged in the game at the gateway list prices. The list shows them served from AWS, Azure or Google Cloud, so "inside the firewall" describes the route, not where the model runs. Self-hosted open-weight models are charged by GPU time, so their price depends on how busy the GPUs are.
+Models called through the company model gateway are charged in the game at the gateway list prices. The list shows them served from public cloud providers, so "inside the firewall" describes the route, not where the model runs. Self-hosted open-weight models are charged by GPU time, so their price depends on how busy the GPUs are.
 
 **Price card for gateway calls** (US$ per million tokens, input / output, gateway list supplied 10 December 2026)
 
@@ -135,14 +135,14 @@ Models called through the internal gateway (taken here to be Synapse) are charge
 | Open weights | deepseek-v4.1-flash-1017 | 0.30 / 1.20 | 32.6 | 161 | Retires 6 March 2027 |
 | Open weights | mistral-large-4 | 0.70 / 2.10 | 26.1 | 60 |  |
 
-Source: the internal gateway model list. It gives no cached-input prices and does not say how quality and speed are measured. It has no Grok model, so in the game Grok is reachable only through a public API outside the firewall: Grok 4.7 at 2 / 6 ([xAI](https://docs.grok.com/developers/models)) and Grok 4.3 at 1.25 / 2.50 ([third-party listing](https://benchlm.ai/xai/api-pricing)).
+Source: a dated gateway model list (teaching values). It gives no cached-input prices and does not say how quality and speed are measured. It has no Grok model, so in the game Grok is reachable only through a public API outside the firewall: Grok 4.7 at 2 / 6 ([xAI](https://docs.grok.com/developers/models)) and Grok 4.3 at 1.25 / 2.50 ([third-party listing](https://benchlm.ai/xai/api-pricing)).
 
 Prices change often, so they live in one editable file with a date. In-game error rates follow the list's quality score and run time follows its speed figure; both are teaching values, not measurements of our tasks.
 
 **Events the gateway list adds to the game**
 
 - **Model retirement.** deepseek-v4.1-flash retires on 15 December 2026, claude-opus-5-5-fast on 15 January 2027 and deepseek-v4.1-flash-1017 on 6 March 2027. A build that depends on one stops or changes behaviour.
-- **Approval gate.** Muse and Kimi models await approval under the A4I programme, so choosing one costs build days.
+- **Approval gate.** Some models await approval under the company's model approval process, so choosing one costs build days.
 - **Paying for the name.** gemini-4-neon scores 61.4 at 3 / 15, close to gpt-6.2-astra at 62.1 for 8 / 40.
 - **A second way out.** Many gateway models list web search or computer use. Where these are enabled, an agent can reach the internet through the model call itself.
 
@@ -178,7 +178,7 @@ The fully loaded internal GPU-hour is assumed at $4, to be replaced by a real IT
 
 | Placement | Charged as | Typical trouble in the game |
 | --- | --- | --- |
-| Inside: Synapse gateway to cloud-hosted models | Tokens at gateway price | Rate limits, model retired or awaiting approval, data class not allowed |
+| Inside: company gateway to cloud-hosted models | Tokens at gateway price | Rate limits, model retired or awaiting approval, data class not allowed |
 | Inside: self-hosted open weights | GPU-hours, busy or idle | Queues, weaker answers, unpatched server, untrusted model file |
 | Inside: small model on the user's own computer | Build days only, no token charge | Slow, weaker answers, no central logs, unmanaged model files |
 | Outside: [Hugging Face Inference Endpoints](https://huggingface.co/docs/inference-endpoints/pricing) | Instance-hours (L4 $0.80, H200 $5, H100 $10 per hour) | Data crosses the firewall, endpoint left public, idle billing |
@@ -281,7 +281,7 @@ The instructor can stop any run and show why it broke or why it held, using the 
 
 ## Look, feel and screens
 
-The game looks like a small workshop on a city map: the player's agent is an original little robot that walks between buildings carrying parcels of data. A wall marks the company firewall, with one guarded gate for Synapse.
+The game looks like a small workshop on a city map: the player's agent is an original little robot that walks between buildings carrying parcels of data. A wall marks the company firewall, with one guarded gate for the company gateway.
 
 | Screen | What is on it | The fun part |
 | --- | --- | --- |
@@ -399,7 +399,7 @@ Buildings snap to a 6×4 slot grid on each side. Dropping one outside shows a pr
 
 The first version is a static browser application with no external calls and no live model. That makes it safe, free to run and identical for every team. It is published on GitHub Pages from the `gh-pages` branch of the project repository, which a CI workflow fills after the tests pass. It can also be served unchanged from any internal web server or opened offline from a folder. See `docs/DEVELOPMENT_PLAN.md`.
 
-**Public hosting.** A GitHub Pages site is reachable by anyone with the link. The public build must therefore hold only synthetic data and neutral names. Internal names (the gateway, programme names, the internal model list) live in a separate data pack that is loaded only in internal deployments, or are replaced by generic labels.
+**Public hosting.** A GitHub Pages site is reachable by anyone with the link. The public build must therefore hold only synthetic data and neutral names. Internal system names, programme names and the internal price list are not used anywhere in this repository; the game uses generic labels such as "the company gateway". Anything organisation-specific belongs in a separate data pack that is loaded only in internal deployments.
 
 | Part | Design |
 | --- | --- |
@@ -407,7 +407,7 @@ The first version is a static browser application with no external calls and no 
 | Simulation engine | Deterministic, seeded; input is blueprint plus mission plus event deck, output is a trace |
 | Content | Missions, modules, events, prices and explanations as versioned data files, editable without code |
 | Team mode | Release 2 starts serverless: builds and results are exchanged as files or share codes, and the instructor compares them side by side. A small internal server for live rooms is optional and is not part of the GitHub Pages build |
-| Live mode (later) | One selected step calls a real model through Synapse, with fake tools, synthetic data and a spending cap |
+| Live mode (later) | One selected step calls a real model through the company gateway, with fake tools, synthetic data and a spending cap |
 
 **Requirements**
 
@@ -473,7 +473,7 @@ Build a thin slice first and test it on two or three colleagues before adding co
 | Workshop slice | Missions 0, 3 and 10, about 20 cards, instructor pause and rerun | 1 to 2 weeks | A newcomer finishes mission 0 unaided in 10 minutes |
 | 1 | All eleven missions, levels 0 to 3, city map, use-case export | 6 to 8 weeks | R1 to R7 pass; each mission has at least two winning builds and two distinct ways to fail |
 | 2 | Team rooms, red versus blue, level 4, mission editor | 4 weeks | An instructor adds a mission without a developer |
-| 3 | Live mode through Synapse | To be sized | Security review passed, spending cap tested |
+| 3 | Live mode through the company gateway | To be sized | Security review passed, spending cap tested |
 
 **Learning test:** five scenario questions before and after play. Target: most players can say, for a new task, whether to use an agent and name its biggest risk.
 
@@ -490,8 +490,8 @@ Build a thin slice first and test it on two or three colleagues before adding co
 **Open questions**
 
 - [ ] When is the workshop, and is the slice needed for it, or a paper version?
-- [ ] Is the gateway list Synapse's, what logging and filtering apply, which data classes are allowed, and are web search and computer use enabled?
-- [ ] What do the list's quality, speed and EU labels mean, and how long does A4I approval take?
+- [ ] Which gateway does the price list come from, what logging and filtering apply, which data classes are allowed, and are web search and computer use enabled?
+- [ ] What do the list's quality, speed and EU labels mean, and how long does model approval take?
 - [ ] What internal GPU-hour cost and capacity should replace the $4 assumption?
 - [ ] Which hosting outside the firewall is permitted at all, and for which data?
 - [ ] Is the game internal only, or a future demonstrator for the agentic security offer?
@@ -504,7 +504,7 @@ Build a thin slice first and test it on two or three colleagues before adding co
 - [ ] Does the robot get a name? May vendor names appear as text without logos?
 - [ ] Projector resolution and room audio (PA or laptop speakers only) at the venues? Do laptop policies block browser audio?
 - [ ] In red versus blue, should the attacking team hear its success sound?
-- [ ] May the public GitHub Pages build mention the internal gateway and programme names, or must they stay in an internal data pack?
+- [x] May the public GitHub Pages build mention internal gateway and programme names? **Decided: no.** The repository uses generic labels; organisation-specific names belong in an internal data pack.
 
 ## Change log
 
@@ -512,3 +512,4 @@ Build a thin slice first and test it on two or three colleagues before adding co
 | --- | --- | --- |
 | 1.0 | 10 Dec 2026 | First draft |
 | 1.1 | 10 Dec 2026 | Author byline set to almaatla. Game design review added round timing, numeric resources, score gating, end states, fair traps, unlocks, red versus blue rules and mechanics accessibility. Art direction review added style, colour-blind-safe palette, robot brief, card anatomy, map, run theatre, replay timeline, type, screen and asset rules. Sound review added the sound section. Hosting on GitHub Pages (`gh-pages` branch) recorded. New requirements GD1–GD10, AD1–AD14, SD1–SD9 |
+| 1.2 | 10 Dec 2026 | Internal system and programme names replaced by generic labels ("the company gateway", "the model approval process") before release; the open question on public naming is closed |

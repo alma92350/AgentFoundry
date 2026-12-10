@@ -4,7 +4,7 @@ import { readdirSync, readFileSync, statSync } from 'node:fs';
 import { join } from 'node:path';
 
 const DENY = [/synapse/i, /\bA4I\b/, /\bCDI\b/];
-const ROOTS = ['src', 'data', 'index.html', '404.html'];
+const ROOTS = ['src', 'data', 'docs', 'index.html', '404.html'];
 
 function walk(p) {
   if (!statSync(p).isDirectory()) return [p];
