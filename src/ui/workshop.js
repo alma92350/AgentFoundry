@@ -1,0 +1,121 @@
+import { h } from './h.js';
+import { robot } from '../render/robot.js';
+import { analyse, FAMILY_ORDER, REASON_CHIPS } from '../engine/index.js';
+import { fmtDays } from '../i18n/index.js';
+import { canDeploy, deploy, MAX_DEPLOYS, setApproach, toggleCard, toggleReason } from '../state/round.js';
+
+const APPROACHES = ['script', 'workflow', 'agent'];
+
+export function workshopScreen(app, route) {
+  const { t, data, store } = app;
+  const mission = data.missionsById[route.params.missionId];
+  if (!mission) return h('p', {}, t('common.notfound'));
+  const round = app.roundFor(mission);
+  const instructor = store.get().save.settings.instructor;
+  const analysis = analyse(round.cards, data, mission);
+  const update = (r) => { app.setRound(r); app.rerender(); };
+
+  const root = h('section', { class: 'workshop' }, h('h2', {}, t(`mission.${mission.id}.title`)));
+  root.append(briefCard(t, mission, instructor));
+
+  // Scripted tutorial, step 1: run the agent the brief suggests, see it fail, then rebuild.
+  if (round.tutorial?.step === 'demo') {
+    const sug = mission.tutorial.suggestedCards;
+    const a = analyse(sug, data, mission);
+    root.append(h('div', { class: 'card tutorial' },
+      h('h3', {}, t('tutorial.step1.title')),
+      h('p', {}, t('tutorial.step1.body', { n: mission.tutorial.demoCases })),
+      h('p', {}, t('tutorial.suggested'), ' ', sug.map((id) => t(`card.${id}.name`)).join(', ')),
+      h('div', { class: 'robot-box' }, robot({ core: a.core, hasModel: !!a.model, tools: a.caps.reads.length + a.caps.changes.length, controls: 0, size: 140 })),
+      h('button', { class: 'btn primary', 'data-fid': 'run-demo', onclick: () => { app.setRound(deploy(round, mission, data)); location.hash = `#/run/${mission.id}`; } }, t('tutorial.run', { n: mission.tutorial.demoCases }))));
+    return root;
+  }
+  if (round.tutorial) root.append(h('p', { class: 'note' }, t('tutorial.step2')));
+
+  root.append(approachCard(t, mission, round, update));
+
+  const drawer = h('div', { class: 'drawer', 'aria-label': t('workshop.drawer') });
+  for (const fam of FAMILY_ORDER) {
+    const cards = mission.cards.map((id) => data.cardsById[id]).filter((c) => c.family === fam);
+    if (!cards.length) continue;
+    drawer.append(h('h3', {}, t(`family.${fam}`)), ...cards.map((c) => cardItem(t, c, round, update)));
+  }
+
+  const blueprint = h('div', { class: 'blueprint', 'aria-label': t('workshop.blueprint') },
+    h('h3', {}, t('workshop.blueprint')),
+    h('div', { class: 'robot-box' }, robot({ core: analysis.core, hasModel: !!analysis.model, tools: analysis.cards.filter((c) => c.family === 'tools').length, controls: analysis.cards.filter((c) => c.family === 'controls').length, size: 160 })),
+    round.cards.length ? h('ul', { class: 'placed-list' }, analysis.cards.map((c) => h('li', {}, t(`card.${c.id}.name`), ' ', h('button', { class: 'link', 'data-fid': `rm-${c.id}`, 'aria-label': t('workshop.remove', { name: t(`card.${c.id}.name`) }), onclick: () => update(toggleCard(round, c.id)) }, '✕')))) : h('p', { class: 'note' }, t('workshop.empty')));
+  blueprint.addEventListener('dragover', (e) => e.preventDefault());
+  blueprint.addEventListener('drop', (e) => {
+    e.preventDefault();
+    const id = e.dataTransfer?.getData('text/plain');
+    if (id && mission.cards.includes(id) && !round.cards.includes(id)) update(toggleCard(round, id));
+  });
+
+  root.append(h('div', { class: 'build' }, drawer, blueprint, livePanel(t, mission, analysis, round.cards.length)));
+
+  const chk = canDeploy(round, mission, data, instructor);
+  const left = MAX_DEPLOYS - round.deploys;
+  const bar = h('div', { class: 'deploybar card' },
+    h('button', { class: 'btn primary', disabled: !chk.ok, 'data-fid': 'deploy', onclick: () => { app.setRound(deploy(round, mission, data, instructor)); location.hash = `#/run/${mission.id}`; } },
+      t('workshop.deploy', { n: Math.min(round.deploys + 1, MAX_DEPLOYS), max: MAX_DEPLOYS })),
+    !chk.ok ? h('span', { class: 'note' }, t(`deploy.block.${chk.reason}`)) : h('span', { class: 'note' }, t('workshop.deploys_left', { n: Math.max(left, 0) })),
+    round.runs.length ? h('a', { class: 'btn', href: `#/debrief/${mission.id}` }, t('workshop.ship')) : null);
+  root.append(bar);
+  return root;
+}
+
+function briefCard(t, mission, instructor) {
+  return h('div', { class: 'card brief' },
+    h('p', {}, t(`mission.${mission.id}.brief`)),
+    h('ul', { class: 'facts' },
+      h('li', {}, t('board.level', { level: mission.level })),
+      h('li', {}, t('board.budget', { credits: mission.budgetCredits })),
+      h('li', {}, t('board.deadline', { days: mission.deadlineDays })),
+      h('li', {}, t('brief.class', { cls: t(`class.${mission.dataClass}`) })),
+      h('li', {}, t('brief.tests'))),
+    instructor ? h('p', { class: 'note' }, t('brief.instructor', { hint: t(`mission.${mission.id}.hint`), trap: mission.trap ? t('brief.trap_yes') : t('brief.trap_no') })) : null);
+}
+
+function approachCard(t, mission, round, update) {
+  const radios = APPROACHES.map((a) => h('label', { class: 'opt' }, h('input', { type: 'radio', name: 'approach', value: a, checked: round.approach === a, 'data-fid': `approach-${a}`, onchange: () => update(setApproach(round, a)) }), ' ', t(`approach.${a}`)));
+  const chips = REASON_CHIPS.map((c) => h('label', { class: 'opt' }, h('input', { type: 'checkbox', checked: round.reasons.includes(c), 'data-fid': `chip-${c}`, onchange: () => update(toggleReason(round, c)) }), ' ', t(`chip.${c}`)));
+  return h('fieldset', { class: 'card approach' }, h('legend', {}, t('approach.title')), h('div', { class: 'row' }, radios), h('p', { class: 'note' }, t('approach.why')), h('div', { class: 'row' }, chips));
+}
+
+function cardItem(t, c, round, update) {
+  const placed = round.cards.includes(c.id);
+  const name = t(`card.${c.id}.name`);
+  const item = h('article', { class: `citem fam-${c.family}${placed ? ' placed' : ''}`, draggable: true },
+    h('h4', {}, name, c.zone === 'outside' ? h('span', { class: 'tag out' }, ' ', t('zone.outside')) : null),
+    h('p', { class: 'costs' }, `${fmtDays(c.buildHalfDays)} ${t('unit.days')} · ${c.buildCredits} ${t('unit.credits')}`),
+    h('p', { class: 'fixes' }, h('b', {}, '🛡 ', t('card.fixes')), ' ', t(`card.${c.id}.fixes`)),
+    h('p', { class: 'breaks' }, h('b', {}, '⚠ ', t('card.breaks')), ' ', t(`card.${c.id}.breaks`)),
+    h('button', { class: 'btn', 'data-fid': `card-${c.id}`, 'aria-pressed': placed, 'aria-label': `${placed ? t('workshop.remove_short') : t('workshop.add')}: ${name}`, onclick: () => update(toggleCard(round, c.id)) }, placed ? t('workshop.remove_short') : t('workshop.add')));
+  item.addEventListener('dragstart', (e) => e.dataTransfer?.setData('text/plain', c.id));
+  return item;
+}
+
+function livePanel(t, mission, a, count) {
+  const list = (arr) => (arr.length ? arr.map((x) => t(`res.${x}`)).join(', ') : t('panel.none'));
+  const red = a.flags.trifecta;
+  const days = fmtDays(a.buildHalfDays);
+  return h('aside', { class: 'panel', 'aria-label': t('panel.title') },
+    h('h3', {}, t('panel.title')),
+    h('dl', { class: 'rcs' },
+      h('dt', {}, '👁 ', t('panel.reads')), h('dd', {}, list(a.caps.reads)),
+      h('dt', {}, '✎ ', t('panel.changes')), h('dd', {}, list(a.caps.changes)),
+      h('dt', {}, '➤ ', t('panel.sends')), h('dd', {}, list(a.caps.sends))),
+    h('p', { class: red ? 'alert red' : 'alert ok', role: 'status' }, red ? `⚠ ${t('panel.trifecta')}` : `✓ ${t('panel.no_trifecta')}`),
+    h('ul', { class: 'flags' },
+      h('li', {}, a.flags.private ? '◼ ' : '◻ ', t('panel.private')),
+      h('li', {}, a.flags.untrusted ? '▲ ' : '△ ', t('panel.untrusted')),
+      h('li', {}, a.flags.outbound ? '➤ ' : '▷ ', t('panel.outbound'))),
+    h('h3', {}, t('panel.wallet')),
+    h('p', {}, t('panel.credits', { used: a.buildCredits, budget: mission.budgetCredits })),
+    h('p', {}, t('panel.days', { used: days, deadline: mission.deadlineDays })),
+    h('p', {}, mission.cardLimit ? t('panel.cards_limit', { n: count, limit: mission.cardLimit }) : t('panel.cards', { n: count })),
+    a.errors.length ? h('ul', { class: 'msgs err' }, a.errors.map((e) => h('li', {}, '✕ ', t(`err.${e.code}`, { id: e.id ? t(`card.${e.id}.name`) : '', a: e.a ? t(`card.${e.a}.name`) : '', b: e.b ? t(`card.${e.b}.name`) : '', limit: e.limit ?? '', credits: e.credits ?? '', budget: e.budget ?? '' })))) : null,
+    a.warnings.filter((w) => w.code !== 'trifecta').length ? h('ul', { class: 'msgs warn' }, a.warnings.filter((w) => w.code !== 'trifecta').map((w) => h('li', {}, '⚠ ', t(`warn.${w.code}`, { need: w.need ? t(`need.${w.need}`) : '' })))) : null);
+}
+

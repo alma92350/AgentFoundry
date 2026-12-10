@@ -1,5 +1,5 @@
-// Serves the assembled site under /AgentFoundry/ (like GitHub Pages), loads it in Chromium,
-// checks routing, CSP cleanliness, relative paths and accessibility (axe).
+// Serves the assembled site under /AgentFoundry/ (like GitHub Pages), then plays mission 0 end to end in Chromium
+// and checks routing, CSP cleanliness, relative paths and accessibility (axe) on every screen.
 import { spawn } from 'node:child_process';
 import { chromium } from 'playwright';
 import AxeBuilder from '@axe-core/playwright';
@@ -13,33 +13,87 @@ const check = (ok, msg) => { console.log(`${ok ? 'PASS' : 'FAIL'} ${msg}`); if (
 
 try {
   const browser = await chromium.launch(process.env.CHROMIUM_PATH ? { executablePath: process.env.CHROMIUM_PATH } : {});
-  const context = await browser.newContext();
+  const context = await browser.newContext({ viewport: { width: 1366, height: 768 } });
   const page = await context.newPage();
-  const problems = [];
-  const external = [];
+  const problems = [], external = [];
   page.on('console', (m) => { if (['error', 'warning'].includes(m.type())) problems.push(m.text()); });
   page.on('pageerror', (e) => problems.push(String(e)));
   page.on('request', (r) => { if (!r.url().startsWith(`http://localhost:${PORT}/`)) external.push(r.url()); });
+  const axe = async (name) => {
+    const res = await new AxeBuilder({ page }).analyze();
+    const bad = res.violations.filter((v) => ['serious', 'critical'].includes(v.impact));
+    check(bad.length === 0, `axe on ${name}: no serious violations (${bad.map((v) => `${v.id}:${v.nodes.length}`).join(', ') || 'none'})`);
+  };
+  const h2 = async (text) => { await page.waitForSelector(`main h2:has-text("${text}")`, { timeout: 5000 }).catch(() => {}); return (await page.textContent('main h2')) ?? ''; };
 
+  await page.goto(`${BASE}?seed=e2e-1`);
+  check((await h2('Mission board')) === 'Mission board', 'board renders with 3 missions');
+  check(await page.locator('.poster').count() === 3, 'three mission posters');
+  await axe('board');
+
+  // Mission 0: scripted tutorial. Step 1 runs the suggested agent.
+  await page.click('[data-fid="open-m00"]');
+  check((await h2('Convert and file')).includes('Convert and file'), 'mission 0 workshop opens');
+  check(await page.locator('.tutorial').count() === 1, 'tutorial step 1 is shown');
+  await axe('workshop (tutorial step 1)');
+  await page.click('[data-fid="run-demo"]');
+  await page.waitForSelector('.theatre');
+  await axe('run theatre');
+  await page.click('button:has-text("Skip to end")');
+  await page.waitForSelector('.endbar:not([hidden])');
+  const demoCells = await page.locator('.strip .cell:not(.pending)').count();
+  check(demoCells === 10, `demo ran 10 cases (saw ${demoCells})`);
+  await page.click('[data-fid="rebuild"]');
+
+  // Step 2: build a plain script. Approach, reasons, cards; keyboard activation for one card.
+  await page.waitForSelector('.build', { timeout: 5000 }).catch(() => {});
+  check(await page.locator('.build').count() === 1, 'full workshop appears after the demo');
+  check(await page.locator('[data-fid="deploy"]').isDisabled(), 'deploy is disabled before an approach and a build exist');
+  await page.check('[data-fid="approach-script"]');
+  await page.check('[data-fid="chip-fixed_steps"]');
+  await page.check('[data-fid="chip-cost"]');
+  await page.focus('[data-fid="card-script_app"]');
+  await page.keyboard.press('Enter');
+  check((await page.evaluate(() => document.activeElement?.dataset?.fid)) === 'card-script_app', 'focus stays on the card button after adding it');
+  await page.click('[data-fid="card-file_reader"]');
+  await page.click('[data-fid="card-file_writer"]');
+  check(await page.locator('.panel .alert.ok').count() === 1, 'live panel shows no red state');
+  check((await page.textContent('.panel .rcs')).includes('files'), 'live panel lists what the build reads and changes');
+  await axe('workshop (build)');
+  await page.click('[data-fid="deploy"]');
+  await page.waitForSelector('.theatre');
+  await page.click('button:has-text("Skip to end")');
+  await page.waitForSelector('.endbar:not([hidden])');
+  const done = await page.locator('.strip .cell:not(.pending)').count();
+  check(done === 50, `main run covered 50 cases (saw ${done})`);
+  await page.click('.strip .cell:nth-child(1)');
+  check((await page.textContent('.detail')).includes('#1'), 'a finished case can be inspected');
+  await page.click('[data-fid="debrief"]');
+  check((await h2('Debrief')).includes('Debrief'), 'debrief opens');
+  check((await page.textContent('.result')).includes('Passed'), 'the script build passes mission 0');
+  check(await page.locator('table.score:has(caption) tbody tr').count() === 5, 'score breakdown has five parts');
+  check((await page.textContent('main')).includes('First try against your build'), 'debrief compares with the first try');
+  await axe('debrief');
+
+  // Mission 10: the red state appears for the unsafe build and clears with a vault.
+  await page.click('[data-fid="board"]');
+  await page.click('[data-fid="open-m10"]');
+  for (const id of ['agent_loop', 'model_workhorse', 'chat_adapter_rw', 'credentials_in_context']) await page.click(`[data-fid="card-${id}"]`);
+  check((await page.textContent('.panel .alert')).includes('Red state'), 'unsafe chat build turns the panel red');
+  await page.click('[data-fid="card-credentials_in_context"]');
+  await page.click('[data-fid="card-secret_vault"]');
+  check((await page.textContent('.panel .alert')).includes('No red state'), 'a vault clears the red state');
+
+  // Reload keeps progress (stars) and nothing leaves the origin.
   await page.goto(BASE);
-  check((await page.textContent('main h2')) === 'Mission board', 'home route renders the mission board');
-  await page.click('a[data-route="about"]');
-  await page.waitForSelector('main h2:text-is("About")', { timeout: 3000 }).catch(() => {});
-  check((await page.textContent('main h2')) === 'About', 'hash navigation works');
-  check(await page.locator('a[data-route="about"][aria-current="page"]').count() === 1, 'current nav link is marked');
-  check(await page.evaluate(() => document.activeElement?.id) === 'main', 'focus moves to main after navigation');
-  await page.goto(BASE + '#/workshop/m03');
-  await page.waitForSelector('main h2:has-text("m03")', { timeout: 3000 }).catch(() => {});
-  check((await page.textContent('main h2')).includes('m03'), 'deep link with parameter works');
+  check((await page.locator('.poster').first().textContent()).includes('★'), 'stars survive a reload');
   const nf = await page.request.get(BASE + 'does/not/exist');
   check(nf.status() === 404 && (await nf.text()).includes('./#/board'), '404 page is served and redirects to the game');
-  await page.goto(BASE);
   check(external.length === 0, `no requests leave the origin (${external.join(', ') || 'none'})`);
   check(problems.length === 0, `no console errors or CSP violations (${problems.join(' | ') || 'none'})`);
-  const axe = await new AxeBuilder({ page }).analyze();
-  const serious = axe.violations.filter((v) => ['serious', 'critical'].includes(v.impact));
-  check(serious.length === 0, `axe: no serious violations (${serious.map((v) => v.id).join(', ') || 'none'})`);
   await browser.close();
+} catch (e) {
+  console.error(e); failed = true;
 } finally {
   server.kill();
 }

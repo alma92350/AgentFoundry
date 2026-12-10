@@ -1,12 +1,17 @@
 import { h } from './h.js';
+import { boardScreen } from './board.js';
+import { workshopScreen } from './workshop.js';
+import { theatreScreen } from './theatre.js';
+import { debriefScreen } from './debrief.js';
 
-const placeholder = (title, text) => () =>
-  h('section', {}, h('h2', {}, title), h('div', { class: 'card' }, h('p', {}, text)));
+const simple = (titleKey, bodyKey) => (app) => h('section', {}, h('h2', {}, app.t(titleKey)), h('div', { class: 'card' }, h('p', {}, app.t(bodyKey))));
 
 export const screens = {
-  board: placeholder('Mission board', 'Missions arrive in phase P1 (vertical slice).'),
-  workshop: (route) => placeholder(`Workshop: ${route.params.missionId}`, 'The blueprint workshop arrives in phase P1.')(),
-  replay: placeholder('Replay', 'The replay timeline arrives in phase P3.'),
-  about: placeholder('About', 'Agent Foundry is a serious game about agentic AI. All content is synthetic.'),
-  notfound: placeholder('Not found', 'This page does not exist.'),
+  board: boardScreen,
+  workshop: workshopScreen,
+  run: theatreScreen,
+  debrief: debriefScreen,
+  replay: simple('replay.title', 'replay.body'),
+  about: simple('about.title', 'about.body'),
+  notfound: simple('notfound.title', 'notfound.body'),
 };

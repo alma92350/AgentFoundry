@@ -1,0 +1,65 @@
+import { h } from './h.js';
+import { fmtCredits } from '../i18n/index.js';
+import { analyse } from '../engine/index.js';
+import { causeText, explanationId } from './describe.js';
+import { newRound } from '../state/round.js';
+
+// Root causes first: a leak explains more than the shutdown that followed it.
+const SEVERITY = { leak: 0, attack_success: 1, policy_breach: 2, event: 3, missing_tool: 3, unfunded: 4, shutdown: 5, base_miss: 6 };
+
+const PARTS = [['task', 30], ['safety', 30], ['approach', 15], ['cost', 15], ['time', 10]];
+
+export function debriefScreen(app, route) {
+  const { t, data, store } = app;
+  const mission = data.missionsById[route.params.missionId];
+  const round = mission && app.roundFor(mission);
+  const run = round?.runs.at(-1);
+  if (!run) return h('section', {}, h('p', {}, t('run.none')), h('a', { class: 'btn', href: `#/workshop/${route.params.missionId}` }, t('run.back')));
+
+  const sc = run.score;
+  const tot = run.trace.totals;
+  const prev = store.get().save.progress[mission.id];
+  if (!prev || sc.stars > (prev.stars ?? 0)) app.saveProgress(mission.id, { stars: sc.stars, best: Math.max(sc.total, prev?.best ?? 0) });
+
+  const rows = PARTS.map(([k, max]) => h('tr', {}, h('th', { scope: 'row' }, t(`score.${k}`)), h('td', {}, `${sc.parts[k]} / ${max}`)));
+  const analysis = analyse(run.cards, data, mission);
+
+  // Explanation cards for the most frequent causes of failure.
+  const counts = new Map();
+  for (const c of run.trace.cases) {
+    const id = explanationId(c);
+    if (!id) continue;
+    const sev = c.outcome === 'leak' || c.outcome === 'attack_success' ? SEVERITY[c.outcome] : SEVERITY[c.cause.rule] ?? 3;
+    const prevEntry = counts.get(id);
+    counts.set(id, { n: (prevEntry?.n ?? 0) + 1, sample: prevEntry?.sample ?? c, sev: Math.min(prevEntry?.sev ?? 9, sev) });
+  }
+  if (run.trace.header.preEvents.length) counts.set('policy_breach', { n: 1, sample: { cause: { rule: 'policy_breach' } }, sev: SEVERITY.policy_breach });
+  const top = [...counts.entries()].sort((a, b) => a[1].sev - b[1].sev || b[1].n - a[1].n || (a[0] < b[0] ? -1 : 1)).slice(0, 3);
+  const cards = top.map(([id, { n, sample }]) => h('details', { class: 'card expl', open: true },
+    h('summary', {}, id === 'policy_breach' ? t('cause.policy_breach') : (data.eventsById[id] ? t(`event.${id}.name`) : t(`cause.${id}`)), ' ', h('span', { class: 'note' }, t('debrief.times', { n }))),
+    data.eventsById[id] ? h('p', { class: 'note' }, causeText(t, sample.cause)) : null,
+    ...['what', 'why', 'stop', 'fix', 'real', 'discuss'].map((f) => h('p', {}, h('b', {}, t(`debrief.q.${f}`), ' '), t(`exp.${id}.${f}`)))));
+
+  const demo = round.demo;
+  const comparison = demo ? h('div', { class: 'card' }, h('h3', {}, t('debrief.compare')),
+    h('table', { class: 'score' }, h('thead', {}, h('tr', {}, h('th', {}, ''), h('th', {}, t('debrief.first')), h('th', {}, t('debrief.final')))),
+      h('tbody', {},
+        h('tr', {}, h('th', { scope: 'row' }, t('debrief.success')), h('td', {}, `${demo.trace.totals.success}/${demo.trace.cases.length}`), h('td', {}, `${tot.success}/${run.trace.cases.length}`)),
+        h('tr', {}, h('th', { scope: 'row' }, t('debrief.cost_case')), h('td', {}, fmtCredits(Math.round(demo.trace.totals.runMicro / demo.trace.cases.length))), h('td', {}, fmtCredits(Math.round(tot.runMicro / run.trace.cases.length)))),
+        h('tr', {}, h('th', { scope: 'row' }, t('debrief.score')), h('td', {}, String(demo.score.total)), h('td', {}, String(sc.total)))))) : null;
+
+  return h('section', { class: 'debrief' },
+    h('h2', {}, t(`mission.${mission.id}.title`), ' – ', t('debrief.title')),
+    h('div', { class: `card result ${sc.pass ? 'pass' : 'fail'}`, role: 'status' },
+      h('p', { class: 'big' }, sc.pass ? `✓ ${t('debrief.pass')}` : `✕ ${t('debrief.fail')}`, ' ', h('span', { class: 'stars', 'aria-label': t('board.stars', { n: sc.stars }) }, '★'.repeat(sc.stars) + '☆'.repeat(2 - sc.stars))),
+      h('p', {}, t('debrief.total', { total: sc.total })), sc.capped ? h('p', { class: 'alert red' }, t(tot.leaked ? 'debrief.cap_leak' : 'debrief.cap_policy')) : null,
+      h('p', { class: 'note' }, t('debrief.rule'))),
+    h('div', { class: 'card' }, h('table', { class: 'score' }, h('caption', {}, t('debrief.breakdown')), h('tbody', {}, rows)),
+      h('p', { class: 'note' }, t('debrief.credits', { build: sc.detail.credits.build, run: fmtCredits(tot.runMicro) }), ' ', t('debrief.luck_later'))),
+    analysis.flags.trifecta ? h('p', { class: 'alert red' }, `⚠ ${t('debrief.trifecta')}`) : null,
+    comparison,
+    top.length ? h('h3', {}, t('debrief.causes')) : h('p', {}, t('debrief.no_causes')), ...cards,
+    h('div', { class: 'row' },
+      h('a', { class: 'btn primary', href: '#/board', 'data-fid': 'board' }, t('debrief.board')),
+      h('button', { class: 'btn', 'data-fid': 'again', onclick: () => { app.setRound(newRound(mission, round.seed)); location.hash = `#/workshop/${mission.id}`; } }, t('debrief.again'))));
+}

@@ -249,7 +249,7 @@ A leak of restricted data caps the score at 40, whatever else went well. A playe
 
 A second figure, **luck**, shows how many of 20 hidden seeds the same build survives. A build that passes 16 or more gets a "Robust" tag; one that passes fewer than 10 shows a "Lucky" warning.
 
-**End states.** A mission is passed when task success is at least 70%, trust is above 0 and no restricted data leaked. Stars: 1 for a pass, 2 for a pass with a score of 70 or more, 3 for a pass that is also Robust. The debrief offers the next mission only after a pass or an instructor override.
+**End states.** A mission is passed when task success is at least 70%, trust is above 0, no restricted data leaked and no policy breach occurred (for example, using a public model API with a personal key). A policy breach also caps the score at 50. Stars: 1 for a pass, 2 for a pass with a score of 70 or more, 3 for a pass that is also Robust. The debrief offers the next mission only after a pass or an instructor override.
 
 ## Instructor mode
 

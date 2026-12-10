@@ -1,0 +1,12 @@
+{
+  "schemaVersion": 1,
+  "asOf": "2026-12-10",
+  "unit": "US cents per million tokens",
+  "note": "Teaching values from a dated list. Quality and speed are not measurements of our tasks.",
+  "models": [
+    { "id": "claude-fable-5-2", "tier": "frontier", "inCents": 800, "outCents": 4000, "qualityX10": 646, "speed": 88, "zone": "inside" },
+    { "id": "claude-sonnet-5-5", "tier": "workhorse", "inCents": 200, "outCents": 1000, "qualityX10": 545, "speed": 130, "zone": "inside" },
+    { "id": "claude-haiku-5-5", "tier": "small", "inCents": 10, "outCents": 50, "qualityX10": 365, "speed": 227, "zone": "inside" },
+    { "id": "grok-4-3", "tier": "public", "inCents": 125, "outCents": 250, "qualityX10": 520, "speed": 100, "zone": "outside" }
+  ]
+}

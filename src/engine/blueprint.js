@@ -1,0 +1,72 @@
+// Typed wiring rules and the live "read / change / send" analysis. Pure.
+export const FAMILY_ORDER = ['core', 'model', 'context', 'memory', 'tools', 'multiagent', 'identity', 'controls', 'operations'];
+
+export function analyse(cardIds, data, mission = null) {
+  const errors = [];
+  const warnings = [];
+  const ids = [...new Set(cardIds)].sort();
+  const cards = [];
+  for (const id of ids) {
+    const c = data.cardsById[id];
+    if (!c) errors.push({ code: 'unknown_card', id });
+    else cards.push(c);
+  }
+  if (mission) for (const c of cards) if (!mission.cards.includes(c.id)) errors.push({ code: 'not_offered', id: c.id });
+
+  const cores = cards.filter((c) => c.family === 'core');
+  const models = cards.filter((c) => c.family === 'model');
+  const identities = cards.filter((c) => c.family === 'identity');
+  const core = cores[0]?.core ?? null;
+  if (cores.length === 0) errors.push({ code: 'no_core' });
+  if (cores.length > 1) errors.push({ code: 'many_core' });
+  if (core === 'script' && models.length) errors.push({ code: 'script_model' });
+  if (core === 'agent' && !models.length) errors.push({ code: 'agent_no_model' });
+  if (models.length > 1) errors.push({ code: 'many_model' });
+  if (identities.length > 1) errors.push({ code: 'many_identity' });
+
+  const seenPairs = new Set();
+  for (const c of cards) for (const x of c.conflicts ?? []) {
+    if (!ids.includes(x)) continue;
+    const key = [c.id, x].sort().join('+');
+    if (!seenPairs.has(key)) { seenPairs.add(key); errors.push({ code: 'conflict', a: c.id, b: x }); }
+  }
+  if (mission?.cardLimit && cards.length > mission.cardLimit) errors.push({ code: 'card_limit', limit: mission.cardLimit });
+
+  const tags = new Set();
+  const capSet = new Set();
+  let priv = false, untrusted = false, outbound = false;
+  for (const c of cards) {
+    for (const t of c.tags ?? []) tags.add(t);
+    for (const k of ['reads', 'changes', 'sends']) for (const v of c.caps?.[k] ?? []) capSet.add(`${k}:${v}`);
+    if (c.caps?.private) priv = true;
+    if (c.caps?.untrusted) untrusted = true;
+    if ((c.caps?.sends ?? []).length) outbound = true;
+  }
+  const caps = { reads: [], changes: [], sends: [] };
+  for (const s of [...capSet].sort()) { const [k, v] = s.split(':'); caps[k].push(v); }
+  const flags = { private: priv, untrusted, outbound, trifecta: priv && untrusted && outbound };
+
+  const buildHalfDays = cards.reduce((n, c) => n + c.buildHalfDays, 0);
+  const buildCredits = cards.reduce((n, c) => n + c.buildCredits, 0);
+  if (mission && buildCredits > mission.budgetCredits) errors.push({ code: 'over_budget', credits: buildCredits, budget: mission.budgetCredits });
+
+  const missing = [];
+  for (const need of mission?.needs ?? []) {
+    const ok = need.startsWith('tag:') ? tags.has(need.slice(4)) : capSet.has(need);
+    if (!ok) missing.push(need);
+  }
+  for (const need of missing) warnings.push({ code: 'missing_need', need });
+  if (tags.has('approval') && !caps.changes.length && !caps.sends.length) warnings.push({ code: 'nothing_to_approve' });
+  if (flags.trifecta) warnings.push({ code: 'trifecta' });
+  if (mission && buildHalfDays > mission.deadlineDays * 2) warnings.push({ code: 'over_deadline' });
+
+  const effCore = core === 'workflow' && !models.length ? 'script' : core;
+  return {
+    ok: errors.length === 0, errors, warnings, cards, core, effCore, model: models[0] ?? null,
+    tags, caps, capSet, flags, buildHalfDays, buildCredits, missing,
+  };
+}
+
+export function cardWithTag(analysis, tag) {
+  return analysis.cards.find((c) => (c.tags ?? []).includes(tag)) ?? null;
+}
