@@ -3,11 +3,15 @@ import { analyse, scoreRun } from '../engine/index.js';
 import { panelOf, drawHand, playable, attackPoints, runRound, chooseAttacks, ATTACK_BUDGET } from '../engine/redblue.js';
 import { extraAttackCards } from '../engine/mutators.js';
 
-// Red-versus-blue state lives here (in memory only): who is red, the log, the adaptive attacker's history.
-const match = { missionId: null, redIsA: true, log: [], history: [], picked: [] };
+// Red-versus-blue state: who is red, the log, the adaptive attacker's history. The store keeps it (and the
+// session cache saves it), so a reload does not lose a match.
+const fresh = () => ({ missionId: null, redIsA: true, log: [], history: [], picked: [] });
+const match = fresh();
 
 export function redteamScreen(app, route) {
   const { t, data, store } = app;
+  Object.assign(match, fresh(), store.get().match ?? {});
+  const commit = () => store.set({ match: JSON.parse(JSON.stringify(match)) });
   const mission = route.params.missionId && app.mission(route.params.missionId);
   const rounds = store.get().rounds;
   const playedIds = data.missions.map((m) => m.id).filter((id) => rounds[id]?.lastRun?.kind === 'main');
@@ -19,7 +23,7 @@ export function redteamScreen(app, route) {
   const round = rounds[mission.id];
   const run = round?.lastRun?.kind === 'main' ? round.lastRun : null;
   if (!run) return h('section', {}, h('h2', {}, t('red.title')), h('p', { class: 'alert', 'data-fid': 'red-none' }, t('red.none')), h('a', { class: 'btn', href: `#/workshop/${mission.id}` }, t('red.build')));
-  if (match.missionId !== mission.id) Object.assign(match, { missionId: mission.id, redIsA: true, log: [], history: [], picked: [] });
+  if (match.missionId !== mission.id) { Object.assign(match, fresh(), { missionId: mission.id }); commit(); }
 
   const analysis = analyse(run.cards, data, mission);
   const panel = panelOf(analysis);
@@ -35,7 +39,7 @@ export function redteamScreen(app, route) {
     match.log.push(entry);
     if (adaptive) match.history.push(entry);
     match.picked = [];
-    app.rerender();
+    commit(); app.rerender();
   };
 
   const card = (id) => {
@@ -45,7 +49,7 @@ export function redteamScreen(app, route) {
     const pts = attackPoints(ev);
     const cannot = !ok || (!chosen && used + pts > ATTACK_BUDGET);
     return h('label', { class: `acard${ok ? '' : ' off'}` },
-      h('input', { type: 'checkbox', 'data-fid': `atk-${id}`, checked: chosen, disabled: cannot && !chosen, onchange: (e) => { match.picked = e.target.checked ? [...match.picked, id] : match.picked.filter((x) => x !== id); app.rerender(); } }),
+      h('input', { type: 'checkbox', 'data-fid': `atk-${id}`, checked: chosen, disabled: cannot && !chosen, onchange: (e) => { match.picked = e.target.checked ? [...match.picked, id] : match.picked.filter((x) => x !== id); commit(); app.rerender(); } }),
       ' ', h('strong', {}, t(`event.${id}.name`)), ' ', h('span', { class: 'pts' }, t('red.pts', { n: pts })),
       h('br'), h('span', { class: 'note' }, ok ? t('red.playable') : t('red.nopath')));
   };
@@ -57,7 +61,7 @@ export function redteamScreen(app, route) {
       h('div', { class: 'card' }, h('h3', {}, t('red.panel')), h('p', { class: 'note' }, t('red.panel.note')),
         h('ul', {}, ['reads', 'changes', 'sends'].map((k) => h('li', {}, t(`panel.${k}`), ': ', panel[k].length ? panel[k].map((x) => t(`res.${x}`)).join(', ') : t('panel.none'))))),
       h('div', { class: 'card' }, h('h3', {}, t('red.roles')), h('p', { 'data-fid': 'red-roles' }, t('red.who', { red: redName, blue: blueName })),
-        h('button', { class: 'btn', type: 'button', 'data-fid': 'red-swap', onclick: () => { match.redIsA = !match.redIsA; match.picked = []; app.rerender(); } }, t('red.swap')))),
+        h('button', { class: 'btn', type: 'button', 'data-fid': 'red-swap', onclick: () => { match.redIsA = !match.redIsA; match.picked = []; commit(); app.rerender(); } }, t('red.swap')))),
     h('div', { class: 'card' }, h('h3', {}, t('red.hand')), h('p', { 'data-fid': 'red-points' }, t('red.points', { used, max: ATTACK_BUDGET })),
       h('div', { class: 'hand' }, hand.map(card)),
       h('p', {}, h('button', { class: 'btn primary', type: 'button', 'data-fid': 'red-launch', disabled: !match.picked.length, onclick: () => launch([...match.picked], false) }, t('red.launch')), ' ',

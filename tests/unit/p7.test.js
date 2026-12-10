@@ -94,3 +94,31 @@ test('the live route exists and the Pages build ships no server', async () => {
   const assemble = await readFile(new URL('../../tools/assemble.mjs', import.meta.url), 'utf8');
   assert.ok(!/server/.test(assemble.split('\n').find((l) => l.startsWith('const SHIP'))));
 });
+
+test('each token has its own cap, and the status shows the caller\'s own spending', async () => {
+  const greedy = { name: 'greedy', async complete() { return { text: 'long', inTok: 2, outTok: 300 }; } };
+  const A = 'token-aaaaaaaaaaaaaaaa', B = 'token-bbbbbbbbbbbbbbbb';
+  const g = await boot({ token: [A, B], capMicro: 700, rateMicroPer1k: 2000, provider: greedy });
+  assert.equal((await g.ask('hi', { 'x-live-token': A })).status, 200);
+  assert.equal((await g.ask('hi', { 'x-live-token': A })).status, 402);
+  assert.equal((await g.ask('hi', { 'x-live-token': B })).status, 200);
+  const st = await (await fetch(`${g.base}/api/live/status`, { headers: { 'x-live-token': A } })).json();
+  assert.equal(st.spentMicro, g.gw.state.by[A].spentMicro);
+  assert.equal((await (await fetch(`${g.base}/api/live/status`)).json()).spentMicro, 0);
+  await g.close();
+});
+test('a model that never answers times out and costs nothing', async () => {
+  const hang = { name: 'hang', complete: () => new Promise(() => {}) };
+  const g = await boot({ provider: hang, askTimeoutMs: 50 });
+  assert.equal((await g.ask('hi')).status, 504);
+  assert.equal(g.gw.state.spentMicro, 0);
+  await g.close();
+});
+test('a large audit log is rotated', async () => {
+  const g = await boot({ maxLogBytes: 200 });
+  for (let i = 0; i < 6; i++) await g.ask(`question ${i}`);
+  const old = await readFile(`${g.logPath}.1`, 'utf8');
+  assert.ok(old.length > 0);
+  assert.ok((await lines(g.logPath)).length >= 1);
+  await g.close();
+});

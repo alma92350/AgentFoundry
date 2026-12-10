@@ -55,3 +55,25 @@ export function importSave(text) {
   if (!validShape(s)) throw new Error('invalid save');
   return s;
 }
+
+// The round in progress (seed, mutators, rounds and their runs) survives a reload. It is cached data:
+// a bad or oversized value is ignored, and a full disk never breaks the game.
+const SESSION_KEY = NAMESPACE + 'session';
+export const MAX_SESSION_BYTES = 1.5 * 1024 * 1024;
+
+export function loadSession(storage) {
+  try {
+    const raw = storage.getItem(SESSION_KEY);
+    if (!raw || raw.length > MAX_SESSION_BYTES) return null;
+    const s = JSON.parse(raw);
+    if (!s || typeof s.seed !== 'string' || !s.rounds || typeof s.rounds !== 'object' || !Array.isArray(s.mutators)) return null;
+    return { seed: s.seed, mutators: s.mutators.filter((m) => typeof m === 'string'), rounds: s.rounds, match: s.match && typeof s.match === 'object' && Array.isArray(s.match.log) ? s.match : null };
+  } catch { return null; }
+}
+
+export function saveSession(storage, { seed, session, rounds, match = null }) {
+  try {
+    const text = JSON.stringify({ seed, mutators: session.mutators, rounds, match });
+    if (text.length <= MAX_SESSION_BYTES) storage.setItem(SESSION_KEY, text);
+  } catch { /* quota or private mode: play on without it */ }
+}

@@ -213,6 +213,12 @@ Deviations and limits:
 - The cap is per gateway process (it resets on restart) and is shared by everyone using that process; there are no per-user quotas.
 - Token cost is estimated from characters (4 per token) when the upstream gives no usage figures.
 
+### Tier 1 improvements (after v1.0)
+
+Delivered: the top menu wraps, so no screen scrolls sideways on a 390 px phone (checked by `npm run e2e:phone`); the build and the live check stay in view while the card list scrolls, and the deploy bar stays reachable; the round in progress (seed, mutators, builds, runs and the red-versus-blue match) is cached in the browser and survives a reload, unless the link names a different seed; changing the seed or a mutator asks before it discards builds; the live gateway has a timeout on the model call (the reserved cost is released), a cap and rate limit per token, audit-log rotation and a runbook with the HTTPS step (`docs/live-gateway.md`).
+
+Limits: the long smoke test was not split into one file per screen. New checks went into separate files (`phone.mjs`, `live.mjs`) instead. The session cache is a cache: a full or blocked browser store just means a reload starts fresh. Passwords of the live gateway are still plain tokens; the security review is still open.
+
 ### PRD items and where they land
 
 | PRD item | Phase |
