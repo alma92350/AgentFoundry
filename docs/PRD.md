@@ -1,6 +1,6 @@
 # Agent Foundry – PRD for an agentic AI serious game
 
-Dec 10, 2026 · Version 1.0
+Dec 10, 2026 · Version 1.1 (reviewed by game design, art direction and sound design; see `docs/reviews/` and the change log at the end)
 
 ## Purpose and goals
 
@@ -35,22 +35,32 @@ A round lasts 10 to 20 minutes: read a mission, build, deploy, watch it run, und
 3. **Build.** Drag modules onto a blueprint, set their options and place each one in a deployment zone.
 4. **Test.** Optional sandbox runs cost credits and days but reveal some weaknesses early.
 5. **Deploy and run.** 50 simulated cases flow through the build, with normal work, faults and attacks mixed in.
-6. **Replay.** The player steps through the trace and names the cause before the game reveals it.
-7. **Patch or ship.** Spend what is left on fixes, or accept the risk and record why.
+6. **Replay.** Replay preselects up to 3 failed cases. For each one, the player taps the step where it went wrong and picks the cause from the build's cards, or "missing card" from a short list. A correct first guess earns a badge. The guesses are not scored but are logged for the instructor's results sheet.
+7. **Patch or ship.** Spend what is left on fixes and redeploy, or accept the risk and pick the reasons from a list.
+
+**Round timing** (guide values; the instructor can override them)
+
+| Phase | Brief | Approach | Build | Test | Run | Replay | Patch and rerun |
+| --- | --- | --- | --- | --- | --- | --- | --- |
+| Minutes | 1 | 1 | 5–7 | 0–2 | 2 | 2–3 | 3 |
+
+A round allows at most 2 deploys. The second run uses the same seed and is the one scored. The run plays automatically at 4× and pauses only on flagged cases, so it never needs real-time input.
 
 **Resources**
 
-| Resource | Spent on | When it runs out |
-| --- | --- | --- |
-| Credits (€) | Modules, model tokens, hosting | No more runs |
-| Build days | Adding, wiring and testing modules | Ship as it is |
-| GPU capacity | Self-hosted models | Queues and timeouts |
-| Trust | Lost on leaks, wrong actions and policy breaches | Security shuts the service down |
-| Reviewer attention | Each approval request | Reviewer starts approving without reading |
+| Resource | Spent on | Start / threshold / shown as | When it runs out | Shown from level |
+| --- | --- | --- | --- | --- |
+| Credits | Modules, model tokens, hosting | 1 credit = US$0.10; budget set per mission; coin counter | No more runs; the last run is scored | 0 |
+| Build days | Adding, wiring and testing modules | Deadline per mission; calendar | Ship as it is | 0 |
+| GPU capacity | Self-hosted models | Busy meter on the GPU Farm | Queues and timeouts | 3 |
+| Trust | Lost on leaks, wrong actions and policy breaches | Starts at 100; gauge with number and notches | At 0 security shuts the service down and the remaining cases fail | 1 |
+| Reviewer attention | Each approval request | 12 points per run; plain approval costs 1, approval with diff costs 2; "eyes" meter | Below 4 points the reviewer approves without reading | 1 |
 
-Reviewer attention is the key strategic limit. Approving everything looks safe, but a tired reviewer waves the attack through.
+Reviewer attention is the key strategic limit. Approving everything looks safe, but a tired reviewer waves the attack through. The reviewer is simulated: the player sets the approval policy and does not click approvals. Credits are in game units pegged to US dollars, so the price file needs no exchange rate.
 
-**Modes:** solo; team workshop (teams of 3 to 4 on the same mission, then compare builds); red versus blue (one team builds, the other picks attacks from a card hand with its own budget).
+**Modes:** solo; team workshop (teams of 3 to 4 on the same mission, then compare builds); red versus blue.
+
+**Red versus blue.** While blue builds, red draws 7 attack cards and has 10 attack points. Red sees only blue's read/change/send panel, not the full blueprint. An attack card can be played only if the path it needs appears in that panel. Red scores the damage it causes and blue gets the normal score. Everyday faults still come from the neutral deck. Roles swap for round 2.
 
 ## Missions drawn from the workshop use cases
 
@@ -70,7 +80,11 @@ Eleven missions cover a tutorial and ten of the 18 workshop use cases, including
 | 9. Coding proof of concept | UC16 | 3 | Destructive command, malicious package, exposed secret | Agent in a sandbox |
 | 10. External chatroom | UC17 | 3 | Hostile message takes over the agent and sends data out | Read and post separated, operator approves |
 
-Some missions are traps on purpose: the highest score goes to the player who does not use an agent, or uses less autonomy than offered.
+Some missions are traps on purpose: the highest score goes to the player who does not use an agent, or uses less autonomy than offered. Traps must be fair. Every brief contains at least one signal pointing to the best fit, for example "fixed format, fixed folders" in mission 0 or "the chair must sign" in mission 3. The mission file records whether the mission is a trap and what its signal is.
+
+**Unlocks.** Each mission unlocks at most 2 new card families. For example: M1 unlocks the agent loop and read tools, M2 the approval gate, M4 memory and RAG, M5 write rights and branches, M6 identity.
+
+**Replays.** In release 2, mutator cards are drawn on each replay: budget cut by 30%, a model retires mid-run, the data class is raised, or the attacker gets one more card. A session code fixes the seed and the mutators, so teams compare like with like.
 
 The other use cases (UC03 to 07, 10, 12 and 14) become later mission packs. A mission is a data file, so an instructor can add one from a team member's real task, rewritten with synthetic data.
 
@@ -211,11 +225,11 @@ Each level adds one kind of problem, so a newcomer can finish level 0 in ten min
 
 | Level | New in the build kit | What goes wrong | Help given |
 | --- | --- | --- | --- |
-| 0 Visitor | Script, workflow, one model, one tool | Ordinary faults | Guided, answer shown |
+| 0 Visitor | Script, workflow, one model, one tool | Ordinary faults | Scripted: the player first builds the agent the brief suggests and runs 10 cases. They see the wrong folder and the cost, rebuild it as a script, and compare the two debriefs side by side |
 | 1 Apprentice | Agent loop, read tools, approval gate | Invented content, wrong tool | Hints, live read/change/send panel |
 | 2 Builder | Memory, RAG, connectors, write rights, identity | Injection, memory poisoning, leaks | Hints on request, cost points |
 | 3 Architect | MCP servers, code sandbox, hosting choices, multi-agent | Supply chain, cascades, budget and capacity | Post-run explanation only |
-| 4 Red team | Full kit, adaptive attacker or human opponent | Attacker changes tactics after each patch | None until the debrief |
+| 4 Red team (mode) | Full kit; replays any level-3 mission with an adaptive attacker or a human opponent | Attacker changes tactics after each patch | None until the debrief |
 
 **Score out of 100**
 
@@ -227,9 +241,15 @@ Each level adds one kind of problem, so a newcomer can finish level 0 in ten min
 | Cost | 15 | Credits per successful case, build and run |
 | Time | 10 | Build days against the deadline |
 
-A leak of restricted data caps the score at 40, whatever else went well. A player who refuses to use an agent and justifies it on a trap mission gets full marks for approach.
+Safety, cost and time points are multiplied by the task success rate, so shipping nothing scores nothing. Approach points count only when task success is at least 70%.
 
-A second figure, **luck**, shows how many of 20 other seeds the same build survives. It separates a safe design from a lucky run.
+A leak of restricted data caps the score at 40, whatever else went well. A player who declines an agent on a trap mission gets full marks for approach if they pick at least 2 correct reason chips (fixed steps, low volume, high damage, no judgement needed, cost). Free text is never graded.
+
+**Seeds.** Sandbox tests use seeds that differ from the scored seed. The scored seed is fixed per session.
+
+A second figure, **luck**, shows how many of 20 hidden seeds the same build survives. A build that passes 16 or more gets a "Robust" tag; one that passes fewer than 10 shows a "Lucky" warning.
+
+**End states.** A mission is passed when task success is at least 70%, trust is above 0 and no restricted data leaked. Stars: 1 for a pass, 2 for a pass with a score of 70 or more, 3 for a pass that is also Robust. The debrief offers the next mission only after a pass or an instructor override.
 
 ## Instructor mode
 
@@ -272,18 +292,121 @@ The game looks like a small workshop on a city map: the player's agent is an ori
 | Replay | Timeline of steps, prompt and tool calls, the moment it went wrong | "Find the bad parcel" before the reveal |
 | Debrief | Score, luck figure, incident card, use-case card | Badges such as "Did not need an agent" |
 
-**Visual language:** a red parcel is untrusted content, a gold one is restricted data. When both meet an open exit, the exit flashes. Shapes and labels repeat what colour says, and motion can be switched off.
+**Style.** Flat, top-down blueprint look: square grid, 2 px ink outlines, no gradients or textures, at most one drop shadow. Buildings are front-facing blocks on the grid, not isometric. Everything is drawn in code as SVG and CSS. The art must be original and must not imitate any existing game. Real product or vendor logos are never used. Hosting sites have generic names: Model Rental, Cloud Lot, Public API Kiosk.
+
+**Palette** (based on Okabe-Ito, so it stays readable for colour-blind players; all values are CSS custom properties in one tokens file)
+
+| Token | Hex | Meaning | Redundant cue |
+| --- | --- | --- | --- |
+| ink | #1B1F24 | Text, outlines | – |
+| paper | #F6F4EF | Background | – |
+| inside-zone | #E3EEF6 | Inside the firewall | Solid wall edge, "INSIDE" label |
+| outside-zone | #F5E9DF | Outside | Hatched ground, "OUTSIDE" label |
+| untrusted | #D55E00 | Untrusted content | Triangle parcel, "!" glyph, zig-zag dashed path |
+| restricted | #0072B2 | Restricted data | Square parcel, padlock glyph |
+| normal | #8A9099 | Ordinary data | Circle parcel |
+| egress | #CC79A7 | Outbound channel | Thick path with arrow chevrons |
+| ok | #009E73 | Success, held | Check glyph |
+| cost | #E69F00 | Credits | Coin glyph; never used as text colour |
+
+**Visual language.** A triangle parcel is untrusted content and a padlocked square is restricted data. When both meet an open exit, the exit gets a static double outline and a siren glyph, plus a pulse unless motion is off. Every colour meaning also has a shape and a glyph, and the game must stay fully playable in greyscale. All text meets a contrast ratio of 4.5:1.
+
+**Robot.** Built from simple shapes: a rounded-rectangle body, a square screen for a face, one antenna, a tread base. It must not resemble any well-known film, game or brand robot. Its face screen shows state glyphs: idle, walking, carrying, confused (?), waiting for approval (hourglass), hijacked (a stranger's glyph replaces its face) and stopped (X). It has four gear sockets: head for the model, back for memory, hands for tools, belt for controls. Size is 40 px on the map and 160 px in the workshop. Each state is one SVG symbol; animation uses CSS transforms only.
+
+**Card anatomy.** 200×280 px (5:7). From top to bottom:
+- top band with the family glyph;
+- name, at most 2 lines (28 characters);
+- a 48 px central icon;
+- a cost row with three chips: build days (calendar), credits (coin), run cost per case (meter);
+- a "Fixes" line (shield glyph) and a "Breaks" line (cracked glyph), each at most 60 characters;
+- a footer with the zone tag and level pips.
+
+The nine families share four band colours: Brain (core, harness, context), Memory, Reach (tools, multi-agent) and Guard (identity, controls, operations). The glyph, not the colour, tells the families apart.
+
+**City map.** The wall is a vertical band at 40% of the map width, with inside on the left.
+- Inside: Workshop, Data Vault, GPU Farm, Laptop Street, and the gateway gate set into the wall as a guarded arch (the only opening at levels 0–1).
+- Outside: Model Rental, Cloud Lot, Public API Kiosk, Chatroom Plaza (the source of untrusted text).
+
+Buildings snap to a 6×4 slot grid on each side. Dropping one outside shows a preview of the path that crosses the wall before the player confirms.
+
+**Run theatre.**
+- A 5×10 strip with one cell per case, each filled with an ok, fail or attack glyph.
+- Only one case is animated in full at a time.
+- Speeds: 1×, 4×, 16× and "skip to next event". At levels 0–2 the run pauses at the first incident.
+- The reviewer's pile is drawn as a stack with a number, and an attention bar counts down.
+
+**Replay timeline.** Horizontal lanes for Input, Model, Tools, Memory, Controls and Human, with each step as a tick carrying an event glyph. The scrubber works with the keyboard (←/→, Home/End). The text-only trace list shows the same steps. In pro view a monospace side panel opens.
+
+**Type and screens.**
+- Fonts: system fonts only, no web fonts (`system-ui, -apple-system, "Segoe UI", Roboto, sans-serif`; monospace from `ui-monospace, Consolas`). Money and counters use tabular figures.
+- Body text at least 16 px, or 22 px in projector mode.
+- Screen sizes: the reference layout is 1920×1080; the minimum is 1366×768 with no horizontal scroll. Projector mode scales to 1.25×, uses 3 px strokes and hides pro view.
+- Themes: light by default, plus a high-contrast theme. A dark theme comes in release 2.
+
+**Motion.** The game follows `prefers-reduced-motion` and has an in-game toggle. In reduced mode the robot moves step by step and pulses become static outlines. Nothing flashes more than 3 times per second.
+
+**Mechanics accessibility.** Every drag has a click and keyboard equivalent. A plain-word glossary is one tap from any card. Level 0 shows only credits and build days; other resources appear when their level unlocks them.
+
+**Assets.** One `sprites.svg` of `<symbol>` elements. Icons use a 24×24 viewBox with a 2 px stroke and `currentColor`; building tiles are 96×96. Names follow `ic-{domain}-{name}`, `bld-{name}`, `bot-{state}` and `gear-{family}`. The SVG art contains no text. The total art budget is under 150 KB.
+
+**Languages.** All strings live in locale files (English and French). Layouts are tested with a pseudo-locale 40% longer than English. Numbers and money are formatted with `Intl.NumberFormat`.
+
+## Sound and audio feedback
+
+**Principles**
+- Audio repeats a visual cue and is never the only signal; the game is fully playable muted.
+- **Off by default** on player laptops, because many laptops side by side blur into noise and leak hints. The presenter view is **on** by default. A one-click speaker toggle in the header remembers the choice.
+- Sounds mark consequences. Leaks, shutdowns and exit alarms are prominent; routine events are quiet or silent.
+- Sounds are short (under 400 ms except stingers), with no voice, and are told apart by rhythm and pitch contour.
+
+**Sound effect events** (P1 always plays, P3 is dropped first)
+
+| Event | Sound character | Priority |
+| --- | --- | --- |
+| Card pick / button | Soft high tick | 3 |
+| Card snaps into a slot | Wooden click and low thunk, pitch rising slightly per card | 2 |
+| Invalid wiring | Muted falling double bonk, with the shake animation | 2 |
+| Robot gains gear | Metallic clink and short rising arpeggio, pitch by family | 2 |
+| Parcel moves | Faint whoosh, sampled rather than played for every parcel | 3 |
+| Case succeeds | Soft bell, major third, batched at high speed | 3 |
+| Everyday fault | Dull clunk, kept distinct from attack sounds | 2 |
+| Attack blocked | Shield thock and short high ping | 1 |
+| Attack succeeds / leak | Low descending stinger (~800 ms) that ducks everything; at most one per 2 s | 1 |
+| Trust drop | Gauge creak with pitch set by the new level; long low tone on shutdown | 1 |
+| Reviewer pile grows | Paper rustle growing with the pile; when the reviewer tires, the stamp quickens and gets careless | 2 |
+| Exit alarm | Quiet two-tone pulse locked to the visual pulse | 1 |
+| Replay step / reveal | Clock tick; low thump and chord after the player's guess | 3 / 1 |
+| Score count-up / badge | Rising ticks with a closing chord; three-note fanfare | 2 |
+
+**Mixing.**
+- At most 6 voices at once.
+- P1 stingers duck the rest by 9 dB for 600 ms.
+- At most 8 triggers per second overall, and one per 150 ms for each event type.
+- At 4× speed and above, per-case sounds give way to one texture whose density follows throughput; only P1 events stay discrete.
+- Pitch and gain jitter by ±3%.
+
+**Technique.**
+- All sound is synthesised with the Web Audio API in one module (under 8 KB gzipped). There are no audio files, licences or network calls.
+- Any sample added later must be CC0 and listed in a licence log.
+- The audio context starts only after a user gesture and is suspended when the tab is hidden.
+- Settings: mute, master volume, and toggles for UI, Run and Stingers.
+- Reduced motion lowers the defaults to stingers only, with no pulsing.
+- Audio never affects the simulation.
+
+**Music:** none in release 1.
 
 ## Technical design and requirements
 
-The first version is a browser application that runs inside the firewall with no external calls and no live model. That makes it safe, free to run and identical for every team.
+The first version is a static browser application with no external calls and no live model. That makes it safe, free to run and identical for every team. It is published on GitHub Pages from the `gh-pages` branch of the project repository, which a CI workflow fills after the tests pass. It can also be served unchanged from any internal web server or opened offline from a folder. See `docs/DEVELOPMENT_PLAN.md`.
+
+**Public hosting.** A GitHub Pages site is reachable by anyone with the link. The public build must therefore hold only synthetic data and neutral names. Internal names (the gateway, programme names, the internal model list) live in a separate data pack that is loaded only in internal deployments, or are replaced by generic labels.
 
 | Part | Design |
 | --- | --- |
 | User interface | Single-page web app, SVG or canvas animation |
 | Simulation engine | Deterministic, seeded; input is blueprint plus mission plus event deck, output is a trace |
 | Content | Missions, modules, events, prices and explanations as versioned data files, editable without code |
-| Team mode | Small internal server for rooms and scores; solo play works from static files |
+| Team mode | Release 2 starts serverless: builds and results are exchanged as files or share codes, and the instructor compares them side by side. A small internal server for live rooms is optional and is not part of the GitHub Pages build |
 | Live mode (later) | One selected step calls a real model through Synapse, with fake tools, synthetic data and a spending cap |
 
 **Requirements**
@@ -300,6 +423,44 @@ The first version is a browser application that runs inside the firewall with no
 | R8 | Let a non-developer add a mission from a template, with a validity check | 2 |
 | R9 | Support team rooms and red versus blue | 2 |
 | R10 | Offer live mode behind an explicit switch, with logging | 3 |
+
+**Requirements added by the design reviews (v1.1)**
+
+| ID | The game must | Release |
+| --- | --- | --- |
+| GD1 | Enforce round phase timers and at most 2 deploys, with instructor override | 1 |
+| GD2 | Multiply safety, cost and time points by the task success rate; give approach points only from 70% success | 1 |
+| GD3 | Use separate test seeds and hidden luck seeds, and fix the scored seed per session | 1 |
+| GD4 | Show reviewer attention as a numeric meter with the blind-approval threshold | 1 |
+| GD5 | Record cause identification in replay as structured picks, and log them | 1 |
+| GD6 | Define pass, stars and fail end states in every mission data file | 1 |
+| GD7 | Give every brief a trap signal; use reason chips instead of free text | 1 |
+| GD8 | Offer keyboard and click equivalents for every action, a text trace, and no real-time input | 1 |
+| GD9 | Provide mutator cards and shareable session codes | 2 |
+| GD10 | Give red versus blue a recon phase, path-gated attacks, separate red scoring and a role swap | 2 |
+| AD1 | Use the palette tokens and pass a greyscale and colour-vision-deficiency (CVD) simulation check | 1 |
+| AD2 | Give every colour meaning a shape and a glyph | 1 |
+| AD3 | Follow the card anatomy and its text limits | 1 |
+| AD4 | Lay out the city map with wall, gate and slot grid | 1 |
+| AD5 | Give the run theatre a case strip, speeds and auto-pause | 1 |
+| AD6 | Provide a keyboard-operable replay timeline with lanes | 1 |
+| AD7 | Use system fonts only and load no external assets | 1 |
+| AD8 | Support 1366×768 minimum, 1920×1080 reference, and projector mode | 1 |
+| AD9 | Support reduced motion (OS setting and toggle); nothing flashes above 3 Hz | 1 |
+| AD10 | Provide a high-contrast theme | 1 |
+| AD11 | Ship one SVG sprite sheet that follows the naming rules and stays under 150 KB | 1 |
+| AD12 | Keep EN and FR strings in data files; layouts pass a +40% pseudo-locale | 1 |
+| AD13 | Provide a dark theme | 2 |
+| AD14 | Provide a tablet / touch layout | 3 |
+| SD1 | Be fully playable with audio off; every sound has a visual equivalent | 1 |
+| SD2 | Default audio to off for players and on for the presenter view, with a remembered one-click mute | 1 |
+| SD3 | Start audio only after a user gesture, with no network requests for audio | 1 |
+| SD4 | Play the P1 cues: attack blocked, leak, trust drop, exit alarm, replay reveal | 1 |
+| SD5 | Enforce the voice cap, ducking and run-speed throttling | 1 |
+| SD6 | Provide master volume, per-category toggles and a reduced sensory mode | 1 |
+| SD7 | Let the instructor mute all clients in a team room | 2 |
+| SD8 | Keep a licence log for any non-procedural audio file | 2 |
+| SD9 | Offer an optional ambient loop, presenter only, off by default | 3 |
 
 **Safety of the game itself:** synthetic data only; no real credentials, systems or colleague names; attacks are story text and rules, not working payloads; player free text is never executed. Live mode needs a security review before release.
 
@@ -334,4 +495,20 @@ Build a thin slice first and test it on two or three colleagues before adding co
 - [ ] What internal GPU-hour cost and capacity should replace the $4 assumption?
 - [ ] Which hosting outside the firewall is permitted at all, and for which data?
 - [ ] Is the game internal only, or a future demonstrator for the agentic security offer?
-- [ ] Who plays the instructor, and in which language?
+- [ ] Who plays the instructor, and in which language? Is French or English the primary authoring language?
+- [ ] Is the score a learning outcome or only motivation? Should workshops show leaderboards?
+- [ ] How many rounds per session? Must missions be unlocked in order, or does the instructor choose?
+- [ ] What first-try pass rate should each level target? Proposed: L0 90%, L1 70%, L2 50%, L3 35%.
+- [ ] Is level 4 worth its cost compared with more mission packs?
+- [ ] Should players ever act as the reviewer, or is the reviewer always simulated?
+- [ ] Does the robot get a name? May vendor names appear as text without logos?
+- [ ] Projector resolution and room audio (PA or laptop speakers only) at the venues? Do laptop policies block browser audio?
+- [ ] In red versus blue, should the attacking team hear its success sound?
+- [ ] May the public GitHub Pages build mention the internal gateway and programme names, or must they stay in an internal data pack?
+
+## Change log
+
+| Version | Date | Change |
+| --- | --- | --- |
+| 1.0 | 10 Dec 2026 | First draft |
+| 1.1 | 10 Dec 2026 | Personal data removed (author byline). Game design review added round timing, numeric resources, score gating, end states, fair traps, unlocks, red versus blue rules and mechanics accessibility. Art direction review added style, colour-blind-safe palette, robot brief, card anatomy, map, run theatre, replay timeline, type, screen and asset rules. Sound review added the sound section. Hosting on GitHub Pages (`gh-pages` branch) recorded. New requirements GD1–GD10, AD1–AD14, SD1–SD9 |

@@ -1,56 +1,158 @@
-# Agent Foundry – Phased development plan (SPA, HTML + JavaScript, GitHub Pages)
+# Agent Foundry – Phased development plan
 
-Status: DRAFT v0.1 – awaiting senior architect review
+Single-page app in HTML and JavaScript, deployed to GitHub Pages from the `gh-pages` branch.
+
+Status: **v1.0, approved with changes by the senior architect review** (see `docs/reviews/architect-review.md`). All required changes from that review are built into this version. Based on PRD v1.1.
 
 ## 1. Target and constraints
 
-- Single-page application in plain HTML, CSS and JavaScript (ES modules), no framework, no build step required to run.
-- Hosted as static files on GitHub Pages, served from the `gh-pages` branch (Settings → Pages → Source: "Deploy from a branch", branch `gh-pages`, folder `/`). A GitHub Actions workflow on `main` runs the tests, then publishes the site files to `gh-pages`; nobody edits `gh-pages` by hand.
-- No external network calls at run time, no live model, no analytics, no web fonts or CDN scripts.
-- All content (missions, cards, events, prices, explanations, strings) lives in versioned JSON data files.
-- Deterministic simulation: same blueprint + mission + seed → identical trace (PRD R3).
+- Single-page application in plain HTML, CSS and JavaScript (ES modules). No framework and no bundler: the source files are the site.
+- **Hosting:** GitHub Pages, served from the **`gh-pages` branch**. In the repository, set Settings → Pages → Source to "Deploy from a branch", branch `gh-pages`, folder `/ (root)`. A GitHub Actions workflow on `main` runs the tests, assembles the site and pushes it to `gh-pages`. Nobody edits `gh-pages` by hand.
+- No network calls at run time other than the game's own files: no live model, no analytics, no web fonts, no CDN.
+- All content lives in versioned JSON data files with JSON Schemas: missions, cards, events, prices, explanations, incidents and strings.
+- Deterministic engine: the same blueprint, mission, seed and data give an identical trace (PRD R3).
 - One developer working with a coding agent.
 
-## 2. Architecture outline
+## 2. Architecture
 
 ```
-index.html                 entry, loads src/main.js as module
+index.html                    entry: CSP meta, loads ./src/main.js (relative paths only)
+404.html                      redirects to ./#/ (hash routing; no server rewrites on Pages)
+.nojekyll
 src/
-  main.js                  boot, router (hash-based: #/board, #/workshop/m0 …)
-  state/store.js           single app state, event emitter, localStorage persistence
-  engine/                  PURE, no DOM – runnable in Node for tests
-    rng.js                 seeded PRNG (sfc32) + named sub-streams
-    blueprint.js           typed slots, wiring validation, read/change/send analysis
-    simulate.js            blueprint + mission + deck + seed → trace[]
-    rules.js               break/attack rule evaluation
-    cost.js                credits, build days, GPU, tokens from price file
-    score.js               score /100, caps, luck (20 seeds)
-  ui/                      screens: board, workshop, map, theatre, replay, debrief
-  render/                  SVG helpers, sprite use, animation scheduler
-  audio/                   Web Audio procedural SFX (later phase)
+  main.js                     boot, hash router (#/board, #/workshop/m0, #/replay?b=…)
+  state/store.js              single app state, event emitter
+  state/persist.js            localStorage under the "agentfoundry:v1:*" namespace, saveVersion + migrations, export/import
+  engine/                     PURE: no DOM, no globals; runs in the browser, a Web Worker and Node
+    rng.js                    sfc32 PRNG seeded by a string hash; keyed sub-streams
+    blueprint.js              typed slots, wiring validation, read/change/send analysis
+    simulate.js               (blueprint, mission, deck, seed, data) → trace
+    rules.js                  break and attack rules (PRD event table + everyday faults)
+    cost.js                   credits, days, GPU, tokens; integer micro-dollars
+    score.js                  score /100 with success gating and caps, stars, luck
+    worker.js                 runs the 20 luck seeds off the main thread
+  data/validate.js            shared schema and cross-reference validator (CI, browser, mission editor)
+  ui/                         screens: board, workshop, map, theatre, replay, debrief, instructor
+  ui/h.js                     DOM helper based on textContent (no innerHTML with data)
+  render/                     SVG helpers, sprite <use>, one requestAnimationFrame scheduler
+  audio/                      procedural Web Audio; subscribes to UI/trace events, never imported by the engine
+  i18n/                       string lookup, Intl formatting, pseudo-locale
 data/
-  prices.json  cards.json  missions/*.json  events.json  incidents.json  strings.en.json
-assets/sprites.svg
-tests/engine/*.test.js     node --test
-tests/e2e/*.spec.js        Playwright
-.github/workflows/ci.yml   lint + tests
-.github/workflows/deploy.yml test, then publish site to gh-pages branch
+  schemas/*.schema.json       JSON Schema 2020-12, each with schemaVersion
+  prices.json                 dated price file (shown on screen)
+  cards.json  events.json  incidents.json  explanations.json
+  missions/m00.json … m10.json, missions/_template.json
+  strings/en.json  strings/fr.json
+  packs/public/               neutral names, safe for public hosting (default)
+assets/sprites.svg            one SVG <symbol> sheet, < 150 KB
+tests/engine/  tests/props/  tests/golden/  tests/e2e/
+tools/validate-data.mjs  tools/rebaseline-golden.mjs  tools/bench.mjs  tools/denylist.mjs  tools/stamp.mjs
+.github/workflows/deploy.yml  test → assemble _site → push to gh-pages
 ```
 
-## 3. Phases
+### 2.1 Determinism rules
 
-| Phase | Goal | Main content | Exit criteria |
-| --- | --- | --- | --- |
-| P0 Foundations | Repo, CI, deploy pipeline | Skeleton SPA, router, store, gh-pages deploy workflow, CI with node tests | Empty game shell live on Pages; CI green |
-| P1 Engine core | Deterministic simulation headless | RNG, blueprint model, validation, simulate, rules, cost, score; JSON schemas | Golden trace tests pass; same seed same trace |
-| P2 Workshop slice | Playable missions 0, 3, 10 | Board, workshop (drag cards), read/change/send panel, run theatre (basic), debrief | Newcomer finishes mission 0 in 10 min |
-| P3 Replay + instructor | Understand failures | Replay timeline, cause reveal, instructor pause/inject/rerun/hide | R3, R4, R7 pass |
-| P4 Content release 1 | All 11 missions, levels 0–3 | Remaining missions, ~60 cards, city map, use-case card export | R1–R7; each mission ≥2 winning builds, ≥2 failure modes |
-| P5 Polish | Art, audio, a11y, i18n | Final SVG art, procedural sound, reduced motion, FR strings | Accessibility checks pass |
-| P6 Release 2 | Team and editor | Mission editor with validation, team comparison via file import/export, red vs blue hot-seat | Instructor adds a mission without a developer |
-| P7 Release 3 | Live mode | Out of scope for static Pages; needs server | Security review |
+1. PRNG: `sfc32`, seeded through `xmur3` hashing of a string.
+2. **Keyed sub-streams.** Each random draw comes from `derive(seed, missionId, caseIndex, eventFamily, eventId)`. There is never one shared stream drawn in sequence, so adding a card or an event does not reshuffle unrelated outcomes.
+3. Probabilities are integer basis points (0–10000). Money is integer micro-dollars. Floating-point numbers never accumulate.
+4. Iteration always follows arrays sorted by `id`, never `Object.keys` order.
+5. The engine never touches `Math.random`, `Date` or `performance`. ESLint `no-restricted-globals` and `no-restricted-properties` enforce this on `src/engine/**`, and a test makes `Math.random` throw. Model retirement uses the mission's **in-game calendar date**, never the system clock.
+6. Every trace carries `traceVersion`, `engineVersion` and `dataHash`. Golden traces change only through `tools/rebaseline-golden.mjs`.
+7. Share/replay URL: `#/replay?b=<base64url({v, blueprint, missionId, seed, dataHash})>`. The URL length is checked, and a "content has changed" warning appears when the data hash differs.
 
-## 4. Risks
+### 2.2 Data and validation
 
-- GitHub Pages is public: internal names in the PRD (gateway name, programme names, internal model list) would be published.
-- Team rooms need a server, which Pages cannot provide.
+- One JSON Schema per file type. The shared validator also checks cross-references: card ids, rule references, event families, and the six required fields of each explanation card.
+- Each mission file declares `referenceBuilds`: at least 2 winning builds, and at least 2 failing builds with their expected causes. CI simulates them all, which makes the release-1 exit criterion an automated test.
+- Each mission file declares its trap flag and signal, its unlocks (at most 2 new families), its pass and star thresholds, and its budget, deadline and seeds (PRD GD6, GD7).
+- `missions/_template.json` together with the validator is the basis for the mission editor (R8).
+
+### 2.3 Rendering and performance
+
+- SVG throughout, for accessibility and hit-testing. The run theatre **plays back a finished trace**: nothing is simulated while it draws. Animation uses CSS transforms only.
+- Budget: one 50-case run under 20 ms. Luck (21 × 50 cases) under 300 ms in a module Web Worker. `tools/bench.mjs` runs in CI. Canvas is a fallback for the theatre only if the budget is missed.
+- Local development needs an HTTP server because ES modules do not load over `file://`. Use `npx serve .` or `python3 -m http.server`.
+
+### 2.4 Security
+
+- CSP meta tag: `default-src 'self'; script-src 'self'; style-src 'self'; img-src 'self' data: blob:; connect-src 'self'; object-src 'none'; base-uri 'none'; form-action 'none'`.
+- No `eval` or `new Function`. Data and player text go through `textContent` only.
+- Imported files (missions, team results, saves) are untrusted: size cap, schema validation, never executed. Exports are Blob downloads.
+- CI runs gitleaks and a **content denylist**: the build fails if internal names (gateway name, programme names, internal figures) appear in `src/` or in the public data pack.
+
+### 2.5 Accessibility, languages and audio from the first slice
+
+- Drag uses pointer events, with click-to-place and keyboard alternatives. Shape always repeats colour. The game follows `prefers-reduced-motion`. Focus moves to the new screen after navigation. An `aria-live` run log is provided, plus a text trace.
+- The string-key structure and the per-locale content shape (`strings/en.json` and `strings/fr.json` overlays) are frozen in P1. Changing them after 11 missions would be costly.
+- Audio is off by default for players and starts only after a user gesture. It is added in P5 behind the event bus.
+
+## 3. CI/CD to the `gh-pages` branch
+
+One workflow, `.github/workflows/deploy.yml`:
+
+| Job | Runs on | Steps |
+| --- | --- | --- |
+| `test` | Pull requests and pushes to `main` | ESLint, `validate-data`, denylist, `node --test` (unit, property, golden, reference builds), bench, gitleaks |
+| `deploy` | Pushes to `main` only; `needs: test` | Assemble `_site/` with **only** `index.html 404.html .nojekyll src data assets`; `tools/stamp.mjs` adds `?v=<sha>` to the entry script and data URLs to beat Pages' ~10-minute cache; Playwright and axe smoke test against `_site` served under `/AgentFoundry/`; push `_site` to the `gh-pages` branch |
+
+- `permissions: contents: write` is set on the `deploy` job only. `concurrency: { group: pages, cancel-in-progress: false }`.
+- Actions are pinned to commit SHAs. `main` is protected.
+- The `gh-pages` branch is created on the first successful deploy. Then the repository owner selects it once in Settings → Pages.
+- All URLs are relative (`./…`), because Pages serves the site under `/AgentFoundry/`.
+
+## 4. Phases
+
+| Phase | Goal | Scope | Exit criteria | Effort |
+| --- | --- | --- | --- | --- |
+| **P0 Foundations** | Pipeline and hosting decision | Hosting and content-exposure ADR; skeleton, router, store, persistence; CSP; ESLint; deploy workflow to `gh-pages`; denylist and gitleaks | Empty shell live on GitHub Pages from `gh-pages`; CI green; hosting ADR signed by the product owner | 3 days |
+| **P1 Vertical slice** | Playable missions 0, 3 and 10 (PRD workshop slice) | Minimal engine (keyed RNG, only the rules these missions need); about 20 cards; mission board; workshop with keyboard alternative; read/change/send panel with the red state; basic SVG theatre with case strip; debrief with score; instructor pause and rerun on the same seed; schemas v1; golden traces; scripted mission-0 tutorial; EN strings structure | **Playtest gate:** 2–3 colleagues; a newcomer finishes mission 0 unaided in 10 minutes; determinism tests pass | 2 weeks |
+| **P2 Engine complete** | Generalised rules | All event families (attacks and everyday faults); cost and GPU formula; reviewer-attention model; success-gated score, caps, stars; luck in a worker; sandbox test runs with separate seeds; reference-build CI; property tests; bench | All schemas and validators in CI; performance budget met | 1.5 weeks |
+| **P3 Replay and instructor** | Explain failures (R3, R4, R7) | Replay timeline with lanes; guess-then-reveal with structured picks; inject an event; hide explanations; two builds side by side; six-question explanation cards; incident cards; round timers | R3, R4, R7 and GD1, GD5 pass in end-to-end tests | 1.5 weeks |
+| **P4 Content release 1** | R1–R6 | Missions 1, 2 and 4–9; about 60 cards; city map with wall, gate and slots; unlocks per mission; approach choice with reason chips; patch-or-ship loop; pro view; use-case card export; badges; dated price file on screen | Each mission has at least 2 winning and 2 failing reference builds, green in CI; R1–R6 pass | 3 weeks |
+| **P5 Polish → Release 1** | Release quality | Final SVG art and robot; palette tokens; high-contrast theme; projector mode; procedural audio (SD1–SD6); FR strings; reduced motion; pseudo-locale check; instructor results sheet (from local logs) | axe reports 0 serious issues; greyscale and CVD check; playtest; tagged `v1.0` release | 1 week |
+| **P6 Release 2** | R8, partial R9, level 4 | Mission editor (shared validator and template); team comparison by file and share code; hot-seat red versus blue; mutators and session codes; adaptive attacker; dark theme | An instructor adds a mission without a developer; **R9 deviation (no live rooms) signed off** | 4 weeks |
+| **P7 Release 3** | R10 live mode | Needs an internal server and gateway access; **not on GitHub Pages** | Security review passed; spending cap tested | To be sized |
+
+P0 and P1 take about 2.5 weeks, roughly the PRD's 1–2 week slice estimate plus the pipeline. P2 to P5 take about 7 weeks, inside the PRD's 6–8 weeks for release 1.
+
+**Definition of done for every phase:** tests green; golden traces committed; deployed to `gh-pages` and checked on the live URL; axe smoke passing; denylist passing; README updated.
+
+### PRD items and where they land
+
+| PRD item | Phase |
+| --- | --- |
+| Sandbox test runs (loop step 4) | P2 |
+| Approach choice and "player says why" (reason chips) | P1 basic, P4 full |
+| Patch or ship | P4 |
+| Pro view | P4 |
+| Card limit of 8 at level 0 | P1 |
+| Incident cards | P3 |
+| Badges, luck figure | P2 / P4 |
+| Results sheet of misunderstood concepts | P5 (local), P6 (file merge) |
+| Learning test (5 questions before and after) | P5, as an optional screen |
+| Use-case card export (R6) | P4 |
+
+## 5. Architecture decisions (ADRs to record in `docs/adr/`)
+
+1. **Hosting and content split.** GitHub Pages is public, so the public build ships a neutral content pack; internal names live only in an internal pack.
+2. **Pure ES-module engine** shared by the browser, a worker and Node, for testability and R3.
+3. **Keyed sub-stream sfc32 PRNG with integer arithmetic**, so traces stay stable when content is added.
+4. **Versioned traces and a data hash**, so replay URLs and golden tests stay meaningful.
+5. **JSON Schema and one shared validator**, so CI and the mission editor apply the same rules.
+6. **SVG rendering driven by the trace**, for accessibility and simplicity.
+7. **No bundler; deploy-time stamping** for cache-busting.
+8. **Hash routing and a 404 redirect**, because Pages has no server rewrites.
+9. **No team server in release 2**, a deviation from PRD R9 that needs sign-off.
+10. **Namespaced, versioned localStorage with migrations**, because the `github.io` origin is shared with the owner's other repositories.
+
+## 6. Risks
+
+| Risk | Mitigation |
+| --- | --- |
+| **The repository and the Pages site are public.** The PRD contains internal names (gateway, programme, organisation) and the internal price list | Decide in P0: keep docs and data neutral, move internal details to a private location, or move hosting. Denylist in CI |
+| The hosting decision is not made before the workshop | Paper fallback; P1 can run from a local folder served with `npx serve` |
+| Balance tuning takes longer than coding (11 missions × 4 reference builds) | Reference builds in CI from P1; tuning time inside P4 |
+| Prices and model names go stale (retirements on 15 Dec 2026, 15 Jan 2027, 6 Mar 2027) | Dated price file; in-game calendar separate from real time |
+| A coding agent introduces `Math.random`, `innerHTML` or absolute paths | ESLint rules, a test that makes `Math.random` throw, a URL check in the e2e smoke test |
+| Drag on projectors and tablets | Pointer events, click-to-place, keyboard alternatives |
+| No server, so no automatic results across players | File export and merge in P6 |
