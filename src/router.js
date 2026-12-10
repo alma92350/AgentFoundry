@@ -8,6 +8,7 @@ const ROUTES = [
   { name: 'replay', pattern: /^\/replay(?:\/([a-z0-9_-]+))?$/, params: ['missionId'] },
   { name: 'redteam', pattern: /^\/redteam(?:\/([a-z0-9_-]+))?$/, params: ['missionId'] },
   { name: 'team', pattern: /^\/team$/ },
+  { name: 'live', pattern: /^\/live$/ },
   { name: 'editor', pattern: /^\/editor$/ },
   { name: 'results', pattern: /^\/results$/ },
   { name: 'prices', pattern: /^\/prices$/ },

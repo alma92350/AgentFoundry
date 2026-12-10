@@ -49,6 +49,7 @@ jobs:
         run: |
           npx playwright install --with-deps chromium
           npm run e2e
+          npm run e2e:live
       - name: Publish _site to the gh-pages branch
         run: |
           cd _site

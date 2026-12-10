@@ -102,7 +102,7 @@ One workflow, `.github/workflows/deploy.yml`:
 
 ## 4. Phases
 
-**Progress:** P0 is merged and deployed. P1 (vertical slice) is merged and deployed. P2 (cost, time and luck) is merged and deployed. P3 (replay and instructor) is merged and deployed. P4 (content release 1) is merged and deployed. P5 (polish) is merged and deployed. P6 (release 2) is implemented and goes through its pull request; see "P1 as built" to "P6 as built" below. Release 1 (`v1.0`) is not tagged yet: the playtest gate is outstanding. Open P0 items: hosting ADR sign-off and the default branch.
+**Progress:** P0 is merged and deployed. P1 (vertical slice) is merged and deployed. P2 (cost, time and luck) is merged and deployed. P3 (replay and instructor) is merged and deployed. P4 (content release 1) is merged and deployed. P5 (polish) is merged and deployed. P6 (release 2) is merged and deployed. P7 (live mode) is implemented and goes through its pull request; see "P1 as built" to "P7 as built" below. Release 1 (`v1.0`) is not tagged yet: the playtest gate is outstanding. Open P0 items: hosting ADR sign-off and the default branch.
 
 | Phase | Goal | Scope | Exit criteria | Effort |
 | --- | --- | --- | --- | --- |
@@ -193,6 +193,25 @@ Deviations and limits:
 - The adaptive attacker is a rule-based chooser, not a model.
 - The results-sheet file merge from several players is not built; builds compare, results sheets do not merge.
 - The playtest and the `v1.0` tag are still outstanding.
+
+### P7 as built
+
+Delivered, in `server/` (not shipped to GitHub Pages; `tools/assemble.mjs` copies no server file):
+
+- **Live gateway** (`server/gateway.mjs`, run with `npm run live`). It serves the same static files and one API (`/api/live/status`, `/api/live/ask`), so the page stays same-origin and the strict CSP is unchanged. It binds to 127.0.0.1 unless told otherwise.
+- **Spending cap**, enforced on the server: the worst-case cost of a request is reserved before the model is called and settled afterwards, so parallel requests cannot overshoot the cap (tested). Default cap $0.50 per gateway process.
+- **Access control**: a token of 16 or more characters (generated and printed at start if not set), compared in constant time; cross-origin requests refused; 8 KB body, 2000-character prompt and 300-token answer limits; 30 requests a minute.
+- **Logging**: a JSON-lines audit log (`live-audit.jsonl`, git-ignored) of every ask and refusal, holding sizes, a hash and cost, not the prompt unless `LIVE_LOG_PROMPTS=1`.
+- **No keys in the repository.** The upstream model endpoint, key and model name come from environment variables; without them a deterministic mock answers.
+- **Client** (`#/live`): the link appears only when the page is opened from the gateway with `?live=1`; an explicit switch (off by default) must be turned on before anything can be sent; the token is kept in memory only; a warning says not to type real data.
+
+Deviations and limits:
+
+- The **security review is not done**: it is a human gate. The code has tests (cap, parallel cap, token, origin, size, rate, log content) and a browser test, not a review by a security engineer.
+- The upstream adapter speaks an OpenAI-style chat API and has only been tested against a fake; it has not been run against any real gateway, because none is reachable from here and no key was supplied.
+- Live mode is separate from the game: it does not change a score and is not tied to a mission.
+- The cap is per gateway process (it resets on restart) and is shared by everyone using that process; there are no per-user quotas.
+- Token cost is estimated from characters (4 per token) when the upstream gives no usage figures.
 
 ### PRD items and where they land
 
