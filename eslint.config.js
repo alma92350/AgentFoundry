@@ -34,7 +34,7 @@ export default [
     },
   },
   {
-    files: ['tools/**/*.mjs', 'tests/**/*.mjs', 'tests/**/*.js', 'eslint.config.js'],
+    files: ['server/**/*.mjs', 'tools/**/*.mjs', 'tests/**/*.mjs', 'tests/**/*.js', 'eslint.config.js'],
     languageOptions: { ecmaVersion: 2023, sourceType: 'module', globals: globals.node },
     rules: { 'no-unused-vars': 'error' },
   },

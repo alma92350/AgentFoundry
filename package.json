@@ -10,6 +10,8 @@
     "denylist": "node tools/denylist.mjs",
     "test": "node --test \"tests/unit/*.test.js\"",
     "e2e": "node tests/e2e/smoke.mjs",
+    "e2e:live": "node tests/e2e/live.mjs",
+    "live": "node server/start.mjs",
     "bench": "node tools/bench.mjs",
     "check": "npm run lint && npm run validate && npm run denylist && npm test",
     "assemble": "node tools/assemble.mjs",

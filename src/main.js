@@ -57,7 +57,7 @@ async function boot() {
 
   const app = {
     t, data, store, raw, strings,
-    audio: null,
+    audio: null, live: null,
     // The mission as played now: the session's mutators applied to the base mission.
     mission(id) {
       const m = data.missionsById[id];
@@ -87,6 +87,10 @@ async function boot() {
       render();
     },
   };
+  // Live mode exists only behind the gateway, and is probed only when asked for with ?live=1.
+  if (query.get('live') === '1') {
+    try { const r = await fetch('api/live/status'); if (r.ok) app.live = await r.json(); } catch { /* no gateway */ }
+  }
   app.audio = createAudio(() => store.get().save.settings, () => store.get().save.settings.instructor);
   for (const ev of ['pointerdown', 'keydown']) window.addEventListener(ev, () => app.audio.unlock(), { once: true });
 
@@ -97,6 +101,7 @@ async function boot() {
     for (const el of document.querySelectorAll('[data-i18n]')) el.textContent = app.t(el.dataset.i18n);
     document.getElementById('nav-results').hidden = !st.instructor;
     document.getElementById('nav-editor').hidden = !st.instructor;
+    document.getElementById('nav-live').hidden = !app.live;
     document.getElementById('settings').replaceChildren(settingsPanel(app));
   }
 
