@@ -17,6 +17,12 @@ errs.push(...crossCheck({ cards: read('data/cards.json'), events: read('data/eve
 
 errs.push(...checkLocale(strings, read('data/strings/fr.json')));
 
+// Learning test: every question has three options, an explanation and a valid answer.
+for (const q of read('data/learning.json').questions) {
+  for (const k of ['text', 'o0', 'o1', 'o2', 'why']) if (!(`learn.${q.id}.${k}` in strings)) errs.push(`strings: missing learn.${q.id}.${k}`);
+  if (![0, 1, 2].includes(q.correct)) errs.push(`learning ${q.id}: correct must be 0, 1 or 2`);
+}
+
 // Every other JSON file must at least parse.
 const walk = (d) => readdirSync(d).flatMap((n) => { const p = join(d, n); return statSync(p).isDirectory() ? walk(p) : [p]; });
 for (const f of walk('data').filter((x) => x.endsWith('.json'))) { try { read(f); } catch (e) { errs.push(`${f}: ${e.message}`); } }

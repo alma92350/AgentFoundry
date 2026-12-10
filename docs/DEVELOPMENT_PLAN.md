@@ -189,7 +189,7 @@ Deviations and limits:
 - The editor is a JSON editor with a template and a strong check, not a form. Whether a non-developer instructor can use it unaided is a human test and has not been done; the exit criterion "an instructor adds a mission without a developer" is met mechanically (no code change needed), not by a user test.
 - Custom missions are English only.
 - The red hand is the seven attack events that exist; hand size becomes meaningful when more attack events are added.
-- Attack points are derived from an attack's base chance (one point per 2000 basis points, rounded up), not from a separate table.
+- Attack points were first derived from an attack's base chance; they are now a field of the attack events (`attackPoints`), with the old rule as the fallback.
 - The adaptive attacker is a rule-based chooser, not a model.
 - The results-sheet file merge from several players is not built; builds compare, results sheets do not merge.
 - The playtest passed (reported by the product owner) and `v1.0` is tagged.
@@ -218,6 +218,24 @@ Deviations and limits:
 Delivered: the top menu wraps, so no screen scrolls sideways on a 390 px phone (checked by `npm run e2e:phone`); the build and the live check stay in view while the card list scrolls, and the deploy bar stays reachable; the round in progress (seed, mutators, builds, runs and the red-versus-blue match) is cached in the browser and survives a reload, unless the link names a different seed; changing the seed or a mutator asks before it discards builds; the live gateway has a timeout on the model call (the reserved cost is released), a cap and rate limit per token, audit-log rotation and a runbook with the HTTPS step (`docs/live-gateway.md`).
 
 Limits: the long smoke test was not split into one file per screen. New checks went into separate files (`phone.mjs`, `live.mjs`) instead. The session cache is a cache: a full or blocked browser store just means a reload starts fresh. Passwords of the live gateway are still plain tokens; the security review is still open.
+
+### Tier 2 improvements (after v1.0)
+
+Delivered:
+
+- **Mission form.** The editor has a form (title, brief, hint, level, data class, budget, deadline, how well each approach fits, offered cards, event deck, everyday faults, reference builds) that edits the mission file; the JSON stays available under "Advanced". Typing in a field never rebuilds the page.
+- **French.** Card names and text, event names, mission briefs and hints, and every screen added since P5 are translated. The six-question explanations (about 210 strings) still fall back to English.
+- **Learning test** (`#/learn`). Five questions before and after, with explanations after the second test; the first test is never overwritten. Stored on the device only.
+- **Class sheet.** A player downloads a small results file (progress, first-guess accuracy, test scores); the instructor adds several files on the Results screen and sees a table with the class average and CSV. Files are untrusted: size cap, strict shape, numbers clamped, names cleaned, spreadsheet formulas neutralised.
+- **Attack points** are now a field of the attack events (data), with the old rule as fallback. The golden traces were rebaselined: only the data hash changed.
+- **Touch:** on coarse pointers every control is at least 44 px and checkboxes are larger.
+
+Not done:
+
+- More attack events and the recon phase (GD10): the hand is still the seven attack events there are.
+- Dark-theme art: the robot, map and theatre keep their light stage.
+- Touch drag in the workshop (tap and keyboard remain the routes); no test on a real tablet.
+- The learning test has not been checked by a teaching specialist; five questions are a pulse check, not an assessment.
 
 ### PRD items and where they land
 

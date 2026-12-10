@@ -1,6 +1,7 @@
 import { h } from './h.js';
 import { resultsRows, resultsCsv } from '../state/results.js';
 import { downloadText } from '../export/usecase.js';
+import { decodeSheet, classRows, classAverage, classCsv, MAX_SHEET_BYTES, MAX_PLAYERS } from '../state/classsheet.js';
 
 export function resultsScreen(app) {
   const { t, data, store } = app;
@@ -13,7 +14,43 @@ export function resultsScreen(app) {
       h('thead', {}, h('tr', {}, ['mission', 'stars', 'best', 'badges', 'first', 'all'].map((k) => h('th', { scope: 'col' }, t(`results.col.${k}`))))),
       h('tbody', {}, played.map((r) => h('tr', {}, h('th', { scope: 'row' }, t(`mission.${r.mission}.title`)), h('td', {}, String(r.stars)), h('td', {}, String(r.best)), h('td', {}, r.badges || '–'),
         h('td', {}, `${r.firstCorrect}/${r.firstGuesses}`), h('td', {}, `${r.correct}/${r.guesses}`)))))) : h('p', {}, t('results.none')),
+    classSheet(app),
     h('div', { class: 'row' },
       h('button', { class: 'btn primary', 'data-fid': 'results-csv', disabled: !played.length, onclick: () => downloadText('results.csv', resultsCsv(played)) }, t('results.csv')),
       h('button', { class: 'btn', 'data-fid': 'results-clear', onclick: () => { app.setSave({ ...save, guesses: [] }); app.rerender(); } }, t('results.clear'))));
+}
+
+let classMsg = ''; // survives the rebuild that follows an import
+function classSheet(app) {
+  const { t, store } = app;
+  const save = store.get().save;
+  const sheets = save.classSheet ?? [];
+  const set = (list) => { app.setSave({ ...store.get().save, classSheet: list }); app.rerender(); };
+  const msg = h('p', { class: 'note', role: 'status', 'data-fid': 'class-msg' }, classMsg);
+  const file = h('input', { type: 'file', accept: '.json,application/json', multiple: true, 'data-fid': 'class-file', 'aria-label': t('class.add'), onchange: (e) => {
+    const files = [...e.target.files];
+    Promise.all(files.map((f) => (f.size > MAX_SHEET_BYTES ? Promise.resolve({ ok: false, reason: 'size' }) : f.text().then(decodeSheet)))).then((rs) => {
+      let list = [...sheets];
+      classMsg = '';
+      for (const r of rs) {
+        if (!r.ok) { classMsg = t(`class.err.${r.reason}`); continue; }
+        if (list.length >= MAX_PLAYERS) { classMsg = t('class.full'); break; }
+        list = [...list, { ...r.sheet, name: r.sheet.name || t('class.unnamed') }];
+      }
+      set(list);
+    });
+  } });
+  const rows = classRows(sheets);
+  const avg = classAverage(rows);
+  const cell = (v) => (v === null || v === undefined ? '–' : String(v));
+  return h('div', { class: 'card', 'data-fid': 'class-sheet' }, h('h3', {}, t('class.title')), h('p', { class: 'note' }, t('class.help')),
+    h('p', {}, h('label', {}, t('class.add'), ' ', file)), msg,
+    rows.length ? h('table', { class: 'score' },
+      h('thead', {}, h('tr', {}, ['player', 'stars', 'passed', 'first', 'before', 'after', 'gain'].map((k) => h('th', { scope: 'col' }, t(`class.col.${k}`))))),
+      h('tbody', {}, rows.map((r, i) => h('tr', {}, h('th', { scope: 'row' }, r.name, ' ', h('button', { class: 'btn', type: 'button', 'aria-label': t('class.remove', { name: r.name }), 'data-fid': `class-rm-${i}`, onclick: () => set(sheets.filter((_, j) => j !== i)) }, '×')),
+        h('td', {}, String(r.stars)), h('td', {}, String(r.passed)), h('td', {}, r.first), h('td', {}, cell(r.before)), h('td', {}, cell(r.after)), h('td', {}, cell(r.gain))))),
+      h('tfoot', {}, h('tr', {}, h('th', { scope: 'row' }, t('class.avg')), h('td', {}, cell(avg.stars)), h('td', {}, cell(avg.passed)), h('td', {}, '–'), h('td', {}, cell(avg.before)), h('td', {}, cell(avg.after)), h('td', {}, cell(avg.gain)))))
+      : h('p', { 'data-fid': 'class-empty' }, t('class.empty')),
+    h('p', {}, h('button', { class: 'btn', type: 'button', 'data-fid': 'class-csv', disabled: !rows.length, onclick: () => downloadText('class.csv', classCsv(rows)) }, t('class.csv')), ' ',
+      h('button', { class: 'btn', type: 'button', 'data-fid': 'class-clear', disabled: !rows.length, onclick: () => set([]) }, t('class.clear'))));
 }

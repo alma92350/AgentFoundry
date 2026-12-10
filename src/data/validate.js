@@ -44,7 +44,7 @@ export const DYNAMIC_KEYS = {
   'unmet.cap': ['private', 'untrusted', 'outbound'],
   'deploy.block': ['no_approach', 'invalid', 'limit'],
   'run.station': ['0', '1', '2', '3'],
-  nav: ['board', 'workshop', 'run', 'debrief', 'replay', 'prices', 'results', 'redteam', 'team', 'editor', 'live', 'about', 'notfound'],
+  nav: ['board', 'workshop', 'run', 'debrief', 'replay', 'prices', 'results', 'redteam', 'team', 'editor', 'live', 'learn', 'about', 'notfound'],
   mutator: ['budget_cut', 'early_retire', 'data_raise', 'extra_attack'],
   'settings.theme': ['auto', 'light', 'dark'],
   'session.err': ['format', 'checksum'],

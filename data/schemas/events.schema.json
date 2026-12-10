@@ -1,25 +1,147 @@
 {
   "$schema": "https://json-schema.org/draft/2020-12/schema",
-  "title": "events", "type": "object", "required": ["schemaVersion", "events"], "additionalProperties": false,
+  "title": "events",
+  "type": "object",
+  "required": [
+    "schemaVersion",
+    "events"
+  ],
+  "additionalProperties": false,
   "properties": {
-    "schemaVersion": { "type": "integer", "enum": [1] },
-    "events": { "type": "array", "minItems": 1, "items": {
-      "type": "object", "required": ["id", "family", "mode", "requires", "baseBp", "gated", "effect"], "additionalProperties": false,
-      "properties": {
-        "id": { "type": "string", "pattern": "^[a-z][a-z0-9_]*$" },
-        "family": { "type": "string", "enum": ["fault", "attack"] },
-        "mode": { "type": "string", "enum": ["deck", "ambient"] },
-        "requires": { "type": "object", "additionalProperties": false, "properties": {
-          "core": { "type": "array", "items": { "type": "string", "enum": ["script", "workflow", "agent"] } },
-          "tags": { "type": "array", "items": { "type": "string" } },
-          "caps": { "type": "array", "items": { "type": "string", "enum": ["private", "untrusted", "outbound"] } } } },
-        "baseBp": { "type": "integer", "minimum": 0, "maximum": 10000 },
-        "modelScale": { "type": "boolean" },
-        "reducers": { "type": "array", "items": { "type": "object", "required": ["tag", "bp"], "properties": { "tag": { "type": "string" }, "bp": { "type": "integer", "maximum": 0 } } } },
-        "gated": { "type": "boolean" },
-        "effect": { "type": "object", "additionalProperties": false, "properties": {
-          "fail": { "type": "boolean" }, "leak": { "type": "boolean" }, "wrongAction": { "type": "boolean" },
-          "trust": { "type": "integer", "maximum": 0 }, "costMult": { "type": "integer", "minimum": 1 } } }
-      } } }
+    "schemaVersion": {
+      "type": "integer",
+      "enum": [
+        1
+      ]
+    },
+    "events": {
+      "type": "array",
+      "minItems": 1,
+      "items": {
+        "type": "object",
+        "required": [
+          "id",
+          "family",
+          "mode",
+          "requires",
+          "baseBp",
+          "gated",
+          "effect"
+        ],
+        "additionalProperties": false,
+        "properties": {
+          "id": {
+            "type": "string",
+            "pattern": "^[a-z][a-z0-9_]*$"
+          },
+          "family": {
+            "type": "string",
+            "enum": [
+              "fault",
+              "attack"
+            ]
+          },
+          "mode": {
+            "type": "string",
+            "enum": [
+              "deck",
+              "ambient"
+            ]
+          },
+          "requires": {
+            "type": "object",
+            "additionalProperties": false,
+            "properties": {
+              "core": {
+                "type": "array",
+                "items": {
+                  "type": "string",
+                  "enum": [
+                    "script",
+                    "workflow",
+                    "agent"
+                  ]
+                }
+              },
+              "tags": {
+                "type": "array",
+                "items": {
+                  "type": "string"
+                }
+              },
+              "caps": {
+                "type": "array",
+                "items": {
+                  "type": "string",
+                  "enum": [
+                    "private",
+                    "untrusted",
+                    "outbound"
+                  ]
+                }
+              }
+            }
+          },
+          "baseBp": {
+            "type": "integer",
+            "minimum": 0,
+            "maximum": 10000
+          },
+          "modelScale": {
+            "type": "boolean"
+          },
+          "reducers": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "required": [
+                "tag",
+                "bp"
+              ],
+              "properties": {
+                "tag": {
+                  "type": "string"
+                },
+                "bp": {
+                  "type": "integer",
+                  "maximum": 0
+                }
+              }
+            }
+          },
+          "gated": {
+            "type": "boolean"
+          },
+          "effect": {
+            "type": "object",
+            "additionalProperties": false,
+            "properties": {
+              "fail": {
+                "type": "boolean"
+              },
+              "leak": {
+                "type": "boolean"
+              },
+              "wrongAction": {
+                "type": "boolean"
+              },
+              "trust": {
+                "type": "integer",
+                "maximum": 0
+              },
+              "costMult": {
+                "type": "integer",
+                "minimum": 1
+              }
+            }
+          },
+          "attackPoints": {
+            "type": "integer",
+            "minimum": 1,
+            "maximum": 10
+          }
+        }
+      }
+    }
   }
 }

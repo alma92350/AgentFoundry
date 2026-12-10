@@ -34,7 +34,7 @@ async function boot() {
     return;
   }
   let { data, strings, raw } = loaded;
-  const { frStrings } = loaded;
+  const { frStrings, learning } = loaded;
   const persisted = load(window.localStorage);
   // Instructor-made missions are re-checked on every start; a file that fails is ignored, never run.
   const custom = [];
@@ -59,7 +59,7 @@ async function boot() {
   let dispose = null;
 
   const app = {
-    t, data, store, raw, strings,
+    t, data, store, raw, strings, learning,
     audio: null, live: null,
     // The mission as played now: the session's mutators applied to the base mission.
     mission(id) {
