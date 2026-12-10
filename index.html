@@ -1,0 +1,26 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self'; style-src 'self'; img-src 'self' data: blob:; connect-src 'self'; object-src 'none'; base-uri 'none'; form-action 'none'">
+  <title>Agent Foundry</title>
+  <link rel="icon" href="data:,">
+  <link rel="stylesheet" href="./src/styles.css">
+</head>
+<body>
+  <a class="skip" href="#main">Skip to content</a>
+  <header class="top">
+    <h1>Agent Foundry</h1>
+    <nav aria-label="Main">
+      <a href="#/board" data-route="board">Mission board</a>
+      <a href="#/workshop/m00" data-route="workshop">Workshop</a>
+      <a href="#/replay" data-route="replay">Replay</a>
+      <a href="#/about" data-route="about">About</a>
+    </nav>
+  </header>
+  <main id="main" tabindex="-1"></main>
+  <noscript><p>Agent Foundry needs JavaScript.</p></noscript>
+  <script type="module" src="./src/main.js"></script>
+</body>
+</html>

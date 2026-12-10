@@ -5,9 +5,26 @@ A browser-based serious game about agentic AI: build an application, a workflow 
 ## Documents
 
 - [PRD v1.1](docs/PRD.md): product requirements, updated after the game design, art direction and sound design reviews
-- [Development plan v1.0](docs/DEVELOPMENT_PLAN.md): phased plan for the SPA (HTML + JavaScript), deployed to GitHub Pages from the `gh-pages` branch, reviewed by a senior software architect
-- [Reviews](docs/reviews/): game design, art direction, sound design and architecture
+- [Development plan v1.0](docs/DEVELOPMENT_PLAN.md): phased plan, reviewed by a senior software architect
+- [Reviews](docs/reviews/) and [architecture decisions](docs/adr/)
+
+## Develop
+
+Needs Node 20 or newer. There is no build step: the source files are the site.
+
+```bash
+npm install
+npm run serve        # http://localhost:8080 (ES modules need http, not file://)
+npm run check        # lint, data validation, denylist, unit tests
+```
+
+```bash
+npm run assemble     # builds _site/ with only the shipping files
+npm run e2e          # browser smoke and accessibility test on _site (needs Playwright's Chromium)
+```
 
 ## Deployment
 
-A GitHub Actions workflow on `main` runs the tests and pushes the static site to the `gh-pages` branch. The workflow is planned for phase P0. After the first deploy, set Settings → Pages → Source to "Deploy from a branch", branch `gh-pages`, folder `/`.
+The workflow `.github/workflows/deploy.yml` runs the checks on every push. On pushes to `main` it also assembles the site and publishes it to the `gh-pages` branch. After the first deploy, set Settings → Pages → Source to "Deploy from a branch", branch `gh-pages`, folder `/ (root)`.
+
+Status: phase P0 (foundations). See the plan for what comes next.

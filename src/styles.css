@@ -1,0 +1,22 @@
+/* Design tokens from PRD palette (colour-blind safe). Every colour meaning also needs a shape or glyph. */
+:root {
+  --ink: #1B1F24; --paper: #F6F4EF;
+  --inside: #E3EEF6; --outside: #F5E9DF;
+  --untrusted: #D55E00; --restricted: #0072B2; --normal: #8A9099;
+  --egress: #CC79A7; --ok: #009E73; --cost: #E69F00;
+  --font: system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+  --mono: ui-monospace, Consolas, monospace;
+}
+* { box-sizing: border-box; }
+body { margin: 0; background: var(--paper); color: var(--ink); font: 16px/1.5 var(--font); font-variant-numeric: tabular-nums; }
+.skip { position: absolute; left: -999px; }
+.skip:focus { left: 8px; top: 8px; background: var(--paper); padding: 8px; z-index: 10; }
+.top { display: flex; gap: 24px; align-items: center; padding: 12px 24px; border-bottom: 2px solid var(--ink); background: var(--inside); }
+.top h1 { margin: 0; font-size: 1.25rem; }
+.top nav { display: flex; gap: 16px; }
+.top a { color: var(--ink); padding: 4px 2px; }
+.top a[aria-current="page"] { font-weight: 700; border-bottom: 3px solid var(--ink); }
+a:focus-visible, button:focus-visible, main:focus-visible { outline: 3px solid var(--restricted); outline-offset: 2px; }
+main { padding: 24px; max-width: 72rem; margin: 0 auto; }
+.card { border: 2px solid var(--ink); border-radius: 8px; padding: 16px; background: #fff; margin-bottom: 16px; }
+@media (prefers-reduced-motion: reduce) { * { animation: none !important; transition: none !important; } }

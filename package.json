@@ -1,0 +1,24 @@
+{
+  "name": "agent-foundry",
+  "version": "0.1.0",
+  "private": true,
+  "type": "module",
+  "description": "Agent Foundry: a serious game about agentic AI (static SPA, no build step)",
+  "scripts": {
+    "lint": "eslint .",
+    "validate": "node tools/validate-data.mjs",
+    "denylist": "node tools/denylist.mjs",
+    "test": "node --test \"tests/unit/*.test.js\"",
+    "e2e": "node tests/e2e/smoke.mjs",
+    "check": "npm run lint && npm run validate && npm run denylist && npm test",
+    "assemble": "node tools/assemble.mjs",
+    "serve": "node tools/serve.mjs"
+  },
+  "engines": { "node": ">=20" },
+  "devDependencies": {
+    "@axe-core/playwright": "^4.10.0",
+    "eslint": "^9.0.0",
+    "globals": "^15.0.0",
+    "playwright": "^1.50.0"
+  }
+}

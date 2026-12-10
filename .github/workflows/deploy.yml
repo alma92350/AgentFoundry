@@ -1,0 +1,60 @@
+name: test-and-deploy
+
+on:
+  push:
+    branches: ['**']
+  pull_request:
+
+# Least privilege by default; the deploy job raises it for itself only.
+permissions:
+  contents: read
+
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+      - run: npm ci
+      - run: npm run lint
+      - run: npm run validate
+      - run: npm run denylist
+      - run: node tools/secrets-scan.mjs
+      - run: npm test
+
+  deploy:
+    # Publishes only from main, and only after tests pass.
+    if: github.event_name == 'push' && github.ref == 'refs/heads/main'
+    needs: test
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+    concurrency:
+      group: pages
+      cancel-in-progress: false
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+      - run: npm ci
+      - name: Assemble site (copy and stamp, no bundler)
+        run: npm run assemble
+      - name: Browser smoke test and accessibility check on the assembled site
+        run: |
+          npx playwright install --with-deps chromium
+          npm run e2e
+      - name: Publish _site to the gh-pages branch
+        run: |
+          cd _site
+          git init -q -b gh-pages
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add -A
+          git commit -q -m "Deploy ${GITHUB_SHA}"
+          git remote add origin "https://x-access-token:${{ github.token }}@github.com/${{ github.repository }}.git"
+          git push --force origin gh-pages

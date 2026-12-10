@@ -102,6 +102,8 @@ One workflow, `.github/workflows/deploy.yml`:
 
 ## 4. Phases
 
+**Progress:** P0 implemented on branch `claude/wizardly-turing-hxo0ae` (see below). Items still open in P0: hosting ADR sign-off, `main` branch creation, first deploy.
+
 | Phase | Goal | Scope | Exit criteria | Effort |
 | --- | --- | --- | --- | --- |
 | **P0 Foundations** | Pipeline and hosting decision | Hosting and content-exposure ADR; skeleton, router, store, persistence; CSP; ESLint; deploy workflow to `gh-pages`; denylist and gitleaks | Empty shell live on GitHub Pages from `gh-pages`; CI green; hosting ADR signed by the product owner | 3 days |
