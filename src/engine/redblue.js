@@ -14,7 +14,8 @@ export function panelOf(analysis) {
   return { reads: [...analysis.caps.reads], changes: [...analysis.caps.changes], sends: [...analysis.caps.sends], flags: { ...analysis.flags } };
 }
 
-export const attackPoints = (ev) => Math.max(1, Math.ceil(ev.baseBp / 2000));
+// Points come from the data (attackPoints); without it, one point per 2000 basis points of base chance.
+export const attackPoints = (ev) => ev.attackPoints ?? Math.max(1, Math.ceil(ev.baseBp / 2000));
 
 // Red's hand: HAND_SIZE attack cards (or all there are), in a seeded order.
 export function drawHand(data, seed, extra = 0) {

@@ -297,8 +297,15 @@ try {
   delete base.after; delete base.unlocks; base.id = 'm55';
   const wrapper = JSON.stringify({ app: 'agent-foundry', kind: 'mission', text: { title: 'Instructor mission', brief: 'Made in the editor.', hint: 'Look at the data.' }, mission: base }, null, 1);
   await page.evaluate(() => { location.hash = '#/editor'; });
-  await page.waitForSelector('[data-fid="editor-text"]');
+  await page.waitForSelector('[data-fid="mission-form"]');
   await axe('mission editor');
+  await page.fill('[data-fid="f-title"]', 'Form title');
+  await page.click('[data-fid="f-deck-add"]');
+  await page.fill('[data-fid="f-budget"]', '77');
+  await page.waitForTimeout(300);
+  if (!(await page.locator('details.card[open] [data-fid="editor-text"]').count())) await page.click('.card > summary:has-text("Advanced")');
+  const json = await page.inputValue('[data-fid="editor-text"]');
+  check(json.includes('Form title') && json.includes('"budgetCredits": 77') && (json.match(/"event"/g) ?? []).length === 2, 'the mission form edits the mission file ' + json.slice(0, 0) + JSON.stringify([json.includes('Form title'), json.includes('"budgetCredits": 77'), (json.match(/"event"/g) ?? []).length]));
   await page.click('[data-fid="editor-check"]');
   check((await page.textContent('[data-fid="editor-report"]')).includes('problem'), 'the template is not accepted until it has reference builds');
   await page.fill('[data-fid="editor-text"]', wrapper);
@@ -311,6 +318,33 @@ try {
   await page.evaluate(() => { location.hash = '#/workshop/m55'; });
   await page.waitForSelector('.build, [data-fid="rebuild"], h2');
   check((await page.textContent('main')).includes('Made in the editor'), 'the custom mission opens in the workshop');
+
+
+  // ---- Tier 2: learning test and class sheet
+  await page.evaluate(() => { location.hash = '#/learn'; });
+  await page.waitForSelector('[data-fid="learn-submit"]');
+  await page.click('[data-fid="learn-submit"]');
+  check((await page.textContent('[data-fid="learn-msg"]')).includes('Choose an answer'), 'the learning test asks for every answer');
+  await axe('learning test');
+  for (let i = 1; i <= 5; i++) await page.check(`[data-fid="learn-q${i}-0"]`);
+  await page.click('[data-fid="learn-submit"]');
+  await page.waitForSelector('[data-fid="learn-feedback"]');
+  check((await page.textContent('[data-fid="learn-summary"]')).includes('Before: '), 'the first test is saved as the before score');
+  for (const [i, o] of [[1, 1], [2, 2], [3, 0], [4, 2], [5, 1]]) await page.check(`[data-fid="learn-q${i}-${o}"]`);
+  await page.click('[data-fid="learn-submit"]');
+  await page.waitForSelector('[data-fid="learn-feedback"] strong');
+  check((await page.textContent('[data-fid="learn-summary"]')).includes('After: 5 of 5'), 'the second test is saved as the after score, with explanations');
+  if (!(await page.locator('#instructor').isChecked())) await page.check('#instructor');
+  await page.evaluate(() => { location.hash = '#/results'; });
+  await page.waitForSelector('[data-fid="class-sheet"]');
+  const sheet = JSON.stringify({ app: 'agent-foundry', kind: 'results', v: 1, name: 'Player One', missions: [{ id: 'm00', stars: 3, best: 90 }], firstGuesses: 4, firstCorrect: 3, before: 2, after: 5 });
+  await page.setInputFiles('[data-fid="class-file"]', { name: 'p1.json', mimeType: 'application/json', buffer: Buffer.from(sheet) });
+  await page.waitForSelector('[data-fid="class-rm-0"]');
+  check((await page.textContent('[data-fid="class-sheet"] tbody')).includes('Player One') && (await page.textContent('[data-fid="class-sheet"] tfoot')).includes('3'), 'the instructor can add a player file and see the class');
+  await axe('class sheet');
+  await page.setInputFiles('[data-fid="class-file"]', { name: 'bad.json', mimeType: 'application/json', buffer: Buffer.from('{"app":"x"}') });
+  await page.waitForSelector('[data-fid="class-msg"]:not(:empty)');
+  check((await page.textContent('[data-fid="class-msg"]')).includes('not an Agent Foundry'), 'a wrong file is refused');
 
   // Reload keeps progress (stars) and nothing leaves the origin.
   await page.goto(BASE);

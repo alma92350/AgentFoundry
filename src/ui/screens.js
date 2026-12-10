@@ -10,6 +10,7 @@ import { redteamScreen } from './redteam.js';
 import { teamScreen } from './team.js';
 import { editorScreen } from './editor.js';
 import { liveScreen } from './live.js';
+import { learnScreen } from './learn.js';
 
 const simple = (titleKey, bodyKey) => (app) => h('section', {}, h('h2', {}, app.t(titleKey)), h('div', { class: 'card' }, h('p', {}, app.t(bodyKey))));
 
@@ -25,6 +26,7 @@ export const screens = {
   team: teamScreen,
   editor: editorScreen,
   live: liveScreen,
+  learn: learnScreen,
   about: simple('about.title', 'about.body'),
   notfound: simple('notfound.title', 'notfound.body'),
 };

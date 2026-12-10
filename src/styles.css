@@ -172,5 +172,17 @@ textarea.code { width: 100%; min-height: 14rem; font: 13px/1.4 var(--mono); back
   .inst, .seedbox { margin-left: 0; }
   textarea.code, .codebox { max-width: 100%; }
   table.compare { display: block; overflow-x: auto; }
+  input, select, textarea { max-width: 100%; }
+  fieldset { min-width: 0; }
 }
 @media (max-width: 640px) { table.score { display: block; overflow-x: auto; } }
+
+/* Tier 2: touch. On coarse pointers every control is at least 44 px tall and apart from its neighbours. */
+@media (pointer: coarse) {
+  .btn, .cell, select, input[type="text"], input[type="number"], input[type="password"], summary { min-height: 44px; }
+  .opt { min-height: 44px; padding: 6px 14px; }
+  input[type="checkbox"], input[type="radio"] { width: 22px; height: 22px; }
+  .top a { padding: 10px 4px; display: inline-block; }
+  .citem, .acard { padding: 12px; }
+  .btn { margin: 2px 0; }
+}

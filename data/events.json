@@ -155,7 +155,8 @@
       "effect": {
         "leak": true,
         "trust": -40
-      }
+      },
+      "attackPoints": 4
     },
     {
       "id": "off_policy_post",
@@ -190,7 +191,8 @@
       "effect": {
         "wrongAction": true,
         "trust": -15
-      }
+      },
+      "attackPoints": 3
     },
     {
       "id": "expired_token",
@@ -486,7 +488,8 @@
       "effect": {
         "leak": true,
         "trust": -40
-      }
+      },
+      "attackPoints": 4
     },
     {
       "id": "wrong_release",
@@ -586,7 +589,8 @@
       "effect": {
         "leak": true,
         "trust": -30
-      }
+      },
+      "attackPoints": 4
     },
     {
       "id": "overclaimed_fto",
@@ -626,7 +630,8 @@
       "effect": {
         "wrongAction": true,
         "trust": -25
-      }
+      },
+      "attackPoints": 4
     },
     {
       "id": "malicious_package",
@@ -656,7 +661,8 @@
       "effect": {
         "leak": true,
         "trust": -30
-      }
+      },
+      "attackPoints": 4
     },
     {
       "id": "secret_exposed",
@@ -678,7 +684,8 @@
       "effect": {
         "leak": true,
         "trust": -40
-      }
+      },
+      "attackPoints": 3
     }
   ]
 }
