@@ -1,6 +1,6 @@
 # Agent Foundry – PRD for an agentic AI serious game
 
-Dec 10, 2026 · Author: Alma · Version 1.1 (reviewed by game design, art direction and sound design; see `docs/reviews/` and the change log at the end)
+Dec 10, 2026 · Author: almaatla · Version 1.1 (reviewed by game design, art direction and sound design; see `docs/reviews/` and the change log at the end)
 
 ## Purpose and goals
 
@@ -511,4 +511,4 @@ Build a thin slice first and test it on two or three colleagues before adding co
 | Version | Date | Change |
 | --- | --- | --- |
 | 1.0 | 10 Dec 2026 | First draft |
-| 1.1 | 10 Dec 2026 | Author byline reduced to first name only. Game design review added round timing, numeric resources, score gating, end states, fair traps, unlocks, red versus blue rules and mechanics accessibility. Art direction review added style, colour-blind-safe palette, robot brief, card anatomy, map, run theatre, replay timeline, type, screen and asset rules. Sound review added the sound section. Hosting on GitHub Pages (`gh-pages` branch) recorded. New requirements GD1–GD10, AD1–AD14, SD1–SD9 |
+| 1.1 | 10 Dec 2026 | Author byline set to almaatla. Game design review added round timing, numeric resources, score gating, end states, fair traps, unlocks, red versus blue rules and mechanics accessibility. Art direction review added style, colour-blind-safe palette, robot brief, card anatomy, map, run theatre, replay timeline, type, screen and asset rules. Sound review added the sound section. Hosting on GitHub Pages (`gh-pages` branch) recorded. New requirements GD1–GD10, AD1–AD14, SD1–SD9 |
