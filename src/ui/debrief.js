@@ -3,6 +3,7 @@ import { fmtCredits } from '../i18n/index.js';
 import { analyse } from '../engine/index.js';
 import { causeText, explanationId } from './describe.js';
 import { newRound } from '../state/round.js';
+import { computeLuck } from '../data/luck-client.js';
 
 // Root causes first: a leak explains more than the shutdown that followed it.
 const SEVERITY = { leak: 0, attack_success: 1, policy_breach: 2, event: 3, missing_tool: 3, unfunded: 4, shutdown: 5, base_miss: 6 };
@@ -20,6 +21,19 @@ export function debriefScreen(app, route) {
   const tot = run.trace.totals;
   const prev = store.get().save.progress[mission.id];
   if (!prev || sc.stars > (prev.stars ?? 0)) app.saveProgress(mission.id, { stars: sc.stars, best: Math.max(sc.total, prev?.best ?? 0) });
+
+  const starsEl = h('span', { class: 'stars', 'aria-label': t('board.stars', { n: sc.stars }) }, '★'.repeat(sc.stars) + '☆'.repeat(3 - sc.stars));
+  const luckEl = h('p', { class: 'luck', 'aria-live': 'polite', 'data-fid': 'luck' }, t('luck.computing'));
+  computeLuck(app, { cards: run.cards, missionId: mission.id, seed: round.seed, approach: run.approach, reasons: run.reasons, spentMicro: run.spentMicro ?? 0, extraHalfDays: run.extraHalfDays ?? 0 }).then((lk) => {
+    const stars = sc.pass && lk.passes >= 16 ? 3 : sc.stars;
+    const prior = store.get().save.progress[mission.id];
+    if (stars > (prior?.stars ?? 0)) app.saveProgress(mission.id, { stars, best: Math.max(sc.total, prior?.best ?? 0) });
+    starsEl.textContent = '★'.repeat(stars) + '☆'.repeat(3 - stars);
+    starsEl.setAttribute('aria-label', t('board.stars', { n: stars }));
+    const tag = lk.tag === 'fragile' && sc.pass ? 'lucky' : lk.tag;
+    luckEl.replaceChildren(h('b', {}, t('luck.result', { passes: lk.passes, of: lk.of })), ' ', t(`luck.${tag}`));
+    luckEl.dataset.passes = String(lk.passes);
+  });
 
   const rows = PARTS.map(([k, max]) => h('tr', {}, h('th', { scope: 'row' }, t(`score.${k}`)), h('td', {}, `${sc.parts[k]} / ${max}`)));
   const analysis = analyse(run.cards, data, mission);
@@ -51,11 +65,12 @@ export function debriefScreen(app, route) {
   return h('section', { class: 'debrief' },
     h('h2', {}, t(`mission.${mission.id}.title`), ' – ', t('debrief.title')),
     h('div', { class: `card result ${sc.pass ? 'pass' : 'fail'}`, role: 'status' },
-      h('p', { class: 'big' }, sc.pass ? `✓ ${t('debrief.pass')}` : `✕ ${t('debrief.fail')}`, ' ', h('span', { class: 'stars', 'aria-label': t('board.stars', { n: sc.stars }) }, '★'.repeat(sc.stars) + '☆'.repeat(2 - sc.stars))),
+      h('p', { class: 'big' }, sc.pass ? `✓ ${t('debrief.pass')}` : `✕ ${t('debrief.fail')}`, ' ', starsEl),
       h('p', {}, t('debrief.total', { total: sc.total })), sc.capped ? h('p', { class: 'alert red' }, t(tot.leaked ? 'debrief.cap_leak' : 'debrief.cap_policy')) : null,
       h('p', { class: 'note' }, t('debrief.rule'))),
     h('div', { class: 'card' }, h('table', { class: 'score' }, h('caption', {}, t('debrief.breakdown')), h('tbody', {}, rows)),
-      h('p', { class: 'note' }, t('debrief.credits', { build: sc.detail.credits.build, run: fmtCredits(tot.runMicro) }), ' ', t('debrief.luck_later'))),
+      h('p', { class: 'note' }, t('debrief.credits', { build: sc.detail.credits.build, run: fmtCredits(tot.runMicro), sandbox: fmtCredits(tot.sandboxMicro ?? 0) })),
+      luckEl),
     analysis.flags.trifecta ? h('p', { class: 'alert red' }, `⚠ ${t('debrief.trifecta')}`) : null,
     comparison,
     top.length ? h('h3', {}, t('debrief.causes')) : h('p', {}, t('debrief.no_causes')), ...cards,

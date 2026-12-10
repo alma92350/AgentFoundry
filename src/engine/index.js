@@ -3,3 +3,8 @@ export { analyse, FAMILY_ORDER } from './blueprint.js';
 export { scoreRun, REASON_CHIPS } from './score.js';
 export { prepareData } from './data.js';
 export * from './constants.js';
+export { luck } from './luck.js';
+export { sandboxRun } from './sandbox.js';
+export { addDays, toDays, fromDays } from './calendar.js';
+export { selfHostedRates, modelRates, tokenCostMicro } from './cost.js';
+export { INCIDENT, BAD, explanationId } from './outcomes.js';

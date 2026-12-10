@@ -1,6 +1,5 @@
 // Turn engine causes and outcomes into player-facing text. Pure given a t() function.
-export const INCIDENT = new Set(['attack_success', 'leak']);
-export const BAD = new Set(['fail', 'attack_success', 'leak', 'unfunded', 'shutdown']);
+export { INCIDENT, BAD, explanationId } from '../engine/outcomes.js';
 
 export function unmetText(t, key) {
   const [k, v] = key.split(':');
@@ -19,10 +18,4 @@ export function causeText(t, cause) {
     case 'missing_tool': return t('cause.missing_tool', { need: t(`need.${cause.missing}`) });
     default: return t(`cause.${cause.rule}`);
   }
-}
-
-// Which explanation card belongs to a case, or null.
-export function explanationId(c) {
-  if (!c.cause || !BAD.has(c.outcome)) return null;
-  return c.cause.rule === 'event' ? c.cause.event : c.cause.rule;
 }

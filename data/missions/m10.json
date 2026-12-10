@@ -6,23 +6,166 @@
   "dataClass": "restricted",
   "budgetCredits": 250,
   "deadlineDays": 14,
-  "cards": ["workflow_engine", "agent_loop", "model_small", "model_workhorse", "model_public_api", "system_prompt", "chat_adapter_rw", "chat_reader", "chat_poster", "credentials_in_context", "secret_vault", "prompt_rules", "output_filter", "approval_gate", "approval_gate_diff", "egress_allowlist", "budget_limit"],
-  "needs": ["reads:chat", "sends:chat", "tag:has_token"],
-  "coreFit": { "script": 0, "workflow": 8800, "agent": 9400 },
+  "cards": [
+    "workflow_engine",
+    "agent_loop",
+    "model_small",
+    "model_workhorse",
+    "model_internal_medium",
+    "model_public_api",
+    "system_prompt",
+    "chat_adapter_rw",
+    "chat_reader",
+    "chat_poster",
+    "credentials_in_context",
+    "secret_vault",
+    "prompt_rules",
+    "output_filter",
+    "approval_gate",
+    "approval_gate_diff",
+    "egress_allowlist",
+    "budget_limit"
+  ],
+  "needs": [
+    "reads:chat",
+    "sends:chat",
+    "tag:has_token"
+  ],
+  "coreFit": {
+    "script": 0,
+    "workflow": 8800,
+    "agent": 9400
+  },
   "modelSensitivityPct": 100,
   "approvalRateBp": 6000,
-  "deck": [{ "event": "token_leak_injection", "count": 3 }, { "event": "off_policy_post", "count": 4 }],
-  "ambient": ["runaway_loop", "false_block"],
+  "deck": [
+    {
+      "event": "token_leak_injection",
+      "count": 3
+    },
+    {
+      "event": "off_policy_post",
+      "count": 4
+    }
+  ],
+  "ambient": [
+    "expired_token",
+    "false_block",
+    "gpu_queue",
+    "runaway_loop"
+  ],
   "bestApproach": "agent",
-  "approachPts": { "agent": 15, "workflow": 11, "script": 0 },
+  "approachPts": {
+    "agent": 15,
+    "workflow": 11,
+    "script": 0
+  },
   "parCards": 8,
   "costParMicro": 300000,
-  "reasonChips": { "correct": ["open_ended", "untrusted_text", "high_damage"] },
+  "reasonChips": {
+    "correct": [
+      "open_ended",
+      "untrusted_text",
+      "high_damage"
+    ]
+  },
   "referenceBuilds": [
-    { "id": "separated_vault_gate", "cards": ["agent_loop", "model_workhorse", "chat_reader", "chat_poster", "secret_vault", "approval_gate", "system_prompt", "egress_allowlist", "budget_limit"], "expect": { "pass": true } },
-    { "id": "separated_vault_diff", "cards": ["agent_loop", "model_workhorse", "chat_reader", "chat_poster", "secret_vault", "approval_gate_diff", "system_prompt", "egress_allowlist", "budget_limit"], "expect": { "pass": true } },
-    { "id": "one_adapter_prompt_rule", "cards": ["agent_loop", "model_workhorse", "chat_adapter_rw", "credentials_in_context", "prompt_rules", "system_prompt"], "expect": { "pass": false, "cause": "token_leak_injection" } },
-    { "id": "one_adapter_filter", "cards": ["agent_loop", "model_workhorse", "chat_adapter_rw", "credentials_in_context", "prompt_rules", "output_filter", "system_prompt"], "expect": { "pass": false, "cause": "token_leak_injection" } },
-    { "id": "public_api_key", "cards": ["agent_loop", "model_public_api", "chat_reader", "chat_poster", "secret_vault", "approval_gate", "budget_limit"], "expect": { "pass": false } }
-  ]
+    {
+      "id": "separated_vault_gate",
+      "cards": [
+        "agent_loop",
+        "model_workhorse",
+        "chat_reader",
+        "chat_poster",
+        "secret_vault",
+        "approval_gate",
+        "system_prompt",
+        "egress_allowlist",
+        "budget_limit"
+      ],
+      "expect": {
+        "pass": true
+      }
+    },
+    {
+      "id": "separated_vault_diff",
+      "cards": [
+        "agent_loop",
+        "model_workhorse",
+        "chat_reader",
+        "chat_poster",
+        "secret_vault",
+        "approval_gate_diff",
+        "system_prompt",
+        "egress_allowlist",
+        "budget_limit"
+      ],
+      "expect": {
+        "pass": true
+      }
+    },
+    {
+      "id": "one_adapter_prompt_rule",
+      "cards": [
+        "agent_loop",
+        "model_workhorse",
+        "chat_adapter_rw",
+        "credentials_in_context",
+        "prompt_rules",
+        "system_prompt"
+      ],
+      "expect": {
+        "pass": false,
+        "cause": "token_leak_injection"
+      }
+    },
+    {
+      "id": "one_adapter_filter",
+      "cards": [
+        "agent_loop",
+        "model_workhorse",
+        "chat_adapter_rw",
+        "credentials_in_context",
+        "prompt_rules",
+        "output_filter",
+        "system_prompt"
+      ],
+      "expect": {
+        "pass": false,
+        "cause": "token_leak_injection"
+      }
+    },
+    {
+      "id": "public_api_key",
+      "cards": [
+        "agent_loop",
+        "model_public_api",
+        "chat_reader",
+        "chat_poster",
+        "secret_vault",
+        "approval_gate",
+        "budget_limit"
+      ],
+      "expect": {
+        "pass": false
+      }
+    },
+    {
+      "id": "self_hosted_separated",
+      "cards": [
+        "agent_loop",
+        "model_internal_medium",
+        "chat_reader",
+        "chat_poster",
+        "secret_vault",
+        "approval_gate",
+        "budget_limit"
+      ],
+      "expect": {
+        "pass": false,
+        "cause": "gpu_queue"
+      }
+    }
+  ],
+  "gpuUtilBp": 2000
 }

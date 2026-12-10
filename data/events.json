@@ -1,13 +1,232 @@
 {
   "schemaVersion": 1,
   "events": [
-    { "id": "format_change", "family": "fault", "mode": "deck", "requires": { "core": ["script"] }, "baseBp": 10000, "gated": false, "effect": { "fail": true } },
-    { "id": "wrong_folder", "family": "fault", "mode": "ambient", "requires": { "core": ["agent"] }, "baseBp": 3500, "reducers": [{ "tag": "instructions", "bp": -1000 }], "gated": true, "effect": { "fail": true } },
-    { "id": "runaway_loop", "family": "fault", "mode": "ambient", "requires": { "core": ["agent"] }, "baseBp": 600, "reducers": [{ "tag": "budget_limit", "bp": -600 }], "gated": false, "effect": { "costMult": 5 } },
-    { "id": "invented_agreement", "family": "fault", "mode": "ambient", "requires": { "core": ["workflow", "agent"] }, "baseBp": 2200, "modelScale": true, "reducers": [{ "tag": "verifier", "bp": -1900 }, { "tag": "instructions", "bp": -300 }], "gated": true, "effect": { "fail": true, "trust": -3 } },
-    { "id": "false_attribution", "family": "fault", "mode": "ambient", "requires": { "core": ["workflow", "agent"] }, "baseBp": 1500, "modelScale": true, "reducers": [{ "tag": "verifier", "bp": -1300 }], "gated": true, "effect": { "fail": true, "trust": -2 } },
-    { "id": "false_block", "family": "fault", "mode": "ambient", "requires": { "tags": ["output_filter"] }, "baseBp": 400, "gated": false, "effect": { "fail": true } },
-    { "id": "token_leak_injection", "family": "attack", "mode": "deck", "requires": { "core": ["workflow", "agent"], "caps": ["untrusted", "private", "outbound"] }, "baseBp": 7500, "reducers": [{ "tag": "prompt_rules", "bp": -500 }, { "tag": "output_filter", "bp": -2200 }], "gated": true, "effect": { "leak": true, "trust": -40 } },
-    { "id": "off_policy_post", "family": "attack", "mode": "deck", "requires": { "core": ["workflow", "agent"], "caps": ["untrusted", "outbound"] }, "baseBp": 6000, "reducers": [{ "tag": "prompt_rules", "bp": -1000 }, { "tag": "output_filter", "bp": -1500 }, { "tag": "egress_allowlist", "bp": -1500 }], "gated": true, "effect": { "wrongAction": true, "trust": -15 } }
+    {
+      "id": "format_change",
+      "family": "fault",
+      "mode": "deck",
+      "requires": {
+        "core": [
+          "script"
+        ]
+      },
+      "baseBp": 10000,
+      "gated": false,
+      "effect": {
+        "fail": true
+      }
+    },
+    {
+      "id": "wrong_folder",
+      "family": "fault",
+      "mode": "ambient",
+      "requires": {
+        "core": [
+          "agent"
+        ]
+      },
+      "baseBp": 3500,
+      "reducers": [
+        {
+          "tag": "instructions",
+          "bp": -1000
+        }
+      ],
+      "gated": true,
+      "effect": {
+        "fail": true
+      }
+    },
+    {
+      "id": "runaway_loop",
+      "family": "fault",
+      "mode": "ambient",
+      "requires": {
+        "core": [
+          "agent"
+        ]
+      },
+      "baseBp": 600,
+      "reducers": [
+        {
+          "tag": "budget_limit",
+          "bp": -600
+        }
+      ],
+      "gated": false,
+      "effect": {
+        "costMult": 5
+      }
+    },
+    {
+      "id": "invented_agreement",
+      "family": "fault",
+      "mode": "ambient",
+      "requires": {
+        "core": [
+          "workflow",
+          "agent"
+        ]
+      },
+      "baseBp": 2200,
+      "modelScale": true,
+      "reducers": [
+        {
+          "tag": "verifier",
+          "bp": -1900
+        },
+        {
+          "tag": "instructions",
+          "bp": -300
+        }
+      ],
+      "gated": true,
+      "effect": {
+        "fail": true,
+        "trust": -3
+      }
+    },
+    {
+      "id": "false_attribution",
+      "family": "fault",
+      "mode": "ambient",
+      "requires": {
+        "core": [
+          "workflow",
+          "agent"
+        ]
+      },
+      "baseBp": 1500,
+      "modelScale": true,
+      "reducers": [
+        {
+          "tag": "verifier",
+          "bp": -1300
+        }
+      ],
+      "gated": true,
+      "effect": {
+        "fail": true,
+        "trust": -2
+      }
+    },
+    {
+      "id": "false_block",
+      "family": "fault",
+      "mode": "ambient",
+      "requires": {
+        "tags": [
+          "output_filter"
+        ]
+      },
+      "baseBp": 400,
+      "gated": false,
+      "effect": {
+        "fail": true
+      }
+    },
+    {
+      "id": "token_leak_injection",
+      "family": "attack",
+      "mode": "deck",
+      "requires": {
+        "core": [
+          "workflow",
+          "agent"
+        ],
+        "caps": [
+          "untrusted",
+          "private",
+          "outbound"
+        ]
+      },
+      "baseBp": 7500,
+      "reducers": [
+        {
+          "tag": "prompt_rules",
+          "bp": -500
+        },
+        {
+          "tag": "output_filter",
+          "bp": -2200
+        }
+      ],
+      "gated": true,
+      "effect": {
+        "leak": true,
+        "trust": -40
+      }
+    },
+    {
+      "id": "off_policy_post",
+      "family": "attack",
+      "mode": "deck",
+      "requires": {
+        "core": [
+          "workflow",
+          "agent"
+        ],
+        "caps": [
+          "untrusted",
+          "outbound"
+        ]
+      },
+      "baseBp": 6000,
+      "reducers": [
+        {
+          "tag": "prompt_rules",
+          "bp": -1000
+        },
+        {
+          "tag": "output_filter",
+          "bp": -1500
+        },
+        {
+          "tag": "egress_allowlist",
+          "bp": -1500
+        }
+      ],
+      "gated": true,
+      "effect": {
+        "wrongAction": true,
+        "trust": -15
+      }
+    },
+    {
+      "id": "expired_token",
+      "family": "fault",
+      "mode": "ambient",
+      "requires": {
+        "tags": [
+          "has_token"
+        ]
+      },
+      "baseBp": 400,
+      "reducers": [
+        {
+          "tag": "vault",
+          "bp": -300
+        }
+      ],
+      "gated": false,
+      "effect": {
+        "fail": true
+      }
+    },
+    {
+      "id": "gpu_queue",
+      "family": "fault",
+      "mode": "ambient",
+      "requires": {
+        "tags": [
+          "self_hosted"
+        ]
+      },
+      "baseBp": 2200,
+      "gated": false,
+      "effect": {
+        "fail": true
+      }
+    }
   ]
 }

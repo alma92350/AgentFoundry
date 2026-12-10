@@ -1,12 +1,14 @@
 // One play-through of a mission: approach, blueprint, runs. Pure functions; the UI holds the value.
-import { analyse, simulate, scoreRun, DEFAULT_CASES } from '../engine/index.js';
+import { analyse, simulate, scoreRun, sandboxRun, DEFAULT_CASES, MAX_SANDBOX, CREDIT_MICRO } from '../engine/index.js';
 
 export const MAX_DEPLOYS = 2;
+export { MAX_SANDBOX };
 
 export function newRound(mission, seed) {
   return {
     missionId: mission.id, seed, approach: null, reasons: [], cards: [], runs: [], deploys: 0,
     tutorial: mission.tutorial ? { step: 'demo' } : null, demo: null, lastRun: null,
+    sandboxes: [], sandboxMicro: 0, sandboxHalfDays: 0, sandboxError: null,
   };
 }
 
@@ -22,6 +24,27 @@ export function canDeploy(round, mission, data, instructor = false) {
   return { ok: true };
 }
 
+// Sandbox tests use their own seeds, cost credits and a build day, and show weaknesses early.
+export function canSandbox(round, mission, data) {
+  if (round.tutorial?.step === 'demo') return { ok: false, reason: 'tutorial' };
+  if (!analyse(round.cards, data, mission).ok) return { ok: false, reason: 'invalid' };
+  if (round.sandboxes.length >= MAX_SANDBOX) return { ok: false, reason: 'limit' };
+  return { ok: true };
+}
+
+export function sandbox(round, mission, data) {
+  const chk = canSandbox(round, mission, data);
+  if (!chk.ok) throw new Error(`cannot run sandbox: ${chk.reason}`);
+  const analysis = analyse(round.cards, data, mission);
+  const funds = mission.budgetCredits * CREDIT_MICRO - analysis.buildCredits * CREDIT_MICRO - round.sandboxMicro;
+  const result = sandboxRun({ cards: round.cards, mission, data, seed: round.seed, k: round.sandboxes.length, spentMicro: round.sandboxMicro });
+  if (result.costMicro > funds) return { ...round, sandboxError: 'no_funds' };
+  return {
+    ...round, sandboxError: null, sandboxes: [...round.sandboxes, result],
+    sandboxMicro: round.sandboxMicro + result.costMicro, sandboxHalfDays: round.sandboxHalfDays + result.halfDays,
+  };
+}
+
 export function deploy(round, mission, data, instructor = false) {
   if (round.tutorial?.step === 'demo') {
     const cards = mission.tutorial.suggestedCards;
@@ -32,9 +55,12 @@ export function deploy(round, mission, data, instructor = false) {
   }
   const chk = canDeploy(round, mission, data, instructor);
   if (!chk.ok) throw new Error(`cannot deploy: ${chk.reason}`);
-  const analysis = analyse(round.cards, data, mission);
-  const trace = simulate({ cards: round.cards, mission, data, seed: round.seed, caseCount: DEFAULT_CASES });
+  const analysis = analyse(round.cards, data, mission, round.sandboxHalfDays);
+  const trace = simulate({ cards: round.cards, mission, data, seed: round.seed, caseCount: DEFAULT_CASES, spentMicro: round.sandboxMicro });
   const score = scoreRun({ trace, analysis, mission, approach: round.approach, reasons: round.reasons });
-  const run = { kind: 'main', trace, score, cards: [...round.cards], approach: round.approach, reasons: [...round.reasons] };
+  const run = {
+    kind: 'main', trace, score, cards: [...round.cards], approach: round.approach, reasons: [...round.reasons],
+    spentMicro: round.sandboxMicro, extraHalfDays: round.sandboxHalfDays,
+  };
   return { ...round, runs: [...round.runs, run], deploys: round.deploys + 1, lastRun: run };
 }

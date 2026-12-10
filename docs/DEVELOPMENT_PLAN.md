@@ -102,7 +102,7 @@ One workflow, `.github/workflows/deploy.yml`:
 
 ## 4. Phases
 
-**Progress:** P0 is merged and deployed. P1 (vertical slice) is implemented on a branch and awaits its pull request review; see "P1 as built" below. Open P0 items: hosting ADR sign-off and the default branch.
+**Progress:** P0 is merged and deployed. P1 (vertical slice) is merged and deployed. P2 (cost, time and luck) is implemented and goes through its pull request; see "P1 as built" and "P2 as built" below. Open P0 items: hosting ADR sign-off and the default branch.
 
 | Phase | Goal | Scope | Exit criteria | Effort |
 | --- | --- | --- | --- | --- |
@@ -127,13 +127,19 @@ Deferred, with the phase that picks it up:
 
 | Item | Moved to |
 | --- | --- |
-| Sandbox test runs, luck figure and third star | P2 |
+| Sandbox test runs, luck figure and third star | Done in P2 |
 | Instructor *inject event*, replay timeline and guess-then-reveal | P3 |
 | City map and zone placement (zone is shown as a tag on cards) | P4 |
 | Touch drag (drag works with a mouse; click and keyboard are the primary route) | P5 |
 | Final art, audio, French strings | P5 |
 
 Playtest gate: the exit criterion (a newcomer finishes mission 0 unaided in 10 minutes, tested with 2–3 colleagues) is a human test and has **not** been run.
+
+### P2 as built
+
+Delivered: an in-game calendar (`src/engine/calendar.js`, civil-from-days, no `Date`); a self-hosted GPU cost formula (`src/engine/cost.js`) that reproduces the PRD cost table at 20% utilisation (checked in tests); model retirement during a run, driven by the in-game date (mission 3 now starts 2027-03-01 over 14 days and offers a model that retires on day 5); sandbox runs (10 cases, 2 half-days, credits taken from the budget, at most 3 per round, on their own seeds and never during the scripted demo); the luck figure (20 hidden seeds, computed in a Web Worker with a main-thread fallback; robust at 16 or more, fragile below 10); the third star (a pass that is also robust); new events `expired_token` and `gpu_queue`, new cards `model_open` and `model_internal_medium`, and two new reference builds (`workflow_retiring_model`, `self_hosted_separated`), both expected to fail. `tools/bench.mjs` enforces the performance budgets (one 50-case run under 20 ms, luck under 300 ms; `BENCH_FACTOR=4` in CI). Outcome helpers moved to `src/engine/outcomes.js` so the engine no longer imports from the UI. Golden traces were rebaselined; the diffs are the new data hash, `sandboxMicro`, and one extra failure in mission 10 builds that hold a token.
+
+Deviation from the P2 scope: the remaining OWASP-style event families (supply chain, memory poisoning, identity abuse, cascading failures and so on) ship in P4 together with the cards that open their paths, because an event with no card that can reach it cannot be tested.
 
 ### PRD items and where they land
 

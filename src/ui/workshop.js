@@ -1,8 +1,8 @@
 import { h } from './h.js';
 import { robot } from '../render/robot.js';
 import { analyse, FAMILY_ORDER, REASON_CHIPS } from '../engine/index.js';
-import { fmtDays } from '../i18n/index.js';
-import { canDeploy, deploy, MAX_DEPLOYS, setApproach, toggleCard, toggleReason } from '../state/round.js';
+import { fmtDays, fmtCredits } from '../i18n/index.js';
+import { canDeploy, canSandbox, deploy, sandbox, MAX_DEPLOYS, MAX_SANDBOX, setApproach, toggleCard, toggleReason } from '../state/round.js';
 
 const APPROACHES = ['script', 'workflow', 'agent'];
 
@@ -12,7 +12,7 @@ export function workshopScreen(app, route) {
   if (!mission) return h('p', {}, t('common.notfound'));
   const round = app.roundFor(mission);
   const instructor = store.get().save.settings.instructor;
-  const analysis = analyse(round.cards, data, mission);
+  const analysis = analyse(round.cards, data, mission, round.sandboxHalfDays);
   const update = (r) => { app.setRound(r); app.rerender(); };
 
   const root = h('section', { class: 'workshop' }, h('h2', {}, t(`mission.${mission.id}.title`)));
@@ -53,6 +53,8 @@ export function workshopScreen(app, route) {
   });
 
   root.append(h('div', { class: 'build' }, drawer, blueprint, livePanel(t, mission, analysis, round.cards.length)));
+
+  root.append(sandboxCard(app, mission, round, update));
 
   const chk = canDeploy(round, mission, data, instructor);
   const left = MAX_DEPLOYS - round.deploys;
@@ -119,3 +121,18 @@ function livePanel(t, mission, a, count) {
     a.warnings.filter((w) => w.code !== 'trifecta').length ? h('ul', { class: 'msgs warn' }, a.warnings.filter((w) => w.code !== 'trifecta').map((w) => h('li', {}, '⚠ ', t(`warn.${w.code}`, { need: w.need ? t(`need.${w.need}`) : '' })))) : null);
 }
 
+
+function sandboxCard(app, mission, round, update) {
+  const { t, data } = app;
+  const chk = canSandbox(round, mission, data);
+  const causeName = (id) => (data.eventsById[id] ? t(`event.${id}.name`) : t(`cause.${id}`));
+  return h('div', { class: 'card sandbox' },
+    h('h3', {}, t('sandbox.title')),
+    h('p', { class: 'note' }, t('sandbox.body', { n: 10, max: MAX_SANDBOX })),
+    h('button', { class: 'btn', disabled: !chk.ok, 'data-fid': 'sandbox', onclick: () => update(sandbox(round, mission, data)) }, t('sandbox.run', { k: round.sandboxes.length + 1, max: MAX_SANDBOX })),
+    !chk.ok ? h('span', { class: 'note' }, ' ', t(`sandbox.block.${chk.reason}`)) : null,
+    round.sandboxError ? h('p', { class: 'alert red', role: 'alert' }, t('sandbox.no_funds')) : null,
+    round.sandboxes.length ? h('ul', { class: 'sbx' }, round.sandboxes.map((r) => h('li', {},
+      h('b', {}, t('sandbox.result', { k: r.k + 1, ok: r.ok, n: r.n })), ' · ', t('sandbox.spent', { credits: fmtCredits(r.costMicro), days: 1 }),
+      r.causes.length ? h('ul', {}, r.causes.map(([id, n]) => h('li', {}, `${causeName(id)} ×${n}`))) : h('span', { class: 'note' }, ' ', t('sandbox.clean'))))) : null);
+}
