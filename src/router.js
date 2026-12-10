@@ -6,6 +6,7 @@ const ROUTES = [
   { name: 'run', pattern: new RegExp(`^/run/${ID}$`), params: ['missionId'] },
   { name: 'debrief', pattern: new RegExp(`^/debrief/${ID}$`), params: ['missionId'] },
   { name: 'replay', pattern: /^\/replay(?:\/([a-z0-9_-]+))?$/, params: ['missionId'] },
+  { name: 'prices', pattern: /^\/prices$/ },
   { name: 'about', pattern: /^\/about$/ },
 ];
 

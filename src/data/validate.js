@@ -44,7 +44,7 @@ export const DYNAMIC_KEYS = {
   'unmet.cap': ['private', 'untrusted', 'outbound'],
   'deploy.block': ['no_approach', 'invalid', 'limit'],
   'run.station': ['0', '1', '2', '3'],
-  nav: ['board', 'workshop', 'run', 'debrief', 'replay', 'about', 'notfound'],
+  nav: ['board', 'workshop', 'run', 'debrief', 'replay', 'prices', 'about', 'notfound'],
   score: ['task', 'safety', 'approach', 'cost', 'time'],
   class: ['internal', 'restricted'],
 };

@@ -2,6 +2,8 @@ import { h } from './h.js';
 import { robot } from '../render/robot.js';
 import { analyse, FAMILY_ORDER, REASON_CHIPS } from '../engine/index.js';
 import { fmtDays, fmtCredits } from '../i18n/index.js';
+import { cityMap } from '../render/map.js';
+import { isUnlocked } from '../state/unlocks.js';
 import { canDeploy, canSandbox, deploy, sandbox, MAX_DEPLOYS, MAX_SANDBOX, setApproach, toggleCard, toggleReason } from '../state/round.js';
 
 const APPROACHES = ['script', 'workflow', 'agent'];
@@ -10,8 +12,10 @@ export function workshopScreen(app, route) {
   const { t, data, store } = app;
   const mission = data.missionsById[route.params.missionId];
   if (!mission) return h('p', {}, t('common.notfound'));
-  const round = app.roundFor(mission);
   const instructor = store.get().save.settings.instructor;
+  if (!isUnlocked(mission, store.get().save.progress, instructor)) return h('section', {}, h('p', { class: 'alert' }, t('board.locked', { mission: t(`mission.${mission.after}.title`) })), h('a', { class: 'btn', href: '#/board' }, t('debrief.board')));
+  const round = app.roundFor(mission);
+  const proView = !!store.get().save.settings.proView;
   const analysis = analyse(round.cards, data, mission, round.sandboxHalfDays);
   const update = (r) => { app.setRound(r); app.rerender(); };
 
@@ -46,7 +50,7 @@ export function workshopScreen(app, route) {
   const blueprint = h('div', { class: 'blueprint', 'aria-label': t('workshop.blueprint') },
     h('h3', {}, t('workshop.blueprint')),
     h('div', { class: 'robot-box' }, robot({ core: analysis.core, hasModel: !!analysis.model, tools: analysis.cards.filter((c) => c.family === 'tools').length, controls: analysis.cards.filter((c) => c.family === 'controls').length, size: 160 })),
-    round.cards.length ? h('ul', { class: 'placed-list' }, analysis.cards.map((c) => h('li', {}, t(`card.${c.id}.name`), ' ', h('button', { class: 'link', 'data-fid': `rm-${c.id}`, 'aria-label': t('workshop.remove', { name: t(`card.${c.id}.name`) }), onclick: () => update(toggleCard(round, c.id)) }, '✕')))) : h('p', { class: 'note' }, t('workshop.empty')));
+    round.cards.length ? h('ul', { class: 'placed-list' }, analysis.cards.map((c) => h('li', {}, t(`card.${c.id}.name`), ' ', h('button', { class: 'link', 'data-fid': `rm-${c.id}`, 'aria-label': t('workshop.remove', { name: t(`card.${c.id}.name`) }), onclick: () => update(toggleCard(round, c.id)) }, '✕'), proView ? proDetail(t, c) : null))) : h('p', { class: 'note' }, t('workshop.empty')));
   blueprint.addEventListener('dragover', (e) => e.preventDefault());
   blueprint.addEventListener('drop', (e) => {
     e.preventDefault();
@@ -56,6 +60,8 @@ export function workshopScreen(app, route) {
 
   root.append(h('div', { class: 'build' }, drawer, blueprint, livePanel(t, mission, analysis, round.cards.length)));
 
+  root.append(h('div', { class: 'card mapcard' }, h('h3', {}, t('map.title')), h('p', { class: 'note' }, t('map.help')), cityMap(t, analysis)));
+  root.append(h('label', { class: 'opt' }, h('input', { type: 'checkbox', 'data-fid': 'pro-view', checked: proView, onchange: (e) => { const sv = store.get().save; app.setSave({ ...sv, settings: { ...sv.settings, proView: e.target.checked } }); app.rerender(); } }), ' ', t('pro.label')));
   root.append(sandboxCard(app, mission, round, update));
 
   const chk = canDeploy(round, mission, data, instructor);
@@ -85,9 +91,9 @@ function roundTimer(app, round, instructor, update) {
   if (instructor) {
     const sel = h('select', { id: 'timer-sel', 'data-fid': 'timer-select', onchange: (e) => { const m = Number(e.target.value); update({ ...round, timer: m ? { minutes: m, endsAt: Date.now() + m * 60000 } : null }); } },
       [0, 5, 10, 15, 20].map((m) => h('option', { value: m, selected: (tm?.minutes ?? 0) === m }, m ? t('timer.min', { n: m }) : t('timer.off'))));
-    el.append(h('label', { for: 'timer-sel' }, t('timer.label'), ' '), sel, ' ',
+    el.append(...[h('label', { for: 'timer-sel' }, t('timer.label'), ' '), sel, ' ',
       tm ? h('button', { type: 'button', class: 'btn', 'data-fid': 'timer-extend', onclick: () => update({ ...round, timer: { ...tm, endsAt: Math.max(Date.now(), tm.endsAt) + 120000 } }) }, t('timer.extend')) : null,
-      h('p', { class: 'note' }, t('timer.help')));
+      h('p', { class: 'note' }, t('timer.help'))].filter(Boolean));
   }
   if (tm) {
     const clock = h('b', { 'data-fid': 'timer-left' }, '');
@@ -172,4 +178,16 @@ function sandboxCard(app, mission, round, update) {
     round.sandboxes.length ? h('ul', { class: 'sbx' }, round.sandboxes.map((r) => h('li', {},
       h('b', {}, t('sandbox.result', { k: r.k + 1, ok: r.ok, n: r.n })), ' · ', t('sandbox.spent', { credits: fmtCredits(r.costMicro), days: 1 }),
       r.causes.length ? h('ul', {}, r.causes.map(([id, n]) => h('li', {}, `${causeName(id)} ×${n}`))) : h('span', { class: 'note' }, ' ', t('sandbox.clean'))))) : null);
+}
+
+// Pro view: the numbers and tags behind a card.
+function proDetail(t, c) {
+  const list = (a) => (a?.length ? a.map((x) => t(`res.${x}`)).join(', ') : t('pro.none'));
+  return h('dl', { class: 'pro' },
+    h('dt', {}, t('pro.tags')), h('dd', {}, c.tags?.length ? c.tags.join(', ') : t('pro.none')),
+    h('dt', {}, t('pro.reads')), h('dd', {}, list(c.caps?.reads)),
+    h('dt', {}, t('pro.changes')), h('dd', {}, list(c.caps?.changes)),
+    h('dt', {}, t('pro.sends')), h('dd', {}, list(c.caps?.sends)),
+    h('dt', {}, t('pro.zone')), h('dd', {}, t(`map.${c.zone}`)),
+    h('dd', { class: 'note' }, t('pro.cost', { days: fmtDays(c.buildHalfDays), credits: c.buildCredits, run: fmtCredits(c.runMicro ?? 0) })));
 }

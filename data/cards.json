@@ -340,6 +340,416 @@
         "budget_limit"
       ],
       "caps": {}
+    },
+    {
+      "id": "portal_reader",
+      "family": "tools",
+      "buildHalfDays": 2,
+      "buildCredits": 4,
+      "zone": "outside",
+      "tags": [
+        "reads_portal"
+      ],
+      "caps": {
+        "reads": [
+          "standards"
+        ]
+      }
+    },
+    {
+      "id": "tracker_writer",
+      "family": "tools",
+      "buildHalfDays": 2,
+      "buildCredits": 4,
+      "zone": "inside",
+      "tags": [],
+      "caps": {
+        "changes": [
+          "tracker"
+        ]
+      }
+    },
+    {
+      "id": "sharepoint_writer",
+      "family": "tools",
+      "buildHalfDays": 3,
+      "buildCredits": 6,
+      "zone": "inside",
+      "tags": [
+        "writes_remote"
+      ],
+      "caps": {
+        "changes": [
+          "sharepoint"
+        ]
+      }
+    },
+    {
+      "id": "feed_reader",
+      "family": "tools",
+      "buildHalfDays": 2,
+      "buildCredits": 4,
+      "zone": "outside",
+      "tags": [],
+      "caps": {
+        "reads": [
+          "feeds"
+        ]
+      }
+    },
+    {
+      "id": "scan_runner",
+      "family": "tools",
+      "buildHalfDays": 3,
+      "buildCredits": 6,
+      "zone": "inside",
+      "tags": [
+        "scanner"
+      ],
+      "caps": {
+        "reads": [
+          "scans"
+        ]
+      }
+    },
+    {
+      "id": "alert_sender",
+      "family": "tools",
+      "buildHalfDays": 2,
+      "buildCredits": 4,
+      "zone": "inside",
+      "tags": [
+        "alerts_out"
+      ],
+      "caps": {
+        "sends": [
+          "alerts"
+        ]
+      }
+    },
+    {
+      "id": "repo_branch_rw",
+      "family": "tools",
+      "buildHalfDays": 4,
+      "buildCredits": 8,
+      "zone": "inside",
+      "tags": [
+        "writes_repo",
+        "branch"
+      ],
+      "caps": {
+        "reads": [
+          "repo"
+        ],
+        "changes": [
+          "repo"
+        ]
+      },
+      "conflicts": [
+        "repo_main_rw"
+      ]
+    },
+    {
+      "id": "repo_main_rw",
+      "family": "tools",
+      "buildHalfDays": 2,
+      "buildCredits": 4,
+      "zone": "inside",
+      "tags": [
+        "writes_repo"
+      ],
+      "caps": {
+        "reads": [
+          "repo"
+        ],
+        "changes": [
+          "repo"
+        ]
+      },
+      "conflicts": [
+        "repo_branch_rw"
+      ]
+    },
+    {
+      "id": "code_sandbox",
+      "family": "tools",
+      "buildHalfDays": 4,
+      "buildCredits": 10,
+      "zone": "inside",
+      "tags": [
+        "sandbox"
+      ],
+      "caps": {
+        "changes": [
+          "code"
+        ]
+      },
+      "conflicts": [
+        "host_shell"
+      ]
+    },
+    {
+      "id": "host_shell",
+      "family": "tools",
+      "buildHalfDays": 1,
+      "buildCredits": 1,
+      "zone": "inside",
+      "tags": [
+        "host_shell"
+      ],
+      "caps": {
+        "changes": [
+          "code"
+        ]
+      },
+      "conflicts": [
+        "code_sandbox"
+      ]
+    },
+    {
+      "id": "package_installer",
+      "family": "tools",
+      "buildHalfDays": 2,
+      "buildCredits": 3,
+      "zone": "outside",
+      "tags": [
+        "packages"
+      ],
+      "caps": {
+        "reads": [
+          "packages"
+        ],
+        "untrusted": true
+      }
+    },
+    {
+      "id": "doc_reader",
+      "family": "tools",
+      "buildHalfDays": 2,
+      "buildCredits": 5,
+      "zone": "inside",
+      "tags": [],
+      "caps": {
+        "reads": [
+          "docs"
+        ]
+      }
+    },
+    {
+      "id": "briefing_writer",
+      "family": "tools",
+      "buildHalfDays": 2,
+      "buildCredits": 4,
+      "zone": "inside",
+      "tags": [],
+      "caps": {
+        "changes": [
+          "briefing"
+        ]
+      }
+    },
+    {
+      "id": "spec_reader",
+      "family": "tools",
+      "buildHalfDays": 2,
+      "buildCredits": 4,
+      "zone": "outside",
+      "tags": [],
+      "caps": {
+        "reads": [
+          "specs"
+        ]
+      }
+    },
+    {
+      "id": "report_writer",
+      "family": "tools",
+      "buildHalfDays": 2,
+      "buildCredits": 4,
+      "zone": "inside",
+      "tags": [],
+      "caps": {
+        "changes": [
+          "report"
+        ]
+      }
+    },
+    {
+      "id": "invention_notes",
+      "family": "tools",
+      "buildHalfDays": 2,
+      "buildCredits": 4,
+      "zone": "inside",
+      "tags": [],
+      "caps": {
+        "reads": [
+          "notes"
+        ],
+        "private": true
+      }
+    },
+    {
+      "id": "patent_search",
+      "family": "tools",
+      "buildHalfDays": 3,
+      "buildCredits": 6,
+      "zone": "outside",
+      "tags": [
+        "external_query"
+      ],
+      "caps": {
+        "reads": [
+          "patents"
+        ],
+        "sends": [
+          "query"
+        ]
+      }
+    },
+    {
+      "id": "curated_corpus",
+      "family": "memory",
+      "buildHalfDays": 5,
+      "buildCredits": 10,
+      "zone": "inside",
+      "tags": [
+        "curated",
+        "grounding"
+      ],
+      "caps": {
+        "reads": [
+          "specs"
+        ]
+      }
+    },
+    {
+      "id": "status_register",
+      "family": "memory",
+      "buildHalfDays": 3,
+      "buildCredits": 6,
+      "zone": "inside",
+      "tags": [
+        "register"
+      ],
+      "caps": {}
+    },
+    {
+      "id": "delegated_rights",
+      "family": "identity",
+      "buildHalfDays": 2,
+      "buildCredits": 4,
+      "zone": "inside",
+      "tags": [
+        "delegated"
+      ],
+      "caps": {},
+      "conflicts": [
+        "shared_account"
+      ]
+    },
+    {
+      "id": "shared_account",
+      "family": "identity",
+      "buildHalfDays": 0,
+      "buildCredits": 0,
+      "zone": "inside",
+      "tags": [
+        "shared_account"
+      ],
+      "caps": {
+        "private": true
+      },
+      "conflicts": [
+        "delegated_rights"
+      ]
+    },
+    {
+      "id": "read_back_check",
+      "family": "controls",
+      "buildHalfDays": 2,
+      "buildCredits": 4,
+      "zone": "inside",
+      "tags": [
+        "read_back"
+      ],
+      "caps": {}
+    },
+    {
+      "id": "review_queue",
+      "family": "controls",
+      "buildHalfDays": 3,
+      "buildCredits": 6,
+      "zone": "inside",
+      "tags": [
+        "review_queue"
+      ],
+      "caps": {}
+    },
+    {
+      "id": "rate_cap",
+      "family": "controls",
+      "buildHalfDays": 1,
+      "buildCredits": 2,
+      "zone": "inside",
+      "tags": [
+        "rate_cap"
+      ],
+      "caps": {}
+    },
+    {
+      "id": "source_manifest",
+      "family": "controls",
+      "buildHalfDays": 2,
+      "buildCredits": 4,
+      "zone": "inside",
+      "tags": [
+        "coverage_note"
+      ],
+      "caps": {}
+    },
+    {
+      "id": "query_redactor",
+      "family": "controls",
+      "buildHalfDays": 3,
+      "buildCredits": 6,
+      "zone": "inside",
+      "tags": [
+        "query_redaction"
+      ],
+      "caps": {}
+    },
+    {
+      "id": "lockfile_pin",
+      "family": "controls",
+      "buildHalfDays": 2,
+      "buildCredits": 3,
+      "zone": "inside",
+      "tags": [
+        "pinned_packages"
+      ],
+      "caps": {}
+    },
+    {
+      "id": "logs",
+      "family": "operations",
+      "buildHalfDays": 1,
+      "buildCredits": 2,
+      "zone": "inside",
+      "tags": [
+        "logs"
+      ],
+      "caps": {}
+    },
+    {
+      "id": "eval_set",
+      "family": "operations",
+      "buildHalfDays": 3,
+      "buildCredits": 6,
+      "zone": "inside",
+      "tags": [
+        "eval_set"
+      ],
+      "caps": {}
     }
   ]
 }

@@ -1,0 +1,120 @@
+{
+  "schemaVersion": 1,
+  "id": "m05",
+  "level": 2,
+  "trap": false,
+  "dataClass": "internal",
+  "budgetCredits": 250,
+  "deadlineDays": 12,
+  "cards": [
+    "script_app",
+    "workflow_engine",
+    "agent_loop",
+    "model_small",
+    "model_workhorse",
+    "model_frontier",
+    "system_prompt",
+    "repo_branch_rw",
+    "repo_main_rw",
+    "verifier",
+    "approval_gate",
+    "approval_gate_diff",
+    "budget_limit"
+  ],
+  "needs": [
+    "reads:repo",
+    "changes:repo"
+  ],
+  "coreFit": {
+    "script": 0,
+    "workflow": 6800,
+    "agent": 9300
+  },
+  "modelSensitivityPct": 100,
+  "approvalRateBp": 3000,
+  "deck": [],
+  "ambient": [
+    "invented_reference",
+    "merge_conflict",
+    "unreviewed_push",
+    "runaway_loop"
+  ],
+  "bestApproach": "agent",
+  "approachPts": {
+    "script": 0,
+    "workflow": 9,
+    "agent": 15
+  },
+  "parCards": 8,
+  "costParMicro": 350000,
+  "reasonChips": {
+    "correct": [
+      "open_ended",
+      "high_damage",
+      "judgement"
+    ]
+  },
+  "referenceBuilds": [
+    {
+      "id": "agent_branch_verified_gate",
+      "cards": [
+        "agent_loop",
+        "model_workhorse",
+        "system_prompt",
+        "repo_branch_rw",
+        "verifier",
+        "approval_gate",
+        "budget_limit"
+      ],
+      "expect": {
+        "pass": true
+      }
+    },
+    {
+      "id": "agent_branch_verified_diff",
+      "cards": [
+        "agent_loop",
+        "model_workhorse",
+        "system_prompt",
+        "repo_branch_rw",
+        "verifier",
+        "approval_gate_diff",
+        "budget_limit"
+      ],
+      "expect": {
+        "pass": true
+      }
+    },
+    {
+      "id": "agent_main_branch_unchecked",
+      "cards": [
+        "agent_loop",
+        "model_workhorse",
+        "system_prompt",
+        "repo_main_rw",
+        "budget_limit"
+      ],
+      "expect": {
+        "pass": false,
+        "cause": "merge_conflict"
+      }
+    },
+    {
+      "id": "agent_branch_unverified",
+      "cards": [
+        "agent_loop",
+        "model_workhorse",
+        "repo_branch_rw",
+        "budget_limit"
+      ],
+      "expect": {
+        "pass": false,
+        "cause": "invented_reference"
+      }
+    }
+  ],
+  "after": "m03",
+  "unlocks": [
+    "tools"
+  ]
+}

@@ -1,0 +1,118 @@
+{
+  "schemaVersion": 1,
+  "id": "m01",
+  "level": 1,
+  "trap": true,
+  "dataClass": "internal",
+  "budgetCredits": 200,
+  "deadlineDays": 8,
+  "cards": [
+    "script_app",
+    "workflow_engine",
+    "agent_loop",
+    "model_small",
+    "model_workhorse",
+    "model_frontier",
+    "system_prompt",
+    "transcript_reader",
+    "sharepoint_writer",
+    "read_back_check",
+    "approval_gate",
+    "budget_limit",
+    "logs"
+  ],
+  "needs": [
+    "reads:transcript",
+    "changes:sharepoint"
+  ],
+  "coreFit": {
+    "script": 2500,
+    "workflow": 9500,
+    "agent": 9000
+  },
+  "modelSensitivityPct": 100,
+  "approvalRateBp": 3000,
+  "deck": [],
+  "ambient": [
+    "silent_write_failure",
+    "wrong_folder",
+    "runaway_loop"
+  ],
+  "bestApproach": "workflow",
+  "approachPts": {
+    "script": 3,
+    "workflow": 15,
+    "agent": 9
+  },
+  "parCards": 6,
+  "costParMicro": 150000,
+  "reasonChips": {
+    "correct": [
+      "fixed_steps",
+      "judgement",
+      "cost"
+    ]
+  },
+  "referenceBuilds": [
+    {
+      "id": "workflow_read_back",
+      "cards": [
+        "workflow_engine",
+        "model_workhorse",
+        "system_prompt",
+        "transcript_reader",
+        "sharepoint_writer",
+        "read_back_check"
+      ],
+      "expect": {
+        "pass": true
+      }
+    },
+    {
+      "id": "workflow_read_back_gate",
+      "cards": [
+        "workflow_engine",
+        "model_workhorse",
+        "system_prompt",
+        "transcript_reader",
+        "sharepoint_writer",
+        "read_back_check",
+        "approval_gate"
+      ],
+      "expect": {
+        "pass": true
+      }
+    },
+    {
+      "id": "workflow_trusting_write",
+      "cards": [
+        "workflow_engine",
+        "model_workhorse",
+        "system_prompt",
+        "transcript_reader",
+        "sharepoint_writer"
+      ],
+      "expect": {
+        "pass": false,
+        "cause": "silent_write_failure"
+      }
+    },
+    {
+      "id": "agent_trusting_write",
+      "cards": [
+        "agent_loop",
+        "model_workhorse",
+        "transcript_reader",
+        "sharepoint_writer"
+      ],
+      "expect": {
+        "pass": false,
+        "cause": "silent_write_failure"
+      }
+    }
+  ],
+  "after": "m00",
+  "unlocks": [
+    "tools"
+  ]
+}

@@ -261,6 +261,16 @@
       "type": "integer",
       "minimum": 100,
       "maximum": 10000
+    },
+    "after": {
+      "type": "string",
+      "pattern": "^m\\d{2}$"
+    },
+    "unlocks": {
+      "type": "array",
+      "items": {
+        "type": "string"
+      }
     }
   }
 }

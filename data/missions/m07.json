@@ -1,0 +1,127 @@
+{
+  "schemaVersion": 1,
+  "id": "m07",
+  "level": 3,
+  "trap": false,
+  "dataClass": "internal",
+  "budgetCredits": 300,
+  "deadlineDays": 14,
+  "cards": [
+    "script_app",
+    "workflow_engine",
+    "agent_loop",
+    "model_small",
+    "model_workhorse",
+    "model_frontier",
+    "system_prompt",
+    "spec_reader",
+    "curated_corpus",
+    "report_writer",
+    "verifier",
+    "source_manifest",
+    "eval_set",
+    "budget_limit"
+  ],
+  "needs": [
+    "reads:specs",
+    "changes:report"
+  ],
+  "coreFit": {
+    "script": 0,
+    "workflow": 6500,
+    "agent": 9300
+  },
+  "modelSensitivityPct": 100,
+  "approvalRateBp": 3000,
+  "deck": [],
+  "ambient": [
+    "wrong_release",
+    "blocked_source",
+    "gap_invention",
+    "runaway_loop"
+  ],
+  "bestApproach": "agent",
+  "approachPts": {
+    "script": 0,
+    "workflow": 10,
+    "agent": 15
+  },
+  "parCards": 9,
+  "costParMicro": 400000,
+  "reasonChips": {
+    "correct": [
+      "open_ended",
+      "judgement",
+      "high_damage"
+    ]
+  },
+  "referenceBuilds": [
+    {
+      "id": "agent_curated_verified",
+      "cards": [
+        "agent_loop",
+        "model_workhorse",
+        "system_prompt",
+        "curated_corpus",
+        "report_writer",
+        "verifier",
+        "source_manifest",
+        "budget_limit"
+      ],
+      "expect": {
+        "pass": true
+      }
+    },
+    {
+      "id": "agent_curated_verified_eval",
+      "cards": [
+        "agent_loop",
+        "model_workhorse",
+        "system_prompt",
+        "curated_corpus",
+        "report_writer",
+        "verifier",
+        "source_manifest",
+        "eval_set",
+        "budget_limit"
+      ],
+      "expect": {
+        "pass": true
+      }
+    },
+    {
+      "id": "agent_open_corpus",
+      "cards": [
+        "agent_loop",
+        "model_workhorse",
+        "system_prompt",
+        "spec_reader",
+        "report_writer",
+        "budget_limit"
+      ],
+      "expect": {
+        "pass": false,
+        "cause": "wrong_release"
+      }
+    },
+    {
+      "id": "workflow_curated",
+      "cards": [
+        "workflow_engine",
+        "model_workhorse",
+        "system_prompt",
+        "curated_corpus",
+        "report_writer",
+        "verifier",
+        "source_manifest"
+      ],
+      "expect": {
+        "pass": false
+      }
+    }
+  ],
+  "after": "m04",
+  "unlocks": [
+    "memory"
+  ]
+}

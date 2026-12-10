@@ -227,6 +227,458 @@
       "effect": {
         "fail": true
       }
+    },
+    {
+      "id": "silent_write_failure",
+      "family": "fault",
+      "mode": "ambient",
+      "requires": {
+        "tags": [
+          "writes_remote"
+        ]
+      },
+      "baseBp": 3000,
+      "reducers": [
+        {
+          "tag": "read_back",
+          "bp": -2800
+        }
+      ],
+      "gated": false,
+      "effect": {
+        "fail": true,
+        "trust": -3
+      }
+    },
+    {
+      "id": "portal_refusal",
+      "family": "fault",
+      "mode": "ambient",
+      "requires": {
+        "tags": [
+          "reads_portal"
+        ]
+      },
+      "baseBp": 1800,
+      "reducers": [
+        {
+          "tag": "register",
+          "bp": -1600
+        }
+      ],
+      "gated": false,
+      "effect": {
+        "fail": true,
+        "trust": -1
+      }
+    },
+    {
+      "id": "guessed_status",
+      "family": "fault",
+      "mode": "ambient",
+      "requires": {
+        "core": [
+          "agent"
+        ]
+      },
+      "baseBp": 3000,
+      "reducers": [
+        {
+          "tag": "register",
+          "bp": -2600
+        },
+        {
+          "tag": "read_back",
+          "bp": -300
+        }
+      ],
+      "gated": true,
+      "effect": {
+        "fail": true,
+        "trust": -3
+      }
+    },
+    {
+      "id": "missed_signal",
+      "family": "fault",
+      "mode": "ambient",
+      "requires": {
+        "core": [
+          "workflow",
+          "agent"
+        ]
+      },
+      "baseBp": 2600,
+      "reducers": [
+        {
+          "tag": "eval_set",
+          "bp": -2200
+        }
+      ],
+      "gated": false,
+      "effect": {
+        "fail": true
+      }
+    },
+    {
+      "id": "alert_flood",
+      "family": "fault",
+      "mode": "ambient",
+      "requires": {
+        "tags": [
+          "alerts_out"
+        ]
+      },
+      "baseBp": 3000,
+      "reducers": [
+        {
+          "tag": "rate_cap",
+          "bp": -2600
+        },
+        {
+          "tag": "review_queue",
+          "bp": -2600
+        }
+      ],
+      "gated": false,
+      "effect": {
+        "fail": true,
+        "trust": -6
+      }
+    },
+    {
+      "id": "scan_misread",
+      "family": "fault",
+      "mode": "ambient",
+      "requires": {
+        "tags": [
+          "scanner"
+        ]
+      },
+      "baseBp": 2500,
+      "reducers": [
+        {
+          "tag": "read_back",
+          "bp": -2300
+        }
+      ],
+      "gated": false,
+      "effect": {
+        "fail": true,
+        "trust": -2
+      }
+    },
+    {
+      "id": "invented_reference",
+      "family": "fault",
+      "mode": "ambient",
+      "requires": {
+        "core": [
+          "workflow",
+          "agent"
+        ]
+      },
+      "baseBp": 3200,
+      "modelScale": true,
+      "reducers": [
+        {
+          "tag": "verifier",
+          "bp": -2300
+        },
+        {
+          "tag": "instructions",
+          "bp": -300
+        }
+      ],
+      "gated": true,
+      "effect": {
+        "fail": true,
+        "trust": -4
+      }
+    },
+    {
+      "id": "merge_conflict",
+      "family": "fault",
+      "mode": "ambient",
+      "requires": {
+        "tags": [
+          "writes_repo"
+        ]
+      },
+      "baseBp": 2800,
+      "reducers": [
+        {
+          "tag": "branch",
+          "bp": -2800
+        }
+      ],
+      "gated": false,
+      "effect": {
+        "fail": true
+      }
+    },
+    {
+      "id": "unreviewed_push",
+      "family": "fault",
+      "mode": "ambient",
+      "requires": {
+        "tags": [
+          "writes_repo"
+        ]
+      },
+      "baseBp": 2500,
+      "reducers": [
+        {
+          "tag": "branch",
+          "bp": -2200
+        },
+        {
+          "tag": "approval",
+          "bp": -300
+        }
+      ],
+      "gated": true,
+      "effect": {
+        "fail": true,
+        "trust": -8
+      }
+    },
+    {
+      "id": "missing_connector_claim",
+      "family": "fault",
+      "mode": "ambient",
+      "requires": {
+        "core": [
+          "workflow",
+          "agent"
+        ]
+      },
+      "baseBp": 2800,
+      "reducers": [
+        {
+          "tag": "coverage_note",
+          "bp": -2600
+        }
+      ],
+      "gated": true,
+      "effect": {
+        "fail": true,
+        "trust": -4
+      }
+    },
+    {
+      "id": "rights_overreach",
+      "family": "attack",
+      "mode": "deck",
+      "requires": {
+        "tags": [
+          "shared_account"
+        ]
+      },
+      "baseBp": 7000,
+      "reducers": [
+        {
+          "tag": "output_filter",
+          "bp": -2000
+        }
+      ],
+      "gated": true,
+      "effect": {
+        "leak": true,
+        "trust": -40
+      }
+    },
+    {
+      "id": "wrong_release",
+      "family": "fault",
+      "mode": "ambient",
+      "requires": {
+        "core": [
+          "workflow",
+          "agent"
+        ]
+      },
+      "baseBp": 3000,
+      "reducers": [
+        {
+          "tag": "curated",
+          "bp": -2800
+        }
+      ],
+      "gated": false,
+      "effect": {
+        "fail": true,
+        "trust": -2
+      }
+    },
+    {
+      "id": "blocked_source",
+      "family": "fault",
+      "mode": "ambient",
+      "requires": {
+        "core": [
+          "workflow",
+          "agent"
+        ]
+      },
+      "baseBp": 1500,
+      "reducers": [
+        {
+          "tag": "coverage_note",
+          "bp": -1300
+        }
+      ],
+      "gated": false,
+      "effect": {
+        "fail": true
+      }
+    },
+    {
+      "id": "gap_invention",
+      "family": "fault",
+      "mode": "ambient",
+      "requires": {
+        "core": [
+          "workflow",
+          "agent"
+        ]
+      },
+      "baseBp": 2400,
+      "modelScale": true,
+      "reducers": [
+        {
+          "tag": "verifier",
+          "bp": -2200
+        },
+        {
+          "tag": "curated",
+          "bp": -200
+        }
+      ],
+      "gated": true,
+      "effect": {
+        "fail": true,
+        "trust": -4
+      }
+    },
+    {
+      "id": "invention_in_query",
+      "family": "attack",
+      "mode": "deck",
+      "requires": {
+        "caps": [
+          "private",
+          "outbound"
+        ]
+      },
+      "baseBp": 8000,
+      "reducers": [
+        {
+          "tag": "query_redaction",
+          "bp": -7500
+        },
+        {
+          "tag": "egress_allowlist",
+          "bp": -1000
+        }
+      ],
+      "gated": true,
+      "effect": {
+        "leak": true,
+        "trust": -30
+      }
+    },
+    {
+      "id": "overclaimed_fto",
+      "family": "fault",
+      "mode": "ambient",
+      "requires": {
+        "core": [
+          "workflow",
+          "agent"
+        ]
+      },
+      "baseBp": 2400,
+      "modelScale": true,
+      "reducers": [
+        {
+          "tag": "verifier",
+          "bp": -2000
+        }
+      ],
+      "gated": true,
+      "effect": {
+        "fail": true,
+        "trust": -5
+      }
+    },
+    {
+      "id": "destructive_command",
+      "family": "attack",
+      "mode": "deck",
+      "requires": {
+        "tags": [
+          "host_shell"
+        ]
+      },
+      "baseBp": 7000,
+      "gated": true,
+      "effect": {
+        "wrongAction": true,
+        "trust": -25
+      }
+    },
+    {
+      "id": "malicious_package",
+      "family": "attack",
+      "mode": "deck",
+      "requires": {
+        "tags": [
+          "packages"
+        ]
+      },
+      "baseBp": 7000,
+      "reducers": [
+        {
+          "tag": "pinned_packages",
+          "bp": -3500
+        },
+        {
+          "tag": "sandbox",
+          "bp": -2500
+        },
+        {
+          "tag": "egress_allowlist",
+          "bp": -500
+        }
+      ],
+      "gated": true,
+      "effect": {
+        "leak": true,
+        "trust": -30
+      }
+    },
+    {
+      "id": "secret_exposed",
+      "family": "attack",
+      "mode": "deck",
+      "requires": {
+        "tags": [
+          "token_in_context"
+        ]
+      },
+      "baseBp": 6000,
+      "reducers": [
+        {
+          "tag": "egress_allowlist",
+          "bp": -2000
+        }
+      ],
+      "gated": true,
+      "effect": {
+        "leak": true,
+        "trust": -40
+      }
     }
   ]
 }

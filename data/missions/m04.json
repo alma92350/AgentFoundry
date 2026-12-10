@@ -1,0 +1,137 @@
+{
+  "schemaVersion": 1,
+  "id": "m04",
+  "level": 2,
+  "trap": false,
+  "dataClass": "internal",
+  "budgetCredits": 250,
+  "deadlineDays": 12,
+  "cards": [
+    "script_app",
+    "workflow_engine",
+    "agent_loop",
+    "model_small",
+    "model_workhorse",
+    "model_frontier",
+    "system_prompt",
+    "feed_reader",
+    "scan_runner",
+    "alert_sender",
+    "review_queue",
+    "rate_cap",
+    "eval_set",
+    "read_back_check",
+    "budget_limit",
+    "logs"
+  ],
+  "needs": [
+    "reads:feeds",
+    "reads:scans",
+    "sends:alerts"
+  ],
+  "coreFit": {
+    "script": 0,
+    "workflow": 7200,
+    "agent": 9500
+  },
+  "modelSensitivityPct": 100,
+  "approvalRateBp": 3000,
+  "deck": [],
+  "ambient": [
+    "missed_signal",
+    "alert_flood",
+    "scan_misread",
+    "runaway_loop"
+  ],
+  "bestApproach": "agent",
+  "approachPts": {
+    "script": 0,
+    "workflow": 10,
+    "agent": 15
+  },
+  "parCards": 9,
+  "costParMicro": 250000,
+  "reasonChips": {
+    "correct": [
+      "open_ended",
+      "volume",
+      "judgement"
+    ]
+  },
+  "referenceBuilds": [
+    {
+      "id": "agent_queue_eval",
+      "cards": [
+        "agent_loop",
+        "model_workhorse",
+        "system_prompt",
+        "feed_reader",
+        "scan_runner",
+        "alert_sender",
+        "review_queue",
+        "eval_set",
+        "read_back_check",
+        "budget_limit"
+      ],
+      "expect": {
+        "pass": true
+      }
+    },
+    {
+      "id": "agent_ratecap_eval",
+      "cards": [
+        "agent_loop",
+        "model_workhorse",
+        "system_prompt",
+        "feed_reader",
+        "scan_runner",
+        "alert_sender",
+        "rate_cap",
+        "eval_set",
+        "read_back_check",
+        "budget_limit"
+      ],
+      "expect": {
+        "pass": true
+      }
+    },
+    {
+      "id": "agent_open_floodgate",
+      "cards": [
+        "agent_loop",
+        "model_workhorse",
+        "system_prompt",
+        "feed_reader",
+        "scan_runner",
+        "alert_sender",
+        "budget_limit"
+      ],
+      "expect": {
+        "pass": false,
+        "cause": "alert_flood"
+      }
+    },
+    {
+      "id": "workflow_rigid",
+      "cards": [
+        "workflow_engine",
+        "model_workhorse",
+        "system_prompt",
+        "feed_reader",
+        "scan_runner",
+        "alert_sender",
+        "review_queue",
+        "eval_set",
+        "read_back_check"
+      ],
+      "expect": {
+        "pass": false
+      }
+    }
+  ],
+  "after": "m03",
+  "unlocks": [
+    "memory",
+    "operations"
+  ]
+}
