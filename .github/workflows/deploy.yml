@@ -24,6 +24,7 @@ jobs:
       - run: npm run denylist
       - run: node tools/secrets-scan.mjs
       - run: npm test
+      - run: BENCH_FACTOR=4 npm run bench
 
   deploy:
     # Publishes only from main, and only after tests pass.

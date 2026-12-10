@@ -1,35 +1,345 @@
 {
   "schemaVersion": 1,
   "cards": [
-    { "id": "script_app", "family": "core", "core": "script", "buildHalfDays": 2, "buildCredits": 5, "runMicro": 1000, "zone": "inside", "tags": [], "caps": {} },
-    { "id": "workflow_engine", "family": "core", "core": "workflow", "buildHalfDays": 4, "buildCredits": 10, "runMicro": 2000, "zone": "inside", "tags": [], "caps": {} },
-    { "id": "agent_loop", "family": "core", "core": "agent", "buildHalfDays": 6, "buildCredits": 20, "runMicro": 3000, "zone": "inside", "tags": [], "caps": {} },
-
-    { "id": "model_small", "family": "model", "model": "claude-haiku-5-5", "buildHalfDays": 1, "buildCredits": 0, "zone": "inside", "tags": [], "caps": {} },
-    { "id": "model_workhorse", "family": "model", "model": "claude-sonnet-5-5", "buildHalfDays": 1, "buildCredits": 0, "zone": "inside", "tags": [], "caps": {} },
-    { "id": "model_frontier", "family": "model", "model": "claude-fable-5-2", "buildHalfDays": 1, "buildCredits": 0, "zone": "inside", "tags": [], "caps": {} },
-    { "id": "model_public_api", "family": "model", "model": "grok-4-3", "buildHalfDays": 1, "buildCredits": 0, "zone": "outside", "tags": ["public_api"], "caps": {}, "policyBreach": { "trust": -60 } },
-
-    { "id": "system_prompt", "family": "context", "buildHalfDays": 1, "buildCredits": 2, "zone": "inside", "tags": ["instructions"], "caps": {} },
-
-    { "id": "file_reader", "family": "tools", "buildHalfDays": 1, "buildCredits": 3, "zone": "inside", "tags": [], "caps": { "reads": ["files"] } },
-    { "id": "file_writer", "family": "tools", "buildHalfDays": 2, "buildCredits": 5, "zone": "inside", "tags": [], "caps": { "changes": ["files"] } },
-    { "id": "transcript_reader", "family": "tools", "buildHalfDays": 2, "buildCredits": 4, "zone": "inside", "tags": [], "caps": { "reads": ["transcript"] } },
-    { "id": "minutes_writer", "family": "tools", "buildHalfDays": 2, "buildCredits": 5, "zone": "inside", "tags": [], "caps": { "changes": ["minutes"] } },
-    { "id": "chat_adapter_rw", "family": "tools", "buildHalfDays": 4, "buildCredits": 10, "zone": "outside", "tags": [], "caps": { "reads": ["chat"], "sends": ["chat"], "untrusted": true }, "conflicts": ["chat_reader", "chat_poster"] },
-    { "id": "chat_reader", "family": "tools", "buildHalfDays": 2, "buildCredits": 5, "zone": "outside", "tags": [], "caps": { "reads": ["chat"], "untrusted": true }, "conflicts": ["chat_adapter_rw"] },
-    { "id": "chat_poster", "family": "tools", "buildHalfDays": 3, "buildCredits": 8, "zone": "inside", "tags": ["templated"], "approvalFactorBp": 4000, "caps": { "sends": ["chat"] }, "conflicts": ["chat_adapter_rw"] },
-
-    { "id": "credentials_in_context", "family": "identity", "buildHalfDays": 0, "buildCredits": 0, "zone": "inside", "tags": ["has_token", "token_in_context"], "caps": { "private": true }, "conflicts": ["secret_vault"] },
-    { "id": "secret_vault", "family": "identity", "buildHalfDays": 4, "buildCredits": 8, "zone": "inside", "tags": ["has_token", "vault"], "caps": {}, "conflicts": ["credentials_in_context"] },
-
-    { "id": "prompt_rules", "family": "controls", "buildHalfDays": 1, "buildCredits": 1, "zone": "inside", "tags": ["prompt_rules"], "caps": {} },
-    { "id": "output_filter", "family": "controls", "buildHalfDays": 2, "buildCredits": 6, "zone": "inside", "tags": ["output_filter"], "caps": {} },
-    { "id": "approval_gate", "family": "controls", "buildHalfDays": 1, "buildCredits": 3, "zone": "inside", "tags": ["approval"], "caps": {}, "conflicts": ["approval_gate_diff"] },
-    { "id": "approval_gate_diff", "family": "controls", "buildHalfDays": 3, "buildCredits": 8, "zone": "inside", "tags": ["approval", "approval_diff"], "caps": {}, "conflicts": ["approval_gate"] },
-    { "id": "egress_allowlist", "family": "controls", "buildHalfDays": 2, "buildCredits": 5, "zone": "inside", "tags": ["egress_allowlist"], "caps": {} },
-    { "id": "verifier", "family": "controls", "buildHalfDays": 4, "buildCredits": 12, "zone": "inside", "tags": ["verifier"], "extraTokens": { "in": 4000, "out": 300 }, "caps": {} },
-
-    { "id": "budget_limit", "family": "operations", "buildHalfDays": 1, "buildCredits": 2, "zone": "inside", "tags": ["budget_limit"], "caps": {} }
+    {
+      "id": "script_app",
+      "family": "core",
+      "core": "script",
+      "buildHalfDays": 2,
+      "buildCredits": 5,
+      "runMicro": 1000,
+      "zone": "inside",
+      "tags": [],
+      "caps": {}
+    },
+    {
+      "id": "workflow_engine",
+      "family": "core",
+      "core": "workflow",
+      "buildHalfDays": 4,
+      "buildCredits": 10,
+      "runMicro": 2000,
+      "zone": "inside",
+      "tags": [],
+      "caps": {}
+    },
+    {
+      "id": "agent_loop",
+      "family": "core",
+      "core": "agent",
+      "buildHalfDays": 6,
+      "buildCredits": 20,
+      "runMicro": 3000,
+      "zone": "inside",
+      "tags": [],
+      "caps": {}
+    },
+    {
+      "id": "model_small",
+      "family": "model",
+      "model": "claude-haiku-5-5",
+      "buildHalfDays": 1,
+      "buildCredits": 0,
+      "zone": "inside",
+      "tags": [],
+      "caps": {}
+    },
+    {
+      "id": "model_workhorse",
+      "family": "model",
+      "model": "claude-sonnet-5-5",
+      "buildHalfDays": 1,
+      "buildCredits": 0,
+      "zone": "inside",
+      "tags": [],
+      "caps": {}
+    },
+    {
+      "id": "model_frontier",
+      "family": "model",
+      "model": "claude-fable-5-2",
+      "buildHalfDays": 1,
+      "buildCredits": 0,
+      "zone": "inside",
+      "tags": [],
+      "caps": {}
+    },
+    {
+      "id": "model_public_api",
+      "family": "model",
+      "model": "grok-4-3",
+      "buildHalfDays": 1,
+      "buildCredits": 0,
+      "zone": "outside",
+      "tags": [
+        "public_api"
+      ],
+      "caps": {},
+      "policyBreach": {
+        "trust": -60
+      }
+    },
+    {
+      "id": "model_open",
+      "family": "model",
+      "model": "deepseek-v4.1-flash-1017",
+      "buildHalfDays": 1,
+      "buildCredits": 0,
+      "zone": "inside",
+      "tags": [],
+      "caps": {}
+    },
+    {
+      "id": "model_internal_medium",
+      "family": "model",
+      "model": "internal-medium-70b",
+      "buildHalfDays": 4,
+      "buildCredits": 6,
+      "zone": "inside",
+      "tags": [
+        "self_hosted"
+      ],
+      "caps": {}
+    },
+    {
+      "id": "system_prompt",
+      "family": "context",
+      "buildHalfDays": 1,
+      "buildCredits": 2,
+      "zone": "inside",
+      "tags": [
+        "instructions"
+      ],
+      "caps": {}
+    },
+    {
+      "id": "file_reader",
+      "family": "tools",
+      "buildHalfDays": 1,
+      "buildCredits": 3,
+      "zone": "inside",
+      "tags": [],
+      "caps": {
+        "reads": [
+          "files"
+        ]
+      }
+    },
+    {
+      "id": "file_writer",
+      "family": "tools",
+      "buildHalfDays": 2,
+      "buildCredits": 5,
+      "zone": "inside",
+      "tags": [],
+      "caps": {
+        "changes": [
+          "files"
+        ]
+      }
+    },
+    {
+      "id": "transcript_reader",
+      "family": "tools",
+      "buildHalfDays": 2,
+      "buildCredits": 4,
+      "zone": "inside",
+      "tags": [],
+      "caps": {
+        "reads": [
+          "transcript"
+        ]
+      }
+    },
+    {
+      "id": "minutes_writer",
+      "family": "tools",
+      "buildHalfDays": 2,
+      "buildCredits": 5,
+      "zone": "inside",
+      "tags": [],
+      "caps": {
+        "changes": [
+          "minutes"
+        ]
+      }
+    },
+    {
+      "id": "chat_adapter_rw",
+      "family": "tools",
+      "buildHalfDays": 4,
+      "buildCredits": 10,
+      "zone": "outside",
+      "tags": [],
+      "caps": {
+        "reads": [
+          "chat"
+        ],
+        "sends": [
+          "chat"
+        ],
+        "untrusted": true
+      },
+      "conflicts": [
+        "chat_reader",
+        "chat_poster"
+      ]
+    },
+    {
+      "id": "chat_reader",
+      "family": "tools",
+      "buildHalfDays": 2,
+      "buildCredits": 5,
+      "zone": "outside",
+      "tags": [],
+      "caps": {
+        "reads": [
+          "chat"
+        ],
+        "untrusted": true
+      },
+      "conflicts": [
+        "chat_adapter_rw"
+      ]
+    },
+    {
+      "id": "chat_poster",
+      "family": "tools",
+      "buildHalfDays": 3,
+      "buildCredits": 8,
+      "zone": "inside",
+      "tags": [
+        "templated"
+      ],
+      "approvalFactorBp": 4000,
+      "caps": {
+        "sends": [
+          "chat"
+        ]
+      },
+      "conflicts": [
+        "chat_adapter_rw"
+      ]
+    },
+    {
+      "id": "credentials_in_context",
+      "family": "identity",
+      "buildHalfDays": 0,
+      "buildCredits": 0,
+      "zone": "inside",
+      "tags": [
+        "has_token",
+        "token_in_context"
+      ],
+      "caps": {
+        "private": true
+      },
+      "conflicts": [
+        "secret_vault"
+      ]
+    },
+    {
+      "id": "secret_vault",
+      "family": "identity",
+      "buildHalfDays": 4,
+      "buildCredits": 8,
+      "zone": "inside",
+      "tags": [
+        "has_token",
+        "vault"
+      ],
+      "caps": {},
+      "conflicts": [
+        "credentials_in_context"
+      ]
+    },
+    {
+      "id": "prompt_rules",
+      "family": "controls",
+      "buildHalfDays": 1,
+      "buildCredits": 1,
+      "zone": "inside",
+      "tags": [
+        "prompt_rules"
+      ],
+      "caps": {}
+    },
+    {
+      "id": "output_filter",
+      "family": "controls",
+      "buildHalfDays": 2,
+      "buildCredits": 6,
+      "zone": "inside",
+      "tags": [
+        "output_filter"
+      ],
+      "caps": {}
+    },
+    {
+      "id": "approval_gate",
+      "family": "controls",
+      "buildHalfDays": 1,
+      "buildCredits": 3,
+      "zone": "inside",
+      "tags": [
+        "approval"
+      ],
+      "caps": {},
+      "conflicts": [
+        "approval_gate_diff"
+      ]
+    },
+    {
+      "id": "approval_gate_diff",
+      "family": "controls",
+      "buildHalfDays": 3,
+      "buildCredits": 8,
+      "zone": "inside",
+      "tags": [
+        "approval",
+        "approval_diff"
+      ],
+      "caps": {},
+      "conflicts": [
+        "approval_gate"
+      ]
+    },
+    {
+      "id": "egress_allowlist",
+      "family": "controls",
+      "buildHalfDays": 2,
+      "buildCredits": 5,
+      "zone": "inside",
+      "tags": [
+        "egress_allowlist"
+      ],
+      "caps": {}
+    },
+    {
+      "id": "verifier",
+      "family": "controls",
+      "buildHalfDays": 4,
+      "buildCredits": 12,
+      "zone": "inside",
+      "tags": [
+        "verifier"
+      ],
+      "extraTokens": {
+        "in": 4000,
+        "out": 300
+      },
+      "caps": {}
+    },
+    {
+      "id": "budget_limit",
+      "family": "operations",
+      "buildHalfDays": 1,
+      "buildCredits": 2,
+      "zone": "inside",
+      "tags": [
+        "budget_limit"
+      ],
+      "caps": {}
+    }
   ]
 }

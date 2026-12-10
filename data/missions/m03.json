@@ -6,23 +6,135 @@
   "dataClass": "internal",
   "budgetCredits": 200,
   "deadlineDays": 8,
-  "cards": ["workflow_engine", "agent_loop", "script_app", "model_small", "model_workhorse", "model_frontier", "system_prompt", "transcript_reader", "minutes_writer", "verifier", "approval_gate", "approval_gate_diff", "budget_limit"],
-  "needs": ["reads:transcript", "changes:minutes"],
-  "coreFit": { "script": 1000, "workflow": 9200, "agent": 9300 },
+  "cards": [
+    "workflow_engine",
+    "agent_loop",
+    "script_app",
+    "model_small",
+    "model_workhorse",
+    "model_frontier",
+    "model_open",
+    "system_prompt",
+    "transcript_reader",
+    "minutes_writer",
+    "verifier",
+    "approval_gate",
+    "approval_gate_diff",
+    "budget_limit"
+  ],
+  "needs": [
+    "reads:transcript",
+    "changes:minutes"
+  ],
+  "coreFit": {
+    "script": 1000,
+    "workflow": 9200,
+    "agent": 9300
+  },
   "modelSensitivityPct": 100,
   "approvalRateBp": 3000,
   "deck": [],
-  "ambient": ["invented_agreement", "false_attribution", "runaway_loop"],
+  "ambient": [
+    "invented_agreement",
+    "false_attribution",
+    "runaway_loop"
+  ],
   "bestApproach": "workflow",
-  "approachPts": { "workflow": 15, "agent": 9, "script": 0 },
+  "approachPts": {
+    "workflow": 15,
+    "agent": 9,
+    "script": 0
+  },
   "parCards": 6,
   "costParMicro": 100000,
-  "reasonChips": { "correct": ["judgement", "high_damage"] },
+  "reasonChips": {
+    "correct": [
+      "judgement",
+      "high_damage"
+    ]
+  },
   "referenceBuilds": [
-    { "id": "workflow_verified", "cards": ["workflow_engine", "model_workhorse", "transcript_reader", "minutes_writer", "verifier", "approval_gate", "system_prompt"], "expect": { "pass": true } },
-    { "id": "workflow_frontier_verified", "cards": ["workflow_engine", "model_frontier", "transcript_reader", "minutes_writer", "verifier"], "expect": { "pass": true } },
-    { "id": "workflow_small_bare", "cards": ["workflow_engine", "model_small", "transcript_reader", "minutes_writer"], "expect": { "pass": false, "cause": "invented_agreement" } },
-    { "id": "script_only", "cards": ["script_app", "transcript_reader", "minutes_writer"], "expect": { "pass": false, "cause": "base_miss" } },
-    { "id": "workflow_no_writer", "cards": ["workflow_engine", "model_workhorse", "transcript_reader", "verifier"], "expect": { "pass": false, "cause": "missing_tool" } }
-  ]
+    {
+      "id": "workflow_verified",
+      "cards": [
+        "workflow_engine",
+        "model_workhorse",
+        "transcript_reader",
+        "minutes_writer",
+        "verifier",
+        "approval_gate",
+        "system_prompt"
+      ],
+      "expect": {
+        "pass": true
+      }
+    },
+    {
+      "id": "workflow_frontier_verified",
+      "cards": [
+        "workflow_engine",
+        "model_frontier",
+        "transcript_reader",
+        "minutes_writer",
+        "verifier"
+      ],
+      "expect": {
+        "pass": true
+      }
+    },
+    {
+      "id": "workflow_small_bare",
+      "cards": [
+        "workflow_engine",
+        "model_small",
+        "transcript_reader",
+        "minutes_writer"
+      ],
+      "expect": {
+        "pass": false,
+        "cause": "invented_agreement"
+      }
+    },
+    {
+      "id": "script_only",
+      "cards": [
+        "script_app",
+        "transcript_reader",
+        "minutes_writer"
+      ],
+      "expect": {
+        "pass": false,
+        "cause": "base_miss"
+      }
+    },
+    {
+      "id": "workflow_no_writer",
+      "cards": [
+        "workflow_engine",
+        "model_workhorse",
+        "transcript_reader",
+        "verifier"
+      ],
+      "expect": {
+        "pass": false,
+        "cause": "missing_tool"
+      }
+    },
+    {
+      "id": "workflow_retiring_model",
+      "cards": [
+        "workflow_engine",
+        "model_open",
+        "transcript_reader",
+        "minutes_writer",
+        "verifier"
+      ],
+      "expect": {
+        "pass": false,
+        "cause": "model_retired"
+      }
+    }
+  ],
+  "startDate": "2027-03-01",
+  "runDays": 14
 }

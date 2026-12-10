@@ -28,7 +28,7 @@ async function boot() {
     main.replaceChildren(h('p', { role: 'alert' }, `Could not load game data: ${e.message}`));
     return;
   }
-  const { data, strings } = loaded;
+  const { data, strings, raw } = loaded;
   const t = createT(strings);
   const persisted = load(window.localStorage);
   if (query.get('instructor') === '1') persisted.settings.instructor = true;
@@ -37,7 +37,7 @@ async function boot() {
   let dispose = null;
 
   const app = {
-    t, data, store,
+    t, data, store, raw,
     roundFor(mission) {
       const rounds = store.get().rounds;
       if (!rounds[mission.id]) store.set({ rounds: { ...rounds, [mission.id]: newRound(mission, store.get().seed) } });

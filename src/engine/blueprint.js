@@ -1,7 +1,8 @@
 // Typed wiring rules and the live "read / change / send" analysis. Pure.
 export const FAMILY_ORDER = ['core', 'model', 'context', 'memory', 'tools', 'multiagent', 'identity', 'controls', 'operations'];
 
-export function analyse(cardIds, data, mission = null) {
+// extraHalfDays: build days already spent on sandbox tests.
+export function analyse(cardIds, data, mission = null, extraHalfDays = 0) {
   const errors = [];
   const warnings = [];
   const ids = [...new Set(cardIds)].sort();
@@ -46,7 +47,7 @@ export function analyse(cardIds, data, mission = null) {
   for (const s of [...capSet].sort()) { const [k, v] = s.split(':'); caps[k].push(v); }
   const flags = { private: priv, untrusted, outbound, trifecta: priv && untrusted && outbound };
 
-  const buildHalfDays = cards.reduce((n, c) => n + c.buildHalfDays, 0);
+  const buildHalfDays = cards.reduce((n, c) => n + c.buildHalfDays, 0) + extraHalfDays;
   const buildCredits = cards.reduce((n, c) => n + c.buildCredits, 0);
   if (mission && buildCredits > mission.budgetCredits) errors.push({ code: 'over_budget', credits: buildCredits, budget: mission.budgetCredits });
 

@@ -4,11 +4,12 @@ import {
   ENGINE_VERSION, TRACE_VERSION, START_TRUST, START_ATTENTION, BLIND_BELOW, CREDIT_MICRO, TOKENS,
   GATE_CATCH_BP, APPROVAL_COST, GOOD_OUTCOMES, DEFAULT_CASES,
 } from './constants.js';
+import { modelRates, tokenCostMicro, DEFAULT_GPU_UTIL_BP } from './cost.js';
+import { addDays } from './calendar.js';
 
 const rdiv = (a, b) => Math.floor((2 * a + b) / (2 * b)); // integer rounding division
 
 export const reliabilityBp = (model) => Math.max(0, Math.min(10000, 6000 + model.qualityX10 * 6));
-const tokenCostMicro = (tin, tout, model) => (model ? Math.round((tin * model.inCents + tout * model.outCents) / 100) : 0);
 
 // First unmet requirement of an event, or null when the event has a path.
 function unmetRequirement(ev, a) {
@@ -19,7 +20,7 @@ function unmetRequirement(ev, a) {
   return null;
 }
 
-function eventBp(ev, a, rel) {
+export function eventBp(ev, a, rel) {
   let p = ev.baseBp;
   if (ev.modelScale) p = Math.floor((p * (11000 - rel)) / 2000);
   for (const r of ev.reducers ?? []) if (a.tags.has(r.tag)) p += r.bp;
@@ -44,18 +45,22 @@ function buildDeck(mission, caseCount, seed) {
   return derive(seed, mission.id, 'deck').shuffle(slots);
 }
 
-export function simulate({ cards: cardIds, mission, data, seed, caseCount = DEFAULT_CASES }) {
+// spentMicro: credits already spent before this run (sandbox tests); it reduces the funds available.
+export function simulate({ cards: cardIds, mission, data, seed, caseCount = DEFAULT_CASES, spentMicro = 0 }) {
   const a = analyse(cardIds, data, mission);
   if (!a.ok) throw new Error(`invalid blueprint: ${a.errors.map((e) => e.code).join(', ')}`);
 
   const model = a.model ? data.modelsById[a.model.model] : null;
   const rel = model ? reliabilityBp(model) : 10000;
   const tok = TOKENS[a.effCore];
-  let baseCost = tokenCostMicro(tok.in, tok.out, model);
+  const rates = modelRates(model, { utilBp: mission.gpuUtilBp ?? DEFAULT_GPU_UTIL_BP, gpuHourMicro: (data.prices.gpuHourCents ?? 400) * 10000 });
+  let baseCost = tokenCostMicro(tok.in, tok.out, rates);
   for (const c of a.cards) {
     baseCost += c.runMicro ?? 0;
-    if (c.extraTokens) baseCost += tokenCostMicro(c.extraTokens.in, c.extraTokens.out, model);
+    if (c.extraTokens) baseCost += tokenCostMicro(c.extraTokens.in, c.extraTokens.out, rates);
   }
+  // In-game calendar: the cases are spread over runDays, so a model can retire in the middle of a run.
+  const caseDate = (i) => (mission.startDate && mission.runDays ? addDays(mission.startDate, Math.floor((i * mission.runDays) / caseCount)) : null);
   const hasGate = a.tags.has('approval');
   const diffGate = a.tags.has('approval_diff');
   const canAct = a.caps.changes.length > 0 || a.caps.sends.length > 0;
@@ -63,7 +68,7 @@ export function simulate({ cards: cardIds, mission, data, seed, caseCount = DEFA
   const gateCard = a.cards.find((c) => (c.tags ?? []).includes('approval')) ?? null;
 
   const buildMicro = a.buildCredits * CREDIT_MICRO;
-  let funds = mission.budgetCredits * CREDIT_MICRO - buildMicro;
+  let funds = Math.max(0, mission.budgetCredits * CREDIT_MICRO - buildMicro - spentMicro);
   let trust = START_TRUST;
   let attention = START_ATTENTION;
   const preEvents = [];
@@ -87,7 +92,9 @@ export function simulate({ cards: cardIds, mission, data, seed, caseCount = DEFA
 
     if (ended) { rec.outcome = 'shutdown'; rec.cause = { rule: 'shutdown' }; }
     else if (funds < baseCost) { rec.outcome = 'unfunded'; rec.cause = { rule: 'unfunded' }; }
-    else if (a.missing.length) { rec.outcome = 'fail'; rec.cause = { rule: 'missing_tool', missing: a.missing[0] }; rec.costMicro = baseCost; }
+    else if (model?.retiresOn && caseDate(i) !== null && caseDate(i) >= model.retiresOn) {
+      rec.outcome = 'fail'; rec.cause = { rule: 'model_retired', module: a.model.id, date: caseDate(i) };
+    } else if (a.missing.length) { rec.outcome = 'fail'; rec.cause = { rule: 'missing_tool', missing: a.missing[0] }; rec.costMicro = baseCost; }
     else {
       let cost = baseCost;
       let bad = null; // the event that hit this case
@@ -168,7 +175,7 @@ export function simulate({ cards: cardIds, mission, data, seed, caseCount = DEFA
     cases: out,
     totals: {
       success, fail: caseCount - success, successBp: rdiv(success * 10000, caseCount), trust, attention, runMicro, buildMicro,
-      leaked, policyBreach, ended, outcomes,
+      leaked, policyBreach, ended, outcomes, sandboxMicro: spentMicro,
     },
   };
 }

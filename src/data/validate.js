@@ -27,7 +27,7 @@ export function validateSchema(schema, value, path = '$') {
   return errs;
 }
 
-export const GENERIC_EXPLANATIONS = ['missing_tool', 'base_miss', 'unfunded', 'shutdown', 'policy_breach'];
+export const GENERIC_EXPLANATIONS = ['missing_tool', 'base_miss', 'unfunded', 'shutdown', 'policy_breach', 'model_retired'];
 export const EXPLANATION_FIELDS = ['what', 'why', 'stop', 'fix', 'real', 'discuss'];
 
 // String families built at run time (t(`outcome.${x}`)): each member must exist.
@@ -38,7 +38,9 @@ export const DYNAMIC_KEYS = {
   outcome: ['ok', 'caught', 'blocked', 'fail', 'attack_success', 'leak', 'unfunded', 'shutdown'],
   err: ['unknown_card', 'not_offered', 'no_core', 'many_core', 'script_model', 'agent_no_model', 'many_model', 'many_identity', 'conflict', 'card_limit', 'over_budget'],
   warn: ['missing_need', 'nothing_to_approve', 'over_deadline'],
-  cause: ['event', 'held', 'held_luck', 'no_path', 'missing_tool', 'base_miss', 'unfunded', 'shutdown', 'policy_breach'],
+  cause: ['event', 'held', 'held_luck', 'no_path', 'missing_tool', 'base_miss', 'unfunded', 'shutdown', 'policy_breach', 'model_retired'],
+  luck: ['computing', 'result', 'robust', 'mixed', 'fragile', 'lucky'],
+  'sandbox.block': ['tutorial', 'invalid', 'limit'],
   'unmet.cap': ['private', 'untrusted', 'outbound'],
   'deploy.block': ['no_approach', 'invalid', 'limit'],
   nav: ['board', 'workshop', 'run', 'debrief', 'replay', 'about', 'notfound'],
@@ -83,6 +85,8 @@ export function crossCheck({ cards, events, prices, missions }, strings) {
     for (const b of m.referenceBuilds) for (const c of b.cards) if (!cardIds.has(c)) errs.push(`mission ${m.id} build ${b.id}: unknown card "${c}"`);
   }
   for (const [prefix, names] of Object.entries(DYNAMIC_KEYS)) for (const n of names) if (!(`${prefix}.${n}` in strings)) errs.push(`strings: missing ${prefix}.${n}`);
+  for (const m of prices.models) if (m.selfHosted && (m.inCents !== undefined || m.outCents !== undefined)) errs.push(`price ${m.id}: self-hosted models are priced by GPU time, not per token`);
+  for (const m of prices.models) if (!m.selfHosted && (m.inCents === undefined || m.outCents === undefined)) errs.push(`price ${m.id}: needs inCents and outCents`);
   for (const m of missions) for (const need of m.needs) if (!(`need.${need}` in strings)) errs.push(`strings: missing need.${need}`);
   for (const c of cards.cards) for (const k of ['reads', 'changes', 'sends']) for (const v of c.caps[k] ?? []) if (!(`res.${v}` in strings)) errs.push(`strings: missing res.${v}`);
   return errs;

@@ -60,6 +60,9 @@ try {
   check(await page.locator('.panel .alert.ok').count() === 1, 'live panel shows no red state');
   check((await page.textContent('.panel .rcs')).includes('files'), 'live panel lists what the build reads and changes');
   await axe('workshop (build)');
+  await page.click('[data-fid="sandbox"]');
+  await page.waitForSelector('.sbx li');
+  check((await page.textContent('.sbx')).includes('1'), 'a sandbox run reports its result in the workshop');
   await page.click('[data-fid="deploy"]');
   await page.waitForSelector('.theatre');
   await page.click('button:has-text("Skip to end")');
@@ -73,6 +76,10 @@ try {
   check((await page.textContent('.result')).includes('Passed'), 'the script build passes mission 0');
   check(await page.locator('table.score:has(caption) tbody tr').count() === 5, 'score breakdown has five parts');
   check((await page.textContent('main')).includes('First try against your build'), 'debrief compares with the first try');
+  await page.waitForSelector('[data-fid="luck"][data-passes]', { timeout: 10000 }).catch(() => {});
+  const luckTxt = (await page.textContent('[data-fid="luck"]')) ?? '';
+  check(/of 20/.test(luckTxt), `debrief shows the luck figure (${luckTxt.trim().slice(0, 40)})`);
+  check((await page.textContent('main')).includes('of 3 stars') || (await page.locator('.stars').count()) > 0, 'stars are out of 3');
   await axe('debrief');
 
   // Mission 10: the red state appears for the unsafe build and clears with a vault.
