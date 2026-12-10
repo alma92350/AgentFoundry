@@ -27,4 +27,4 @@ npm run e2e          # browser smoke and accessibility test on _site (needs Play
 
 The workflow `.github/workflows/deploy.yml` runs the checks on every push. On pushes to `main` it also assembles the site and publishes it to the `gh-pages` branch. After the first deploy, set Settings → Pages → Source to "Deploy from a branch", branch `gh-pages`, folder `/ (root)`.
 
-Status: P0 and P1 are merged and deployed; P2 (cost, time, sandbox runs and the luck figure) is in review. Play with `npm run serve`, then open the mission board. Add `?seed=abc` to fix the seed and `?instructor=1` for instructor mode. See the plan for what comes next.
+Status: P0 and P1 are merged and deployed; P2 (cost, time, sandbox runs and the luck figure) is merged and deployed; P3 (replay, guess-then-reveal and instructor controls) is in review. Play with `npm run serve`, then open the mission board. Add `?seed=abc` to fix the seed and `?instructor=1` for instructor mode. See the plan for what comes next.

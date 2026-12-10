@@ -8,3 +8,4 @@ export { sandboxRun } from './sandbox.js';
 export { addDays, toDays, fromDays } from './calendar.js';
 export { selfHostedRates, modelRates, tokenCostMicro } from './cost.js';
 export { INCIDENT, BAD, explanationId } from './outcomes.js';
+export { pickFailures, stopStep, truth, gradeGuess, compareRuns, STEPS, MAX_PICKS, PICK_MISSING, PICK_LUCK } from './replay.js';

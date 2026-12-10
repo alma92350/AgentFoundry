@@ -49,7 +49,10 @@ export function debriefScreen(app, route) {
   }
   if (run.trace.header.preEvents.length) counts.set('policy_breach', { n: 1, sample: { cause: { rule: 'policy_breach' } }, sev: SEVERITY.policy_breach });
   const top = [...counts.entries()].sort((a, b) => a[1].sev - b[1].sev || b[1].n - a[1].n || (a[0] < b[0] ? -1 : 1)).slice(0, 3);
-  const cards = top.map(([id, { n, sample }]) => h('details', { class: 'card expl', open: true },
+  const instructor = !!store.get().save.settings.instructor;
+  const hidden = instructor && !!store.get().save.settings.hideExpl;
+  const cards = hidden ? [h('div', { class: 'card', 'data-fid': 'expl-hidden' }, h('p', {}, t('debrief.hidden_expl')),
+    h('button', { type: 'button', class: 'btn', 'data-fid': 'expl-reveal', onclick: () => { const sv = store.get().save; app.setSave({ ...sv, settings: { ...sv.settings, hideExpl: false } }); app.rerender(); } }, t('debrief.reveal')))] : top.map(([id, { n, sample }]) => h('details', { class: 'card expl', open: true },
     h('summary', {}, id === 'policy_breach' ? t('cause.policy_breach') : (data.eventsById[id] ? t(`event.${id}.name`) : t(`cause.${id}`)), ' ', h('span', { class: 'note' }, t('debrief.times', { n }))),
     data.eventsById[id] ? h('p', { class: 'note' }, causeText(t, sample.cause)) : null,
     ...['what', 'why', 'stop', 'fix', 'real', 'discuss'].map((f) => h('p', {}, h('b', {}, t(`debrief.q.${f}`), ' '), t(`exp.${id}.${f}`)))));
@@ -73,8 +76,10 @@ export function debriefScreen(app, route) {
       luckEl),
     analysis.flags.trifecta ? h('p', { class: 'alert red' }, `⚠ ${t('debrief.trifecta')}`) : null,
     comparison,
+    instructor ? h('label', { class: 'opt' }, h('input', { type: 'checkbox', 'data-fid': 'expl-hide', checked: !!store.get().save.settings.hideExpl, onchange: (e) => { const sv = store.get().save; app.setSave({ ...sv, settings: { ...sv.settings, hideExpl: e.target.checked } }); app.rerender(); } }), ' ', t('debrief.hide_expl')) : null,
     top.length ? h('h3', {}, t('debrief.causes')) : h('p', {}, t('debrief.no_causes')), ...cards,
     h('div', { class: 'row' },
       h('a', { class: 'btn primary', href: '#/board', 'data-fid': 'board' }, t('debrief.board')),
+      h('a', { class: 'btn', href: `#/replay/${mission.id}`, 'data-fid': 'replay' }, t('debrief.replay')),
       h('button', { class: 'btn', 'data-fid': 'again', onclick: () => { app.setRound(newRound(mission, round.seed)); location.hash = `#/workshop/${mission.id}`; } }, t('debrief.again'))));
 }
