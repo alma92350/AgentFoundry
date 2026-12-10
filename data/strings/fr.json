@@ -362,6 +362,7 @@
  "score.time": "Délai",
  "session.apply": "Appliquer le code",
  "session.code": "Code de session",
+ "session.confirm": "Changer la graine ou les mutateurs relance toutes les missions et efface les versions en cours. Continuer ?",
  "session.enter": "Saisir un code de session",
  "session.mutators": "Mutateurs",
  "session.title": "Session : graine, mutateurs et code de partage",

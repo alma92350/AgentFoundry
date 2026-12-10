@@ -48,7 +48,7 @@ export const DYNAMIC_KEYS = {
   mutator: ['budget_cut', 'early_retire', 'data_raise', 'extra_attack'],
   'settings.theme': ['auto', 'light', 'dark'],
   'session.err': ['format', 'checksum'],
-  'live.err': ['token', 'origin', 'rate', 'cap', 'prompt', 'too_large', 'format', 'upstream', 'network'],
+  'live.err': ['token', 'origin', 'rate', 'cap', 'prompt', 'too_large', 'format', 'upstream', 'timeout', 'network'],
   'team.err': ['size', 'format', 'checksum', 'mission', 'card'],
   score: ['task', 'safety', 'approach', 'cost', 'time'],
   class: ['internal', 'restricted'],

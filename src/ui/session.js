@@ -10,7 +10,8 @@ export function sessionPanel(app) {
   const codable = /^[a-z0-9_-]{1,24}$/.test(seed);
   const msg = h('p', { class: 'note', role: 'status', 'data-fid': 'session-msg' });
   const input = h('input', { type: 'text', 'data-fid': 'session-code', 'aria-label': t('session.enter'), size: 28, autocomplete: 'off' });
-  const toggle = (m, v) => app.applySession({ seed, mutators: MUTATORS.filter((x) => (x === m ? v : on.includes(x))) });
+  const sure = () => !Object.keys(store.get().rounds).length || window.confirm(t('session.confirm'));
+  const toggle = (m, v) => { if (!sure()) { app.rerender(); return; } app.applySession({ seed, mutators: MUTATORS.filter((x) => (x === m ? v : on.includes(x))) }); };
   return h('details', { class: 'card', open: isOpen, ontoggle: (e) => { isOpen = e.target.open; } }, h('summary', {}, t('session.title')),
     h('p', {}, t('session.intro')),
     h('fieldset', {}, h('legend', {}, t('session.mutators')),
@@ -20,7 +21,7 @@ export function sessionPanel(app) {
       h('button', { class: 'btn', type: 'button', 'data-fid': 'session-apply', onclick: () => {
         const r = app.decodeSession(input.value);
         if (!r.ok) { msg.textContent = t(`session.err.${r.reason}`); return; }
-        app.applySession(r);
+        if (sure()) app.applySession(r);
       } }, t('session.apply'))),
     msg);
 }

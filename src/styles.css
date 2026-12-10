@@ -14,7 +14,7 @@ body { margin: 0; background: var(--paper); color: var(--ink); font: 16px/1.5 va
 .skip:focus { left: 8px; top: 8px; background: var(--paper); padding: 8px; z-index: 10; }
 .top { display: flex; flex-wrap: wrap; gap: 8px 24px; align-items: center; padding: 12px 24px; border-bottom: 2px solid var(--ink); background: var(--inside); }
 .top h1 { margin: 0; font-size: 1.25rem; }
-.top nav { display: flex; gap: 16px; }
+.top nav { display: flex; flex-wrap: wrap; gap: 4px 16px; max-width: 100%; }
 .top a { color: var(--ink); padding: 4px 2px; }
 .top a[aria-current="page"] { font-weight: 700; border-bottom: 3px solid var(--ink); }
 a:focus-visible, button:focus-visible, main:focus-visible { outline: 3px solid var(--restricted); outline-offset: 2px; }
@@ -97,8 +97,8 @@ table.score { border-collapse: collapse; } table.score th, table.score td { bord
 .expl summary { cursor: pointer; font-weight: 700; } .expl p { margin: 6px 0; }
 
 .build > .blueprint, .build > .panel { position: sticky; top: 8px; }
-.build > .blueprint { grid-column: 2; } .build > .panel { grid-column: 3; }
-.build > .drawer { grid-column: 1; grid-row: 1 / span 2; }
+.build > .blueprint { grid-column: 2; grid-row: 1; } .build > .panel { grid-column: 3; grid-row: 1; }
+.build > .drawer { grid-column: 1; grid-row: 1; }
 @media (max-width: 1000px) { .build > * { position: static !important; grid-column: 1 !important; grid-row: auto !important; } }
 
 /* Replay lanes */
@@ -162,3 +162,15 @@ html[data-theme="dark"]:not([data-contrast="high"]) .stagebox svg, html[data-the
 table.compare { border-collapse: collapse; width: 100%; } table.compare th, table.compare td { border-bottom: 1px solid var(--rule); padding: 4px 10px 4px 0; text-align: left; vertical-align: top; }
 textarea.code { width: 100%; min-height: 14rem; font: 13px/1.4 var(--mono); background: var(--surface); color: var(--ink); border: 2px solid var(--ink); border-radius: 6px; padding: 8px; }
 .codebox { font: 13px var(--mono); word-break: break-all; border: 1px solid var(--rule); padding: 6px 8px; background: var(--surface); border-radius: 6px; }
+
+/* Tier 1: phones and a build bar that stays in reach */
+.deploybar { position: sticky; bottom: 8px; z-index: 2; }
+@media (max-width: 640px) {
+  .top { padding: 8px 12px; gap: 6px 12px; }
+  .top nav { gap: 2px 12px; font-size: .9rem; }
+  main { padding: 12px; }
+  .inst, .seedbox { margin-left: 0; }
+  textarea.code, .codebox { max-width: 100%; }
+  table.compare { display: block; overflow-x: auto; }
+}
+@media (max-width: 640px) { table.score { display: block; overflow-x: auto; } }

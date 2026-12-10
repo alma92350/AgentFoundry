@@ -1,7 +1,7 @@
 import { parseHash } from './router.js';
 import { screens } from './ui/screens.js';
 import { createStore } from './state/store.js';
-import { load, save } from './state/persist.js';
+import { load, save, loadSession, saveSession } from './state/persist.js';
 import { loadAll } from './data/load.js';
 import { translator } from './i18n/index.js';
 import { createAudio } from './audio/audio.js';
@@ -51,8 +51,11 @@ async function boot() {
   if (query.get('instructor') === '1') persisted.settings.instructor = true;
   if (['en', 'fr', 'pseudo'].includes(query.get('lang'))) persisted.settings.locale = query.get('lang');
   const t = translator(persisted.settings.locale ?? 'en', strings, frStrings);
-  const store = createStore({ save: persisted, route: parseHash(location.hash), seed: query.get('seed') || randomSeed(), rounds: {}, session: { mutators: [] } });
-  store.subscribe((s) => save(window.localStorage, s.save));
+  // Pick up the round in progress, unless the link names a different seed.
+  const kept = loadSession(window.localStorage);
+  const resume = kept && (!query.get('seed') || query.get('seed') === kept.seed) ? kept : null;
+  const store = createStore({ save: persisted, route: parseHash(location.hash), seed: resume?.seed ?? (query.get('seed') || randomSeed()), rounds: resume?.rounds ?? {}, match: resume?.match ?? null, session: { mutators: resume?.mutators ?? [] } });
+  store.subscribe((s) => { save(window.localStorage, s.save); saveSession(window.localStorage, s); });
   let dispose = null;
 
   const app = {
@@ -66,7 +69,7 @@ async function boot() {
     mutators: () => store.get().session.mutators,
     sessionCode: () => encodeSession({ seed: store.get().seed, mutators: store.get().session.mutators }),
     applySession({ seed, mutators }) {
-      store.set({ seed, rounds: {}, session: { mutators } });
+      store.set({ seed, rounds: {}, match: null, session: { mutators } });
       document.getElementById('seed').textContent = seed;
       render();
     },

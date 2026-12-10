@@ -27,6 +27,7 @@ try {
   };
   const h2 = async (text) => { await page.waitForSelector(`main h2:has-text("${text}")`, { timeout: 5000 }).catch(() => {}); return (await page.textContent('main h2')) ?? ''; };
 
+  page.on('dialog', (d) => d.accept());
   await page.goto(`${BASE}?seed=e2e-1`);
   check((await h2('Mission board')) === 'Mission board', 'board renders with 11 missions');
   check(await page.locator('.poster').count() === 11, 'eleven mission posters');
