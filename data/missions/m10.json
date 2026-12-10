@@ -167,5 +167,9 @@
       }
     }
   ],
-  "gpuUtilBp": 2000
+  "gpuUtilBp": 2000,
+  "after": "m03",
+  "unlocks": [
+    "identity"
+  ]
 }

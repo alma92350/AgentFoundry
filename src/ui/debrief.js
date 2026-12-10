@@ -3,6 +3,7 @@ import { fmtCredits } from '../i18n/index.js';
 import { analyse } from '../engine/index.js';
 import { causeText, explanationId } from './describe.js';
 import { newRound } from '../state/round.js';
+import { usecaseMarkdown, downloadText } from '../export/usecase.js';
 import { computeLuck } from '../data/luck-client.js';
 
 // Root causes first: a leak explains more than the shutdown that followed it.
@@ -81,5 +82,6 @@ export function debriefScreen(app, route) {
     h('div', { class: 'row' },
       h('a', { class: 'btn primary', href: '#/board', 'data-fid': 'board' }, t('debrief.board')),
       h('a', { class: 'btn', href: `#/replay/${mission.id}`, 'data-fid': 'replay' }, t('debrief.replay')),
+      h('button', { class: 'btn', 'data-fid': 'export', onclick: () => downloadText(`usecase-${mission.id}.md`, usecaseMarkdown({ t, mission, run, round, data })) }, t('export.button')),
       h('button', { class: 'btn', 'data-fid': 'again', onclick: () => { app.setRound(newRound(mission, round.seed)); location.hash = `#/workshop/${mission.id}`; } }, t('debrief.again'))));
 }

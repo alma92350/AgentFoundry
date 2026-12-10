@@ -102,7 +102,7 @@ One workflow, `.github/workflows/deploy.yml`:
 
 ## 4. Phases
 
-**Progress:** P0 is merged and deployed. P1 (vertical slice) is merged and deployed. P2 (cost, time and luck) is merged and deployed. P3 (replay and instructor) is implemented and goes through its pull request; see "P1 as built", "P2 as built" and "P3 as built" below. Open P0 items: hosting ADR sign-off and the default branch.
+**Progress:** P0 is merged and deployed. P1 (vertical slice) is merged and deployed. P2 (cost, time and luck) is merged and deployed. P3 (replay and instructor) is merged and deployed. P4 (content release 1) is implemented and goes through its pull request; see "P1 as built" to "P4 as built" below. Open P0 items: hosting ADR sign-off and the default branch.
 
 | Phase | Goal | Scope | Exit criteria | Effort |
 | --- | --- | --- | --- | --- |
@@ -146,6 +146,17 @@ Deviation from the P2 scope: the remaining OWASP-style event families (supply ch
 Delivered: a replay screen at `#/replay/<mission>` with a lanes timeline (one column per case; rows for outcome, event, reviewer and trust; shapes and letters, not colour, carry the meaning); guess-then-reveal (`src/engine/replay.js`): up to 3 failed cases, one per kind of cause and most severe first, where the player picks the step (input, core, tools, output) and the cause (a card in the build, a card the build lacks, or bad luck), the explanation card stays hidden until the guess, and a correct first guess earns a badge; guesses are logged on the device (`src/state/guesses.js`, capped at 200) for the instructor's results sheet; first and latest build side by side; instructor controls: inject a chosen event onto a chosen case and rerun on the same seed (`simulate({ inject })`, display only, never changes the round), hide explanations in the debrief until revealed, and a build timer (off, 5 to 20 minutes, +2 minutes) that freezes the build at zero but never blocks deploying; the incident banner in the run theatre now carries the first line of the explanation. The six-question explanation cards were already in P1.
 
 Deviations and limits: round timers cover the build phase only (the run and debrief have no timer). The results sheet itself (a readable export of the guess log) is P5, as planned; this phase only records the data. "Two teams side by side" compares builds from one browser; comparing files from two people needs the share codes of P6.
+
+### P4 as built
+
+Delivered: all eleven missions (0 to 10) as data files with an unlock chain (`after`, at most two new card families each; a mission opens after a pass of its prerequisite or in instructor mode); 55 cards (28 new: tools, memory, identity, controls and operations) and 19 new events with six-question explanation cards; every mission has 2 winning and 2 failing reference builds, simulated across 21 seeds in CI (winners at least 90% pass, losers at most 25%); a city map in the workshop (wall, gate and the modules inside and outside, with the gate marked open or guarded); pro view (tags, what a card reads, changes and sends, zone and costs); use-case card export (Markdown, synthetic data only); badges on the board (sharp eyes from replay, robust from three stars); a dated price card on screen (`#/prices`). Approach choice with reason chips and the patch-or-ship loop were already in P1. Data-integrity tests check that every event in a mission can be stopped by a card that mission offers, every card is offered somewhere, and every winning build is valid, in budget and in time.
+
+Deviations and limits:
+
+- Cards: 55 against "about 60". Harness cards (chat assistant, coding harness, always-on agent), multi-agent cards, long-term memory, knowledge graph and the planner-executor core are not in yet; they need events of their own (plugin risk, cascading errors, memory poisoning) that ship with them in P5/P6.
+- The map shows zones and the gate but is not yet a drag-and-place surface; placement is still by card buttons, with the keyboard route as primary.
+- Pro view shows tags, capabilities and costs, not prompts or tool schemas, which are P6 content for the mission editor.
+- Missions 1, 2 and 4 to 9 have been balanced by simulation only. The playtest gate from P1 is still outstanding and now covers all of them.
 
 ### PRD items and where they land
 

@@ -112,3 +112,10 @@ table.score { border-collapse: collapse; } table.score th, table.score td { bord
 .guess fieldset { border: 1px solid #c9ccd1; margin: 8px 0; padding: 6px 10px; }
 .guess .opt { display: inline-block; margin-right: 14px; }
 .timer .alert { margin: 6px 0 0; }
+
+/* P4: map, locked missions, pro view, prices */
+.citymap { width: 100%; max-width: 560px; height: auto; border: 2px solid var(--ink); display: block; }
+.poster.locked { opacity: 0.8; border-style: dashed; }
+.badges { font-weight: 700; }
+.pro { font-size: 12px; margin: 2px 0 6px 12px; display: grid; grid-template-columns: auto 1fr; gap: 0 8px; }
+.pro dt { font-weight: 700; } .pro dd { margin: 0; }

@@ -136,5 +136,9 @@
     }
   ],
   "startDate": "2027-03-01",
-  "runDays": 14
+  "runDays": 14,
+  "after": "m00",
+  "unlocks": [
+    "controls"
+  ]
 }

@@ -27,8 +27,8 @@ try {
   const h2 = async (text) => { await page.waitForSelector(`main h2:has-text("${text}")`, { timeout: 5000 }).catch(() => {}); return (await page.textContent('main h2')) ?? ''; };
 
   await page.goto(`${BASE}?seed=e2e-1`);
-  check((await h2('Mission board')) === 'Mission board', 'board renders with 3 missions');
-  check(await page.locator('.poster').count() === 3, 'three mission posters');
+  check((await h2('Mission board')) === 'Mission board', 'board renders with 11 missions');
+  check(await page.locator('.poster').count() === 11, 'eleven mission posters');
   await axe('board');
 
   // Mission 0: scripted tutorial. Step 1 runs the suggested agent.
@@ -82,8 +82,40 @@ try {
   check((await page.textContent('main')).includes('of 3 stars') || (await page.locator('.stars').count()) > 0, 'stars are out of 3');
   await axe('debrief');
 
-  // Mission 10: the red state appears for the unsafe build and clears with a vault.
+  // Unlocks, a new mission, the city map, pro view, export and prices.
   await page.click('[data-fid="board"]');
+  await page.waitForSelector('.poster');
+  check(await page.locator('[data-fid="locked-m10"]').count() === 1, 'a mission stays locked until its prerequisite is passed');
+  check(await page.locator('[data-fid="open-m01"]').count() === 1, 'passing mission 0 unlocks mission 1');
+  await page.click('[data-fid="open-m01"]');
+  for (const id of ['workflow_engine', 'model_workhorse', 'system_prompt', 'transcript_reader', 'sharepoint_writer', 'read_back_check']) await page.click(`[data-fid="card-${id}"]`);
+  await page.check('[data-fid="approach-workflow"]');
+  check(await page.locator('.citymap').count() === 1, 'the city map is shown');
+  check((await page.getAttribute('.citymap', 'aria-label')).includes('Gate open'), 'the map says the gate is open when nothing guards it');
+  await page.check('[data-fid="pro-view"]');
+  check(await page.locator('.placed-list .pro').count() === 6, 'pro view shows the numbers behind each placed card');
+  await axe('workshop (map and pro view)');
+  await page.click('[data-fid="deploy"]');
+  await page.waitForSelector('.theatre');
+  await page.click('button:has-text("Skip to end")');
+  await page.waitForSelector('.endbar:not([hidden])');
+  await page.click('[data-fid="debrief"]');
+  await page.waitForSelector('[data-fid="export"]');
+  check((await page.textContent('.result')).includes('Passed'), 'the reference-style workflow passes mission 1');
+  const [dl] = await Promise.all([page.waitForEvent('download'), page.click('[data-fid="export"]')]);
+  check(dl.suggestedFilename() === 'usecase-m01.md', 'the use-case card downloads as Markdown');
+  await page.evaluate(() => { location.hash = '#/prices'; });
+  await page.waitForSelector('.prices table.score tbody tr');
+  check(await page.locator('.prices table.score tbody tr').count() >= 6, 'the dated price card lists the models');
+  check((await page.textContent('main')).includes('2026-12-10'), 'the price card shows its date');
+  await axe('prices');
+  await page.evaluate(() => { location.hash = '#/board'; });
+  await page.waitForSelector('[data-fid="open-m02"]');
+  check(await page.locator('[data-fid="open-m02"]').count() === 1, 'passing mission 1 unlocks mission 2');
+  await page.check('#instructor'); // instructor mode opens every mission
+  await page.waitForSelector('[data-fid="open-m10"]');
+
+  // Mission 10: the red state appears for the unsafe build and clears with a vault.
   await page.click('[data-fid="open-m10"]');
   for (const id of ['agent_loop', 'model_workhorse', 'chat_adapter_rw', 'credentials_in_context']) await page.click(`[data-fid="card-${id}"]`);
   check((await page.textContent('.panel .alert')).includes('Red state'), 'unsafe chat build turns the panel red');
@@ -124,7 +156,6 @@ try {
   check((await page.textContent('[data-fid="replay-detail"]')).includes('#1'), 'a lane cell shows its case');
   await axe('replay');
 
-  await page.check('#instructor');
   await page.waitForSelector('[data-fid="inject-go"]');
   await page.selectOption('[data-fid="inject-event"]', 'token_leak_injection');
   await page.fill('[data-fid="inject-case"]', '7');

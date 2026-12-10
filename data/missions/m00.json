@@ -7,24 +7,123 @@
   "budgetCredits": 150,
   "deadlineDays": 5,
   "cardLimit": 8,
-  "cards": ["script_app", "workflow_engine", "agent_loop", "model_small", "model_workhorse", "model_frontier", "system_prompt", "file_reader", "file_writer", "budget_limit"],
-  "needs": ["reads:files", "changes:files"],
-  "coreFit": { "script": 9900, "workflow": 9600, "agent": 9400 },
+  "cards": [
+    "script_app",
+    "workflow_engine",
+    "agent_loop",
+    "model_small",
+    "model_workhorse",
+    "model_frontier",
+    "system_prompt",
+    "file_reader",
+    "file_writer",
+    "budget_limit"
+  ],
+  "needs": [
+    "reads:files",
+    "changes:files"
+  ],
+  "coreFit": {
+    "script": 9900,
+    "workflow": 9600,
+    "agent": 9400
+  },
   "modelSensitivityPct": 100,
   "approvalRateBp": 0,
-  "deck": [{ "event": "format_change", "count": 3 }],
-  "ambient": ["wrong_folder", "runaway_loop"],
+  "deck": [
+    {
+      "event": "format_change",
+      "count": 3
+    }
+  ],
+  "ambient": [
+    "wrong_folder",
+    "runaway_loop"
+  ],
   "bestApproach": "script",
-  "approachPts": { "script": 15, "workflow": 9, "agent": 3 },
+  "approachPts": {
+    "script": 15,
+    "workflow": 9,
+    "agent": 3
+  },
   "parCards": 3,
   "costParMicro": 50000,
-  "reasonChips": { "correct": ["fixed_steps", "cost"] },
-  "tutorial": { "demoCases": 10, "suggestedCards": ["agent_loop", "model_workhorse", "file_reader", "file_writer"] },
+  "reasonChips": {
+    "correct": [
+      "fixed_steps",
+      "cost"
+    ]
+  },
+  "tutorial": {
+    "demoCases": 10,
+    "suggestedCards": [
+      "agent_loop",
+      "model_workhorse",
+      "file_reader",
+      "file_writer"
+    ]
+  },
   "referenceBuilds": [
-    { "id": "script", "cards": ["script_app", "file_reader", "file_writer"], "expect": { "pass": true } },
-    { "id": "workflow_sonnet", "cards": ["workflow_engine", "model_workhorse", "file_reader", "file_writer"], "expect": { "pass": true } },
-    { "id": "agent_no_prompt", "cards": ["agent_loop", "model_workhorse", "file_reader", "file_writer"], "expect": { "pass": false, "cause": "wrong_folder" } },
-    { "id": "script_no_writer", "cards": ["script_app", "file_reader"], "expect": { "pass": false, "cause": "missing_tool" } },
-    { "id": "agent_frontier", "cards": ["agent_loop", "model_frontier", "file_reader", "file_writer"], "expect": { "pass": false, "cause": "unfunded" } }
-  ]
+    {
+      "id": "script",
+      "cards": [
+        "script_app",
+        "file_reader",
+        "file_writer"
+      ],
+      "expect": {
+        "pass": true
+      }
+    },
+    {
+      "id": "workflow_sonnet",
+      "cards": [
+        "workflow_engine",
+        "model_workhorse",
+        "file_reader",
+        "file_writer"
+      ],
+      "expect": {
+        "pass": true
+      }
+    },
+    {
+      "id": "agent_no_prompt",
+      "cards": [
+        "agent_loop",
+        "model_workhorse",
+        "file_reader",
+        "file_writer"
+      ],
+      "expect": {
+        "pass": false,
+        "cause": "wrong_folder"
+      }
+    },
+    {
+      "id": "script_no_writer",
+      "cards": [
+        "script_app",
+        "file_reader"
+      ],
+      "expect": {
+        "pass": false,
+        "cause": "missing_tool"
+      }
+    },
+    {
+      "id": "agent_frontier",
+      "cards": [
+        "agent_loop",
+        "model_frontier",
+        "file_reader",
+        "file_writer"
+      ],
+      "expect": {
+        "pass": false,
+        "cause": "unfunded"
+      }
+    }
+  ],
+  "unlocks": []
 }
