@@ -190,7 +190,7 @@ Deviations and limits:
 
 | Risk | Mitigation |
 | --- | --- |
-| **The repository and the Pages site are public.** The PRD contains internal names (gateway, programme, organisation) and the internal price list | Decide in P0: keep docs and data neutral, move internal details to a private location, or move hosting. Denylist in CI |
+| **The repository and the Pages site are public.** The PRD contains internal names (gateway, programme, organisation) and the internal price list | **Decided:** docs and data use generic labels (PRD v1.2); the denylist in CI scans `docs/` too. Old git history still holds the earlier wording |
 | The hosting decision is not made before the workshop | Paper fallback; P1 can run from a local folder served with `npx serve` |
 | Balance tuning takes longer than coding (11 missions × 4 reference builds) | Reference builds in CI from P1; tuning time inside P4 |
 | Prices and model names go stale (retirements on 15 Dec 2026, 15 Jan 2027, 6 Mar 2027) | Dated price file; in-game calendar separate from real time |

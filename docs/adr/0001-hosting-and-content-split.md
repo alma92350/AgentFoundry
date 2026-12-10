@@ -1,6 +1,6 @@
 # ADR 0001: Hosting on GitHub Pages and the public/internal content split
 
-Status: **Proposed. The product owner must confirm the open points below before the first deploy.**
+Status: **Accepted.** The product owner asked for the internal names to be generalised before release (PRD v1.2). Git history before that change still contains the old wording; purging it would need a history rewrite on a public repository and has not been done.
 Date: 10 Dec 2026
 
 ## Context
@@ -24,4 +24,4 @@ Date: 10 Dec 2026
 ## Consequences
 
 - The public site can be shown to anyone; internal workshops can use the same code with an internal pack.
-- The denylist protects the site, not the docs: `docs/` is not scanned.
+- The denylist scans the site (`src/`, `data/`, `index.html`, `404.html`) and, since PRD v1.2, `docs/` as well.
