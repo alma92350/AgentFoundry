@@ -94,6 +94,7 @@ export function replayScreen(app, route) {
       const g = gradeGuess({ step: Number(step.value), pick: pick.value }, answer);
       const out = logGuess(save0(), { mission: mission.id, seed: logKey, run: ui.runIdx, case: i, step: Number(step.value), pick: pick.value, ok: g.ok, stepOk: g.stepOk, pickOk: g.pickOk });
       app.setSave(out.save);
+      app.audio?.play('reveal');
       paint();
     } }, t('replay.check'));
     box.append(h('h4', {}, t('replay.case_title', { n: i + 1 }), ' ', h('span', { class: 'note' }, t(`outcome.${c.outcome}`), ' · ', c.kind !== 'normal' ? t(`event.${c.kind}.name`) : t('run.normal_case'))),

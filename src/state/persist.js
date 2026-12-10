@@ -8,7 +8,7 @@ export const MAX_IMPORT_BYTES = 256 * 1024;
 export const migrations = {};
 
 export function freshSave() {
-  return { saveVersion: SAVE_VERSION, settings: { audio: false, reducedMotion: null, locale: 'en' }, progress: {} };
+  return { saveVersion: SAVE_VERSION, settings: { audio: null, volume: 60, calm: false, cats: { alert: true, trust: true, reveal: true }, reducedMotion: null, contrast: false, projector: false, locale: 'en' }, progress: {} };
 }
 
 export function migrate(save, migs = migrations, target = SAVE_VERSION) {

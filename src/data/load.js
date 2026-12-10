@@ -8,6 +8,7 @@ export async function loadAll(fetchText) {
   const texts = await Promise.all(simPaths.map(fetchText));
   const [cards, events, prices, ...missions] = texts.map((x) => JSON.parse(x));
   const stringsText = await fetchText('data/strings/en.json');
+  const frText = await fetchText('data/strings/fr.json');
   const data = prepareData({ cards, events, prices, missions }, [manifestText, ...texts]);
-  return { data, strings: JSON.parse(stringsText), raw: { manifest, cards, events, prices, missions } };
+  return { data, strings: JSON.parse(stringsText), frStrings: JSON.parse(frText), raw: { manifest, cards, events, prices, missions } };
 }

@@ -102,7 +102,7 @@ One workflow, `.github/workflows/deploy.yml`:
 
 ## 4. Phases
 
-**Progress:** P0 is merged and deployed. P1 (vertical slice) is merged and deployed. P2 (cost, time and luck) is merged and deployed. P3 (replay and instructor) is merged and deployed. P4 (content release 1) is implemented and goes through its pull request; see "P1 as built" to "P4 as built" below. Open P0 items: hosting ADR sign-off and the default branch.
+**Progress:** P0 is merged and deployed. P1 (vertical slice) is merged and deployed. P2 (cost, time and luck) is merged and deployed. P3 (replay and instructor) is merged and deployed. P4 (content release 1) is merged and deployed. P5 (polish) is implemented and goes through its pull request; see "P1 as built" to "P5 as built" below. Release 1 (`v1.0`) is not tagged yet: the playtest gate is outstanding. Open P0 items: hosting ADR sign-off and the default branch.
 
 | Phase | Goal | Scope | Exit criteria | Effort |
 | --- | --- | --- | --- | --- |
@@ -157,6 +157,20 @@ Deviations and limits:
 - The map shows zones and the gate but is not yet a drag-and-place surface; placement is still by card buttons, with the keyboard route as primary.
 - Pro view shows tags, capabilities and costs, not prompts or tool schemas, which are P6 content for the mission editor.
 - Missions 1, 2 and 4 to 9 have been balanced by simulation only. The playtest gate from P1 is still outstanding and now covers all of them.
+
+### P5 as built
+
+Delivered: palette tokens in one place (`src/ui/palette.js`, mirrored in `styles.css` and checked by a test); a high-contrast theme; projector mode (larger text and controls); a reduce-motion toggle that overrides the OS setting; procedural sound with the Web Audio API (`src/audio/`): the P1 cues (attack held, leak, trust drop, exit alarm, replay reveal), off by default for players and on by default in instructor mode, started only after a user gesture, no audio files and no network, a voice cap of 6 with the least important sound dropped first, throttling at 4x and 16x so 50 cases sound like a rhythm, master volume, per-category toggles and a reduced sensory mode; French strings for the whole game shell with English fallback; a pseudo-locale (`?lang=pseudo`, about 40% longer) used in the end-to-end test to check layout at 1366x768; the instructor results sheet (`#/results`, from the local logs, with CSV download and a clear button); a settings panel for language, contrast, projector, motion and sound. Automated checks: WCAG contrast for text in both themes, colour-vision-deficiency simulation (protanopia, deuteranopia, tritanopia) for the meaningful colours, a greyscale readability check, axe on the board in French and in high contrast.
+
+The pseudo-locale check found a real bug (a long unbreakable filler could overflow the page); the header now wraps as well.
+
+Deviations and limits:
+
+- French covers the game shell, mission titles and the first mission brief. Card names, card text, event names, the six-question explanations and the briefs of missions 1 to 10 fall back to English. A full translation needs a native review and goes with release 1.1.
+- "Final SVG art and robot": the existing SVG robot and map are kept. No sprite sheet was produced (AD11); art direction is a human task and nothing here has been seen by an art director.
+- Sound has not been listened to by a sound designer; the recipes are simple synthesised tones. The visual equivalents (log, banner, shapes) were already in place.
+- The playtest and the `v1.0` tag are not done: the playtest is a human test (a newcomer finishes mission 0 unaided in 10 minutes, tested with 2 to 3 colleagues). Tag `v1.0` after it.
+- High contrast and projector mode are checked by tests and axe, not by users with low vision or in a real room.
 
 ### PRD items and where they land
 

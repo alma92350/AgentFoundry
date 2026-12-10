@@ -3,7 +3,9 @@ import { screens } from './ui/screens.js';
 import { createStore } from './state/store.js';
 import { load, save } from './state/persist.js';
 import { loadAll } from './data/load.js';
-import { createT } from './i18n/index.js';
+import { translator } from './i18n/index.js';
+import { createAudio } from './audio/audio.js';
+import { applySettings, settingsPanel } from './ui/settings.js';
 import { newRound } from './state/round.js';
 import { h } from './ui/h.js';
 
@@ -28,16 +30,18 @@ async function boot() {
     main.replaceChildren(h('p', { role: 'alert' }, `Could not load game data: ${e.message}`));
     return;
   }
-  const { data, strings, raw } = loaded;
-  const t = createT(strings);
+  const { data, strings, frStrings, raw } = loaded;
   const persisted = load(window.localStorage);
   if (query.get('instructor') === '1') persisted.settings.instructor = true;
+  if (['en', 'fr', 'pseudo'].includes(query.get('lang'))) persisted.settings.locale = query.get('lang');
+  const t = translator(persisted.settings.locale ?? 'en', strings, frStrings);
   const store = createStore({ save: persisted, route: parseHash(location.hash), seed: query.get('seed') || randomSeed(), rounds: {} });
   store.subscribe((s) => save(window.localStorage, s.save));
   let dispose = null;
 
   const app = {
     t, data, store, raw,
+    audio: null,
     roundFor(mission) {
       const rounds = store.get().rounds;
       if (!rounds[mission.id]) store.set({ rounds: { ...rounds, [mission.id]: newRound(mission, store.get().seed) } });
@@ -47,7 +51,24 @@ async function boot() {
     saveProgress(id, p) { const s = store.get().save; store.set({ save: { ...s, progress: { ...s.progress, [id]: { ...s.progress[id], ...p } } } }); },
     setSave(save) { store.set({ save }); },
     rerender: () => render(),
+    settingsChanged() {
+      const st = store.get().save.settings;
+      app.t = translator(st.locale ?? 'en', strings, frStrings);
+      applyChrome();
+      render();
+    },
   };
+  app.audio = createAudio(() => store.get().save.settings, () => store.get().save.settings.instructor);
+  for (const ev of ['pointerdown', 'keydown']) window.addEventListener(ev, () => app.audio.unlock(), { once: true });
+
+  // Static labels, the settings panel and the instructor-only links follow the settings.
+  function applyChrome() {
+    const st = store.get().save.settings;
+    applySettings(st);
+    for (const el of document.querySelectorAll('[data-i18n]')) el.textContent = app.t(el.dataset.i18n);
+    document.getElementById('nav-results').hidden = !st.instructor;
+    document.getElementById('settings').replaceChildren(settingsPanel(app));
+  }
 
   function render() {
     const focusId = document.activeElement?.dataset?.fid;
@@ -56,7 +77,7 @@ async function boot() {
     const node = screens[route.name](app, route);
     dispose = node.__dispose ?? null;
     main.replaceChildren(node);
-    document.title = `Agent Foundry – ${t(`nav.${route.name}`)}`;
+    document.title = `Agent Foundry – ${app.t(`nav.${route.name}`)}`;
     for (const a of document.querySelectorAll('[data-route]')) {
       if (a.dataset.route === route.name || (route.name !== 'about' && a.dataset.route === 'board')) a.setAttribute('aria-current', 'page');
       else a.removeAttribute('aria-current');
@@ -68,15 +89,16 @@ async function boot() {
 
   window.addEventListener('hashchange', () => { store.set({ route: parseHash(location.hash) }); window.scrollTo(0, 0); render(); });
 
-  for (const el of document.querySelectorAll('[data-i18n]')) el.textContent = t(el.dataset.i18n);
   const toggle = document.getElementById('instructor');
   toggle.checked = !!persisted.settings.instructor;
   toggle.addEventListener('change', () => {
     const s = store.get().save;
     store.set({ save: { ...s, settings: { ...s.settings, instructor: toggle.checked } } });
+    applyChrome();
     render();
   });
   document.getElementById('seed').textContent = store.get().seed;
+  applyChrome();
   render();
 }
 boot();
