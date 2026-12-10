@@ -1,7 +1,7 @@
 // Validates data files against data/schemas, checks cross references and that every literal t('key') in src/ exists.
 import { readFileSync, readdirSync, statSync } from 'node:fs';
 import { join } from 'node:path';
-import { validateSchema, crossCheck } from '../src/data/validate.js';
+import { validateSchema, crossCheck, checkLocale } from '../src/data/validate.js';
 
 const read = (p) => JSON.parse(readFileSync(p, 'utf8'));
 const errs = [];
@@ -14,6 +14,8 @@ check('prices.schema.json', 'data/prices.json');
 const missions = manifest.missions.map((id) => { const f = `data/missions/${id}.json`; check('mission.schema.json', f); return read(f); });
 const strings = read('data/strings/en.json');
 errs.push(...crossCheck({ cards: read('data/cards.json'), events: read('data/events.json'), prices: read('data/prices.json'), missions }, strings));
+
+errs.push(...checkLocale(strings, read('data/strings/fr.json')));
 
 // Every other JSON file must at least parse.
 const walk = (d) => readdirSync(d).flatMap((n) => { const p = join(d, n); return statSync(p).isDirectory() ? walk(p) : [p]; });

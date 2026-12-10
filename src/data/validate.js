@@ -44,10 +44,21 @@ export const DYNAMIC_KEYS = {
   'unmet.cap': ['private', 'untrusted', 'outbound'],
   'deploy.block': ['no_approach', 'invalid', 'limit'],
   'run.station': ['0', '1', '2', '3'],
-  nav: ['board', 'workshop', 'run', 'debrief', 'replay', 'prices', 'about', 'notfound'],
+  nav: ['board', 'workshop', 'run', 'debrief', 'replay', 'prices', 'results', 'about', 'notfound'],
   score: ['task', 'safety', 'approach', 'cost', 'time'],
   class: ['internal', 'restricted'],
 };
+
+// French strings: only known keys, same placeholders; missing keys fall back to English.
+export function checkLocale(en, fr, name = 'fr') {
+  const errs = [];
+  const ph = (s) => [...s.matchAll(/\{(\w+)\}/g)].map((m) => m[1]).sort().join(',');
+  for (const [k, v] of Object.entries(fr)) {
+    if (!(k in en)) errs.push(`${name}: unknown key ${k}`);
+    else if (ph(v) !== ph(en[k])) errs.push(`${name}: placeholders of ${k} differ from English`);
+  }
+  return errs;
+}
 
 // Cross-reference checks between data files and the English strings.
 export function crossCheck({ cards, events, prices, missions }, strings) {

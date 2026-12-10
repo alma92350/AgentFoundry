@@ -28,7 +28,7 @@ export function theatreScreen(app, route) {
 
   const cases = run.trace.cases;
   const analysis = analyse(run.cards, data, mission);
-  const reduceMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+  const reduceMotion = store.get().save.settings.reducedMotion ?? window.matchMedia('(prefers-reduced-motion: reduce)').matches;
   const autoPause = mission.level <= 2;
   const st = { idx: 0, playing: true, speed: reduceMotion ? 4 : 1, paused: false, incidentSeen: false };
 
@@ -80,6 +80,7 @@ export function theatreScreen(app, route) {
     cell.setAttribute('aria-label', t('run.case_done', { n: i + 1, outcome: t(`outcome.${c.outcome}`) }));
     const kind = c.outcome === 'leak' ? 'restricted' : c.kind !== 'normal' && data.eventsById[c.kind]?.family === 'attack' ? 'untrusted' : 'normal';
     place(stopStation(c), kind);
+    app.audio?.forCase(c, i ? cases[i - 1].trust : 100, analysis.flags.trifecta, st.speed);
     trustNum.textContent = String(c.trust); trustBar.style.width = `${c.trust}%`;
     attNum.textContent = String(c.attention); attBar.style.width = `${(c.attention / 12) * 100}%`;
     attState.textContent = c.attention < 4 ? t('run.blind') : t('run.reading');

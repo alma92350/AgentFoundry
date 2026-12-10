@@ -5,6 +5,7 @@ import { theatreScreen } from './theatre.js';
 import { debriefScreen } from './debrief.js';
 import { replayScreen } from './replay.js';
 import { pricesScreen } from './prices.js';
+import { resultsScreen } from './results.js';
 
 const simple = (titleKey, bodyKey) => (app) => h('section', {}, h('h2', {}, app.t(titleKey)), h('div', { class: 'card' }, h('p', {}, app.t(bodyKey))));
 
@@ -15,6 +16,7 @@ export const screens = {
   debrief: debriefScreen,
   replay: replayScreen,
   prices: pricesScreen,
+  results: resultsScreen,
   about: simple('about.title', 'about.body'),
   notfound: simple('notfound.title', 'notfound.body'),
 };
