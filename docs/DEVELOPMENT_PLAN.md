@@ -102,7 +102,7 @@ One workflow, `.github/workflows/deploy.yml`:
 
 ## 4. Phases
 
-**Progress:** P0 is merged and deployed. P1 (vertical slice) is merged and deployed. P2 (cost, time and luck) is merged and deployed. P3 (replay and instructor) is merged and deployed. P4 (content release 1) is merged and deployed. P5 (polish) is merged and deployed. P6 (release 2) is merged and deployed. P7 (live mode) is implemented and goes through its pull request; see "P1 as built" to "P7 as built" below. Release 1 (`v1.0`) is not tagged yet: the playtest gate is outstanding. Open P0 items: hosting ADR sign-off and the default branch.
+**Progress:** P0 is merged and deployed. P1 (vertical slice) is merged and deployed. P2 (cost, time and luck) is merged and deployed. P3 (replay and instructor) is merged and deployed. P4 (content release 1) is merged and deployed. P5 (polish) is merged and deployed. P6 (release 2) is merged and deployed. P7 (live mode) is implemented and goes through its pull request; see "P1 as built" to "P7 as built" below. The playtest passed and `v1.0` is tagged. Open P0 items: hosting ADR sign-off and the default branch.
 
 | Phase | Goal | Scope | Exit criteria | Effort |
 | --- | --- | --- | --- | --- |
@@ -169,7 +169,7 @@ Deviations and limits:
 - French covers the game shell, mission titles and the first mission brief. Card names, card text, event names, the six-question explanations and the briefs of missions 1 to 10 fall back to English. A full translation needs a native review and goes with release 1.1.
 - "Final SVG art and robot": the existing SVG robot and map are kept. No sprite sheet was produced (AD11); art direction is a human task and nothing here has been seen by an art director.
 - Sound has not been listened to by a sound designer; the recipes are simple synthesised tones. The visual equivalents (log, banner, shapes) were already in place.
-- The playtest and the `v1.0` tag are not done: the playtest is a human test (a newcomer finishes mission 0 unaided in 10 minutes, tested with 2 to 3 colleagues). Tag `v1.0` after it.
+- The playtest gate (a newcomer finishes mission 0 unaided in 10 minutes) was run later and passed; see P6.
 - High contrast and projector mode are checked by tests and axe, not by users with low vision or in a real room.
 
 ### P6 as built
@@ -185,14 +185,14 @@ Delivered:
 
 Deviations and limits:
 
-- **R9 is partial, as planned.** There are no live rooms. Team play is by files and codes, and red versus blue is hot-seat. The product owner has not yet signed this deviation off.
+- **R9 is partial, as planned.** There are no live rooms. Team play is by files and codes, and red versus blue is hot-seat. The product owner signed this deviation off.
 - The editor is a JSON editor with a template and a strong check, not a form. Whether a non-developer instructor can use it unaided is a human test and has not been done; the exit criterion "an instructor adds a mission without a developer" is met mechanically (no code change needed), not by a user test.
 - Custom missions are English only.
 - The red hand is the seven attack events that exist; hand size becomes meaningful when more attack events are added.
 - Attack points are derived from an attack's base chance (one point per 2000 basis points, rounded up), not from a separate table.
 - The adaptive attacker is a rule-based chooser, not a model.
 - The results-sheet file merge from several players is not built; builds compare, results sheets do not merge.
-- The playtest and the `v1.0` tag are still outstanding.
+- The playtest passed (reported by the product owner) and `v1.0` is tagged.
 
 ### P7 as built
 
