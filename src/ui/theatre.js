@@ -4,7 +4,7 @@ import { robot, parcel } from '../render/robot.js';
 import { analyse } from '../engine/index.js';
 import { fmtCredits } from '../i18n/index.js';
 import { MAX_DEPLOYS } from '../state/round.js';
-import { causeText, INCIDENT } from './describe.js';
+import { causeText, explanationId, INCIDENT } from './describe.js';
 
 const STATIONS = [{ id: 'input', x: 70 }, { id: 'core', x: 230 }, { id: 'tools', x: 390 }, { id: 'out', x: 560 }];
 const INTERVAL = { 1: 600, 4: 150, 16: 40 };
@@ -94,7 +94,7 @@ export function theatreScreen(app, route) {
     while (log.children.length > 8) log.lastChild.remove();
     if (INCIDENT.has(c.outcome) && autoPause && !st.incidentSeen) {
       st.incidentSeen = true; st.playing = false;
-      banner.hidden = false; banner.replaceChildren(h('b', {}, t('run.incident', { n: i + 1 })), ' ', causeText(t, c.cause), ' ', h('button', { class: 'btn', onclick: () => { banner.hidden = true; st.playing = true; schedule(); sync(); } }, t('run.continue')));
+      banner.hidden = false; banner.replaceChildren(h('b', {}, t('run.incident', { n: i + 1 })), ' ', causeText(t, c.cause), ' ', h('i', { class: 'note' }, t(`exp.${explanationId(c)}.what`)), ' ', h('button', { class: 'btn', onclick: () => { banner.hidden = true; st.playing = true; schedule(); sync(); } }, t('run.continue')));
     }
   }
 

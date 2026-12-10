@@ -102,7 +102,7 @@ One workflow, `.github/workflows/deploy.yml`:
 
 ## 4. Phases
 
-**Progress:** P0 is merged and deployed. P1 (vertical slice) is merged and deployed. P2 (cost, time and luck) is implemented and goes through its pull request; see "P1 as built" and "P2 as built" below. Open P0 items: hosting ADR sign-off and the default branch.
+**Progress:** P0 is merged and deployed. P1 (vertical slice) is merged and deployed. P2 (cost, time and luck) is merged and deployed. P3 (replay and instructor) is implemented and goes through its pull request; see "P1 as built", "P2 as built" and "P3 as built" below. Open P0 items: hosting ADR sign-off and the default branch.
 
 | Phase | Goal | Scope | Exit criteria | Effort |
 | --- | --- | --- | --- | --- |
@@ -140,6 +140,12 @@ Playtest gate: the exit criterion (a newcomer finishes mission 0 unaided in 10 m
 Delivered: an in-game calendar (`src/engine/calendar.js`, civil-from-days, no `Date`); a self-hosted GPU cost formula (`src/engine/cost.js`) that reproduces the PRD cost table at 20% utilisation (checked in tests); model retirement during a run, driven by the in-game date (mission 3 now starts 2027-03-01 over 14 days and offers a model that retires on day 5); sandbox runs (10 cases, 2 half-days, credits taken from the budget, at most 3 per round, on their own seeds and never during the scripted demo); the luck figure (20 hidden seeds, computed in a Web Worker with a main-thread fallback; robust at 16 or more, fragile below 10); the third star (a pass that is also robust); new events `expired_token` and `gpu_queue`, new cards `model_open` and `model_internal_medium`, and two new reference builds (`workflow_retiring_model`, `self_hosted_separated`), both expected to fail. `tools/bench.mjs` enforces the performance budgets (one 50-case run under 20 ms, luck under 300 ms; `BENCH_FACTOR=4` in CI). Outcome helpers moved to `src/engine/outcomes.js` so the engine no longer imports from the UI. Golden traces were rebaselined; the diffs are the new data hash, `sandboxMicro`, and one extra failure in mission 10 builds that hold a token.
 
 Deviation from the P2 scope: the remaining OWASP-style event families (supply chain, memory poisoning, identity abuse, cascading failures and so on) ship in P4 together with the cards that open their paths, because an event with no card that can reach it cannot be tested.
+
+### P3 as built
+
+Delivered: a replay screen at `#/replay/<mission>` with a lanes timeline (one column per case; rows for outcome, event, reviewer and trust; shapes and letters, not colour, carry the meaning); guess-then-reveal (`src/engine/replay.js`): up to 3 failed cases, one per kind of cause and most severe first, where the player picks the step (input, core, tools, output) and the cause (a card in the build, a card the build lacks, or bad luck), the explanation card stays hidden until the guess, and a correct first guess earns a badge; guesses are logged on the device (`src/state/guesses.js`, capped at 200) for the instructor's results sheet; first and latest build side by side; instructor controls: inject a chosen event onto a chosen case and rerun on the same seed (`simulate({ inject })`, display only, never changes the round), hide explanations in the debrief until revealed, and a build timer (off, 5 to 20 minutes, +2 minutes) that freezes the build at zero but never blocks deploying; the incident banner in the run theatre now carries the first line of the explanation. The six-question explanation cards were already in P1.
+
+Deviations and limits: round timers cover the build phase only (the run and debrief have no timer). The results sheet itself (a readable export of the guess log) is P5, as planned; this phase only records the data. "Two teams side by side" compares builds from one browser; comparing files from two people needs the share codes of P6.
 
 ### PRD items and where they land
 

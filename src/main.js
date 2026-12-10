@@ -44,7 +44,8 @@ async function boot() {
       return store.get().rounds[mission.id];
     },
     setRound(r) { store.set({ rounds: { ...store.get().rounds, [r.missionId]: r } }); },
-    saveProgress(id, p) { const s = store.get().save; store.set({ save: { ...s, progress: { ...s.progress, [id]: p } } }); },
+    saveProgress(id, p) { const s = store.get().save; store.set({ save: { ...s, progress: { ...s.progress, [id]: { ...s.progress[id], ...p } } } }); },
+    setSave(save) { store.set({ save }); },
     rerender: () => render(),
   };
 

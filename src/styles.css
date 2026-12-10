@@ -98,3 +98,17 @@ table.score { border-collapse: collapse; } table.score th, table.score td { bord
 .build > .blueprint { grid-column: 2; } .build > .panel { grid-column: 3; }
 .build > .drawer { grid-column: 1; grid-row: 1 / span 2; }
 @media (max-width: 1000px) { .build > * { position: static !important; grid-column: 1 !important; grid-row: auto !important; } }
+
+/* Replay lanes */
+.lanes { overflow-x: auto; border: 2px solid var(--ink); padding: 6px; margin: 12px 0; background: #fff; }
+.lanes table { border-collapse: collapse; }
+.lanes th, .lanes td { padding: 1px 2px; text-align: center; white-space: nowrap; }
+.lanes th[scope="row"] { text-align: left; padding-right: 10px; position: sticky; left: 0; background: #fff; }
+.lanes .laneno { font-size: 10px; font-weight: 400; color: #4a5059; }
+.lanes .cell { width: 26px; height: 26px; font-size: 12px; padding: 0; }
+.lanes .cell.sel { outline: 3px solid var(--ink); outline-offset: 1px; }
+.lanes .lanecell { font-size: 13px; min-width: 26px; }
+.lanes .lanecell.small { font-size: 10px; color: #4a5059; }
+.guess fieldset { border: 1px solid #c9ccd1; margin: 8px 0; padding: 6px 10px; }
+.guess .opt { display: inline-block; margin-right: 14px; }
+.timer .alert { margin: 6px 0 0; }

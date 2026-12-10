@@ -64,3 +64,12 @@ export function deploy(round, mission, data, instructor = false) {
   };
   return { ...round, runs: [...round.runs, run], deploys: round.deploys + 1, lastRun: run };
 }
+
+// Rerun a finished run on the same seed with one event forced onto one case (instructor control).
+// The result is for display only; it is never added to the round.
+export function rerunInjected(round, run, mission, data, inject) {
+  const analysis = analyse(run.cards, data, mission, run.extraHalfDays ?? 0);
+  const trace = simulate({ cards: run.cards, mission, data, seed: round.seed, caseCount: DEFAULT_CASES, spentMicro: run.spentMicro ?? 0, inject });
+  const score = scoreRun({ trace, analysis, mission, approach: run.approach, reasons: run.reasons });
+  return { ...run, trace, score, injected: inject };
+}

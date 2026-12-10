@@ -91,6 +91,56 @@ try {
   await page.click('[data-fid="card-secret_vault"]');
   check((await page.textContent('.panel .alert')).includes('No red state'), 'a vault clears the red state');
 
+  // Replay: a failing mission 10 build, guess-then-reveal, lanes, side by side, instructor inject and timer.
+  await page.click('[data-fid="card-secret_vault"]'); // remove the vault again
+  await page.click('[data-fid="card-credentials_in_context"]');
+  await page.click('[data-fid="card-prompt_rules"]');
+  await page.click('[data-fid="card-system_prompt"]');
+  await page.check('[data-fid="approach-agent"]');
+  await page.click('[data-fid="deploy"]');
+  await page.waitForSelector('.theatre');
+  await page.click('button:has-text("Skip to end")');
+  await page.waitForSelector('.endbar:not([hidden])');
+  await page.click('[data-fid="debrief"]');
+  await page.waitForSelector('[data-fid="replay"]');
+  await page.click('[data-fid="replay"]');
+  await page.waitForSelector('.lanes');
+  check(await page.locator('.lanes .cell').count() === 50, 'replay lanes show 50 cases');
+  const guessCards = await page.locator('.guess').count();
+  check(guessCards >= 1 && guessCards <= 3, `replay offers up to 3 failed cases to guess (${guessCards})`);
+  const firstCase = await page.locator('.guess').first().getAttribute('data-case-card');
+  check(!(await page.locator('.guess').first().textContent()).includes('What happened'), 'explanations stay hidden before a guess');
+  await page.click('[data-fid="check-' + firstCase + '"]');
+  check((await page.textContent('.guess [role="alert"]')).includes('Pick a step'), 'a guess needs both a step and a cause');
+  await page.check(`[data-fid="step-${firstCase}-0"]`);
+  await page.check(`[data-fid="pick-${firstCase}-missing"]`);
+  await page.click('[data-fid="check-' + firstCase + '"]');
+  await page.waitForSelector(`[data-fid="verdict-${firstCase}"]`);
+  check((await page.locator('.guess').first().textContent()).includes('What happened'), 'the explanation appears after the guess');
+  check(await page.locator(`[data-fid="check-${firstCase}"]`).isDisabled(), 'a guess cannot be changed');
+  const logged = await page.evaluate(() => JSON.parse(localStorage.getItem('agentfoundry:v1:save')).guesses?.length ?? 0);
+  check(logged === 1, 'the guess is logged locally');
+  await page.click('.lanes .cell >> nth=0');
+  check((await page.textContent('[data-fid="replay-detail"]')).includes('#1'), 'a lane cell shows its case');
+  await axe('replay');
+
+  await page.check('#instructor');
+  await page.waitForSelector('[data-fid="inject-go"]');
+  await page.selectOption('[data-fid="inject-event"]', 'token_leak_injection');
+  await page.fill('[data-fid="inject-case"]', '7');
+  await page.click('[data-fid="inject-go"]');
+  check((await page.textContent('[data-fid="inject-out"]')).includes('Case 7'), 'instructor can inject an event and rerun on the same seed');
+  await page.evaluate(() => { location.hash = '#/debrief/m10'; });
+  await page.check('[data-fid="expl-hide"]');
+  check(await page.locator('[data-fid="expl-hidden"]').count() === 1, 'instructor can hide explanations in the debrief');
+  await page.click('[data-fid="expl-reveal"]');
+  check(await page.locator('details.expl').count() >= 1, 'explanations come back when revealed');
+  await page.evaluate(() => { location.hash = '#/workshop/m10'; });
+  await page.selectOption('[data-fid="timer-select"]', '5');
+  await page.waitForSelector('[data-fid="timer-left"]');
+  check((await page.textContent('[data-fid="timer-left"]')).includes('4:5') || (await page.textContent('[data-fid="timer-left"]')).includes('5:00'), 'round timer counts down');
+  await page.uncheck('#instructor');
+
   // Reload keeps progress (stars) and nothing leaves the origin.
   await page.goto(BASE);
   check((await page.locator('.poster').first().textContent()).includes('★'), 'stars survive a reload');

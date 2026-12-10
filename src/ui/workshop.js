@@ -32,6 +32,8 @@ export function workshopScreen(app, route) {
   }
   if (round.tutorial) root.append(h('p', { class: 'note' }, t('tutorial.step2')));
 
+  const timerUi = roundTimer(app, round, instructor, update);
+  root.append(timerUi.el);
   root.append(approachCard(t, mission, round, update));
 
   const drawer = h('div', { class: 'drawer', 'aria-label': t('workshop.drawer') });
@@ -64,7 +66,42 @@ export function workshopScreen(app, route) {
     !chk.ok ? h('span', { class: 'note' }, t(`deploy.block.${chk.reason}`)) : h('span', { class: 'note' }, t('workshop.deploys_left', { n: Math.max(left, 0) })),
     round.runs.length ? h('a', { class: 'btn', href: `#/debrief/${mission.id}` }, t('workshop.ship')) : null);
   root.append(bar);
+  if (timerUi.locked) {
+    // Time is up: the build is frozen, but deploying is still allowed.
+    for (const el of root.querySelectorAll('.drawer button, .placed-list button, .opt input, [data-fid="sandbox"]')) el.disabled = true;
+  }
+  root.__dispose = timerUi.dispose;
   return root;
+}
+
+// Optional build timer, set by the instructor. It freezes the build when it ends; it never blocks deploying.
+function roundTimer(app, round, instructor, update) {
+  const { t } = app;
+  const tm = round.timer;
+  const now = Date.now();
+  const locked = !!tm && now >= tm.endsAt;
+  const el = h('div', { class: 'card timer' });
+  let iv = null;
+  if (instructor) {
+    const sel = h('select', { id: 'timer-sel', 'data-fid': 'timer-select', onchange: (e) => { const m = Number(e.target.value); update({ ...round, timer: m ? { minutes: m, endsAt: Date.now() + m * 60000 } : null }); } },
+      [0, 5, 10, 15, 20].map((m) => h('option', { value: m, selected: (tm?.minutes ?? 0) === m }, m ? t('timer.min', { n: m }) : t('timer.off'))));
+    el.append(h('label', { for: 'timer-sel' }, t('timer.label'), ' '), sel, ' ',
+      tm ? h('button', { type: 'button', class: 'btn', 'data-fid': 'timer-extend', onclick: () => update({ ...round, timer: { ...tm, endsAt: Math.max(Date.now(), tm.endsAt) + 120000 } }) }, t('timer.extend')) : null,
+      h('p', { class: 'note' }, t('timer.help')));
+  }
+  if (tm) {
+    const clock = h('b', { 'data-fid': 'timer-left' }, '');
+    const paint = () => {
+      const ms = Math.max(0, tm.endsAt - Date.now());
+      const sec = Math.ceil(ms / 1000);
+      clock.textContent = t('timer.left', { m: Math.floor(sec / 60), s: String(sec % 60).padStart(2, '0') });
+      if (ms === 0 && !locked) { clearInterval(iv); app.rerender(); }
+    };
+    if (locked) el.append(h('p', { class: 'alert red', role: 'alert', 'data-fid': 'timer-up' }, t('timer.up')));
+    else { el.append(h('p', {}, clock)); paint(); iv = setInterval(paint, 1000); }
+  }
+  if (!instructor && !tm) el.hidden = true;
+  return { el, locked, dispose: () => clearInterval(iv) };
 }
 
 function briefCard(t, mission, instructor) {
