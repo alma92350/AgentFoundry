@@ -21,7 +21,7 @@ function stopStation(c) {
 
 export function theatreScreen(app, route) {
   const { t, data, store } = app;
-  const mission = data.missionsById[route.params.missionId];
+  const mission = app.mission(route.params.missionId);
   const round = mission && app.roundFor(mission);
   const run = round?.lastRun;
   if (!run) return h('section', {}, h('p', {}, t('run.none')), h('a', { class: 'btn', href: `#/workshop/${route.params.missionId}` }, t('run.back')));

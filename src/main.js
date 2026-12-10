@@ -8,6 +8,9 @@ import { createAudio } from './audio/audio.js';
 import { applySettings, settingsPanel } from './ui/settings.js';
 import { newRound } from './state/round.js';
 import { h } from './ui/h.js';
+import { prepareData } from './engine/data.js';
+import { applyMutators, encodeSession, decodeSession } from './engine/mutators.js';
+import { checkMission, stringsOf } from './state/custom.js';
 
 const main = document.getElementById('main');
 const query = new URLSearchParams(location.search);
@@ -30,18 +33,44 @@ async function boot() {
     main.replaceChildren(h('p', { role: 'alert' }, `Could not load game data: ${e.message}`));
     return;
   }
-  const { data, strings, frStrings, raw } = loaded;
+  let { data, strings, raw } = loaded;
+  const { frStrings } = loaded;
   const persisted = load(window.localStorage);
+  // Instructor-made missions are re-checked on every start; a file that fails is ignored, never run.
+  const custom = [];
+  for (const w of Array.isArray(persisted.custom) ? persisted.custom.slice(0, 10) : []) {
+    const r = checkMission(JSON.stringify(w), data, strings, raw.missionSchema, [...data.missions.map((m) => m.id), ...custom.map((c) => c.mission.id)]);
+    if (r.ok) custom.push(r.wrapper);
+  }
+  if (custom.length) {
+    raw = { ...raw, missions: [...raw.missions, ...custom.map((w) => w.mission)] };
+    data = prepareData(raw);
+    strings = { ...strings, ...Object.assign({}, ...custom.map(stringsOf)) };
+  }
+  persisted.custom = custom;
   if (query.get('instructor') === '1') persisted.settings.instructor = true;
   if (['en', 'fr', 'pseudo'].includes(query.get('lang'))) persisted.settings.locale = query.get('lang');
   const t = translator(persisted.settings.locale ?? 'en', strings, frStrings);
-  const store = createStore({ save: persisted, route: parseHash(location.hash), seed: query.get('seed') || randomSeed(), rounds: {} });
+  const store = createStore({ save: persisted, route: parseHash(location.hash), seed: query.get('seed') || randomSeed(), rounds: {}, session: { mutators: [] } });
   store.subscribe((s) => save(window.localStorage, s.save));
   let dispose = null;
 
   const app = {
-    t, data, store, raw,
+    t, data, store, raw, strings,
     audio: null,
+    // The mission as played now: the session's mutators applied to the base mission.
+    mission(id) {
+      const m = data.missionsById[id];
+      return m && applyMutators(m, store.get().session.mutators, data);
+    },
+    mutators: () => store.get().session.mutators,
+    sessionCode: () => encodeSession({ seed: store.get().seed, mutators: store.get().session.mutators }),
+    applySession({ seed, mutators }) {
+      store.set({ seed, rounds: {}, session: { mutators } });
+      document.getElementById('seed').textContent = seed;
+      render();
+    },
+    decodeSession,
     roundFor(mission) {
       const rounds = store.get().rounds;
       if (!rounds[mission.id]) store.set({ rounds: { ...rounds, [mission.id]: newRound(mission, store.get().seed) } });
@@ -67,6 +96,7 @@ async function boot() {
     applySettings(st);
     for (const el of document.querySelectorAll('[data-i18n]')) el.textContent = app.t(el.dataset.i18n);
     document.getElementById('nav-results').hidden = !st.instructor;
+    document.getElementById('nav-editor').hidden = !st.instructor;
     document.getElementById('settings').replaceChildren(settingsPanel(app));
   }
 

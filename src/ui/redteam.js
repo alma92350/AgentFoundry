@@ -1,0 +1,71 @@
+import { h } from './h.js';
+import { analyse, scoreRun } from '../engine/index.js';
+import { panelOf, drawHand, playable, attackPoints, runRound, chooseAttacks, ATTACK_BUDGET } from '../engine/redblue.js';
+import { extraAttackCards } from '../engine/mutators.js';
+
+// Red-versus-blue state lives here (in memory only): who is red, the log, the adaptive attacker's history.
+const match = { missionId: null, redIsA: true, log: [], history: [], picked: [] };
+
+export function redteamScreen(app, route) {
+  const { t, data, store } = app;
+  const mission = route.params.missionId && app.mission(route.params.missionId);
+  const rounds = store.get().rounds;
+  const playedIds = data.missions.map((m) => m.id).filter((id) => rounds[id]?.lastRun?.kind === 'main');
+  if (!mission) {
+    return h('section', {}, h('h2', {}, t('red.title')), h('p', {}, t('red.intro')),
+      playedIds.length ? h('ul', {}, playedIds.map((id) => h('li', {}, h('a', { href: `#/redteam/${id}`, 'data-fid': `red-${id}` }, t(`mission.${id}.title`)))))
+        : h('p', { class: 'alert', 'data-fid': 'red-none' }, t('red.none')));
+  }
+  const round = rounds[mission.id];
+  const run = round?.lastRun?.kind === 'main' ? round.lastRun : null;
+  if (!run) return h('section', {}, h('h2', {}, t('red.title')), h('p', { class: 'alert', 'data-fid': 'red-none' }, t('red.none')), h('a', { class: 'btn', href: `#/workshop/${mission.id}` }, t('red.build')));
+  if (match.missionId !== mission.id) Object.assign(match, { missionId: mission.id, redIsA: true, log: [], history: [], picked: [] });
+
+  const analysis = analyse(run.cards, data, mission);
+  const panel = panelOf(analysis);
+  const hand = drawHand(data, round.seed, extraAttackCards(app.mutators()));
+  const used = match.picked.reduce((n, id) => n + attackPoints(data.eventsById[id]), 0);
+  const redName = match.redIsA ? 'A' : 'B';
+  const blueName = match.redIsA ? 'B' : 'A';
+
+  const launch = (plays, adaptive) => {
+    const r = runRound({ cards: run.cards, mission, data, seed: round.seed, plays });
+    const sc = scoreRun({ trace: r.trace, analysis: r.analysis, mission, approach: run.approach, reasons: run.reasons });
+    const entry = { red: redName, blue: blueName, adaptive, plays, results: r.results, damage: r.damage, blueScore: sc.total, pass: sc.pass };
+    match.log.push(entry);
+    if (adaptive) match.history.push(entry);
+    match.picked = [];
+    app.rerender();
+  };
+
+  const card = (id) => {
+    const ev = data.eventsById[id];
+    const ok = playable(ev, panel);
+    const chosen = match.picked.includes(id);
+    const pts = attackPoints(ev);
+    const cannot = !ok || (!chosen && used + pts > ATTACK_BUDGET);
+    return h('label', { class: `acard${ok ? '' : ' off'}` },
+      h('input', { type: 'checkbox', 'data-fid': `atk-${id}`, checked: chosen, disabled: cannot && !chosen, onchange: (e) => { match.picked = e.target.checked ? [...match.picked, id] : match.picked.filter((x) => x !== id); app.rerender(); } }),
+      ' ', h('strong', {}, t(`event.${id}.name`)), ' ', h('span', { class: 'pts' }, t('red.pts', { n: pts })),
+      h('br'), h('span', { class: 'note' }, ok ? t('red.playable') : t('red.nopath')));
+  };
+
+  const last = match.log[match.log.length - 1];
+  const totals = (name) => match.log.reduce((n, e) => n + (e.red === name ? e.damage : 0) + (e.blue === name ? e.blueScore : 0), 0);
+  return h('section', {}, h('h2', {}, t('red.title')), h('p', {}, t('red.about', { mission: t(`mission.${mission.id}.title`) })),
+    h('div', { class: 'twocol' },
+      h('div', { class: 'card' }, h('h3', {}, t('red.panel')), h('p', { class: 'note' }, t('red.panel.note')),
+        h('ul', {}, ['reads', 'changes', 'sends'].map((k) => h('li', {}, t(`panel.${k}`), ': ', panel[k].length ? panel[k].map((x) => t(`res.${x}`)).join(', ') : t('panel.none'))))),
+      h('div', { class: 'card' }, h('h3', {}, t('red.roles')), h('p', { 'data-fid': 'red-roles' }, t('red.who', { red: redName, blue: blueName })),
+        h('button', { class: 'btn', type: 'button', 'data-fid': 'red-swap', onclick: () => { match.redIsA = !match.redIsA; match.picked = []; app.rerender(); } }, t('red.swap')))),
+    h('div', { class: 'card' }, h('h3', {}, t('red.hand')), h('p', { 'data-fid': 'red-points' }, t('red.points', { used, max: ATTACK_BUDGET })),
+      h('div', { class: 'hand' }, hand.map(card)),
+      h('p', {}, h('button', { class: 'btn primary', type: 'button', 'data-fid': 'red-launch', disabled: !match.picked.length, onclick: () => launch([...match.picked], false) }, t('red.launch')), ' ',
+        h('button', { class: 'btn', type: 'button', 'data-fid': 'red-adaptive', onclick: () => launch(chooseAttacks({ panel, hand, data, history: match.history }), true) }, t('red.adaptive')))),
+    last ? h('div', { class: 'card', 'data-fid': 'red-result' }, h('h3', {}, t('red.result')),
+      h('p', {}, last.adaptive ? t('red.result.adaptive', { n: match.history.length }) : t('red.result.human', { red: last.red })),
+      h('table', { class: 'compare' }, h('tbody', {}, last.results.map((r) => h('tr', {}, h('td', {}, t(`event.${r.event}.name`)), h('td', {}, t('red.case', { n: r.i + 1 })), h('td', {}, t(`outcome.${r.outcome}`)), h('td', {}, t('red.dmg', { n: r.damage })))))),
+      h('p', {}, t('red.summary', { dmg: last.damage, score: last.blueScore, blue: last.blue })),
+      last.adaptive ? h('p', { class: 'note' }, t('red.patch')) : null) : null,
+    match.log.length ? h('div', { class: 'card' }, h('h3', {}, t('red.match')), h('p', { 'data-fid': 'red-totals' }, t('red.totals', { a: totals('A'), b: totals('B') })), h('p', { class: 'note' }, t('red.totals.note'))) : null);
+}

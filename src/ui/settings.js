@@ -5,6 +5,8 @@ import { LOCALES } from '../i18n/index.js';
 export function applySettings(settings) {
   const root = document.documentElement;
   root.dataset.contrast = settings.contrast ? 'high' : 'normal';
+  const dark = settings.theme === 'dark' || ((settings.theme ?? 'auto') === 'auto' && window.matchMedia('(prefers-color-scheme: dark)').matches);
+  root.dataset.theme = dark ? 'dark' : 'light';
   root.dataset.projector = settings.projector ? 'on' : 'off';
   const auto = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
   root.dataset.motion = (settings.reducedMotion ?? auto) ? 'reduced' : 'full';
@@ -23,6 +25,7 @@ export function settingsPanel(app) {
   return h('details', { class: 'settings', open: isOpen, ontoggle: (e) => { isOpen = e.target.open; } }, h('summary', {}, t('settings.title')),
     h('div', { class: 'settings-body' },
       h('p', {}, h('label', { for: 'lang-sel' }, t('settings.language'), ' '), lang),
+      h('p', {}, h('label', { for: 'theme-sel' }, t('settings.theme'), ' '), h('select', { id: 'theme-sel', 'data-fid': 'theme', onchange: (e) => set({ theme: e.target.value }) }, ['auto', 'light', 'dark'].map((v) => h('option', { value: v, selected: (s.theme ?? 'auto') === v }, t(`settings.theme.${v}`))))),
       check('set-contrast', t('settings.contrast'), !!s.contrast, (v) => ({ contrast: v })),
       check('set-projector', t('settings.projector'), !!s.projector, (v) => ({ projector: v })),
       check('set-motion', t('settings.motion'), s.reducedMotion ?? window.matchMedia('(prefers-reduced-motion: reduce)').matches, (v) => ({ reducedMotion: v })),

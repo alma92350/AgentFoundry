@@ -13,7 +13,7 @@ const PARTS = [['task', 30], ['safety', 30], ['approach', 15], ['cost', 15], ['t
 
 export function debriefScreen(app, route) {
   const { t, data, store } = app;
-  const mission = data.missionsById[route.params.missionId];
+  const mission = app.mission(route.params.missionId);
   const round = mission && app.roundFor(mission);
   const run = round?.runs.at(-1);
   if (!run) return h('section', {}, h('p', {}, t('run.none')), h('a', { class: 'btn', href: `#/workshop/${route.params.missionId}` }, t('run.back')));
