@@ -102,7 +102,7 @@ One workflow, `.github/workflows/deploy.yml`:
 
 ## 4. Phases
 
-**Progress:** P0 implemented on branch `claude/wizardly-turing-hxo0ae` (see below). Items still open in P0: hosting ADR sign-off, `main` branch creation, first deploy.
+**Progress:** P0 is merged and deployed. P1 (vertical slice) is implemented on a branch and awaits its pull request review; see "P1 as built" below. Open P0 items: hosting ADR sign-off and the default branch.
 
 | Phase | Goal | Scope | Exit criteria | Effort |
 | --- | --- | --- | --- | --- |
@@ -118,6 +118,22 @@ One workflow, `.github/workflows/deploy.yml`:
 P0 and P1 take about 2.5 weeks, roughly the PRD's 1–2 week slice estimate plus the pipeline. P2 to P5 take about 7 weeks, inside the PRD's 6–8 weeks for release 1.
 
 **Definition of done for every phase:** tests green; golden traces committed; deployed to `gh-pages` and checked on the live URL; axe smoke passing; denylist passing; README updated.
+
+### P1 as built
+
+Delivered: keyed-stream engine (`src/engine/`) with 8 events, 24 cards and 3 missions (0, 3, 10); typed wiring and the live read / change / send panel with the red state; round flow with at most 2 deploys on one seed; mission 0 scripted tutorial (try the suggested agent, then rebuild and compare); SVG run theatre with case strip, pause, step, 1×/4×/16×, auto-pause on the first incident at levels 0–2; debrief with score, stars and six-question explanation cards ranked by severity; instructor mode (shows the seed, the trap note and lifts the deploy limit); JSON Schemas with a shared validator and cross-reference checks; 5 reference builds per mission simulated across 21 seeds in CI; golden traces; Playwright and axe test that plays mission 0 end to end.
+
+Deferred, with the phase that picks it up:
+
+| Item | Moved to |
+| --- | --- |
+| Sandbox test runs, luck figure and third star | P2 |
+| Instructor *inject event*, replay timeline and guess-then-reveal | P3 |
+| City map and zone placement (zone is shown as a tag on cards) | P4 |
+| Touch drag (drag works with a mouse; click and keyboard are the primary route) | P5 |
+| Final art, audio, French strings | P5 |
+
+Playtest gate: the exit criterion (a newcomer finishes mission 0 unaided in 10 minutes, tested with 2–3 colleagues) is a human test and has **not** been run.
 
 ### PRD items and where they land
 

@@ -1,18 +1,33 @@
-// P0: every file under data/ must be valid JSON. P1 adds JSON Schema and cross-reference checks.
-import { readdirSync, readFileSync, statSync } from 'node:fs';
+// Validates data files against data/schemas, checks cross references and that every literal t('key') in src/ exists.
+import { readFileSync, readdirSync, statSync } from 'node:fs';
 import { join } from 'node:path';
+import { validateSchema, crossCheck } from '../src/data/validate.js';
 
-function walk(dir) {
-  return readdirSync(dir).flatMap((n) => {
-    const p = join(dir, n);
-    return statSync(p).isDirectory() ? walk(p) : [p];
-  });
+const read = (p) => JSON.parse(readFileSync(p, 'utf8'));
+const errs = [];
+const check = (schemaFile, file) => { for (const e of validateSchema(read(`data/schemas/${schemaFile}`), read(file))) errs.push(`${file} ${e}`); };
+
+const manifest = read('data/manifest.json');
+check('cards.schema.json', 'data/cards.json');
+check('events.schema.json', 'data/events.json');
+check('prices.schema.json', 'data/prices.json');
+const missions = manifest.missions.map((id) => { const f = `data/missions/${id}.json`; check('mission.schema.json', f); return read(f); });
+const strings = read('data/strings/en.json');
+errs.push(...crossCheck({ cards: read('data/cards.json'), events: read('data/events.json'), prices: read('data/prices.json'), missions }, strings));
+
+// Every other JSON file must at least parse.
+const walk = (d) => readdirSync(d).flatMap((n) => { const p = join(d, n); return statSync(p).isDirectory() ? walk(p) : [p]; });
+for (const f of walk('data').filter((x) => x.endsWith('.json'))) { try { read(f); } catch (e) { errs.push(`${f}: ${e.message}`); } }
+
+// Literal translation keys used in the UI.
+for (const f of walk('src').filter((x) => x.endsWith('.js'))) {
+  const src = readFileSync(f, 'utf8');
+  for (const m of src.matchAll(/\bt\(\s*'([a-zA-Z0-9_.]+)'/g)) if (!(m[1] in strings)) errs.push(`${f}: missing string "${m[1]}"`);
 }
 
-let bad = 0, count = 0;
-for (const f of walk('data').filter((f) => f.endsWith('.json'))) {
-  count++;
-  try { JSON.parse(readFileSync(f, 'utf8')); } catch (e) { bad++; console.error(`INVALID ${f}: ${e.message}`); }
-}
-console.log(`validate-data: ${count} file(s), ${bad} invalid`);
-process.exit(bad ? 1 : 0);
+// Static labels in index.html.
+for (const m of readFileSync('index.html', 'utf8').matchAll(/data-i18n="([^"]+)"/g)) if (!(m[1] in strings)) errs.push(`index.html: missing string "${m[1]}"`);
+
+for (const e of errs) console.error(e);
+console.log(`validate-data: ${errs.length} problem(s)`);
+process.exit(errs.length ? 1 : 0);

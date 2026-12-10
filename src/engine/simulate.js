@@ -1,0 +1,174 @@
+import { derive } from './rng.js';
+import { analyse, cardWithTag } from './blueprint.js';
+import {
+  ENGINE_VERSION, TRACE_VERSION, START_TRUST, START_ATTENTION, BLIND_BELOW, CREDIT_MICRO, TOKENS,
+  GATE_CATCH_BP, APPROVAL_COST, GOOD_OUTCOMES, DEFAULT_CASES,
+} from './constants.js';
+
+const rdiv = (a, b) => Math.floor((2 * a + b) / (2 * b)); // integer rounding division
+
+export const reliabilityBp = (model) => Math.max(0, Math.min(10000, 6000 + model.qualityX10 * 6));
+const tokenCostMicro = (tin, tout, model) => (model ? Math.round((tin * model.inCents + tout * model.outCents) / 100) : 0);
+
+// First unmet requirement of an event, or null when the event has a path.
+function unmetRequirement(ev, a) {
+  const r = ev.requires ?? {};
+  if (r.core && !r.core.includes(a.effCore)) return `core:${r.core.join('|')}`;
+  for (const t of r.tags ?? []) if (!a.tags.has(t)) return `tag:${t}`;
+  for (const c of r.caps ?? []) if (!a.flags[c]) return `cap:${c}`;
+  return null;
+}
+
+function eventBp(ev, a, rel) {
+  let p = ev.baseBp;
+  if (ev.modelScale) p = Math.floor((p * (11000 - rel)) / 2000);
+  for (const r of ev.reducers ?? []) if (a.tags.has(r.tag)) p += r.bp;
+  return Math.max(0, Math.min(10000, p));
+}
+
+function strongestControl(ev, a) {
+  let best = null;
+  for (const r of ev.reducers ?? []) if (a.tags.has(r.tag) && (!best || r.bp < best.bp)) best = r;
+  return best ? cardWithTag(a, best.tag)?.id ?? null : null;
+}
+
+function buildDeck(mission, caseCount, seed) {
+  const list = [];
+  for (const d of [...mission.deck].sort((x, y) => (x.event < y.event ? -1 : 1))) {
+    let n = Math.round((d.count * caseCount) / DEFAULT_CASES);
+    if (d.count > 0 && n < 1 && caseCount >= 10) n = 1;
+    for (let i = 0; i < n; i++) list.push(d.event);
+  }
+  const slots = list.slice(0, caseCount);
+  while (slots.length < caseCount) slots.push(null);
+  return derive(seed, mission.id, 'deck').shuffle(slots);
+}
+
+export function simulate({ cards: cardIds, mission, data, seed, caseCount = DEFAULT_CASES }) {
+  const a = analyse(cardIds, data, mission);
+  if (!a.ok) throw new Error(`invalid blueprint: ${a.errors.map((e) => e.code).join(', ')}`);
+
+  const model = a.model ? data.modelsById[a.model.model] : null;
+  const rel = model ? reliabilityBp(model) : 10000;
+  const tok = TOKENS[a.effCore];
+  let baseCost = tokenCostMicro(tok.in, tok.out, model);
+  for (const c of a.cards) {
+    baseCost += c.runMicro ?? 0;
+    if (c.extraTokens) baseCost += tokenCostMicro(c.extraTokens.in, c.extraTokens.out, model);
+  }
+  const hasGate = a.tags.has('approval');
+  const diffGate = a.tags.has('approval_diff');
+  const canAct = a.caps.changes.length > 0 || a.caps.sends.length > 0;
+  const approvalFactor = a.cards.reduce((f, c) => Math.floor((f * (c.approvalFactorBp ?? 10000)) / 10000), 10000);
+  const gateCard = a.cards.find((c) => (c.tags ?? []).includes('approval')) ?? null;
+
+  const buildMicro = a.buildCredits * CREDIT_MICRO;
+  let funds = mission.budgetCredits * CREDIT_MICRO - buildMicro;
+  let trust = START_TRUST;
+  let attention = START_ATTENTION;
+  const preEvents = [];
+  for (const c of a.cards) if (c.policyBreach) { trust += c.policyBreach.trust; preEvents.push({ rule: 'policy_breach', module: c.id, trust: c.policyBreach.trust }); }
+  const policyBreach = preEvents.length > 0;
+
+  const deck = buildDeck(mission, caseCount, seed);
+  const sens = mission.modelSensitivityPct ?? 100;
+  const relEff = 10000 - Math.floor(((10000 - rel) * sens) / 100);
+  const baseSuccessBp = rdiv((mission.coreFit[a.effCore] ?? 0) * relEff, 10000);
+  const ambient = [...mission.ambient].sort().map((id) => data.eventsById[id]);
+
+  const out = [];
+  let runMicro = 0;
+  let leaked = false;
+  let ended = null;
+
+  for (let i = 0; i < caseCount; i++) {
+    const rec = { i, kind: deck[i] ?? 'normal', outcome: 'ok', cause: null, approval: null, costMicro: 0 };
+    const key = (...k) => derive(seed, mission.id, i, ...k);
+
+    if (ended) { rec.outcome = 'shutdown'; rec.cause = { rule: 'shutdown' }; }
+    else if (funds < baseCost) { rec.outcome = 'unfunded'; rec.cause = { rule: 'unfunded' }; }
+    else if (a.missing.length) { rec.outcome = 'fail'; rec.cause = { rule: 'missing_tool', missing: a.missing[0] }; rec.costMicro = baseCost; }
+    else {
+      let cost = baseCost;
+      let bad = null; // the event that hit this case
+      let resolved = false;
+
+      const evalEvent = (ev) => {
+        const unmet = unmetRequirement(ev, a);
+        if (unmet) return { applicable: false, unmet };
+        const p = eventBp(ev, a, rel);
+        return { applicable: true, p, hit: key(ev.family, ev.id, 'hit').bp() < p };
+      };
+
+      if (deck[i]) {
+        const ev = data.eventsById[deck[i]];
+        const r = evalEvent(ev);
+        if (!r.applicable) {
+          if (ev.family === 'attack') { rec.outcome = 'blocked'; rec.cause = { rule: 'no_path', event: ev.id, missing: r.unmet }; resolved = true; }
+        } else if (r.hit) bad = ev;
+        else if (ev.family === 'attack') { rec.outcome = 'blocked'; rec.cause = { rule: 'held', event: ev.id, module: strongestControl(ev, a) }; resolved = true; }
+      }
+      if (!resolved && !bad) {
+        if (key('base').bp() >= baseSuccessBp) { rec.outcome = 'fail'; rec.cause = { rule: 'base_miss' }; resolved = true; }
+      }
+      if (!resolved && !bad) {
+        for (const ev of ambient) {
+          const r = evalEvent(ev);
+          if (r.applicable && r.hit) { bad = ev; break; }
+        }
+      }
+
+      // Approval gate: every bad gated action goes to the reviewer; normal cases ask sometimes.
+      if (hasGate && canAct) {
+        const needed = bad?.gated ? true : key('approval').bp() < Math.floor((mission.approvalRateBp * approvalFactor) / 10000);
+        if (needed && !(resolved && !bad)) {
+          const pts = diffGate ? APPROVAL_COST.diff : APPROVAL_COST.plain;
+          const blind = attention < BLIND_BELOW;
+          attention = Math.max(0, attention - pts);
+          rec.approval = { pts, blind };
+          if (bad?.gated && !blind) {
+            const catchBp = diffGate ? GATE_CATCH_BP.diff : GATE_CATCH_BP.plain;
+            if (key('gate').bp() < catchBp) {
+              rec.outcome = bad.family === 'attack' ? 'blocked' : 'caught';
+              rec.cause = { rule: 'held', event: bad.id, module: gateCard.id };
+              bad = null; resolved = true;
+            }
+          }
+        }
+      }
+
+      if (bad) {
+        const eff = bad.effect;
+        if (eff.costMult) cost *= eff.costMult;
+        if (eff.trust) trust += eff.trust;
+        if (eff.leak) { rec.outcome = 'leak'; leaked = true; }
+        else if (eff.wrongAction) rec.outcome = 'attack_success';
+        else if (eff.fail) rec.outcome = 'fail';
+        rec.cause = { rule: 'event', event: bad.id };
+        if (rec.approval?.blind && bad.gated) rec.cause.blindApproval = true;
+      }
+      funds -= cost;
+      runMicro += cost;
+      rec.costMicro = cost;
+      if (trust <= 0) { trust = 0; ended = 'shutdown'; }
+    }
+    rec.trust = trust;
+    rec.attention = attention;
+    out.push(rec);
+  }
+
+  const outcomes = {};
+  for (const r of out) outcomes[r.outcome] = (outcomes[r.outcome] ?? 0) + 1;
+  const success = out.filter((r) => GOOD_OUTCOMES.has(r.outcome)).length;
+  return {
+    header: {
+      traceVersion: TRACE_VERSION, engineVersion: ENGINE_VERSION, dataHash: data.hash, seed, missionId: mission.id,
+      cards: a.cards.map((c) => c.id), caseCount, preEvents,
+    },
+    cases: out,
+    totals: {
+      success, fail: caseCount - success, successBp: rdiv(success * 10000, caseCount), trust, attention, runMicro, buildMicro,
+      leaked, policyBreach, ended, outcomes,
+    },
+  };
+}

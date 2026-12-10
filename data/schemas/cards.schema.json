@@ -1,0 +1,29 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "cards", "type": "object", "required": ["schemaVersion", "cards"], "additionalProperties": false,
+  "properties": {
+    "schemaVersion": { "type": "integer", "enum": [1] },
+    "cards": { "type": "array", "minItems": 1, "items": {
+      "type": "object", "required": ["id", "family", "buildHalfDays", "buildCredits", "zone", "tags", "caps"], "additionalProperties": false,
+      "properties": {
+        "id": { "type": "string", "pattern": "^[a-z][a-z0-9_]*$" },
+        "family": { "type": "string", "enum": ["core", "model", "context", "memory", "tools", "multiagent", "identity", "controls", "operations"] },
+        "core": { "type": "string", "enum": ["script", "workflow", "agent"] },
+        "model": { "type": "string" },
+        "buildHalfDays": { "type": "integer", "minimum": 0 },
+        "buildCredits": { "type": "integer", "minimum": 0 },
+        "runMicro": { "type": "integer", "minimum": 0 },
+        "zone": { "type": "string", "enum": ["inside", "outside"] },
+        "tags": { "type": "array", "items": { "type": "string" } },
+        "caps": { "type": "object", "additionalProperties": false, "properties": {
+          "reads": { "type": "array", "items": { "type": "string" } },
+          "changes": { "type": "array", "items": { "type": "string" } },
+          "sends": { "type": "array", "items": { "type": "string" } },
+          "untrusted": { "type": "boolean" }, "private": { "type": "boolean" } } },
+        "conflicts": { "type": "array", "items": { "type": "string" } },
+        "approvalFactorBp": { "type": "integer", "minimum": 0, "maximum": 10000 },
+        "extraTokens": { "type": "object", "required": ["in", "out"], "properties": { "in": { "type": "integer", "minimum": 0 }, "out": { "type": "integer", "minimum": 0 } } },
+        "policyBreach": { "type": "object", "required": ["trust"], "properties": { "trust": { "type": "integer", "maximum": 0 } } }
+      } } }
+  }
+}
