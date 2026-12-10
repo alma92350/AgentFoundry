@@ -102,7 +102,7 @@ One workflow, `.github/workflows/deploy.yml`:
 
 ## 4. Phases
 
-**Progress:** P0 is merged and deployed. P1 (vertical slice) is merged and deployed. P2 (cost, time and luck) is merged and deployed. P3 (replay and instructor) is merged and deployed. P4 (content release 1) is merged and deployed. P5 (polish) is implemented and goes through its pull request; see "P1 as built" to "P5 as built" below. Release 1 (`v1.0`) is not tagged yet: the playtest gate is outstanding. Open P0 items: hosting ADR sign-off and the default branch.
+**Progress:** P0 is merged and deployed. P1 (vertical slice) is merged and deployed. P2 (cost, time and luck) is merged and deployed. P3 (replay and instructor) is merged and deployed. P4 (content release 1) is merged and deployed. P5 (polish) is merged and deployed. P6 (release 2) is implemented and goes through its pull request; see "P1 as built" to "P6 as built" below. Release 1 (`v1.0`) is not tagged yet: the playtest gate is outstanding. Open P0 items: hosting ADR sign-off and the default branch.
 
 | Phase | Goal | Scope | Exit criteria | Effort |
 | --- | --- | --- | --- | --- |
@@ -171,6 +171,28 @@ Deviations and limits:
 - Sound has not been listened to by a sound designer; the recipes are simple synthesised tones. The visual equivalents (log, banner, shapes) were already in place.
 - The playtest and the `v1.0` tag are not done: the playtest is a human test (a newcomer finishes mission 0 unaided in 10 minutes, tested with 2 to 3 colleagues). Tag `v1.0` after it.
 - High contrast and projector mode are checked by tests and axe, not by users with low vision or in a real room.
+
+### P6 as built
+
+Delivered:
+
+- **Mission editor** (`#/editor`, instructor mode). A JSON mission file with a template, a list of the card and event names, and a Check button. The check uses the same schema validator as CI, checks the names against the game data, then simulates the mission's reference builds on 21 seeds: winners must pass 90% or more, losers 25% or less. Only a mission that passes can be added. Custom missions use ids m50 to m99, are stored in the local save (at most 10, 64 KB each), are checked again at every start, and are data only: nothing in them is ever run. Their title, brief and hint travel inside the file.
+- **Team comparison** (`#/team`). A build is shared as a code (`AFB1.…` with a checksum) or a JSON file. The receiver never reads a score from the file: the build is simulated again on the receiving device, and builds appear side by side with the card differences.
+- **Red versus blue** (`#/redteam`). Hot-seat: blue deploys in the workshop, red attacks the last deployed build. Red sees only the read, change and send panel, draws a hand of attack cards (the attack events, at most 7), has 10 attack points, and can play a card only when the capability it needs shows in the panel. Attacks are forced onto distinct cases of blue's own run, so faults and scoring stay the normal engine. Roles swap; each player's total is damage dealt as red plus score earned as blue.
+- **Adaptive attacker.** A deterministic chooser that sees only the panel and its own history; after each patch it drops cards that were held or found no path and presses the ones that landed.
+- **Mutators and session codes.** Budget cut by 30%, a model retiring mid-run, data class raised (more approvals), and one more attack card for red. A session code (`AF1.<seed>.<mutators>.<check>`) fixes the seed and the mutators; typing mistakes are caught by the checksum. Luck runs use the same mutators.
+- **Dark theme**, chosen in Settings (follows the system by default), with palette tokens, a WCAG contrast test and a colour-vision test like the other themes. High contrast wins over dark. The robot, map and theatre scenes keep their light stage.
+
+Deviations and limits:
+
+- **R9 is partial, as planned.** There are no live rooms. Team play is by files and codes, and red versus blue is hot-seat. The product owner has not yet signed this deviation off.
+- The editor is a JSON editor with a template and a strong check, not a form. Whether a non-developer instructor can use it unaided is a human test and has not been done; the exit criterion "an instructor adds a mission without a developer" is met mechanically (no code change needed), not by a user test.
+- Custom missions are English only.
+- The red hand is the seven attack events that exist; hand size becomes meaningful when more attack events are added.
+- Attack points are derived from an attack's base chance (one point per 2000 basis points, rounded up), not from a separate table.
+- The adaptive attacker is a rule-based chooser, not a model.
+- The results-sheet file merge from several players is not built; builds compare, results sheets do not merge.
+- The playtest and the `v1.0` tag are still outstanding.
 
 ### PRD items and where they land
 

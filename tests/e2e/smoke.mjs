@@ -3,6 +3,7 @@
 import { spawn } from 'node:child_process';
 import { chromium } from 'playwright';
 import AxeBuilder from '@axe-core/playwright';
+import { readFileSync } from 'node:fs';
 
 const PORT = 4173, BASE = `http://localhost:${PORT}/AgentFoundry/`;
 const server = spawn('node', ['tools/serve.mjs', '_site', String(PORT), '/AgentFoundry'], { stdio: 'inherit' });
@@ -227,6 +228,88 @@ try {
   await openSettings();
   await page.selectOption('[data-fid="lang"]', 'en');
   await page.waitForSelector('h2:has-text("Digest"), h2:has-text("Minutes and publish")');
+
+
+  // ---- P6: team share and compare, red versus blue, session code, dark theme, mission editor
+  if (await page.locator('.settings[open]').count()) await page.click('.settings summary');
+  await page.evaluate(() => { location.hash = '#/team'; });
+  await page.waitForSelector('[data-fid="team-empty"]');
+  await axe('team (empty)');
+  await page.click('[data-fid="team-share-m10"]');
+  const shareCode = await page.textContent('[data-fid="team-code"]');
+  check(shareCode.startsWith('AFB1.'), 'a deployed build can be shared as a code');
+  for (let i = 0; i < 2; i++) { await page.fill('[data-fid="team-paste"]', shareCode); await page.click('[data-fid="team-add"]'); await page.waitForSelector('[data-fid="team-table"]'); }
+  check((await page.locator('[data-fid="team-table"] thead th').count()) === 3, 'two builds appear side by side');
+  await page.fill('[data-fid="team-paste"]', shareCode.slice(0, -1) + (shareCode.endsWith('0') ? '1' : '0'));
+  await page.click('[data-fid="team-add"]');
+  check((await page.textContent('[data-fid="team-msg"]')).includes('typing mistake'), 'a damaged share code is refused');
+  await axe('team (compare)');
+  await page.evaluate(() => { location.hash = '#/redteam'; });
+  await page.waitForSelector('[data-fid="red-m10"]');
+  await page.evaluate(() => { location.hash = '#/redteam/m10'; });
+  await page.waitForSelector('[data-fid="red-points"]');
+  await axe('red team');
+  await page.locator('.acard input:not([disabled])').first().check();
+  await page.click('[data-fid="red-launch"]');
+  await page.waitForSelector('[data-fid="red-result"]');
+  check((await page.textContent('[data-fid="red-result"]')).includes('damage'), 'red can launch attacks and see the damage');
+  await page.click('[data-fid="red-swap"]');
+  check((await page.textContent('[data-fid="red-roles"]')).includes('Red: player B'), 'roles swap');
+  await page.click('[data-fid="red-adaptive"]');
+  check((await page.textContent('[data-fid="red-result"]')).includes('Adaptive attacker, round 1'), 'the adaptive attacker plays a round');
+  check((await page.textContent('[data-fid="red-totals"]')).includes('Player A'), 'the match keeps a total for each player');
+
+  await page.evaluate(() => { location.hash = '#/board'; });
+  await page.waitForSelector('.poster');
+  await page.click('.card > summary');
+  await page.check('[data-fid="mut-budget_cut"]');
+  const sessionCode = await page.textContent('[data-fid="session-out"]');
+  check(/^AF1\.[a-z0-9_-]+\.[0-9a-f]\.[0-9a-f]{4}$/.test(sessionCode), `a session code is shown (${sessionCode})`);
+  await page.uncheck('[data-fid="mut-budget_cut"]');
+  await page.fill('[data-fid="session-code"]', 'AF1.oops.1.0000');
+  await page.click('[data-fid="session-apply"]');
+  check((await page.textContent('[data-fid="session-msg"]')).includes('typing mistake'), 'a wrong session code is refused');
+  await page.fill('[data-fid="session-code"]', sessionCode);
+  await page.click('[data-fid="session-apply"]');
+  check(await page.locator('[data-fid="mut-budget_cut"]').isChecked(), 'a session code restores the mutators');
+  await page.evaluate(() => { location.hash = '#/workshop/m01'; });
+  await page.waitForSelector('.build');
+  check((await page.textContent('main')).includes('Credits to build'), 'a mutated mission still opens');
+  await page.evaluate(() => { location.hash = '#/board'; });
+  await page.waitForSelector('.poster');
+  await page.uncheck('[data-fid="mut-budget_cut"]');
+
+  await openSettings();
+  await page.selectOption('[data-fid="theme"]', 'dark');
+  await page.click('.settings summary');
+  check((await page.getAttribute('html', 'data-theme')) === 'dark', 'the dark theme can be chosen');
+  await axe('board (dark)');
+  await page.evaluate(() => { location.hash = '#/workshop/m01'; });
+  await page.waitForSelector('.build');
+  await axe('workshop (dark)');
+  await openSettings();
+  await page.selectOption('[data-fid="theme"]', 'light');
+  await page.click('.settings summary');
+  check((await page.getAttribute('html', 'data-theme')) === 'light', 'the light theme can be chosen again');
+
+  const base = JSON.parse(readFileSync('data/missions/m06.json', 'utf8'));
+  delete base.after; delete base.unlocks; base.id = 'm55';
+  const wrapper = JSON.stringify({ app: 'agent-foundry', kind: 'mission', text: { title: 'Instructor mission', brief: 'Made in the editor.', hint: 'Look at the data.' }, mission: base }, null, 1);
+  await page.evaluate(() => { location.hash = '#/editor'; });
+  await page.waitForSelector('[data-fid="editor-text"]');
+  await axe('mission editor');
+  await page.click('[data-fid="editor-check"]');
+  check((await page.textContent('[data-fid="editor-report"]')).includes('problem'), 'the template is not accepted until it has reference builds');
+  await page.fill('[data-fid="editor-text"]', wrapper);
+  await page.click('[data-fid="editor-check"]');
+  check((await page.textContent('[data-fid="editor-report"]')).includes('All checks passed'), 'a complete mission passes the check');
+  await Promise.all([page.waitForNavigation(), page.click('[data-fid="editor-add"]')]);
+  await page.evaluate(() => { location.hash = '#/board'; });
+  await page.waitForSelector('.poster');
+  check((await page.textContent('main')).includes('Instructor mission'), 'a mission added in the editor appears on the board');
+  await page.evaluate(() => { location.hash = '#/workshop/m55'; });
+  await page.waitForSelector('.build, [data-fid="rebuild"], h2');
+  check((await page.textContent('main')).includes('Made in the editor'), 'the custom mission opens in the workshop');
 
   // Reload keeps progress (stars) and nothing leaves the origin.
   await page.goto(BASE);

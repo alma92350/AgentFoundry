@@ -11,7 +11,7 @@ const FAMILY_GLYPH = { attack: '▲', fault: '●' };
 
 export function replayScreen(app, route) {
   const { t, data, store } = app;
-  const mission = route.params.missionId && data.missionsById[route.params.missionId];
+  const mission = route.params.missionId && app.mission(route.params.missionId);
   if (!mission) return missionList(app);
   const round = app.roundFor(mission);
   const runs = round.runs;

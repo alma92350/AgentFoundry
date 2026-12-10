@@ -1,4 +1,5 @@
 import { h } from './h.js';
+import { sessionPanel } from './session.js';
 import { isUnlocked, badgesFor } from '../state/unlocks.js';
 
 export function boardScreen(app) {
@@ -19,5 +20,5 @@ export function boardScreen(app) {
       open ? h('a', { class: 'btn', href: `#/workshop/${m.id}`, 'data-fid': `open-${m.id}` }, t('board.open'))
         : h('p', { class: 'alert', 'data-fid': `locked-${m.id}` }, '🔒 ', t('board.locked', { mission: t(`mission.${m.after}.title`) })));
   });
-  return h('section', {}, h('h2', {}, t('board.title')), h('p', {}, t('board.intro')), h('div', { class: 'posters' }, posters));
+  return h('section', {}, h('h2', {}, t('board.title')), h('p', {}, t('board.intro')), sessionPanel(app), h('div', { class: 'posters' }, posters));
 }

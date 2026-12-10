@@ -10,7 +10,7 @@ const APPROACHES = ['script', 'workflow', 'agent'];
 
 export function workshopScreen(app, route) {
   const { t, data, store } = app;
-  const mission = data.missionsById[route.params.missionId];
+  const mission = app.mission(route.params.missionId);
   if (!mission) return h('p', {}, t('common.notfound'));
   const instructor = store.get().save.settings.instructor;
   if (!isUnlocked(mission, store.get().save.progress, instructor)) return h('section', {}, h('p', { class: 'alert' }, t('board.locked', { mission: t(`mission.${mission.after}.title`) })), h('a', { class: 'btn', href: '#/board' }, t('debrief.board')));

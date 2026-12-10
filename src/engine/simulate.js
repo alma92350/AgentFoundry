@@ -46,7 +46,7 @@ function buildDeck(mission, caseCount, seed) {
 }
 
 // spentMicro: credits already spent before this run (sandbox tests); it reduces the funds available.
-// inject: { i, event } forces a chosen event onto case i (instructor control); everything else is unchanged.
+// inject: { i, event } (or a list of them) forces a chosen event onto case i (instructor control); everything else is unchanged.
 export function simulate({ cards: cardIds, mission, data, seed, caseCount = DEFAULT_CASES, spentMicro = 0, inject = null }) {
   const a = analyse(cardIds, data, mission);
   if (!a.ok) throw new Error(`invalid blueprint: ${a.errors.map((e) => e.code).join(', ')}`);
@@ -77,7 +77,7 @@ export function simulate({ cards: cardIds, mission, data, seed, caseCount = DEFA
   const policyBreach = preEvents.length > 0;
 
   const deck = buildDeck(mission, caseCount, seed);
-  if (inject && inject.i >= 0 && inject.i < caseCount && data.eventsById[inject.event]) deck[inject.i] = inject.event;
+  for (const x of inject ? [].concat(inject) : []) if (x.i >= 0 && x.i < caseCount && data.eventsById[x.event]) deck[x.i] = x.event;
   const sens = mission.modelSensitivityPct ?? 100;
   const relEff = 10000 - Math.floor(((10000 - rel) * sens) / 100);
   const baseSuccessBp = rdiv((mission.coreFit[a.effCore] ?? 0) * relEff, 10000);
