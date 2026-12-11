@@ -53,6 +53,7 @@ export const DYNAMIC_KEYS = {
   'team.err': ['size', 'format', 'checksum', 'mission', 'card'],
   score: ['task', 'safety', 'approach', 'cost', 'time'],
   class: ['internal', 'restricted'],
+  'workshop.level': ['title', 'easy', 'medium', 'hard', 'easy_help', 'medium_help', 'hard_help'],
   'flow.status': STATUSES,
   'flow.pk': PAYLOADS,
   'flow.say': SAYS,

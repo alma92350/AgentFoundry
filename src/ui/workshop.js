@@ -7,6 +7,10 @@ import { isUnlocked } from '../state/unlocks.js';
 import { canDeploy, canSandbox, deploy, sandbox, MAX_DEPLOYS, MAX_SANDBOX, setApproach, toggleCard, toggleReason } from '../state/round.js';
 
 const APPROACHES = ['script', 'workflow', 'agent'];
+export const LEVELS = ['easy', 'medium', 'hard'];
+// Which parts of the drawer are open and what was typed, kept while the screen redraws.
+const openFam = new Map(); const keywords = new Map();
+const norm = (x) => x.toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g, '');
 
 export function workshopScreen(app, route) {
   const { t, data, store } = app;
@@ -40,11 +44,43 @@ export function workshopScreen(app, route) {
   root.append(timerUi.el);
   root.append(approachCard(t, mission, round, update));
 
+  // Choice level: easy = the cards this mission needs; medium = every card in every category; hard = type a keyword to list a category's options.
+  const level = LEVELS.includes(store.get().save.settings.choiceLevel) ? store.get().save.settings.choiceLevel : 'easy';
+  const offered = level === 'easy' ? new Set(mission.cards) : new Set(Object.keys(data.cardsById));
+  const setLevel = (v) => {
+    const sv = store.get().save; app.setSave({ ...sv, settings: { ...sv.settings, choiceLevel: v } });
+    if (v === 'easy') { const keep = round.cards.filter((id) => mission.cards.includes(id)); if (keep.length !== round.cards.length) { app.setRound({ ...round, cards: keep }); } }
+    app.rerender();
+  };
+  const levelBox = h('fieldset', { class: 'card levelbox' }, h('legend', {}, t('workshop.level.title')),
+    h('div', { class: 'row' }, LEVELS.map((v) => h('label', { class: 'opt' }, h('input', { type: 'radio', name: 'level', value: v, checked: v === level, 'data-fid': `level-${v}`, onchange: () => setLevel(v) }), ' ', t(`workshop.level.${v}`)))),
+    h('p', { class: 'note' }, t(`workshop.level.${level}_help`)));
   const drawer = h('div', { class: 'drawer', 'aria-label': t('workshop.drawer') });
   for (const fam of FAMILY_ORDER) {
-    const cards = mission.cards.map((id) => data.cardsById[id]).filter((c) => c.family === fam);
-    if (!cards.length) continue;
-    drawer.append(h('h3', {}, t(`family.${fam}`)), ...cards.map((c) => cardItem(t, c, round, update)));
+    const all = [...offered].map((id) => data.cardsById[id]).filter((c) => c.family === fam);
+    if (!all.length) continue;
+    const key = `${level}:${fam}`;
+    const placedHere = all.filter((c) => round.cards.includes(c.id)).length;
+    const isOpen = openFam.has(key) ? openFam.get(key) : level !== 'medium';
+    const list = h('div', { class: 'famlist' });
+    const fill = () => {
+      let shown = all;
+      if (level === 'hard') {
+        const q = norm((keywords.get(fam) ?? '').trim());
+        shown = q.length < 2 ? [] : all.filter((c) => norm([t(`card.${c.id}.name`), t(`card.${c.id}.fixes`), t(`card.${c.id}.breaks`), c.id.replace(/_/g, ' '), ...c.tags].join(' ')).includes(q));
+        // A card already in the build stays visible so it can be removed.
+        shown = [...new Set([...all.filter((c) => round.cards.includes(c.id)), ...shown])];
+        note.textContent = q.length < 2 ? t('workshop.search_hint', { family: t(`family.${fam}`) }) : t('workshop.search_found', { n: shown.length });
+      }
+      list.replaceChildren(...shown.map((c) => cardItem(t, c, round, update)));
+    };
+    const note = h('p', { class: 'note', 'aria-live': 'polite' });
+    const search = level === 'hard'
+      ? h('div', {}, h('label', {}, t('workshop.search_label', { family: t(`family.${fam}`) }), ' ', h('input', { type: 'search', 'data-fid': `search-${fam}`, value: keywords.get(fam) ?? '', oninput: (e) => { keywords.set(fam, e.target.value); fill(); } })), note)
+      : null;
+    fill();
+    drawer.append(h('details', { class: 'fam', open: isOpen, ontoggle: (e) => openFam.set(key, e.target.open), 'data-fam': fam },
+      h('summary', {}, t(`family.${fam}`), h('span', { class: 'famcount' }, ` (${level === 'hard' ? '?' : all.length}${placedHere ? ` · ${t('workshop.in_build', { n: placedHere })}` : ''})`)), search, list));
   }
 
   const blueprint = h('div', { class: 'blueprint', 'aria-label': t('workshop.blueprint') },
@@ -55,9 +91,10 @@ export function workshopScreen(app, route) {
   blueprint.addEventListener('drop', (e) => {
     e.preventDefault();
     const id = e.dataTransfer?.getData('text/plain');
-    if (id && mission.cards.includes(id) && !round.cards.includes(id)) update(toggleCard(round, id));
+    if (id && offered.has(id) && !round.cards.includes(id)) update(toggleCard(round, id));
   });
 
+  root.append(levelBox);
   root.append(h('div', { class: 'build' }, drawer, blueprint, livePanel(t, mission, analysis, round.cards.length)));
 
   root.append(h('div', { class: 'card mapcard' }, h('h3', {}, t('map.title')), h('p', { class: 'note' }, t('map.help')), cityMap(t, analysis)));
