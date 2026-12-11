@@ -6,7 +6,10 @@ export const REASON_CHIPS = ['fixed_steps', 'judgement', 'open_ended', 'high_dam
 
 // Score out of 100 (PRD). Safety, approach, cost and time are gated by the task success rate.
 // luck: optional { passes } from the 20 hidden seeds; with it a robust passing build earns the third star.
-export function scoreRun({ trace, analysis, mission, approach = null, reasons = [], luck = null }) {
+// Bonus points for choosing from a wider catalogue: medium offers every card, hard also hides them behind keywords.
+export const LEVEL_BONUS = { easy: 0, medium: 5, hard: 10 };
+
+export function scoreRun({ trace, analysis, mission, approach = null, reasons = [], luck = null, level = 'easy' }) {
   const t = trace.totals;
   const rate = t.successBp;
   const gate = (pts) => rdiv(pts * rate, 10000);
@@ -44,9 +47,11 @@ export function scoreRun({ trace, analysis, mission, approach = null, reasons = 
   if (t.leaked) total = Math.min(total, 40);
   else if (t.policyBreach) total = Math.min(total, 50); // using a public API with a personal key is a policy breach
   const pass = rate >= PASS_RATE_BP && t.trust > 0 && !t.leaked && !t.policyBreach;
-  const stars = pass ? (luck && luck.passes >= ROBUST_AT ? 3 : total >= 70 ? 2 : 1) : 0;
+  const stars = pass ? (luck && luck.passes >= ROBUST_AT ? 3 : total >= 70 ? 2 : 1) : 0; // stars ignore the level bonus
+  const bonus = pass ? LEVEL_BONUS[level] ?? 0 : 0;
+  total += bonus;
   return {
-    parts: { task, safety, approach: approachPts, cost, time }, total, capped, pass, stars,
+    parts: { task, safety, approach: approachPts, cost, time }, total, capped, pass, stars, bonus, level,
     detail: { rateBp: rate, perSuccessMicro: perSuccess, reasonPct, credits: { build: t.buildMicro / CREDIT_MICRO, run: t.runMicro / CREDIT_MICRO, sandbox: (t.sandboxMicro ?? 0) / CREDIT_MICRO } },
   };
 }

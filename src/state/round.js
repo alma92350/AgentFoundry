@@ -45,7 +45,7 @@ export function sandbox(round, mission, data) {
   };
 }
 
-export function deploy(round, mission, data, instructor = false) {
+export function deploy(round, mission, data, instructor = false, level = 'easy') {
   if (round.tutorial?.step === 'demo') {
     const cards = mission.tutorial.suggestedCards;
     const trace = simulate({ cards, mission, data, seed: round.seed, caseCount: mission.tutorial.demoCases });
@@ -57,9 +57,9 @@ export function deploy(round, mission, data, instructor = false) {
   if (!chk.ok) throw new Error(`cannot deploy: ${chk.reason}`);
   const analysis = analyse(round.cards, data, mission, round.sandboxHalfDays);
   const trace = simulate({ cards: round.cards, mission, data, seed: round.seed, caseCount: DEFAULT_CASES, spentMicro: round.sandboxMicro });
-  const score = scoreRun({ trace, analysis, mission, approach: round.approach, reasons: round.reasons });
+  const score = scoreRun({ trace, analysis, mission, approach: round.approach, reasons: round.reasons, level });
   const run = {
-    kind: 'main', trace, score, cards: [...round.cards], approach: round.approach, reasons: [...round.reasons],
+    kind: 'main', level, trace, score, cards: [...round.cards], approach: round.approach, reasons: [...round.reasons],
     spentMicro: round.sandboxMicro, extraHalfDays: round.sandboxHalfDays,
   };
   return { ...round, runs: [...round.runs, run], deploys: round.deploys + 1, lastRun: run };
@@ -70,6 +70,6 @@ export function deploy(round, mission, data, instructor = false) {
 export function rerunInjected(round, run, mission, data, inject) {
   const analysis = analyse(run.cards, data, mission, run.extraHalfDays ?? 0);
   const trace = simulate({ cards: run.cards, mission, data, seed: round.seed, caseCount: DEFAULT_CASES, spentMicro: run.spentMicro ?? 0, inject });
-  const score = scoreRun({ trace, analysis, mission, approach: run.approach, reasons: run.reasons });
+  const score = scoreRun({ trace, analysis, mission, approach: run.approach, reasons: run.reasons, level: run.level ?? 'easy' });
   return { ...run, trace, score, injected: inject };
 }

@@ -154,6 +154,21 @@ try {
   const hardCards = await page.locator('.drawer .citem').count();
   check(hardCards >= 1 && hardCards < 10, `a keyword lists the matching options (${hardCards})`);
   await axe('workshop (hard)');
+  // A passing build at the hard level earns a bonus that the debrief shows.
+  await page.click('[data-fid="level-medium"]');
+  await page.waitForSelector('[data-fid="level-medium"]:checked');
+  for (const f of await page.locator('details.fam > summary').all()) { const d = f.locator('xpath=..'); if ((await d.getAttribute('open')) === null) await f.click(); }
+  for (const id of ['agent_loop', 'model_workhorse', 'system_prompt', 'repo_branch_rw', 'verifier', 'approval_gate', 'budget_limit']) { const b = page.locator(`[data-fid="card-${id}"]`); if ((await b.getAttribute('aria-pressed')) !== 'true') await b.click(); }
+  await page.check('[data-fid="approach-agent"]');
+  await page.click('[data-fid="deploy"]');
+  await page.waitForSelector('.theatre');
+  await page.click('button:has-text("Skip to end")');
+  await page.waitForSelector('.endbar:not([hidden])');
+  await page.click('[data-fid="debrief"]');
+  await page.waitForSelector('.result');
+  check((await page.textContent('main')).includes('Level bonus (Medium)'), 'a passing medium-level build shows its level bonus in the debrief');
+  await page.evaluate(() => { location.hash = '#/workshop/m05'; });
+  await page.waitForSelector('[data-fid="level-easy"]');
   await page.click('[data-fid="level-easy"]');
   await page.waitForSelector('[data-fid="level-easy"]:checked');
   await page.evaluate(() => { location.hash = '#/board'; });

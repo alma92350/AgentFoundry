@@ -310,4 +310,5 @@ Not done:
 - **Choice level** (workshop, saved on the device): *Easy* shows only the cards the mission offers (the main choice is the core logic); *Medium* offers every card in every category, including ones that do not fit; *Hard* lists nothing until the player types a keyword (two letters or more) in a category, matching names, descriptions and tags. Cards already in the build stay visible so they can be removed. The engine accepts any real card (`openCatalog`), so the level only changes what is shown; going back to Easy removes cards the mission does not offer.
 - **Categories collapse** (open by default in Easy and Hard, closed in Medium; remembered while the screen redraws).
 - **Run screen:** the caption box has a fixed height (scrolls inside if needed), so the gauges and legend below no longer jump between steps.
-- **Not done:** the level does not change scoring (no bonus for Medium or Hard), and it is one global setting rather than per mission.
+- **Score bonus:** a passing build earns +5 at Medium and +10 at Hard, shown as its own line in the debrief (a score can exceed 100 with it). Stars ignore the bonus, and a failing build earns none. The level is stored with each run.
+- **Not done:** the level is one global setting rather than per mission, and the bonus is a flat amount, not tuned to how many extra cards a build actually needed.

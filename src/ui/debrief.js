@@ -37,6 +37,7 @@ export function debriefScreen(app, route) {
   });
 
   const rows = PARTS.map(([k, max]) => h('tr', {}, h('th', { scope: 'row' }, t(`score.${k}`)), h('td', {}, `${sc.parts[k]} / ${max}`)));
+  if (sc.bonus > 0) rows.push(h('tr', {}, h('th', { scope: 'row' }, t('debrief.bonus', { level: t(`workshop.level.${sc.level}`) })), h('td', {}, `+${sc.bonus}`)));
   const analysis = analyse(run.cards, data, mission);
 
   // Explanation cards for the most frequent causes of failure.
@@ -70,7 +71,7 @@ export function debriefScreen(app, route) {
     h('h2', {}, t(`mission.${mission.id}.title`), ' – ', t('debrief.title')),
     h('div', { class: `card result ${sc.pass ? 'pass' : 'fail'}`, role: 'status' },
       h('p', { class: 'big' }, sc.pass ? `✓ ${t('debrief.pass')}` : `✕ ${t('debrief.fail')}`, ' ', starsEl),
-      h('p', {}, t('debrief.total', { total: sc.total })), sc.capped ? h('p', { class: 'alert red' }, t(tot.leaked ? 'debrief.cap_leak' : 'debrief.cap_policy')) : null,
+      h('p', {}, t('debrief.total', { total: sc.total }), sc.bonus > 0 ? ` ${t('debrief.total_note')}` : ''), sc.capped ? h('p', { class: 'alert red' }, t(tot.leaked ? 'debrief.cap_leak' : 'debrief.cap_policy')) : null,
       h('p', { class: 'note' }, t('debrief.rule'))),
     h('div', { class: 'card' }, h('table', { class: 'score' }, h('caption', {}, t('debrief.breakdown')), h('tbody', {}, rows)),
       h('p', { class: 'note' }, t('debrief.credits', { build: sc.detail.credits.build, run: fmtCredits(tot.runMicro), sandbox: fmtCredits(tot.sandboxMicro ?? 0) })),

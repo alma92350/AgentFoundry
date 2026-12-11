@@ -104,7 +104,7 @@ export function workshopScreen(app, route) {
   const chk = canDeploy(round, mission, data, instructor);
   const left = MAX_DEPLOYS - round.deploys;
   const bar = h('div', { class: 'deploybar card' },
-    h('button', { class: 'btn primary', disabled: !chk.ok, 'data-fid': 'deploy', onclick: () => { app.setRound(deploy(round, mission, data, instructor)); location.hash = `#/run/${mission.id}`; } },
+    h('button', { class: 'btn primary', disabled: !chk.ok, 'data-fid': 'deploy', onclick: () => { app.setRound(deploy(round, mission, data, instructor, level)); location.hash = `#/run/${mission.id}`; } },
       t('workshop.deploy', { n: Math.min(round.deploys + 1, MAX_DEPLOYS), max: MAX_DEPLOYS })),
     !chk.ok ? h('span', { class: 'note' }, t(`deploy.block.${chk.reason}`)) : h('span', { class: 'note' }, t('workshop.deploys_left', { n: Math.max(left, 0) })),
     round.runs.length ? h('a', { class: 'btn', href: `#/debrief/${mission.id}` }, t('workshop.ship')) : null);
