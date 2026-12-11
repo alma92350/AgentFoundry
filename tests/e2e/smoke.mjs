@@ -29,8 +29,8 @@ try {
 
   page.on('dialog', (d) => d.accept());
   await page.goto(`${BASE}?seed=e2e-1`);
-  check((await h2('Mission board')) === 'Mission board', 'board renders with 11 missions');
-  check(await page.locator('.poster').count() === 11, 'eleven mission posters');
+  check((await h2('Mission board')) === 'Mission board', 'board renders with 12 missions');
+  check(await page.locator('.poster').count() === 12, 'twelve mission posters');
   await axe('board');
 
   // Mission 0: scripted tutorial. Step 1 runs the suggested agent.
@@ -130,6 +130,21 @@ try {
   await page.waitForSelector('[data-fid="open-m02"]');
   check(await page.locator('[data-fid="open-m02"]').count() === 1, 'passing mission 1 unlocks mission 2');
   await page.check('#instructor'); // instructor mode opens every mission
+  await page.waitForSelector('[data-fid="open-m10"]');
+
+  // Mission 11: a team of parallel explorers, shown as a fan-out in the build X-ray.
+  await page.waitForSelector('[data-fid="open-m11"]');
+  await page.click('[data-fid="open-m11"]');
+  for (const id of ['agent_loop', 'model_workhorse', 'system_prompt', 'chat_reader', 'repo_branch_rw', 'verifier', 'budget_limit', 'explorers_3', 'reviewer_independent', 'sandboxed_worker', 'fanout_cap']) await page.click(`[data-fid="card-${id}"]`);
+  await page.check('[data-fid="approach-agent"]');
+  await page.click('[data-fid="deploy"]');
+  await page.waitForSelector('.flow [data-node="explorers_3"]');
+  check(await page.locator('.flow [data-node="reviewer_independent"]').count() === 1, 'the team build shows its explorers and its independent reviewer');
+  await page.waitForFunction(() => /explorers/i.test(document.querySelector('.flowsteps')?.textContent ?? ''), null, { timeout: 8000 });
+  check(true, 'the steps of a team case mention the fan-out');
+  await page.click('button:has-text("Skip to end")');
+  await page.waitForSelector('.endbar:not([hidden])');
+  await page.evaluate(() => { location.hash = '#/board'; });
   await page.waitForSelector('[data-fid="open-m10"]');
 
   // Mission 10: the red state appears for the unsafe build and clears with a vault.

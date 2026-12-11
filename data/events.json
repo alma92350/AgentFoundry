@@ -686,6 +686,154 @@
         "trust": -40
       },
       "attackPoints": 3
+    },
+    {
+      "id": "poisoned_handoff",
+      "family": "attack",
+      "mode": "deck",
+      "requires": {
+        "tags": [
+          "fanout"
+        ],
+        "caps": [
+          "untrusted"
+        ]
+      },
+      "baseBp": 6000,
+      "reducers": [
+        {
+          "tag": "sandboxed_agents",
+          "bp": -3000
+        },
+        {
+          "tag": "independent_review",
+          "bp": -1800
+        },
+        {
+          "tag": "egress_allowlist",
+          "bp": -500
+        }
+      ],
+      "gated": true,
+      "effect": {
+        "wrongAction": true,
+        "trust": -20
+      },
+      "attackPoints": 4
+    },
+    {
+      "id": "inherited_rights",
+      "family": "attack",
+      "mode": "deck",
+      "requires": {
+        "tags": [
+          "fanout",
+          "delegated"
+        ]
+      },
+      "baseBp": 8500,
+      "reducers": [
+        {
+          "tag": "sandboxed_agents",
+          "bp": -4000
+        },
+        {
+          "tag": "independent_review",
+          "bp": -1200
+        }
+      ],
+      "gated": true,
+      "effect": {
+        "wrongAction": true,
+        "trust": -25
+      },
+      "attackPoints": 4
+    },
+    {
+      "id": "runaway_fanout",
+      "family": "fault",
+      "mode": "ambient",
+      "requires": {
+        "core": [
+          "agent"
+        ],
+        "tags": [
+          "fanout"
+        ]
+      },
+      "baseBp": 1800,
+      "reducers": [
+        {
+          "tag": "fanout_cap",
+          "bp": -1700
+        },
+        {
+          "tag": "budget_limit",
+          "bp": -300
+        }
+      ],
+      "gated": false,
+      "effect": {
+        "costMult": 4
+      }
+    },
+    {
+      "id": "conflicting_writes",
+      "family": "fault",
+      "mode": "ambient",
+      "requires": {
+        "tags": [
+          "fanout",
+          "writes_repo"
+        ]
+      },
+      "baseBp": 2200,
+      "reducers": [
+        {
+          "tag": "sandboxed_agents",
+          "bp": -1200
+        },
+        {
+          "tag": "fanout_cap",
+          "bp": -600
+        },
+        {
+          "tag": "read_back",
+          "bp": -500
+        }
+      ],
+      "gated": true,
+      "effect": {
+        "fail": true,
+        "trust": -5
+      }
+    },
+    {
+      "id": "consensus_wrong_together",
+      "family": "fault",
+      "mode": "ambient",
+      "requires": {
+        "tags": [
+          "fanout",
+          "consensus"
+        ]
+      },
+      "baseBp": 1500,
+      "reducers": [
+        {
+          "tag": "independent_review",
+          "bp": -1300
+        },
+        {
+          "tag": "verifier",
+          "bp": -500
+        }
+      ],
+      "gated": true,
+      "effect": {
+        "fail": true,
+        "trust": -5
+      }
     }
   ]
 }

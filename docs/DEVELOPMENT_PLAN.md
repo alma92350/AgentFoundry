@@ -290,3 +290,17 @@ Not done:
 - Tests: `tests/unit/flow.test.js` (every reference build of every mission, three seeds each: layout, valid and deterministic scripts, strings in both languages), plus checks in the smoke and phone suites, with axe on the new screen.
 
 **Not done.** The diagram uses straight links between parts, so crossings occur in big builds. There is no drag-to-rearrange. The robot art remains in the workshop only. The "what it does" text is per role, not per card.
+
+## Multi-agent builds (fan-out, checking, handoffs)
+
+**Why.** Real agent systems often fan a problem out to several agents and have others check the work. That changes quality, cost and risk, and the game had no way to teach it.
+
+**As built.**
+- Six cards in the `multiagent` family: three or five parallel explorers (fixed sizes, so balance stays simple), an independent reviewer, a majority vote, sandboxed workers and a fan-out cap.
+- Engine (`simulate.js`): explorers raise the chance that at least one finds the answer (`exploreSuccessBp`), but half of the misses are a blind spot shared by copies of one model (`CORRELATION_BP`), so five copies help less than five different models would. An independent reviewer sends a share of misses back for another try (`reviewCatchBp`). Cost comes from the cards' own token and run costs, so a team costs several times one agent.
+- Five new events, all data-driven through tags: `poisoned_handoff` and `inherited_rights` (attacks that only exist once there is a team), `runaway_fanout`, `conflicting_writes` and `consensus_wrong_together` (a vote that agrees on a wrong answer). A single agent meets them as "no path"; a careless team does not.
+- Mission 11, "Dependency upgrade scout": an open question where one agent misses often, a team does better, and only a team with sandboxed workers, a cap and a reviewer passes robustly. Reference builds cover the good team (3 and 5 wide), a single verified agent, an unguarded team, a same-model vote, and inherited rights.
+- Build X-ray: explorers are drawn as a fan-out ("fans the task out to 3 explorers"), a poisoned handoff shows hostile text passing from one agent to the next, and the reviewer, vote and cap appear as controls.
+- Existing missions are unchanged apart from the data hash in their golden traces.
+
+**Not done.** The width is fixed per card, not a setting. Agents are not drawn individually (one node stands for the whole fan-out). There is no spawning depth model, no per-agent model choice, and no reviewer "rubber stamp" failure. The probabilities are teaching approximations, not measurements.

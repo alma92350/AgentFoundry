@@ -112,7 +112,7 @@ export function flowView({ t, graph, reduceMotion }) {
 export function captionFor(t, g, step, changes = []) {
   const n = (id) => { const x = g.by[id]; return x ? nodeName(t, x) : id; };
   const to = g.by[step.to];
-  const line = t(`flow.say.${step.say}`, { a: n(step.from), b: n(step.to), info: t(`flow.pk.${step.pk}`) });
+  const line = t(`flow.say.${step.say}`, { a: n(step.from), b: n(step.to), info: t(`flow.pk.${step.pk}`), n: step.n ?? '' });
   const does = to ? `${n(step.to)}: ${t(`flow.does.${to.role}`)}` : '';
   const ch = changes.filter((c) => c.id !== '*').slice(0, 4).map((c) => t('flow.change', { node: n(c.id), from: t(`flow.status.${c.from}`), to: t(`flow.status.${c.to}`) }));
   return { line, does, changes: ch, exp: step.exp ? t(`exp.${step.exp}.what`) : '' };
