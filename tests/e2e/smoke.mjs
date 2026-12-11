@@ -41,10 +41,25 @@ try {
   await page.click('[data-fid="run-demo"]');
   await page.waitForSelector('.theatre');
   await axe('run theatre');
+  // Build X-ray: the build's parts, packets moving between them, captions and statuses.
+  check(await page.locator('.flow .fnode:not(.hidden)').count() >= 5, 'the run shows the build as connected parts');
+  const cap1 = await page.textContent('.flowcap .capline');
+  await page.waitForFunction((c) => document.querySelector('.flowcap .capline').textContent !== c, cap1, { timeout: 5000 });
+  check(await page.locator('.flow .fnode.st-working, .flow .fnode.st-ok').count() >= 1, 'parts show a status while the case flows');
+  check((await page.textContent('.flowcap')).includes('Step'), 'the caption says which step of the case this is');
+  await page.click('.flowstepsbox summary');
+  check(await page.locator('.flowsteps li').count() >= 6, 'the steps of the case are listed');
+  await page.click('button:has-text("Pause")');
+  await page.click('button:has-text("Step")');
+  check(await page.locator('.flowsteps li[aria-current="step"]').count() === 1, 'stepping advances one flow step at a time');
   await page.click('button:has-text("Skip to end")');
   await page.waitForSelector('.endbar:not([hidden])');
   const demoCells = await page.locator('.strip .cell:not(.pending)').count();
   check(demoCells === 10, `demo ran 10 cases (saw ${demoCells})`);
+  await page.click('.strip .cell:nth-child(1)');
+  await page.waitForFunction(() => /Step 3 of/.test(document.querySelector('.flowcap h3').textContent), null, { timeout: 8000 });
+  check(true, 'selecting a finished case replays it through the build');
+  await axe('run theatre (replay of a case)');
   await page.click('[data-fid="rebuild"]');
 
   // Step 2: build a plain script. Approach, reasons, cards; keyboard activation for one card.

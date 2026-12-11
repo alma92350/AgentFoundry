@@ -186,3 +186,46 @@ textarea.code { width: 100%; min-height: 14rem; font: 13px/1.4 var(--mono); back
   .citem, .acard { padding: 12px; }
   .btn { margin: 2px 0; }
 }
+
+/* ---- Build X-ray (replaces the robot stage): parts, packets, statuses ---- */
+.flowbox { border: 2px solid var(--ink); border-radius: 8px; background: var(--surface); overflow-x: auto; }
+.flow { display: block; width: 100%; min-width: 480px; height: auto; }
+.fedge { stroke: var(--rule); stroke-width: 2; stroke-dasharray: 3 5; fill: none; }
+.fbox { fill: var(--surface); stroke: var(--muted); stroke-width: 2; }
+.fnode.outside .fbox { fill: var(--outside); stroke-dasharray: 7 4; }
+.fnode.hidden { display: none; }
+.frole { font-size: 10px; fill: var(--muted); text-transform: uppercase; letter-spacing: .03em; }
+.fname { font-size: 12px; font-weight: 700; fill: var(--ink); }
+.fstat { font-size: 11px; fill: var(--ink); }
+.fglyph { font-size: 15px; font-weight: 700; fill: var(--ink); }
+.fnode.st-working .fbox { stroke: var(--ink); stroke-width: 4; animation: fpulse 1s ease-in-out infinite; }
+.fnode.st-waiting .fbox { stroke: var(--ink); stroke-width: 3; stroke-dasharray: 2 3; }
+.fnode.st-ok .fbox { fill: var(--tint-ok); stroke: var(--ink); stroke-dasharray: none; }
+.fnode.st-blocked .fbox { fill: var(--inside); stroke: var(--ink); stroke-width: 5; stroke-dasharray: none; }
+.fnode.st-failed .fbox { fill: var(--tint-bad); stroke: var(--bad-ink); stroke-width: 4; stroke-dasharray: none; }
+.fnode.st-hijacked .fbox, .fnode.st-compromised .fbox { fill: var(--tint-bad); stroke: var(--bad-ink); stroke-width: 6; stroke-dasharray: 10 3; }
+.fnode.st-offline .fbox, .fnode.st-off .fbox { fill: var(--tint-dash); stroke: var(--muted); stroke-dasharray: 5 4; }
+@keyframes fpulse { 50% { stroke-width: 2; } }
+.pkt { transition-property: transform; transition-timing-function: ease-in-out; }
+.pkt .pshape { fill: var(--surface); stroke: var(--ink); stroke-width: 2.5; }
+.pk-prompt .pshape, .pk-context .pshape { fill: var(--inside); }
+.pk-untrusted .pshape, .pkt.hostile .pshape { fill: var(--untrusted); }
+.pk-restricted .pshape { fill: var(--restricted); }
+.pk-answer .pshape, .pk-action .pshape { fill: var(--tint-ok); }
+.pk-stop .pshape { fill: var(--cost); }
+.pkt.wrong .pshape { stroke: var(--bad-ink); stroke-dasharray: 3 2; stroke-width: 3; }
+.pmark, .plabel { paint-order: stroke; stroke: var(--surface); stroke-width: 3px; stroke-linejoin: round; fill: var(--ink); }
+.pmark { font-size: 12px; font-weight: 700; }
+.plabel { font-size: 11px; font-weight: 600; }
+.flowcap { border: 2px solid var(--ink); border-radius: 8px; padding: 8px 12px; margin: 8px 0; background: var(--surface); min-height: 8.5em; }
+.flowcap h3 { margin: 0 0 4px; font-size: .95rem; color: var(--muted); }
+.flowcap p { margin: 2px 0; }
+.capline { font-weight: 700; }
+.capdoes, .capchg, .capexp { font-size: .9rem; }
+.capexp { font-style: italic; }
+.flowlegend { font-size: .85rem; color: var(--muted); margin: 4px 0; }
+.flowsteps { font-size: .85rem; margin: 4px 0; padding-left: 1.6rem; }
+.flowsteps li[aria-current="step"] { font-weight: 700; background: var(--inside); }
+.flowparts ul { padding-left: 1.2rem; font-size: .9rem; }
+html[data-projector="on"] .capline { font-size: 1.25rem; }
+html[data-projector="on"] .capdoes, html[data-projector="on"] .capchg, html[data-projector="on"] .capexp { font-size: 1.05rem; }

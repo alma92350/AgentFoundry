@@ -24,6 +24,14 @@ try {
     check((await overflow()) <= 0, `no sideways scroll on a phone at ${r} (${await overflow()}px)`);
   }
 
+  // The run diagram scrolls inside its own box; the page itself does not.
+  await page.evaluate(() => { location.hash = '#/workshop/m00'; });
+  await page.waitForSelector('[data-fid="run-demo"]');
+  await page.click('[data-fid="run-demo"]');
+  await page.waitForSelector('.flow .fnode');
+  await page.waitForTimeout(1500);
+  check((await overflow()) <= 0, `no sideways scroll on the run screen (${await overflow()}px)`);
+
   // A build in progress survives a reload.
   await page.evaluate(() => { location.hash = '#/workshop/m05'; });
   await page.waitForSelector('.build');
