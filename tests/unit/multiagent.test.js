@@ -68,3 +68,15 @@ test('the flow shows the fan-out and the poisoned handoff', () => {
   const checked = buildFlow(analyse(ref('fanout_checked'), data, m));
   assert.ok(checked.guards.some((n) => n.id === 'reviewer_independent') && checked.guards.some((n) => n.id === 'fanout_cap'));
 });
+
+test('medium and hard add a score bonus to a passing build only, and never change the stars', async () => {
+  const { scoreRun, LEVEL_BONUS } = await import('../../src/engine/score.js');
+  const win = m.referenceBuilds.find((b) => b.id === 'fanout_checked'); const lose = m.referenceBuilds.find((b) => b.id === 'fanout_unguarded');
+  const score = (b, level) => { const a = analyse(b.cards, data, m); return scoreRun({ trace: simulate({ cards: b.cards, mission: m, data, seed: 'lv' }), analysis: a, mission: m, approach: 'agent', reasons: m.reasonChips.correct, level }); };
+  const easy = score(win, 'easy'); const med = score(win, 'medium'); const hard = score(win, 'hard');
+  assert.ok(easy.pass && easy.bonus === 0);
+  assert.equal(med.total, easy.total + LEVEL_BONUS.medium); assert.equal(hard.total, easy.total + LEVEL_BONUS.hard);
+  assert.ok(LEVEL_BONUS.hard > LEVEL_BONUS.medium && LEVEL_BONUS.medium > 0);
+  assert.equal(med.stars, easy.stars); assert.equal(hard.stars, easy.stars);
+  const bad = score(lose, 'hard'); assert.ok(!bad.pass && bad.bonus === 0);
+});
