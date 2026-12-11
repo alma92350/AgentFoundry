@@ -233,10 +233,18 @@ html[data-projector="on"] .capdoes, html[data-projector="on"] .capchg, html[data
 /* Run screen: diagram and caption side by side so a whole case fits one screen */
 .runlayout { display: grid; gap: 12px; align-items: start; }
 .flow { max-height: 62vh; }
-.flowcap { min-height: 0; margin: 0 0 8px; }
+.flowcap { height: 19rem; overflow-y: auto; margin: 0 0 8px; }
 .runside .gauges { margin: 8px 0; gap: 8px 16px; }
 .runside .gauge { min-width: 0; flex: 1 1 100%; }
 @media (min-width: 960px) {
   .runlayout { grid-template-columns: minmax(0, 1.6fr) minmax(280px, 1fr); }
   .flow { max-height: calc(100vh - 210px); }
 }
+
+/* Collapsible categories and the choice level */
+details.fam { margin: 6px 0; border-bottom: 2px solid var(--ink); }
+details.fam > summary { cursor: pointer; font-size: 1rem; font-weight: 700; padding: 6px 0; }
+.famcount { font-weight: 400; color: var(--muted); font-size: .85rem; }
+.famlist { padding-top: 4px; }
+details.fam input[type="search"] { font: inherit; min-width: 12rem; max-width: 100%; }
+.levelbox { margin-top: 12px; }

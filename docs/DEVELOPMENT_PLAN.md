@@ -304,3 +304,10 @@ Not done:
 - Existing missions are unchanged apart from the data hash in their golden traces.
 
 **Not done.** The width is fixed per card, not a setting. Agents are not drawn individually (one node stands for the whole fan-out). There is no spawning depth model, no per-agent model choice, and no reviewer "rubber stamp" failure. The probabilities are teaching approximations, not measurements.
+
+## Choice levels, collapsible categories, steady caption
+
+- **Choice level** (workshop, saved on the device): *Easy* shows only the cards the mission offers (the main choice is the core logic); *Medium* offers every card in every category, including ones that do not fit; *Hard* lists nothing until the player types a keyword (two letters or more) in a category, matching names, descriptions and tags. Cards already in the build stay visible so they can be removed. The engine accepts any real card (`openCatalog`), so the level only changes what is shown; going back to Easy removes cards the mission does not offer.
+- **Categories collapse** (open by default in Easy and Hard, closed in Medium; remembered while the screen redraws).
+- **Run screen:** the caption box has a fixed height (scrolls inside if needed), so the gauges and legend below no longer jump between steps.
+- **Not done:** the level does not change scoring (no bonus for Medium or Hard), and it is one global setting rather than per mission.

@@ -64,7 +64,8 @@ async function boot() {
     // The mission as played now: the session's mutators applied to the base mission.
     mission(id) {
       const m = data.missionsById[id];
-      return m && applyMutators(m, store.get().session.mutators, data);
+      // openCatalog: the choice level (workshop) decides which cards are shown; the engine accepts any real card.
+      return m && { ...applyMutators(m, store.get().session.mutators, data), openCatalog: true };
     },
     mutators: () => store.get().session.mutators,
     sessionCode: () => encodeSession({ seed: store.get().seed, mutators: store.get().session.mutators }),

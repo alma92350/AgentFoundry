@@ -12,7 +12,7 @@ export function analyse(cardIds, data, mission = null, extraHalfDays = 0) {
     if (!c) errors.push({ code: 'unknown_card', id });
     else cards.push(c);
   }
-  if (mission) for (const c of cards) if (!mission.cards.includes(c.id)) errors.push({ code: 'not_offered', id: c.id });
+  if (mission && !mission.openCatalog) for (const c of cards) if (!mission.cards.includes(c.id)) errors.push({ code: 'not_offered', id: c.id });
 
   const cores = cards.filter((c) => c.family === 'core');
   const models = cards.filter((c) => c.family === 'model');

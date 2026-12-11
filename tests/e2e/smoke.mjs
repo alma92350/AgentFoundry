@@ -132,6 +132,33 @@ try {
   await page.check('#instructor'); // instructor mode opens every mission
   await page.waitForSelector('[data-fid="open-m10"]');
 
+  // Choice levels and collapsible categories (mission 5).
+  await page.click('[data-fid="open-m05"]');
+  await page.waitForSelector('[data-fid="level-easy"]');
+  const easyCards = await page.locator('.drawer .citem').count();
+  check(await page.locator('details.fam').count() >= 4, 'categories are collapsible');
+  await page.locator('details.fam[data-fam="tools"] > summary').click();
+  check(await page.locator('details.fam[data-fam="tools"]').getAttribute('open') === null, 'a category can be collapsed');
+  await page.locator('details.fam[data-fam="tools"] > summary').click();
+  await page.click('[data-fid="level-medium"]');
+  await page.waitForSelector('details.fam');
+  for (const f of await page.locator('details.fam > summary').all()) { const d = f.locator('xpath=..'); if ((await d.getAttribute('open')) === null) await f.click(); }
+  const mediumCards = await page.locator('.drawer .citem').count();
+  check(mediumCards > easyCards + 10, `medium offers every card in every category (${easyCards} -> ${mediumCards})`);
+  await axe('workshop (medium)');
+  await page.click('[data-fid="level-hard"]');
+  await page.waitForSelector('[data-fid="search-tools"]');
+  check(await page.locator('.drawer .citem').count() === 0, 'hard lists nothing until a keyword is typed');
+  await page.fill('[data-fid="search-tools"]', 'repository');
+  await page.waitForSelector('.drawer .citem');
+  const hardCards = await page.locator('.drawer .citem').count();
+  check(hardCards >= 1 && hardCards < 10, `a keyword lists the matching options (${hardCards})`);
+  await axe('workshop (hard)');
+  await page.click('[data-fid="level-easy"]');
+  await page.waitForSelector('[data-fid="level-easy"]:checked');
+  await page.evaluate(() => { location.hash = '#/board'; });
+  await page.waitForSelector('[data-fid="open-m11"]');
+
   // Mission 11: a team of parallel explorers, shown as a fan-out in the build X-ray.
   await page.waitForSelector('[data-fid="open-m11"]');
   await page.click('[data-fid="open-m11"]');

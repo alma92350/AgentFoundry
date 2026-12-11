@@ -46,7 +46,7 @@ export function theatreScreen(app, route) {
   const capChg = h('p', { class: 'capchg' });
   const capExp = h('p', { class: 'capexp' });
   const stepList = h('ol', { class: 'flowsteps', 'aria-label': t('flow.steps') });
-  const caption = h('div', { class: 'flowcap' }, capTitle, capLine, capDoes, capChg, capExp);
+  const caption = h('div', { class: 'flowcap', role: 'region', tabindex: 0, 'aria-label': t('flow.title') }, capTitle, capLine, capDoes, capChg, capExp);
   const parts = h('details', { class: 'flowparts' }, h('summary', {}, t('flow.parts')),
     h('ul', {}, graph.nodes.filter((n) => n.id !== 'ghost').map((n) => h('li', {}, h('b', {}, nodeName(t, n)), ` (${roleName(t, n)}): ${t(`flow.does.${n.role}`)}`))));
 
