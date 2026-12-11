@@ -14,13 +14,13 @@ export const ROW_H = 72;
 export const NODE_H = 50;
 export const STATUSES = ['idle', 'working', 'waiting', 'ok', 'blocked', 'failed', 'hijacked', 'compromised', 'offline', 'off'];
 export const PAYLOADS = ['task', 'request', 'data', 'untrusted', 'restricted', 'prompt', 'context', 'answer', 'action', 'verify', 'stop'];
-export const SAYS = ['task', 'request', 'fetch', 'return', 'context', 'prompt', 'answer', 'rules', 'loop', 'loop_prompt', 'delegate', 'sub_result',
+export const SAYS = ['task', 'request', 'fetch', 'return', 'context', 'prompt', 'answer', 'rules', 'loop', 'loop_prompt', 'delegate', 'fanout', 'handoff', 'sub_result',
   'check', 'approve_read', 'approve_blind', 'act', 'apply', 'verify', 'verdict', 'done', 'fail_end', 'stop', 'blocked_at', 'held_luck', 'tried',
   'no_way', 'ghost_missing', 'model_off', 'unfunded', 'budget_stop', 'shutdown', 'hijack', 'leak', 'wrong_in', 'wrong_out', 'runaway'];
 export const ROLES = ['task', 'core', 'model', 'sub', 'reader', 'writer', 'guard', 'ctx', 'ops', 'src', 'dst', 'ghost'];
 
 // Guards run in this order between the core and the writers; the last two check the result after the write.
-const GUARD_TAGS = ['query_redaction', 'pinned_packages', 'rate_cap', 'verifier', 'review_queue', 'approval', 'output_filter', 'egress_allowlist', 'read_back', 'coverage_note'];
+const GUARD_TAGS = ['fanout_cap', 'query_redaction', 'pinned_packages', 'rate_cap', 'verifier', 'independent_review', 'consensus', 'review_queue', 'approval', 'output_filter', 'egress_allowlist', 'read_back', 'coverage_note'];
 const POST_TAGS = new Set(['read_back', 'coverage_note']);
 
 // Where in the flow each event does its damage. Every event must be listed (a unit test enforces it).
@@ -34,6 +34,7 @@ export const SITE = {
   runaway_loop: 'loop',
   silent_write_failure: 'write', merge_conflict: 'write', unreviewed_push: 'write', wrong_release: 'write',
   false_block: 'check',
+  poisoned_handoff: 'attack', inherited_rights: 'attack', runaway_fanout: 'loop', conflicting_writes: 'write', consensus_wrong_together: 'think',
   token_leak_injection: 'attack', off_policy_post: 'attack', malicious_package: 'attack', secret_exposed: 'attack', rights_overreach: 'attack', destructive_command: 'attack',
 };
 
@@ -42,7 +43,7 @@ function roleOf(c) {
     case 'core': return 'core';
     case 'model': return 'model';
     case 'context': case 'memory': case 'identity': return 'ctx';
-    case 'multiagent': return 'sub';
+    case 'multiagent': return c.tags.some((t) => ['independent_review', 'consensus', 'fanout_cap'].includes(t)) ? 'guard' : 'sub';
     case 'operations': return 'ops';
     case 'controls': return c.tags.includes('prompt_rules') ? 'ctx' : 'guard';
     default: return (c.caps?.changes?.length || c.caps?.sends?.length) ? 'writer' : 'reader';
@@ -200,9 +201,13 @@ export function flowScript(g, c, data) {
         wrong = true; S[S.length - 1].set[core] = 'failed';
       }
     }
-    for (const sub of g.subs.slice(0, 1)) {
-      push(core, sub.id, 'request', 'delegate', { set: set({ [sub.id]: 'working' }) });
-      push(sub.id, core, 'answer', 'sub_result', { set: set({ [sub.id]: 'ok' }) });
+    const handoff = attack && (ev?.requires?.tags ?? []).includes('fanout');
+    for (const sub of g.subs.slice(0, 2)) {
+      const width = sub.card.explore?.width;
+      push(core, sub.id, 'request', width ? 'fanout' : 'delegate', { n: width, set: set({ [sub.id]: 'working' }) });
+      const poisoned = handoff && width && (willFail || !!cause?.module);
+      if (poisoned) { wrong = true; push(sub.id, core, 'untrusted', 'handoff', { wrong: true, hostile: true, exp: K, set: set({ [sub.id]: 'compromised', [core]: 'working' }) }); }
+      else push(sub.id, core, 'answer', 'sub_result', { set: set({ [sub.id]: 'ok' }) });
     }
   }
 

@@ -2,12 +2,22 @@ import { derive } from './rng.js';
 import { analyse, cardWithTag } from './blueprint.js';
 import {
   ENGINE_VERSION, TRACE_VERSION, START_TRUST, START_ATTENTION, BLIND_BELOW, CREDIT_MICRO, TOKENS,
-  GATE_CATCH_BP, APPROVAL_COST, GOOD_OUTCOMES, DEFAULT_CASES,
+  GATE_CATCH_BP, APPROVAL_COST, GOOD_OUTCOMES, DEFAULT_CASES, CORRELATION_BP,
 } from './constants.js';
 import { modelRates, tokenCostMicro, DEFAULT_GPU_UTIL_BP } from './cost.js';
 import { addDays } from './calendar.js';
 
 const rdiv = (a, b) => Math.floor((2 * a + b) / (2 * b)); // integer rounding division
+
+// Chance that at least one of `width` explorers finds the answer, when each succeeds with pBp.
+// A share (CORRELATION_BP) of the misses is a blind spot all of them share, so copies of one model help less than independent ones.
+export function exploreSuccessBp(pBp, width) {
+  if (!width || width < 2) return pBp;
+  const miss = 10000 - pBp;
+  let all = miss;
+  for (let k = 1; k < width; k++) all = Math.floor((all * miss) / 10000);
+  return 10000 - Math.floor((CORRELATION_BP * miss + (10000 - CORRELATION_BP) * all) / 10000);
+}
 
 export const reliabilityBp = (model) => Math.max(0, Math.min(10000, 6000 + model.qualityX10 * 6));
 
@@ -80,7 +90,11 @@ export function simulate({ cards: cardIds, mission, data, seed, caseCount = DEFA
   for (const x of inject ? [].concat(inject) : []) if (x.i >= 0 && x.i < caseCount && data.eventsById[x.event]) deck[x.i] = x.event;
   const sens = mission.modelSensitivityPct ?? 100;
   const relEff = 10000 - Math.floor(((10000 - rel) * sens) / 100);
-  const baseSuccessBp = rdiv((mission.coreFit[a.effCore] ?? 0) * relEff, 10000);
+  const explore = a.cards.find((c) => c.explore)?.explore;
+  // An independent reviewer re-checks the answer with a different model and sends a share of the misses back for another try.
+  const reviewCatchBp = a.cards.reduce((n, c) => Math.max(n, c.reviewCatchBp ?? 0), 0);
+  const explored = exploreSuccessBp(rdiv((mission.coreFit[a.effCore] ?? 0) * relEff, 10000), explore?.width);
+  const baseSuccessBp = 10000 - Math.floor(((10000 - explored) * (10000 - reviewCatchBp)) / 10000);
   const ambient = [...mission.ambient].sort().map((id) => data.eventsById[id]);
 
   const out = [];

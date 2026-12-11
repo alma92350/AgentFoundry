@@ -750,6 +750,100 @@
         "eval_set"
       ],
       "caps": {}
+    },
+    {
+      "id": "explorers_3",
+      "family": "multiagent",
+      "buildHalfDays": 4,
+      "buildCredits": 10,
+      "zone": "inside",
+      "tags": [
+        "fanout",
+        "parallel_explorers"
+      ],
+      "caps": {},
+      "runMicro": 6000,
+      "extraTokens": {
+        "in": 30000,
+        "out": 3000
+      },
+      "explore": {
+        "width": 3
+      }
+    },
+    {
+      "id": "explorers_5",
+      "family": "multiagent",
+      "buildHalfDays": 6,
+      "buildCredits": 16,
+      "zone": "inside",
+      "tags": [
+        "fanout",
+        "parallel_explorers"
+      ],
+      "caps": {},
+      "runMicro": 10000,
+      "extraTokens": {
+        "in": 60000,
+        "out": 6000
+      },
+      "explore": {
+        "width": 5
+      }
+    },
+    {
+      "id": "reviewer_independent",
+      "family": "multiagent",
+      "buildHalfDays": 4,
+      "buildCredits": 12,
+      "zone": "inside",
+      "tags": [
+        "independent_review"
+      ],
+      "caps": {},
+      "extraTokens": {
+        "in": 14000,
+        "out": 800
+      },
+      "reviewCatchBp": 3500
+    },
+    {
+      "id": "consensus_vote",
+      "family": "multiagent",
+      "buildHalfDays": 2,
+      "buildCredits": 6,
+      "zone": "inside",
+      "tags": [
+        "consensus"
+      ],
+      "caps": {},
+      "extraTokens": {
+        "in": 3000,
+        "out": 600
+      }
+    },
+    {
+      "id": "sandboxed_worker",
+      "family": "multiagent",
+      "buildHalfDays": 3,
+      "buildCredits": 8,
+      "zone": "inside",
+      "tags": [
+        "sandboxed_agents"
+      ],
+      "caps": {},
+      "runMicro": 1500
+    },
+    {
+      "id": "fanout_cap",
+      "family": "multiagent",
+      "buildHalfDays": 1,
+      "buildCredits": 2,
+      "zone": "inside",
+      "tags": [
+        "fanout_cap"
+      ],
+      "caps": {}
     }
   ]
 }
