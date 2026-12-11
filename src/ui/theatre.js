@@ -195,15 +195,18 @@ export function theatreScreen(app, route) {
   const root = h('section', { class: 'theatre' },
     h('h2', {}, t(`mission.${mission.id}.title`), ' – ', run.kind === 'demo' ? t('run.demo_title', { n: cases.length }) : t('run.title', { n: round.deploys })),
     h('div', { class: 'controls' }, playBtn, stepBtn, speedBtns, skipBtn),
-    banner, h('div', { class: 'flowbox', role: 'region', tabindex: 0, 'aria-label': t('flow.title') }, view.el), caption,
-    h('p', { class: 'flowlegend' }, graph.flags.trifecta ? '🚨 ' + t('run.exit_open') + ' · ' : '', t('flow.legend')),
-    h('details', { class: 'flowstepsbox' }, h('summary', {}, t('flow.steps')), stepList), parts,
-    h('div', { class: 'gauges' },
-      h('div', { class: 'gauge' }, h('span', {}, t('run.trust')), trustNum, h('div', { class: 'bar' }, trustBar)),
-      analysis.tags.has('approval')
-        ? h('div', { class: 'gauge' }, h('span', {}, '👁 ', t('run.attention')), attNum, '/12 ', attState, h('div', { class: 'bar' }, attBar))
-        : h('div', { class: 'gauge' }, h('span', {}, '👁 ', t('run.attention')), h('i', {}, t('run.no_gate'))),
-      h('div', { class: 'gauge' }, h('span', {}, t('run.credits_left')), creditsLeft)),
+    banner,
+    h('div', { class: 'runlayout' },
+      h('div', { class: 'flowbox', role: 'region', tabindex: 0, 'aria-label': t('flow.title') }, view.el),
+      h('div', { class: 'runside' }, caption,
+        h('div', { class: 'gauges' },
+          h('div', { class: 'gauge' }, h('span', {}, t('run.trust')), trustNum, h('div', { class: 'bar' }, trustBar)),
+          analysis.tags.has('approval')
+            ? h('div', { class: 'gauge' }, h('span', {}, '👁 ', t('run.attention')), attNum, '/12 ', attState, h('div', { class: 'bar' }, attBar))
+            : h('div', { class: 'gauge' }, h('span', {}, '👁 ', t('run.attention')), h('i', {}, t('run.no_gate'))),
+          h('div', { class: 'gauge' }, h('span', {}, t('run.credits_left')), creditsLeft)),
+        h('p', { class: 'flowlegend' }, graph.flags.trifecta ? '🚨 ' + t('run.exit_open') + ' · ' : '', t('flow.legend')),
+        h('details', { class: 'flowstepsbox' }, h('summary', {}, t('flow.steps')), stepList), parts)),
     strip, detail, h('h3', {}, t('run.log')), log, endBar);
   if (run.trace.header.preEvents.length) root.insertBefore(h('p', { class: 'alert red', role: 'alert' }, `⚠ ${t('run.policy_breach', { trust: run.trace.header.preEvents[0].trust })}`), root.children[2]);
   sync(); nextCase();
