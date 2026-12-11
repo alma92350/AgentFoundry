@@ -229,3 +229,14 @@ textarea.code { width: 100%; min-height: 14rem; font: 13px/1.4 var(--mono); back
 .flowparts ul { padding-left: 1.2rem; font-size: .9rem; }
 html[data-projector="on"] .capline { font-size: 1.25rem; }
 html[data-projector="on"] .capdoes, html[data-projector="on"] .capchg, html[data-projector="on"] .capexp { font-size: 1.05rem; }
+
+/* Run screen: diagram and caption side by side so a whole case fits one screen */
+.runlayout { display: grid; gap: 12px; align-items: start; }
+.flow { max-height: 62vh; }
+.flowcap { min-height: 0; margin: 0 0 8px; }
+.runside .gauges { margin: 8px 0; gap: 8px 16px; }
+.runside .gauge { min-width: 0; flex: 1 1 100%; }
+@media (min-width: 960px) {
+  .runlayout { grid-template-columns: minmax(0, 1.6fr) minmax(280px, 1fr); }
+  .flow { max-height: calc(100vh - 210px); }
+}
