@@ -276,3 +276,17 @@ Not done:
 | A coding agent introduces `Math.random`, `innerHTML` or absolute paths | ESLint rules, a test that makes `Math.random` throw, a URL check in the e2e smoke test |
 | Drag on projectors and tablets | Pointer events, click-to-place, keyboard alternatives |
 | No server, so no automatic results across players | File export and merge in P6 |
+
+## Animation rework: the build X-ray
+
+**Why.** The old run screen showed a robot carrying a parcel past four stations. It said whether a case worked, but not *how the build works*: which parts exist, what they hand each other, what each part does, and why a part stopped or failed.
+
+**As built.**
+- `src/engine/flow.js` (pure, tested in Node) turns the player's blueprint into a graph of parts (task, core, model, helper agents, reading tools, writing tools, controls, context cards, operations, plus the data sources and targets) and turns each traced case into a script of steps. A step says who sends what to whom (task, request, data, outside text, private data, prompt, answer, proposed action, check result, stop signal), what the part narrates, and which parts change status (working, done, stopped it, failed, hijacked, compromised, offline, switched off).
+- The script follows the engine's own trace, so the animation never contradicts the score: a case a control caught is shown reaching that control and being stopped; a missing tool shows a dashed "missing tool" part; a retired model goes offline; an attack shows hostile text entering, the model being hijacked, and what the writer then does; a leak shows private data crossing to the outside world; faults show wrong content (dashed red outline, ✕) travelling on through the build. The caption reuses the existing `exp.<event>.what` explanations.
+- A script core shows fixed rules and no model call; a workflow calls the model once; an agent goes round the loop at least twice. Each event is assigned a place in the flow (`SITE` in `flow.js`); a unit test fails if a new event has none.
+- `src/render/flow.js` draws the diagram (CSS classes plus CSSOM transforms only, so the CSP is unchanged), moves labelled packets, and sets each part's status as text, glyph and border style (never colour alone). It works in the dark and high-contrast themes because it uses the palette variables instead of fixed colours.
+- `src/ui/theatre.js` keeps the case strip, gauges, log, incident pause and end bar, and adds a caption (what happened, what the receiving part does, which statuses changed), a step list and a "what each part does" list. Step plays one flow step. Selecting a finished case replays it. The first case and every incident play in full; ordinary cases move briskly; 16× jumps to each case's end state.
+- Tests: `tests/unit/flow.test.js` (every reference build of every mission, three seeds each: layout, valid and deterministic scripts, strings in both languages), plus checks in the smoke and phone suites, with axe on the new screen.
+
+**Not done.** The diagram uses straight links between parts, so crossings occur in big builds. There is no drag-to-rearrange. The robot art remains in the workshop only. The "what it does" text is per role, not per card.

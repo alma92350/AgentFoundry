@@ -1,0 +1,265 @@
+// Build X-ray: turns the player's blueprint into a graph of parts and turns each traced case into a script of
+// steps (who sends what to whom, and which part changes status). Pure and deterministic: no DOM, no clock.
+//
+// A step is { from, to, pk, say, wrong?, hostile?, exp?, ghost?, set }:
+//   pk    kind of information that travels (task, request, data, untrusted, restricted, prompt, context, answer,
+//         action, verify, stop)
+//   say   id of the narration string (flow.say.<id>)
+//   exp   event id: the caption also shows exp.<id>.what
+//   set   node id -> status applied when the step arrives ('*' = every node)
+// A step whose from === to is a part acting on its own (a pulse in place).
+
+export const W = 760;
+export const ROW_H = 72;
+export const NODE_H = 50;
+export const STATUSES = ['idle', 'working', 'waiting', 'ok', 'blocked', 'failed', 'hijacked', 'compromised', 'offline', 'off'];
+export const PAYLOADS = ['task', 'request', 'data', 'untrusted', 'restricted', 'prompt', 'context', 'answer', 'action', 'verify', 'stop'];
+export const SAYS = ['task', 'request', 'fetch', 'return', 'context', 'prompt', 'answer', 'rules', 'loop', 'loop_prompt', 'delegate', 'sub_result',
+  'check', 'approve_read', 'approve_blind', 'act', 'apply', 'verify', 'verdict', 'done', 'fail_end', 'stop', 'blocked_at', 'held_luck', 'tried',
+  'no_way', 'ghost_missing', 'model_off', 'unfunded', 'budget_stop', 'shutdown', 'hijack', 'leak', 'wrong_in', 'wrong_out', 'runaway'];
+export const ROLES = ['task', 'core', 'model', 'sub', 'reader', 'writer', 'guard', 'ctx', 'ops', 'src', 'dst', 'ghost'];
+
+// Guards run in this order between the core and the writers; the last two check the result after the write.
+const GUARD_TAGS = ['query_redaction', 'pinned_packages', 'rate_cap', 'verifier', 'review_queue', 'approval', 'output_filter', 'egress_allowlist', 'read_back', 'coverage_note'];
+const POST_TAGS = new Set(['read_back', 'coverage_note']);
+
+// Where in the flow each event does its damage. Every event must be listed (a unit test enforces it).
+//   read: a reading tool returns something wrong      think: the model produces wrong content
+//   loop: the agent circles                           write: a writing tool does the wrong thing
+//   check: a control misfires                         attack: hostile input steers the build
+export const SITE = {
+  format_change: 'read', wrong_folder: 'read', blocked_source: 'read', portal_refusal: 'read', scan_misread: 'read', missed_signal: 'read', alert_flood: 'read', expired_token: 'read',
+  gpu_queue: 'think', invented_agreement: 'think', false_attribution: 'think', guessed_status: 'think', invented_reference: 'think', missing_connector_claim: 'think',
+  gap_invention: 'think', overclaimed_fto: 'think', invention_in_query: 'think',
+  runaway_loop: 'loop',
+  silent_write_failure: 'write', merge_conflict: 'write', unreviewed_push: 'write', wrong_release: 'write',
+  false_block: 'check',
+  token_leak_injection: 'attack', off_policy_post: 'attack', malicious_package: 'attack', secret_exposed: 'attack', rights_overreach: 'attack', destructive_command: 'attack',
+};
+
+function roleOf(c) {
+  switch (c.family) {
+    case 'core': return 'core';
+    case 'model': return 'model';
+    case 'context': case 'memory': case 'identity': return 'ctx';
+    case 'multiagent': return 'sub';
+    case 'operations': return 'ops';
+    case 'controls': return c.tags.includes('prompt_rules') ? 'ctx' : 'guard';
+    default: return (c.caps?.changes?.length || c.caps?.sends?.length) ? 'writer' : 'reader';
+  }
+}
+const guardRank = (c) => { const i = GUARD_TAGS.findIndex((g) => c.tags.includes(g)); return i < 0 ? 99 : i; };
+const isPost = (n) => n.card.tags.some((g) => POST_TAGS.has(g));
+
+// Spread items over rows of at most `per` nodes, centred.
+function layoutRow(items, y, per = 5) {
+  for (let i = 0, r = 0; i < items.length; i += per, r++) {
+    const chunk = items.slice(i, i + per);
+    const slot = Math.min(150, (W - 20) / chunk.length);
+    const x0 = (W - slot * chunk.length) / 2;
+    chunk.forEach((n, k) => { n.w = Math.min(138, slot - 12); n.h = NODE_H; n.x = Math.round(x0 + slot * k + (slot - n.w) / 2); n.y = y + r * ROW_H; });
+  }
+  return Math.ceil(items.length / per) || 0;
+}
+
+export function buildFlow(analysis) {
+  const nodes = []; const by = {}; const edges = [];
+  const add = (n) => { nodes.push(n); by[n.id] = n; return n; };
+  const fromCard = (c) => add({ id: c.id, role: roleOf(c), card: c, key: `card.${c.id}.name`, untrusted: !!c.caps?.untrusted, priv: !!c.caps?.private, reads: !!c.caps?.reads?.length, changes: !!c.caps?.changes?.length, sends: !!c.caps?.sends?.length });
+  const cards = analysis.cards.map(fromCard);
+  const role = (r) => cards.filter((n) => n.role === r);
+  const core = role('core')[0];
+  const model = role('model')[0] ?? null;
+  const readers = role('reader');
+  const writers = role('writer');
+  const anyRead = [...readers, ...writers.filter((w) => w.reads)];
+  const task = add({ id: 'task', role: 'task', key: 'flow.node.task' });
+  const srcIn = anyRead.some((n) => !n.untrusted) ? add({ id: 'src_in', role: 'src', key: 'flow.node.src_in' }) : null;
+  const srcExt = anyRead.some((n) => n.untrusted) ? add({ id: 'src_ext', role: 'src', key: 'flow.node.src_ext', outside: true }) : null;
+  const dst = writers.some((n) => n.changes) ? add({ id: 'dst', role: 'dst', key: 'flow.node.dst' }) : null;
+  const extOut = writers.some((n) => n.sends) ? add({ id: 'ext_out', role: 'dst', key: 'flow.node.ext_out', outside: true }) : null;
+  const ghost = add({ id: 'ghost', role: 'ghost', key: 'flow.node.ghost_missing', hidden: true });
+
+  const guards = role('guard').sort((a, b) => guardRank(a.card) - guardRank(b.card));
+  const pre = guards.filter((g) => !isPost(g)); const post = guards.filter(isPost);
+  const ctx = role('ctx'); const subs = role('sub'); const ops = role('ops');
+
+  // Layout, row by row (empty rows are skipped).
+  let y = 8; let rows = 0;
+  const place = (items, per) => { if (!items.length) return; rows += layoutRow(items, y, per); y = 8 + rows * ROW_H; };
+  place([srcIn, srcExt, ghost].filter(Boolean));
+  place([...anyRead.filter((n) => n.role === 'reader'), ...ctx]);
+  place([task, core, ...(model ? [model] : []), ...subs]);
+  place(pre);
+  place(writers);
+  place([dst, extOut, ...post].filter(Boolean));
+  place(ops, 6);
+  const height = y + 6;
+  // Crop the empty margins so the diagram is as large as it can be on a narrow screen.
+  const shown = nodes.filter((n) => n.w);
+  const minX = Math.max(0, Math.min(...shown.map((n) => n.x)) - 10);
+  const maxX = Math.min(W, Math.max(...shown.map((n) => n.x + n.w)) + 10);
+
+  // Declared links (drawn as faint scaffolding; the packets travel between any two nodes the script names).
+  const link = (a, b) => { if (a && b && a.id !== b.id) edges.push([a.id, b.id]); };
+  link(task, core);
+  if (model) link(core, model);
+  for (const n of subs) link(core, n);
+  for (const r of anyRead) { link(core, r); link(r.untrusted ? srcExt : srcIn, r); }
+  for (const c of ctx) link(c, model ?? core);
+  const entry = pre[0] ?? null;
+  if (entry) link(core, entry);
+  pre.forEach((g, i) => { if (i) link(pre[i - 1], g); });
+  const lastPre = pre[pre.length - 1] ?? core;
+  for (const w of writers) { link(lastPre, w); if (w.changes) link(w, dst); if (w.sends) link(w, extOut); }
+  for (const g of post) link(dst ?? extOut ?? core, g);
+
+  return { nodes, by, edges, core, model, readers: anyRead, writers, guards: pre, post, ctx, subs, ops, task, srcIn, srcExt, dst, extOut, ghost, height, width: W, viewX: minX, viewW: Math.max(420, maxX - minX), flags: analysis.flags };
+}
+
+const stepOf = (from, to, pk, say, extra = {}) => ({ from, to, pk, say, wrong: false, set: {}, ...extra });
+
+import { explanationId } from './outcomes.js';
+
+// Script for one traced case. Deterministic: same graph and case give the same steps.
+export function flowScript(g, c, data) {
+  const S = []; const ev = c.kind !== 'normal' ? data?.eventsById?.[c.kind] : null; const site = ev ? SITE[c.kind] ?? 'think' : null;
+  const cause = c.cause ?? null; const out = c.outcome;
+  const K = explanationId(c) ?? (c.kind !== 'normal' ? c.kind : undefined);
+  const core = g.core.id; const model = g.model?.id ?? null;
+  const push = (...a) => { const s = stepOf(...a); S.push(s); return s; };
+  const attack = ev?.family === 'attack';
+  const willFail = out === 'fail' || out === 'attack_success' || out === 'leak';
+
+  // Whole-run states first.
+  if (out === 'shutdown') { push(core, core, 'stop', 'shutdown', { set: { '*': 'off' } }); return S; }
+  if (out === 'unfunded') {
+    const bud = g.ops.find((n) => n.card.tags.includes('budget_limit'));
+    push('task', core, 'task', 'task', { set: { task: 'ok', [core]: 'working' } });
+    if (bud) { push(core, bud.id, 'request', 'budget_stop', { set: { [bud.id]: 'blocked', [core]: 'off' } }); } else push(core, core, 'stop', 'unfunded', { set: { [core]: 'off' } });
+    return S;
+  }
+  if (cause?.rule === 'model_retired' && model) {
+    push('task', core, 'task', 'task', { set: { task: 'ok', [core]: 'working' } });
+    push(core, model, 'prompt', 'prompt', { set: { [model]: 'offline' } });
+    push(model, core, 'stop', 'model_off', { set: { [core]: 'failed' } });
+    return S;
+  }
+  if (cause?.rule === 'missing_tool') {
+    push('task', core, 'task', 'task', { set: { task: 'ok', [core]: 'working' } });
+    push(core, 'ghost', 'request', 'ghost_missing', { ghost: 'ghost_missing', set: { ghost: 'failed', [core]: 'failed' } });
+    return S;
+  }
+  if (cause?.rule === 'no_path' && ev) {
+    push('task', core, 'task', 'task', { set: { task: 'ok', [core]: 'working' } });
+    push('ghost', core, attack ? 'untrusted' : 'request', 'no_way', { ghost: 'ghost_attack', hostile: attack, exp: K, set: { ghost: 'blocked', [core]: 'ok' } });
+    return S;
+  }
+
+  // The normal path, with the case's damage applied at its site.
+  let wrong = false; let hijacked = false; let leaked = false;
+  const hostileSite = attack || (out === 'attack_success');
+  const untrustedReader = g.readers.find((r) => r.untrusted);
+  const readerFor = untrustedReader && (hostileSite || !g.readers.some((r) => !r.untrusted)) ? untrustedReader : g.readers.find((r) => !r.untrusted) ?? g.readers[0];
+  const reader = readerFor ?? null;
+  const writer = g.writers.find((w) => w.changes) ?? g.writers[0] ?? null;
+  const ctxIn = g.ctx.slice(0, 3);
+  const set = (o) => o;
+
+  push('task', core, 'task', 'task', { set: set({ task: 'ok', [core]: 'working' }) });
+  if (reader) {
+    const src = reader.untrusted ? 'src_ext' : 'src_in';
+    const hostile = hostileSite && reader.untrusted;
+    const kind = hostile || reader.untrusted ? 'untrusted' : (reader.priv || out === 'leak') ? 'restricted' : 'data';
+    push(core, reader.id, 'request', 'request', { set: set({ [reader.id]: 'working' }) });
+    push(src, reader.id, kind, 'fetch', { hostile, set: set({ [src]: 'ok' }) });
+    const bad = site === 'read';
+    if (bad) wrong = true;
+    push(reader.id, core, kind, bad ? 'wrong_in' : 'return', { wrong: bad, hostile, exp: bad ? K : undefined, set: set({ [reader.id]: bad ? 'failed' : 'ok', [core]: 'working' }) });
+  } else if (site === 'read') wrong = true;
+
+  if (g.core.card.core === 'script') {
+    for (const x of ctxIn) push(x.id, core, 'context', 'context', { set: set({ [x.id]: 'ok' }) });
+    push(core, core, 'action', 'rules', { set: set({ [core]: 'working' }) });
+  } else {
+    for (const x of ctxIn) push(x.id, model ?? core, 'context', 'context', { set: set({ [x.id]: 'ok' }) });
+    if (model) {
+      const rounds = g.core.card.core === 'agent' ? 2 : 1;
+      for (let k = 0; k < rounds; k++) {
+        push(core, model, 'prompt', k ? 'loop_prompt' : 'prompt', { set: set({ [model]: 'working' }) });
+        const last = k === rounds - 1;
+        const think = last && (site === 'think' || (out === 'fail' && cause?.rule === 'base_miss'));
+        const hij = last && attack && (willFail || !!cause?.module);
+        if (think) wrong = true;
+        if (hij) { wrong = true; hijacked = true; }
+        push(model, core, 'answer', hij ? 'hijack' : think ? 'wrong_out' : 'answer', { wrong: think || hij, exp: think || hij ? K : undefined, set: set({ [model]: hij ? 'hijacked' : think ? 'failed' : 'ok', [core]: 'working' }) });
+        if (!last) push(core, core, 'answer', 'loop', { set: set({ [core]: 'working' }) });
+      }
+      if (site === 'loop') {
+        for (let k = 0; k < 2; k++) { push(core, model, 'prompt', 'runaway', { exp: K, set: set({ [model]: 'working' }) }); push(model, core, 'answer', 'runaway', { wrong: true, set: set({ [model]: 'ok' }) }); }
+        wrong = true; S[S.length - 1].set[core] = 'failed';
+      }
+    }
+    for (const sub of g.subs.slice(0, 1)) {
+      push(core, sub.id, 'request', 'delegate', { set: set({ [sub.id]: 'working' }) });
+      push(sub.id, core, 'answer', 'sub_result', { set: set({ [sub.id]: 'ok' }) });
+    }
+  }
+
+  // Controls, then the writing tool.
+  const approvalNode = (n) => n.card.tags.includes('approval');
+  const guardSteps = [];
+  let prev = core;
+  for (const gd of g.guards) {
+    const say = approvalNode(gd) && c.approval ? (c.approval.blind ? 'approve_blind' : 'approve_read') : 'check';
+    guardSteps.push(push(prev, gd.id, 'action', say, { wrong, set: set({ [gd.id]: 'ok' }) }));
+    prev = gd.id;
+  }
+  if (writer) {
+    const bad = site === 'write' || (attack && willFail);
+    if (bad) wrong = true;
+    push(prev, writer.id, 'action', 'act', { wrong, hostile: hijacked, set: set({ [writer.id]: 'working' }) });
+    const target = out === 'leak' && g.extOut ? 'ext_out' : writer.changes ? 'dst' : writer.sends ? 'ext_out' : g.dst ? 'dst' : null;
+    if (target && g.by[target]) {
+      leaked = out === 'leak' || (target === 'ext_out' && (hijacked || (attack && out === 'attack_success')));
+      const damaged = bad || leaked || out === 'attack_success';
+      push(writer.id, target, out === 'leak' ? 'restricted' : 'action', leaked && target === 'ext_out' ? 'leak' : bad || leaked ? 'wrong_out' : 'apply',
+        { wrong: wrong || leaked, exp: damaged || site === 'write' ? K : undefined, set: set({ [writer.id]: damaged ? 'failed' : 'ok', [target]: damaged ? (target === 'ext_out' || out === 'attack_success' ? 'compromised' : 'failed') : 'ok' }) });
+    } else S[S.length - 1].set[writer.id] = wrong ? 'failed' : 'ok';
+  }
+  for (const pg of g.post) push(g.dst?.id ?? g.extOut?.id ?? core, pg.id, 'verify', 'verify', { wrong, set: set({ [pg.id]: 'ok' }) });
+  const lastPost = g.post[g.post.length - 1];
+  if (lastPost) push(lastPost.id, core, 'verify', 'verdict', { wrong, set: {} });
+
+  // A control stops it: truncate at that control and bounce back.
+  if (out === 'caught' || out === 'blocked' || (cause?.rule === 'held' && cause.module)) {
+    let mod = cause?.module ? g.by[cause.module] : null;
+    if (out === 'blocked' && !mod) mod = (ev?.requires?.tags ?? []).map((tg) => g.guards.find((x) => x.card.tags.includes(tg))).find(Boolean) ?? g.guards[0] ?? null;
+    if (mod) {
+      let at = S.findIndex((s) => s.to === mod.id || s.from === mod.id);
+      if (at < 0) { // the stopper is not on the path yet: send the work to it just before the write
+        at = S.findIndex((s) => s.say === 'act'); if (at < 0) at = S.length;
+        S.splice(at, 0, stepOf(core, mod.id, 'action', 'check', { wrong }));
+      }
+      S.length = at + 1;
+      S[at].set = { ...S[at].set, [mod.id]: 'blocked' }; S[at].say = 'blocked_at'; S[at].exp = K;
+      push(mod.id, core, 'stop', 'stop', { set: { [core]: out === 'blocked' ? 'failed' : 'ok' } });
+      if (out !== 'blocked') push(core, core, 'task', 'done', { set: { [core]: 'ok' } });
+      return S;
+    }
+  }
+  if (cause?.rule === 'held' && !cause.module) {
+    push(core, core, 'task', 'held_luck', { exp: K, set: { [core]: 'ok' } });
+    return S;
+  }
+
+  push(core, core, 'task', willFail || out === 'blocked' ? 'fail_end' : 'done', { set: { [core]: willFail || out === 'blocked' ? 'failed' : 'ok' } });
+  return S;
+}
+
+// Final status of every node after a script (used for fast playback and tests).
+export function finalStatus(g, script) {
+  const st = Object.fromEntries(g.nodes.map((n) => [n.id, 'idle']));
+  for (const s of script) for (const [k, v] of Object.entries(s.set)) { if (k === '*') for (const id of Object.keys(st)) st[id] = v; else st[k] = v; }
+  return st;
+}
