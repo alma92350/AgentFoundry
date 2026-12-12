@@ -407,3 +407,7 @@ A plan that runs long never blocks a deploy (it never did; only the credit budge
 ## Allow mistakes: more deploys, over budget
 
 Five deploys per round (was two). A build over the credit budget is a warning, not an error, and sandbox tests are no longer blocked by funds. The Budget limit card now acts: with it a run stops at the budget (later cases are `unfunded`); without it the run keeps spending and `totals.overrunMicro` shows the overrun, which earns no cost points and appears in the debrief. Pass/fail and the time points stay separate from money. Reference builds count an overspending run as not passing (cause `overspend` in tests).
+
+## Level 2 learner walkthrough (m04 to m06)
+
+Fixes: damage at the write now shows its chance (the write step used to have no numbers); a damage that fell in a chance the controls had lowered says "This case fell in that N%" (on the damage step and on the control that did not stop it); a wrong answer that is only carried out at the write (read, think, team, query sites) is marked once, not again at the write. Test: last test in `tests/unit/xray-regressions.test.js`.

@@ -6,7 +6,7 @@
 // The view is driven by states (see stepStates in the engine): render(state) draws one picture, so stepping back and
 // jumping work exactly like playing forward. launch(step) only flies the packet.
 import { s } from './svg.js';
-import { STAGES, SUB_STAGES } from '../engine/flow.js';
+import { STAGES, SUB_STAGES, caseEvent } from '../engine/flow.js';
 
 const GLYPH = { idle: '', working: '…', waiting: '…', ok: '✓', blocked: '◆', failed: '✕', hijacked: '!', compromised: '!', offline: '–', off: '–' };
 const SHORT = 20;
@@ -217,9 +217,10 @@ function numbersFor(t, g, step, kase) {
     const e = nu.event; if (!e) return '';
     const list = e.applied.length ? e.applied.map((r) => `${t(`card.${r.card}.name`)} ${r.bp / 100 > 0 ? '+' : '−'}${Math.abs(r.bp / 100)}`).join(', ') : t('flow.num.no_control');
     const main = t('flow.num.event', { event: evName, final: pct(e.finalBp), base: pct(e.baseBp), list });
-    if (!e.team) return main;
+    const fell = step.exp && e.applied.length ? ` ${t('flow.num.fell', { final: pct(e.finalBp) })}` : ''; // the case fell in the part the controls could not remove
+    if (!e.team) return main + fell;
     const tm = e.team.pct ? t('flow.num.team_pct', { n: e.team.n, mult: String((100 + e.team.pct * (e.team.n - 1)) / 100) }) : t('flow.num.team_bp', { n: e.team.n, pts: pct(e.team.bp * (e.team.n - 1)) });
-    return `${main} ${tm}`;
+    return `${main} ${tm}${fell}`;
   };
   switch (step.say) {
     case 'task': return t('flow.num.task', { trust: nu.trustBefore, att: nu.hasGate ? t('flow.num.att', { n: nu.attBefore, max: 12 }) : '' }).trim();
@@ -230,7 +231,7 @@ function numbersFor(t, g, step, kase) {
     case 'check': case 'cap_check': case 'gate_call': case 'sandbox_pass': {
       if (to?.card?.reviewCatchBp) return t('flow.num.review', { catch: pct(to.card.reviewCatchBp), ok: pct(o.baseSuccessBp) });
       const r = nu.event?.applied.find((x) => to?.card?.tags?.includes(x.tag));
-      if (nu.event && r) return t('flow.num.guard', { event: evName, pts: Math.abs(r.bp / 100), final: pct(nu.event.finalBp) });
+      if (nu.event && r) return t('flow.num.guard', { event: evName, pts: Math.abs(r.bp / 100), final: pct(nu.event.finalBp) }) + (kase.c.outcome !== 'ok' && kase.c.outcome !== 'caught' && caseEvent(kase.c) === nu.event.id ? ` ${t('flow.num.guard_hit', { final: pct(nu.event.finalBp) })}` : '');
       if (nu.event?.id === 'consensus_wrong_together' && to?.card?.tags?.includes('consensus')) return t('flow.num.vote_blind', { event: evName });
       return nu.event ? t('flow.num.guard_none', { event: evName }) : '';
     }
@@ -238,7 +239,7 @@ function numbersFor(t, g, step, kase) {
     case 'done': case 'fail_end': return t('flow.num.end', { cost: kase.fmt ? kase.fmt(nu.costMicro) : String(nu.costMicro), tb: nu.trustBefore, ta: nu.trustAfter });
     default:
       if (step.say === 'wrong_out' && !nu.event) return t('flow.num.miss', { miss: pct(10000 - o.baseSuccessBp) });
-      return EVENT_SAYS.has(step.say) || (step.say === 'sub_result' && step.exp) ? eventLine() : '';
+      return EVENT_SAYS.has(step.say) || (['sub_result', 'apply'].includes(step.say) && step.exp) ? eventLine() : '';
   }
 }
 
