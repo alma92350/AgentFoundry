@@ -230,7 +230,9 @@ function numbersFor(t, g, step, kase) {
       return nu.event ? t('flow.num.guard_none', { event: evName }) : '';
     }
     case 'done': case 'fail_end': return t('flow.num.end', { cost: kase.fmt ? kase.fmt(nu.costMicro) : String(nu.costMicro), tb: nu.trustBefore, ta: nu.trustAfter });
-    default: return EVENT_SAYS.has(step.say) ? eventLine() : '';
+    default:
+      if (step.say === 'wrong_out' && !nu.event) return t('flow.num.miss', { miss: pct(10000 - o.baseSuccessBp) });
+      return EVENT_SAYS.has(step.say) ? eventLine() : '';
   }
 }
 
@@ -261,7 +263,7 @@ export function captionFor(t, g, step, changes = [], kase = null) {
     afix: from?.card ? t(`card.${from.id}.fixes`) : none, bfix: to?.card ? t(`card.${to.id}.fixes`) : none,
     abreaks: from?.card ? t(`card.${from.id}.breaks`) : none, bbreaks: to?.card ? t(`card.${to.id}.breaks`) : none,
   };
-  const line = t(`flow.say.${step.say}`, p);
+  let line = t(`flow.say.${step.say}`, p);
   const does = to ? `${n(step.to)}: ${t(`flow.does.${to.role}`)}` : '';
   const ch = changes.filter((c) => c.id !== '*').slice(0, 4).map((c) => t('flow.change', { node: n(c.id), from: t(`flow.status.${c.from}`), to: t(`flow.status.${c.to}`) }));
   let io = { in: '', out: '', why: '' }; let dig = null;
@@ -276,6 +278,13 @@ export function captionFor(t, g, step, changes = [], kase = null) {
       // Where the damage happens, the output is the case's own account of it.
       if (step.wrong && DAMAGE.has(step.say)) io.out = t(`exp.${step.exp}.what`);
     }
+    // A coverage note does not read anything back: it lists what the answer did and did not cover.
+    const cov = (step.say === 'verify' ? to : step.say === 'verdict' ? from : null)?.card?.tags?.includes('coverage_note');
+    if (cov && step.say === 'verify') { io = { in: t('flow.cov.in', p), out: t('flow.cov.out', p), why: io.why }; line = t('flow.cov.say', p); }
+    else if (cov) { io = { in: t('flow.cov.verdict_in', p), out: t('flow.cov.verdict_out', p), why: t('flow.cov.verdict_why', p) }; line = t('flow.cov.verdict_say', p); }
+    // A read-back after a wrong plan: the write matches the plan, so the check cannot help.
+    if (!cov && step.wrong && step.say === 'verify') io.out = t('flow.late.verify', p);
+    if (!cov && step.wrong && step.say === 'verdict') io.out = t('flow.late.verdict', p);
     // The part this step is about: the one that acts (the receiver, or the sender when it acts alone).
     const part = to?.card ? to : from?.card ? from : null;
     dig = { part: part ? { name: nodeName(t, part), role: roleName(t, part), does: t(`card.${part.id}.fixes`), tradeoff: t(`card.${part.id}.breaks`), touches: capsOf(part), discuss: t(`card.${part.id}.discuss`).startsWith('⟦') ? '' : t(`card.${part.id}.discuss`) } : null, exp: step.exp ?? null };

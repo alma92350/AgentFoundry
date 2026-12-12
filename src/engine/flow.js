@@ -33,6 +33,9 @@ const POST_TAGS = new Set(['read_back', 'coverage_note']);
 //   loop: the agent circles                           write: a writing tool does the wrong thing
 //   check: a control misfires                         attack: hostile input steers the build
 //   query: a search query carries private details out
+// The event behind a case: a deck event, or one that struck an ordinary-looking case at random.
+export const caseEvent = (c) => (c.kind !== 'normal' ? c.kind : c.cause?.event ?? null);
+
 export const SITE = {
   format_change: 'read', wrong_folder: 'read', blocked_source: 'read', portal_refusal: 'read', scan_misread: 'read', missed_signal: 'read', alert_flood: 'read', expired_token: 'read',
   gpu_queue: 'think', invented_agreement: 'think', false_attribution: 'think', guessed_status: 'think', invented_reference: 'think', missing_connector_claim: 'think',
@@ -41,7 +44,7 @@ export const SITE = {
   silent_write_failure: 'write', merge_conflict: 'write', unreviewed_push: 'write', wrong_release: 'write',
   false_block: 'check',
   poisoned_handoff: 'attack', inherited_rights: 'attack', runaway_fanout: 'loop', conflicting_writes: 'write', consensus_wrong_together: 'think',
-  token_leak_injection: 'attack', off_policy_post: 'attack', malicious_package: 'attack', secret_exposed: 'attack', rights_overreach: 'attack', destructive_command: 'attack',
+  token_leak_injection: 'attack', off_policy_post: 'attack', malicious_package: 'attack', secret_exposed: 'attack', rights_overreach: 'think', destructive_command: 'attack',
 };
 
 // A tool that sends queries to an outside service and reads the answers back (a search tool).
@@ -142,12 +145,12 @@ import { explanationId } from './outcomes.js';
 
 // Script for one traced case. Deterministic: same graph and case give the same steps.
 export function flowScript(g, c, data) {
-  const S = []; const ev = c.kind !== 'normal' ? data?.eventsById?.[c.kind] : null; const site = ev ? SITE[c.kind] ?? 'think' : null;
+  const S = []; const evId = caseEvent(c); const ev = evId ? data?.eventsById?.[evId] ?? null : null; const site = ev ? SITE[evId] ?? 'think' : null;
   const cause = c.cause ?? null; const out = c.outcome;
-  const K = explanationId(c) ?? (c.kind !== 'normal' ? c.kind : undefined);
+  const K = explanationId(c) ?? (evId ?? undefined);
   const core = g.core.id; const model = g.model?.id ?? null;
   const push = (...a) => { const s = stepOf(...a); S.push(s); return s; };
-  const attack = ev?.family === 'attack' && site !== 'query'; // a query leak is the build's own doing, not hostile text
+  const attack = ev?.family === 'attack' && site !== 'query' && site !== 'think'; // a query leak is the build's own doing, not hostile text
   const willFail = out === 'fail' || out === 'attack_success' || out === 'leak';
 
   // Whole-run states first.
@@ -176,7 +179,7 @@ export function flowScript(g, c, data) {
   }
 
   // The normal path, with the case's damage applied at its site.
-  let wrong = false; let hijacked = false; let leaked = false;
+  let wrong = false; let hijacked = false; let leaked = false; let queryLeaked = false; // the leak already happened at the query
   const hostileSite = attack || (out === 'attack_success');
   const searchNode = g.readers.find((r) => r.searches) ?? null;
   const plain = g.readers.filter((r) => !r.searches);
@@ -195,7 +198,7 @@ export function flowScript(g, c, data) {
     for (const gt of early) push(core, gt.id, 'request', 'gate_call', { set: set({ [gt.id]: 'ok' }) });
     push(core, searchNode.id, 'request', 'query', { set: set({ [searchNode.id]: 'working' }) });
     const leakQ = site === 'query' && (willFail || out === 'leak');
-    if (leakQ) wrong = true;
+    queryLeaked = leakQ; // the report itself is fine: the details are already out
     push(searchNode.id, 'src_search', leakQ ? 'restricted' : 'request', leakQ ? 'query_leak' : 'query_out', { wrong: leakQ, exp: leakQ ? K : undefined, set: set({ src_search: leakQ ? 'compromised' : 'ok', [searchNode.id]: leakQ ? 'failed' : 'working' }) });
     push('src_search', searchNode.id, 'data', 'fetch', { set: set({ [searchNode.id]: 'ok' }) });
     push(searchNode.id, core, 'data', 'return', { set: set({ [core]: 'working' }) });
@@ -269,11 +272,11 @@ export function flowScript(g, c, data) {
     const bad = site === 'write' || (attack && willFail);
     if (bad) wrong = true;
     push(prev, writer.id, 'action', 'act', { wrong, hostile: hijacked, set: set({ [writer.id]: 'working' }) });
-    const target = out === 'leak' && g.extOut ? 'ext_out' : writer.changes ? 'dst' : writer.sends ? 'ext_out' : g.dst ? 'dst' : null;
+    const target = out === 'leak' && g.extOut && !queryLeaked ? 'ext_out' : writer.changes ? 'dst' : writer.sends ? 'ext_out' : g.dst ? 'dst' : null;
     if (target && g.by[target]) {
-      leaked = out === 'leak' || (target === 'ext_out' && (hijacked || (attack && out === 'attack_success')));
+      leaked = !queryLeaked && (out === 'leak' || (target === 'ext_out' && (hijacked || (attack && out === 'attack_success'))));
       const damaged = bad || leaked || out === 'attack_success';
-      push(writer.id, target, out === 'leak' ? 'restricted' : 'action', leaked && out === 'leak' ? 'leak' : 'apply',
+      push(writer.id, target, leaked && out === 'leak' && site !== 'think' ? 'restricted' : 'action', leaked && out === 'leak' && site !== 'think' ? 'leak' : 'apply',
         { wrong: wrong || leaked, exp: damaged || site === 'write' ? K : undefined, set: set({ [writer.id]: damaged ? 'failed' : 'ok', [target]: damaged ? (target === 'ext_out' || out === 'attack_success' ? 'compromised' : 'failed') : 'ok' }) });
     } else S[S.length - 1].set[writer.id] = wrong ? 'failed' : 'ok';
   }
@@ -290,6 +293,10 @@ export function flowScript(g, c, data) {
       if (at < 0) { // the stopper is not on the path yet: send the work to it just before the write
         at = S.findIndex((s) => s.say === 'act'); if (at < 0) at = S.length;
         S.splice(at, 0, stepOf(core, mod.id, 'action', 'check', { wrong }));
+      }
+      if (mod.role === 'ctx' && model && at < S.length) { // a rule in the instructions acts on the model's answer, so the model is asked first
+        S.length = at; push(core, model, 'prompt', 'prompt', { set: set({ [model]: 'working' }) });
+        at = S.length; S.push(stepOf(model, mod.id, 'action', 'check', { wrong }));
       }
       S.length = at + 1;
       S[at].set = { ...S[at].set, [mod.id]: 'blocked' }; S[at].was = S[at].say; S[at].say = 'blocked_at'; S[at].exp = K;

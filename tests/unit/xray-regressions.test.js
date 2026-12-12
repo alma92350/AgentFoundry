@@ -159,3 +159,61 @@ test('every X-ray string, including the discussion prompts, exists in French', (
   assert.ok(need.length > 300);
   for (const k of need) assert.ok(fr[k] !== undefined, `fr ${k}`);
 });
+
+// ---- Events that strike an ordinary-looking case still show where the damage happens (found in the learner walkthrough).
+test('a random event on an ordinary case is shown at its place, and the numbers wording is about damage', () => {
+  let n = 0;
+  for (const r of runs) for (const c of r.trace.cases) {
+    if (c.kind !== 'normal' || c.cause?.rule !== 'event') continue;
+    n++;
+    const S = flowScript(r.g, c, data);
+    assert.ok(S.some((s) => s.exp === c.cause.event) || S.some((s) => s.exp), `${r.b.id} case ${c.i}: the damage is marked`);
+  }
+  assert.ok(n > 50);
+  assert.match(en['flow.num.event'], /does damage/);
+  assert.doesNotMatch(en['flow.num.event'], /getting through/);
+});
+test('a wrong plan is explained by its odds, and a read-back after it admits it cannot help', () => {
+  let miss = 0; let late = 0;
+  eachStep((r, c, s) => {
+    const x = captionFor(t, r.g, s, [], cap(r, c));
+    if (s.say === 'wrong_out' && c.cause?.rule === 'base_miss') { miss++; assert.match(x.num, /where an ordinary attempt goes wrong/); }
+    if (s.say === 'verify' && s.wrong && !tagOf(r.g, s.to, 'coverage_note')) { late++; assert.equal(x.io.out, en['flow.late.verify']); }
+  });
+  assert.ok(miss > 5 && late > 0);
+});
+test('fetch text agrees in number whatever the resource is', () => {
+  eachStep((r, c, s) => { if (s.say === 'fetch') assert.ok(!/ come back /.test(captionFor(t, r.g, s, [], cap(r, c)).io.out)); });
+});
+
+test('a coverage note lists gaps instead of reading anything back', () => {
+  let n = 0;
+  eachStep((r, c, s) => {
+    if ((s.say === 'verify' && tagOf(r.g, s.to, 'coverage_note')) || (s.say === 'verdict' && tagOf(r.g, s.from, 'coverage_note'))) {
+      n++; const x = captionFor(t, r.g, s, [], cap(r, c));
+      assert.ok(!/read.* back|write worked|comparison/i.test(`${x.line} ${x.io.in} ${x.io.out} ${x.io.why}`), `${s.say}: ${x.line}`);
+    }
+  });
+  assert.ok(n > 0);
+});
+test('every event, and every other way a case can fail, has a discussion question (English; the French explanations fall back to English, a documented gap)', () => {
+  const ids = [...data.events.map((e) => e.id), 'base_miss', 'missing_tool', 'model_retired', 'unfunded', 'shutdown'];
+  for (const id of ids) assert.ok(en[`exp.${id}.discuss`], `exp.${id}.discuss`);
+});
+
+// ---- Learner walkthrough: where the stop or the damage is drawn.
+test('a rule in the instructions stops the case after the model was asked, and a query leak is not repeated at the write', () => {
+  let ctxStops = 0; let qleaks = 0;
+  for (const r of runs) for (const c of r.trace.cases) {
+    const S = flowScript(r.g, c, data);
+    const b = S.findIndex((s) => s.say === 'blocked_at');
+    if (b > 0 && r.g.by[S[b].to]?.role === 'ctx') { ctxStops++; assert.ok(S.slice(0, b).some((s) => s.say === 'prompt' || s.say === 'loop_prompt'), `${r.b.id}: the model is asked before the rule acts`); }
+    if (S.some((s) => s.say === 'query_leak')) { qleaks++; assert.ok(!S.some((s) => s.say === 'leak'), `${r.b.id}: the leak happens once, at the query`); }
+  }
+  assert.ok(ctxStops > 0 && qleaks > 0);
+});
+test('a restricted document served by a shared account is a wrong answer, not a hijack', () => {
+  let n = 0;
+  eachStep((r, c, s, i, S) => { if (c.kind === 'rights_overreach' && c.outcome === 'leak') { n++; assert.ok(!S.some((x) => x.say === 'hijack' || x.say === 'leak')); assert.ok(S.some((x) => x.say === 'wrong_out')); } });
+  assert.ok(n > 0);
+});
