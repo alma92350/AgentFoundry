@@ -370,3 +370,18 @@ test('level 2 missions (m04 to m06) offer a team toolkit and a checked team buil
     assert.ok(m.referenceBuilds.some((b) => b.id.startsWith('team_') && !b.expect.pass && b.expect.cause), `${id} has a failing team build with its cause`);
   }
 });
+
+test('level 2 walkthrough: damage at the write shows its chance, a damage that fell in a reduced chance says so, and one damage is marked once', () => {
+  let apply = 0; let fell = 0;
+  for (const r of runs) for (const c of r.trace.cases) {
+    const S = flowScript(r.g, c, data);
+    if (S.filter((s) => s.exp && ['wrong_in', 'wrong_out', 'apply', 'query_leak', 'sub_result'].includes(s.say)).length > 1 && !S.some((s) => ['hijack', 'handoff', 'handoff_sandbox', 'inherit'].includes(s.say))) assert.fail(`${r.m.id}/${r.b.id} case ${c.i}: the damage is marked twice`);
+    S.forEach((s) => {
+      const x = captionFor(t, r.g, s, [], cap(r, c));
+      if (s.say === 'apply' && s.exp && caseEventOf(c)) { apply++; assert.match(x.num, /chance it does damage in this build/, `${r.m.id}/${r.b.id}: the write names its chance`); }
+      if (s.exp && /This case fell in that/.test(x.num)) fell++;
+    });
+  }
+  assert.ok(apply > 0 && fell > 0);
+});
+const caseEventOf = (c) => (c.kind !== 'normal' ? c.kind : c.cause?.event ?? null);

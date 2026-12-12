@@ -292,7 +292,7 @@ export function flowScript(g, c, data) {
       leaked = !queryLeaked && (out === 'leak' || (target === 'ext_out' && (hijacked || (attack && out === 'attack_success'))));
       const damaged = bad || leaked || out === 'attack_success';
       push(writer.id, target, leaked && out === 'leak' && site !== 'think' ? 'restricted' : 'action', leaked && out === 'leak' && site !== 'think' ? 'leak' : 'apply',
-        { wrong: wrong || leaked, exp: damaged || site === 'write' ? K : undefined, set: set({ [writer.id]: damaged ? 'failed' : 'ok', [target]: damaged ? (target === 'ext_out' || out === 'attack_success' ? 'compromised' : 'failed') : 'ok' }) });
+        { wrong: wrong || leaked, exp: (damaged && site !== 'think' && site !== 'read' && site !== 'team' && site !== 'query') || site === 'write' ? K : undefined, set: set({ [writer.id]: damaged ? 'failed' : 'ok', [target]: damaged ? (target === 'ext_out' || out === 'attack_success' ? 'compromised' : 'failed') : 'ok' }) });
     } else S[S.length - 1].set[writer.id] = wrong ? 'failed' : 'ok';
   }
   for (const pg of g.post) push(g.dst?.id ?? g.extOut?.id ?? core, pg.id, 'verify', 'verify', { wrong, set: set({ [pg.id]: 'ok' }) });
