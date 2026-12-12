@@ -2,7 +2,7 @@
  "header": {
   "traceVersion": 1,
   "engineVersion": "0.1.0",
-  "dataHash": "082db896",
+  "dataHash": "4c2c0091",
   "seed": "golden-1",
   "missionId": "m11",
   "cards": [
@@ -15,6 +15,7 @@
    "repo_branch_rw",
    "reviewer_independent",
    "sandboxed_worker",
+   "shared_notes",
    "system_prompt",
    "verifier"
   ],
@@ -580,7 +581,7 @@
   "trust": 100,
   "attention": 12,
   "runMicro": 15375000,
-  "buildMicro": 8100000,
+  "buildMicro": 8500000,
   "leaked": false,
   "policyBreach": false,
   "ended": null,

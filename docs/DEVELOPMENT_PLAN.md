@@ -419,3 +419,7 @@ Fixes: a read-back that misses a silent write failure says it missed it (it used
 ## Level 0 learner walkthrough (m00)
 
 Fix: a deck event that did not apply to the build (for example "Input format changed" against a workflow with a model step) drew a damage step and the script-only explanation although the case ended well. It is now drawn as an ordinary case. Test: last test in `tests/unit/xray-regressions.test.js`.
+
+## The lead agent's context window (m07 to m11)
+
+New mission field `contextBp` (how heavy the reading is for one agent's window) and event `forgotten_rule` (`pressure: true`): its chance is its base chance times the lead's context load. A single agent carries the whole load; a lead with explorers carries 35% of it (`CONTEXT_LEAD_PCT`), because it only gets their summaries. New card `shared_notes` (memory family) keeps standing rules in a file the agent re-reads, which removes the risk. New team reason chip `light_lead`. The X-ray lists "Context load N%" among what moved the chance. Passing single-agent and fan-out reference builds in m07, m09, m10 and m11 carry the notes file. Limits: no context bar in the X-ray yet, and a long context does not yet raise the token cost per loop.

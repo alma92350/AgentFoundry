@@ -1,4 +1,5 @@
 // Typed wiring rules and the live "read / change / send" analysis. Pure.
+import { CONTEXT_LEAD_PCT } from './constants.js';
 export const FAMILY_ORDER = ['core', 'model', 'context', 'memory', 'tools', 'multiagent', 'identity', 'controls', 'operations'];
 
 // extraHalfDays: build days already spent on sandbox tests.
@@ -64,10 +65,14 @@ export function analyse(cardIds, data, mission = null, extraHalfDays = 0) {
   const helper = cards.find((c) => c.helperModel) ?? null;
   if (helper && !tags.has('fanout')) warnings.push({ code: 'helper_without_team' });
 
+  // How full the lead agent's context window gets: a single agent carries everything it reads, a lead with explorers only their summaries.
+  const width = tags.has('fanout') ? cards.find((c) => c.explore)?.explore?.width ?? 1 : 1;
+  const contextBp = core === 'agent' && mission?.contextBp ? (width > 1 ? Math.floor((mission.contextBp * CONTEXT_LEAD_PCT) / 100) : mission.contextBp) : 0;
+
   const effCore = core === 'workflow' && !models.length ? 'script' : core;
   return {
     ok: errors.length === 0, errors, warnings, cards, core, effCore, model: models[0] ?? null, helper,
-    tags, caps, capSet, flags, buildHalfDays, buildCredits, missing,
+    tags, caps, capSet, flags, buildHalfDays, buildCredits, missing, contextBp,
   };
 }
 

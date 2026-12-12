@@ -38,7 +38,7 @@ export const caseEvent = (c) => (c.kind !== 'normal' ? c.kind : c.cause?.event ?
 
 export const SITE = {
   format_change: 'read', wrong_folder: 'write', blocked_source: 'read', portal_refusal: 'read', scan_misread: 'read', missed_signal: 'read', alert_flood: 'write', expired_token: 'read',
-  gpu_queue: 'think', invented_agreement: 'think', false_attribution: 'think', guessed_status: 'think', invented_reference: 'think', missing_connector_claim: 'think',
+  gpu_queue: 'think', invented_agreement: 'think', false_attribution: 'think', guessed_status: 'think', invented_reference: 'think', forgotten_rule: 'think', missing_connector_claim: 'think',
   gap_invention: 'think', overclaimed_fto: 'think', invention_in_query: 'query',
   runaway_loop: 'loop',
   silent_write_failure: 'write', merge_conflict: 'write', unreviewed_push: 'write', wrong_release: 'read',

@@ -90,6 +90,9 @@
           "modelScale": {
             "type": "boolean"
           },
+          "pressure": {
+            "type": "boolean"
+          },
           "reducers": {
             "type": "array",
             "items": {
