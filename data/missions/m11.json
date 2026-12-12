@@ -16,7 +16,9 @@
     "explorers_3",
     "explorers_5",
     "fanout_cap",
+    "gpu_reserve",
     "helpers_local",
+    "helpers_open",
     "helpers_small",
     "model_frontier",
     "model_small",
@@ -206,5 +208,7 @@
   "after": "m05",
   "unlocks": [
     "multiagent"
-  ]
+  ],
+  "startDate": "2027-02-27",
+  "runDays": 14
 }

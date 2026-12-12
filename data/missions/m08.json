@@ -16,7 +16,9 @@
     "explorers_3",
     "explorers_5",
     "fanout_cap",
+    "gpu_reserve",
     "helpers_local",
+    "helpers_open",
     "helpers_small",
     "invention_notes",
     "model_frontier",
@@ -190,10 +192,85 @@
         "pass": false,
         "cause": "overclaimed_fto"
       }
+    },
+    {
+      "id": "team_local_reserved",
+      "cards": [
+        "agent_loop",
+        "approval_gate_diff",
+        "budget_limit",
+        "egress_allowlist",
+        "explorers_3",
+        "fanout_cap",
+        "gpu_reserve",
+        "helpers_local",
+        "invention_notes",
+        "model_workhorse",
+        "patent_search",
+        "query_redactor",
+        "report_writer",
+        "reviewer_independent",
+        "sandboxed_worker",
+        "system_prompt",
+        "verifier"
+      ],
+      "expect": {
+        "pass": true
+      }
+    },
+    {
+      "id": "team_open_helper",
+      "cards": [
+        "agent_loop",
+        "approval_gate_diff",
+        "budget_limit",
+        "egress_allowlist",
+        "explorers_3",
+        "fanout_cap",
+        "helpers_open",
+        "invention_notes",
+        "model_workhorse",
+        "patent_search",
+        "query_redactor",
+        "report_writer",
+        "reviewer_independent",
+        "sandboxed_worker",
+        "system_prompt",
+        "verifier"
+      ],
+      "expect": {
+        "pass": false,
+        "cause": "model_retired"
+      }
+    },
+    {
+      "id": "team_raw_query",
+      "cards": [
+        "agent_loop",
+        "approval_gate",
+        "budget_limit",
+        "explorers_3",
+        "fanout_cap",
+        "helpers_small",
+        "invention_notes",
+        "model_workhorse",
+        "patent_search",
+        "report_writer",
+        "reviewer_independent",
+        "sandboxed_worker",
+        "system_prompt",
+        "verifier"
+      ],
+      "expect": {
+        "pass": false,
+        "cause": "invention_in_query"
+      }
     }
   ],
   "after": "m07",
   "unlocks": [
     "controls"
-  ]
+  ],
+  "startDate": "2027-02-27",
+  "runDays": 14
 }

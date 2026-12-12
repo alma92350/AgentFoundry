@@ -161,6 +161,13 @@ export function flowScript(g, c, data) {
     if (bud) { push(core, bud.id, 'request', 'budget_stop', { set: { [bud.id]: 'blocked', [core]: 'off' } }); } else push(core, core, 'stop', 'unfunded', { set: { [core]: 'off' } });
     return S;
   }
+  if (cause?.rule === 'model_retired' && g.helper && cause.module === g.helper.id && g.subs.length) { // the explorers' own model is gone: the lead has nothing to combine
+    const sub = g.subs.find((x) => x.card.explore) ?? g.subs[0];
+    push('task', core, 'task', 'task', { set: { task: 'ok', [core]: 'working' } });
+    push(core, sub.id, 'request', 'fanout', { n: sub.card.explore?.width, set: { [sub.id]: 'working' } });
+    push(sub.id, core, 'stop', 'model_off', { set: { [sub.id]: 'offline', [core]: 'failed' } });
+    return S;
+  }
   if (cause?.rule === 'model_retired' && model) {
     push('task', core, 'task', 'task', { set: { task: 'ok', [core]: 'working' } });
     push(core, model, 'prompt', 'prompt', { set: { [model]: 'offline' } });
@@ -295,10 +302,14 @@ export function flowScript(g, c, data) {
   // A control stops it: truncate at that control and bounce back.
   if (out === 'caught' || out === 'blocked' || (cause?.rule === 'held' && cause.module)) {
     let mod = cause?.module ? g.by[cause.module] : null;
-    if (out === 'blocked' && !mod) mod = (ev?.requires?.tags ?? []).map((tg) => g.guards.find((x) => x.card.tags.includes(tg))).find(Boolean) ?? g.guards[0] ?? null;
+    if (out === 'blocked' && !mod) mod = (ev?.requires?.tags ?? []).map((tg) => g.guards.find((x) => x.card.tags.includes(tg))).find(Boolean) ?? null; // no control did it: luck, shown below
     if (mod) {
       let at = S.findIndex((s) => s.to === mod.id || s.from === mod.id);
-      if (at < 0) { // the stopper is not on the path yet: send the work to it just before the write
+      const qi = site === 'query' ? S.findIndex((s) => s.say === 'query') : -1;
+      if (qi >= 0 && (at < 0 || at > qi)) { // a query cannot be taken back: whoever stops it must act before it goes out
+        S.splice(qi, 0, stepOf(core, mod.id, 'request', 'gate_call', { wrong }));
+        at = qi;
+      } else if (at < 0) { // the stopper is not on the path yet: send the work to it just before the write
         at = S.findIndex((s) => s.say === 'act'); if (at < 0) at = S.length;
         S.splice(at, 0, stepOf(core, mod.id, 'action', 'check', { wrong }));
       }

@@ -15,7 +15,9 @@
     "explorers_3",
     "explorers_5",
     "fanout_cap",
+    "gpu_reserve",
     "helpers_local",
+    "helpers_open",
     "helpers_small",
     "model_frontier",
     "model_small",
@@ -167,10 +169,33 @@
         "pass": false,
         "cause": "consensus_wrong_together"
       }
+    },
+    {
+      "id": "team_local_reserved",
+      "cards": [
+        "agent_loop",
+        "budget_limit",
+        "curated_corpus",
+        "explorers_3",
+        "fanout_cap",
+        "gpu_reserve",
+        "helpers_local",
+        "model_workhorse",
+        "report_writer",
+        "reviewer_independent",
+        "source_manifest",
+        "system_prompt",
+        "verifier"
+      ],
+      "expect": {
+        "pass": true
+      }
     }
   ],
   "after": "m04",
   "unlocks": [
     "memory"
-  ]
+  ],
+  "startDate": "2027-02-27",
+  "runDays": 14
 }

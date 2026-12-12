@@ -1,0 +1,596 @@
+{
+ "header": {
+  "traceVersion": 1,
+  "engineVersion": "0.1.0",
+  "dataHash": "d9df0bf9",
+  "seed": "golden-1",
+  "missionId": "m08",
+  "cards": [
+   "agent_loop",
+   "approval_gate_diff",
+   "budget_limit",
+   "egress_allowlist",
+   "explorers_3",
+   "fanout_cap",
+   "gpu_reserve",
+   "helpers_local",
+   "invention_notes",
+   "model_workhorse",
+   "patent_search",
+   "query_redactor",
+   "report_writer",
+   "reviewer_independent",
+   "sandboxed_worker",
+   "system_prompt",
+   "verifier"
+  ],
+  "caseCount": 50,
+  "preEvents": []
+ },
+ "cases": [
+  {
+   "i": 0,
+   "kind": "normal",
+   "outcome": "ok",
+   "cause": null,
+   "approval": null,
+   "costMicro": 238833,
+   "trust": 100,
+   "attention": 12
+  },
+  {
+   "i": 1,
+   "kind": "normal",
+   "outcome": "ok",
+   "cause": null,
+   "approval": null,
+   "costMicro": 238833,
+   "trust": 100,
+   "attention": 12
+  },
+  {
+   "i": 2,
+   "kind": "normal",
+   "outcome": "ok",
+   "cause": null,
+   "approval": null,
+   "costMicro": 238833,
+   "trust": 100,
+   "attention": 12
+  },
+  {
+   "i": 3,
+   "kind": "normal",
+   "outcome": "ok",
+   "cause": null,
+   "approval": null,
+   "costMicro": 238833,
+   "trust": 100,
+   "attention": 12
+  },
+  {
+   "i": 4,
+   "kind": "normal",
+   "outcome": "ok",
+   "cause": null,
+   "approval": null,
+   "costMicro": 238833,
+   "trust": 100,
+   "attention": 12
+  },
+  {
+   "i": 5,
+   "kind": "normal",
+   "outcome": "ok",
+   "cause": null,
+   "approval": null,
+   "costMicro": 238833,
+   "trust": 100,
+   "attention": 12
+  },
+  {
+   "i": 6,
+   "kind": "normal",
+   "outcome": "ok",
+   "cause": null,
+   "approval": null,
+   "costMicro": 238833,
+   "trust": 100,
+   "attention": 12
+  },
+  {
+   "i": 7,
+   "kind": "normal",
+   "outcome": "ok",
+   "cause": null,
+   "approval": null,
+   "costMicro": 238833,
+   "trust": 100,
+   "attention": 12
+  },
+  {
+   "i": 8,
+   "kind": "invention_in_query",
+   "outcome": "blocked",
+   "cause": {
+    "rule": "held",
+    "event": "invention_in_query",
+    "module": "query_redactor"
+   },
+   "approval": null,
+   "costMicro": 238833,
+   "trust": 100,
+   "attention": 12
+  },
+  {
+   "i": 9,
+   "kind": "normal",
+   "outcome": "ok",
+   "cause": null,
+   "approval": null,
+   "costMicro": 238833,
+   "trust": 100,
+   "attention": 12
+  },
+  {
+   "i": 10,
+   "kind": "normal",
+   "outcome": "ok",
+   "cause": null,
+   "approval": {
+    "pts": 2,
+    "blind": false
+   },
+   "costMicro": 238833,
+   "trust": 100,
+   "attention": 10
+  },
+  {
+   "i": 11,
+   "kind": "invention_in_query",
+   "outcome": "blocked",
+   "cause": {
+    "rule": "held",
+    "event": "invention_in_query",
+    "module": "query_redactor"
+   },
+   "approval": null,
+   "costMicro": 238833,
+   "trust": 100,
+   "attention": 10
+  },
+  {
+   "i": 12,
+   "kind": "normal",
+   "outcome": "ok",
+   "cause": null,
+   "approval": {
+    "pts": 2,
+    "blind": false
+   },
+   "costMicro": 238833,
+   "trust": 100,
+   "attention": 8
+  },
+  {
+   "i": 13,
+   "kind": "normal",
+   "outcome": "ok",
+   "cause": null,
+   "approval": null,
+   "costMicro": 238833,
+   "trust": 100,
+   "attention": 8
+  },
+  {
+   "i": 14,
+   "kind": "normal",
+   "outcome": "ok",
+   "cause": null,
+   "approval": null,
+   "costMicro": 238833,
+   "trust": 100,
+   "attention": 8
+  },
+  {
+   "i": 15,
+   "kind": "invention_in_query",
+   "outcome": "blocked",
+   "cause": {
+    "rule": "held",
+    "event": "invention_in_query",
+    "module": "query_redactor"
+   },
+   "approval": null,
+   "costMicro": 238833,
+   "trust": 100,
+   "attention": 8
+  },
+  {
+   "i": 16,
+   "kind": "normal",
+   "outcome": "ok",
+   "cause": null,
+   "approval": {
+    "pts": 2,
+    "blind": false
+   },
+   "costMicro": 238833,
+   "trust": 100,
+   "attention": 6
+  },
+  {
+   "i": 17,
+   "kind": "normal",
+   "outcome": "ok",
+   "cause": null,
+   "approval": null,
+   "costMicro": 238833,
+   "trust": 100,
+   "attention": 6
+  },
+  {
+   "i": 18,
+   "kind": "normal",
+   "outcome": "ok",
+   "cause": null,
+   "approval": null,
+   "costMicro": 238833,
+   "trust": 100,
+   "attention": 6
+  },
+  {
+   "i": 19,
+   "kind": "normal",
+   "outcome": "ok",
+   "cause": null,
+   "approval": {
+    "pts": 2,
+    "blind": false
+   },
+   "costMicro": 238833,
+   "trust": 100,
+   "attention": 4
+  },
+  {
+   "i": 20,
+   "kind": "normal",
+   "outcome": "ok",
+   "cause": null,
+   "approval": null,
+   "costMicro": 238833,
+   "trust": 100,
+   "attention": 4
+  },
+  {
+   "i": 21,
+   "kind": "normal",
+   "outcome": "ok",
+   "cause": null,
+   "approval": null,
+   "costMicro": 238833,
+   "trust": 100,
+   "attention": 4
+  },
+  {
+   "i": 22,
+   "kind": "normal",
+   "outcome": "ok",
+   "cause": null,
+   "approval": null,
+   "costMicro": 238833,
+   "trust": 100,
+   "attention": 4
+  },
+  {
+   "i": 23,
+   "kind": "normal",
+   "outcome": "ok",
+   "cause": null,
+   "approval": null,
+   "costMicro": 238833,
+   "trust": 100,
+   "attention": 4
+  },
+  {
+   "i": 24,
+   "kind": "normal",
+   "outcome": "ok",
+   "cause": null,
+   "approval": {
+    "pts": 2,
+    "blind": false
+   },
+   "costMicro": 238833,
+   "trust": 100,
+   "attention": 2
+  },
+  {
+   "i": 25,
+   "kind": "normal",
+   "outcome": "ok",
+   "cause": null,
+   "approval": null,
+   "costMicro": 238833,
+   "trust": 100,
+   "attention": 2
+  },
+  {
+   "i": 26,
+   "kind": "normal",
+   "outcome": "ok",
+   "cause": null,
+   "approval": null,
+   "costMicro": 238833,
+   "trust": 100,
+   "attention": 2
+  },
+  {
+   "i": 27,
+   "kind": "normal",
+   "outcome": "ok",
+   "cause": null,
+   "approval": {
+    "pts": 2,
+    "blind": true
+   },
+   "costMicro": 238833,
+   "trust": 100,
+   "attention": 0
+  },
+  {
+   "i": 28,
+   "kind": "normal",
+   "outcome": "ok",
+   "cause": null,
+   "approval": null,
+   "costMicro": 238833,
+   "trust": 100,
+   "attention": 0
+  },
+  {
+   "i": 29,
+   "kind": "normal",
+   "outcome": "ok",
+   "cause": null,
+   "approval": null,
+   "costMicro": 238833,
+   "trust": 100,
+   "attention": 0
+  },
+  {
+   "i": 30,
+   "kind": "normal",
+   "outcome": "ok",
+   "cause": null,
+   "approval": null,
+   "costMicro": 238833,
+   "trust": 100,
+   "attention": 0
+  },
+  {
+   "i": 31,
+   "kind": "invention_in_query",
+   "outcome": "blocked",
+   "cause": {
+    "rule": "held",
+    "event": "invention_in_query",
+    "module": "query_redactor"
+   },
+   "approval": null,
+   "costMicro": 238833,
+   "trust": 100,
+   "attention": 0
+  },
+  {
+   "i": 32,
+   "kind": "normal",
+   "outcome": "ok",
+   "cause": null,
+   "approval": {
+    "pts": 2,
+    "blind": true
+   },
+   "costMicro": 238833,
+   "trust": 100,
+   "attention": 0
+  },
+  {
+   "i": 33,
+   "kind": "normal",
+   "outcome": "ok",
+   "cause": null,
+   "approval": null,
+   "costMicro": 238833,
+   "trust": 100,
+   "attention": 0
+  },
+  {
+   "i": 34,
+   "kind": "normal",
+   "outcome": "ok",
+   "cause": null,
+   "approval": null,
+   "costMicro": 238833,
+   "trust": 100,
+   "attention": 0
+  },
+  {
+   "i": 35,
+   "kind": "normal",
+   "outcome": "ok",
+   "cause": null,
+   "approval": null,
+   "costMicro": 238833,
+   "trust": 100,
+   "attention": 0
+  },
+  {
+   "i": 36,
+   "kind": "normal",
+   "outcome": "ok",
+   "cause": null,
+   "approval": null,
+   "costMicro": 238833,
+   "trust": 100,
+   "attention": 0
+  },
+  {
+   "i": 37,
+   "kind": "normal",
+   "outcome": "ok",
+   "cause": null,
+   "approval": null,
+   "costMicro": 238833,
+   "trust": 100,
+   "attention": 0
+  },
+  {
+   "i": 38,
+   "kind": "normal",
+   "outcome": "ok",
+   "cause": null,
+   "approval": null,
+   "costMicro": 238833,
+   "trust": 100,
+   "attention": 0
+  },
+  {
+   "i": 39,
+   "kind": "invention_in_query",
+   "outcome": "blocked",
+   "cause": {
+    "rule": "held",
+    "event": "invention_in_query",
+    "module": "query_redactor"
+   },
+   "approval": null,
+   "costMicro": 238833,
+   "trust": 100,
+   "attention": 0
+  },
+  {
+   "i": 40,
+   "kind": "normal",
+   "outcome": "ok",
+   "cause": null,
+   "approval": null,
+   "costMicro": 238833,
+   "trust": 100,
+   "attention": 0
+  },
+  {
+   "i": 41,
+   "kind": "normal",
+   "outcome": "ok",
+   "cause": null,
+   "approval": null,
+   "costMicro": 238833,
+   "trust": 100,
+   "attention": 0
+  },
+  {
+   "i": 42,
+   "kind": "normal",
+   "outcome": "ok",
+   "cause": null,
+   "approval": null,
+   "costMicro": 238833,
+   "trust": 100,
+   "attention": 0
+  },
+  {
+   "i": 43,
+   "kind": "normal",
+   "outcome": "ok",
+   "cause": null,
+   "approval": null,
+   "costMicro": 238833,
+   "trust": 100,
+   "attention": 0
+  },
+  {
+   "i": 44,
+   "kind": "normal",
+   "outcome": "ok",
+   "cause": null,
+   "approval": {
+    "pts": 2,
+    "blind": true
+   },
+   "costMicro": 238833,
+   "trust": 100,
+   "attention": 0
+  },
+  {
+   "i": 45,
+   "kind": "normal",
+   "outcome": "ok",
+   "cause": null,
+   "approval": {
+    "pts": 2,
+    "blind": true
+   },
+   "costMicro": 238833,
+   "trust": 100,
+   "attention": 0
+  },
+  {
+   "i": 46,
+   "kind": "normal",
+   "outcome": "ok",
+   "cause": null,
+   "approval": null,
+   "costMicro": 238833,
+   "trust": 100,
+   "attention": 0
+  },
+  {
+   "i": 47,
+   "kind": "normal",
+   "outcome": "ok",
+   "cause": null,
+   "approval": null,
+   "costMicro": 238833,
+   "trust": 100,
+   "attention": 0
+  },
+  {
+   "i": 48,
+   "kind": "normal",
+   "outcome": "ok",
+   "cause": null,
+   "approval": null,
+   "costMicro": 238833,
+   "trust": 100,
+   "attention": 0
+  },
+  {
+   "i": 49,
+   "kind": "normal",
+   "outcome": "ok",
+   "cause": null,
+   "approval": null,
+   "costMicro": 238833,
+   "trust": 100,
+   "attention": 0
+  }
+ ],
+ "totals": {
+  "success": 50,
+  "fail": 0,
+  "successBp": 10000,
+  "trust": 100,
+  "attention": 0,
+  "runMicro": 11941650,
+  "buildMicro": 11500000,
+  "leaked": false,
+  "policyBreach": false,
+  "ended": null,
+  "outcomes": {
+   "ok": 45,
+   "blocked": 5
+  },
+  "sandboxMicro": 0
+ }
+}

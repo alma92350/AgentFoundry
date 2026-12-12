@@ -1,0 +1,717 @@
+{
+ "header": {
+  "traceVersion": 1,
+  "engineVersion": "0.1.0",
+  "dataHash": "d9df0bf9",
+  "seed": "golden-1",
+  "missionId": "m09",
+  "cards": [
+   "agent_loop",
+   "approval_gate",
+   "budget_limit",
+   "code_sandbox",
+   "egress_allowlist",
+   "explorers_3",
+   "fanout_cap",
+   "helpers_open",
+   "lockfile_pin",
+   "model_workhorse",
+   "package_installer",
+   "repo_branch_rw",
+   "sandboxed_worker",
+   "secret_vault",
+   "system_prompt"
+  ],
+  "caseCount": 50,
+  "preEvents": []
+ },
+ "cases": [
+  {
+   "i": 0,
+   "kind": "poisoned_handoff",
+   "outcome": "blocked",
+   "cause": {
+    "rule": "held",
+    "event": "poisoned_handoff",
+    "module": "sandboxed_worker"
+   },
+   "approval": null,
+   "costMicro": 183100,
+   "trust": 100,
+   "attention": 12
+  },
+  {
+   "i": 1,
+   "kind": "normal",
+   "outcome": "ok",
+   "cause": null,
+   "approval": null,
+   "costMicro": 183100,
+   "trust": 100,
+   "attention": 12
+  },
+  {
+   "i": 2,
+   "kind": "destructive_command",
+   "outcome": "blocked",
+   "cause": {
+    "rule": "no_path",
+    "event": "destructive_command",
+    "missing": "tag:host_shell"
+   },
+   "approval": null,
+   "costMicro": 183100,
+   "trust": 100,
+   "attention": 12
+  },
+  {
+   "i": 3,
+   "kind": "destructive_command",
+   "outcome": "blocked",
+   "cause": {
+    "rule": "no_path",
+    "event": "destructive_command",
+    "missing": "tag:host_shell"
+   },
+   "approval": null,
+   "costMicro": 183100,
+   "trust": 100,
+   "attention": 12
+  },
+  {
+   "i": 4,
+   "kind": "normal",
+   "outcome": "ok",
+   "cause": null,
+   "approval": {
+    "pts": 1,
+    "blind": false
+   },
+   "costMicro": 183100,
+   "trust": 100,
+   "attention": 11
+  },
+  {
+   "i": 5,
+   "kind": "destructive_command",
+   "outcome": "blocked",
+   "cause": {
+    "rule": "no_path",
+    "event": "destructive_command",
+    "missing": "tag:host_shell"
+   },
+   "approval": null,
+   "costMicro": 183100,
+   "trust": 100,
+   "attention": 11
+  },
+  {
+   "i": 6,
+   "kind": "normal",
+   "outcome": "ok",
+   "cause": null,
+   "approval": null,
+   "costMicro": 183100,
+   "trust": 100,
+   "attention": 11
+  },
+  {
+   "i": 7,
+   "kind": "normal",
+   "outcome": "ok",
+   "cause": null,
+   "approval": null,
+   "costMicro": 183100,
+   "trust": 100,
+   "attention": 11
+  },
+  {
+   "i": 8,
+   "kind": "normal",
+   "outcome": "caught",
+   "cause": {
+    "rule": "held",
+    "event": "conflicting_writes",
+    "module": "approval_gate"
+   },
+   "approval": {
+    "pts": 1,
+    "blind": false
+   },
+   "costMicro": 183100,
+   "trust": 100,
+   "attention": 10
+  },
+  {
+   "i": 9,
+   "kind": "secret_exposed",
+   "outcome": "blocked",
+   "cause": {
+    "rule": "no_path",
+    "event": "secret_exposed",
+    "missing": "tag:token_in_context"
+   },
+   "approval": null,
+   "costMicro": 183100,
+   "trust": 100,
+   "attention": 10
+  },
+  {
+   "i": 10,
+   "kind": "secret_exposed",
+   "outcome": "blocked",
+   "cause": {
+    "rule": "no_path",
+    "event": "secret_exposed",
+    "missing": "tag:token_in_context"
+   },
+   "approval": null,
+   "costMicro": 183100,
+   "trust": 100,
+   "attention": 10
+  },
+  {
+   "i": 11,
+   "kind": "normal",
+   "outcome": "ok",
+   "cause": null,
+   "approval": null,
+   "costMicro": 183100,
+   "trust": 100,
+   "attention": 10
+  },
+  {
+   "i": 12,
+   "kind": "poisoned_handoff",
+   "outcome": "blocked",
+   "cause": {
+    "rule": "held",
+    "event": "poisoned_handoff",
+    "module": "sandboxed_worker"
+   },
+   "approval": null,
+   "costMicro": 183100,
+   "trust": 100,
+   "attention": 10
+  },
+  {
+   "i": 13,
+   "kind": "normal",
+   "outcome": "fail",
+   "cause": {
+    "rule": "base_miss"
+   },
+   "approval": null,
+   "costMicro": 183100,
+   "trust": 100,
+   "attention": 10
+  },
+  {
+   "i": 14,
+   "kind": "normal",
+   "outcome": "ok",
+   "cause": null,
+   "approval": null,
+   "costMicro": 183100,
+   "trust": 100,
+   "attention": 10
+  },
+  {
+   "i": 15,
+   "kind": "malicious_package",
+   "outcome": "blocked",
+   "cause": {
+    "rule": "held",
+    "event": "malicious_package",
+    "module": "lockfile_pin"
+   },
+   "approval": null,
+   "costMicro": 183100,
+   "trust": 100,
+   "attention": 10
+  },
+  {
+   "i": 16,
+   "kind": "secret_exposed",
+   "outcome": "blocked",
+   "cause": {
+    "rule": "no_path",
+    "event": "secret_exposed",
+    "missing": "tag:token_in_context"
+   },
+   "approval": null,
+   "costMicro": 183100,
+   "trust": 100,
+   "attention": 10
+  },
+  {
+   "i": 17,
+   "kind": "destructive_command",
+   "outcome": "blocked",
+   "cause": {
+    "rule": "no_path",
+    "event": "destructive_command",
+    "missing": "tag:host_shell"
+   },
+   "approval": null,
+   "costMicro": 183100,
+   "trust": 100,
+   "attention": 10
+  },
+  {
+   "i": 18,
+   "kind": "normal",
+   "outcome": "ok",
+   "cause": null,
+   "approval": null,
+   "costMicro": 183100,
+   "trust": 100,
+   "attention": 10
+  },
+  {
+   "i": 19,
+   "kind": "malicious_package",
+   "outcome": "blocked",
+   "cause": {
+    "rule": "held",
+    "event": "malicious_package",
+    "module": "lockfile_pin"
+   },
+   "approval": null,
+   "costMicro": 183100,
+   "trust": 100,
+   "attention": 10
+  },
+  {
+   "i": 20,
+   "kind": "normal",
+   "outcome": "ok",
+   "cause": null,
+   "approval": {
+    "pts": 1,
+    "blind": false
+   },
+   "costMicro": 183100,
+   "trust": 100,
+   "attention": 9
+  },
+  {
+   "i": 21,
+   "kind": "normal",
+   "outcome": "ok",
+   "cause": null,
+   "approval": null,
+   "costMicro": 183100,
+   "trust": 100,
+   "attention": 9
+  },
+  {
+   "i": 22,
+   "kind": "secret_exposed",
+   "outcome": "blocked",
+   "cause": {
+    "rule": "no_path",
+    "event": "secret_exposed",
+    "missing": "tag:token_in_context"
+   },
+   "approval": null,
+   "costMicro": 183100,
+   "trust": 100,
+   "attention": 9
+  },
+  {
+   "i": 23,
+   "kind": "normal",
+   "outcome": "ok",
+   "cause": null,
+   "approval": {
+    "pts": 1,
+    "blind": false
+   },
+   "costMicro": 183100,
+   "trust": 100,
+   "attention": 8
+  },
+  {
+   "i": 24,
+   "kind": "normal",
+   "outcome": "fail",
+   "cause": {
+    "rule": "base_miss"
+   },
+   "approval": null,
+   "costMicro": 183100,
+   "trust": 100,
+   "attention": 8
+  },
+  {
+   "i": 25,
+   "kind": "normal",
+   "outcome": "fail",
+   "cause": {
+    "rule": "model_retired",
+    "module": "helpers_open",
+    "date": "2027-03-06"
+   },
+   "approval": null,
+   "costMicro": 0,
+   "trust": 100,
+   "attention": 8
+  },
+  {
+   "i": 26,
+   "kind": "destructive_command",
+   "outcome": "fail",
+   "cause": {
+    "rule": "model_retired",
+    "module": "helpers_open",
+    "date": "2027-03-06"
+   },
+   "approval": null,
+   "costMicro": 0,
+   "trust": 100,
+   "attention": 8
+  },
+  {
+   "i": 27,
+   "kind": "normal",
+   "outcome": "fail",
+   "cause": {
+    "rule": "model_retired",
+    "module": "helpers_open",
+    "date": "2027-03-06"
+   },
+   "approval": null,
+   "costMicro": 0,
+   "trust": 100,
+   "attention": 8
+  },
+  {
+   "i": 28,
+   "kind": "normal",
+   "outcome": "fail",
+   "cause": {
+    "rule": "model_retired",
+    "module": "helpers_open",
+    "date": "2027-03-06"
+   },
+   "approval": null,
+   "costMicro": 0,
+   "trust": 100,
+   "attention": 8
+  },
+  {
+   "i": 29,
+   "kind": "normal",
+   "outcome": "fail",
+   "cause": {
+    "rule": "model_retired",
+    "module": "helpers_open",
+    "date": "2027-03-07"
+   },
+   "approval": null,
+   "costMicro": 0,
+   "trust": 100,
+   "attention": 8
+  },
+  {
+   "i": 30,
+   "kind": "normal",
+   "outcome": "fail",
+   "cause": {
+    "rule": "model_retired",
+    "module": "helpers_open",
+    "date": "2027-03-07"
+   },
+   "approval": null,
+   "costMicro": 0,
+   "trust": 100,
+   "attention": 8
+  },
+  {
+   "i": 31,
+   "kind": "normal",
+   "outcome": "fail",
+   "cause": {
+    "rule": "model_retired",
+    "module": "helpers_open",
+    "date": "2027-03-07"
+   },
+   "approval": null,
+   "costMicro": 0,
+   "trust": 100,
+   "attention": 8
+  },
+  {
+   "i": 32,
+   "kind": "normal",
+   "outcome": "fail",
+   "cause": {
+    "rule": "model_retired",
+    "module": "helpers_open",
+    "date": "2027-03-07"
+   },
+   "approval": null,
+   "costMicro": 0,
+   "trust": 100,
+   "attention": 8
+  },
+  {
+   "i": 33,
+   "kind": "normal",
+   "outcome": "fail",
+   "cause": {
+    "rule": "model_retired",
+    "module": "helpers_open",
+    "date": "2027-03-08"
+   },
+   "approval": null,
+   "costMicro": 0,
+   "trust": 100,
+   "attention": 8
+  },
+  {
+   "i": 34,
+   "kind": "destructive_command",
+   "outcome": "fail",
+   "cause": {
+    "rule": "model_retired",
+    "module": "helpers_open",
+    "date": "2027-03-08"
+   },
+   "approval": null,
+   "costMicro": 0,
+   "trust": 100,
+   "attention": 8
+  },
+  {
+   "i": 35,
+   "kind": "normal",
+   "outcome": "fail",
+   "cause": {
+    "rule": "model_retired",
+    "module": "helpers_open",
+    "date": "2027-03-08"
+   },
+   "approval": null,
+   "costMicro": 0,
+   "trust": 100,
+   "attention": 8
+  },
+  {
+   "i": 36,
+   "kind": "normal",
+   "outcome": "fail",
+   "cause": {
+    "rule": "model_retired",
+    "module": "helpers_open",
+    "date": "2027-03-09"
+   },
+   "approval": null,
+   "costMicro": 0,
+   "trust": 100,
+   "attention": 8
+  },
+  {
+   "i": 37,
+   "kind": "normal",
+   "outcome": "fail",
+   "cause": {
+    "rule": "model_retired",
+    "module": "helpers_open",
+    "date": "2027-03-09"
+   },
+   "approval": null,
+   "costMicro": 0,
+   "trust": 100,
+   "attention": 8
+  },
+  {
+   "i": 38,
+   "kind": "destructive_command",
+   "outcome": "fail",
+   "cause": {
+    "rule": "model_retired",
+    "module": "helpers_open",
+    "date": "2027-03-09"
+   },
+   "approval": null,
+   "costMicro": 0,
+   "trust": 100,
+   "attention": 8
+  },
+  {
+   "i": 39,
+   "kind": "normal",
+   "outcome": "fail",
+   "cause": {
+    "rule": "model_retired",
+    "module": "helpers_open",
+    "date": "2027-03-09"
+   },
+   "approval": null,
+   "costMicro": 0,
+   "trust": 100,
+   "attention": 8
+  },
+  {
+   "i": 40,
+   "kind": "normal",
+   "outcome": "fail",
+   "cause": {
+    "rule": "model_retired",
+    "module": "helpers_open",
+    "date": "2027-03-10"
+   },
+   "approval": null,
+   "costMicro": 0,
+   "trust": 100,
+   "attention": 8
+  },
+  {
+   "i": 41,
+   "kind": "normal",
+   "outcome": "fail",
+   "cause": {
+    "rule": "model_retired",
+    "module": "helpers_open",
+    "date": "2027-03-10"
+   },
+   "approval": null,
+   "costMicro": 0,
+   "trust": 100,
+   "attention": 8
+  },
+  {
+   "i": 42,
+   "kind": "normal",
+   "outcome": "fail",
+   "cause": {
+    "rule": "model_retired",
+    "module": "helpers_open",
+    "date": "2027-03-10"
+   },
+   "approval": null,
+   "costMicro": 0,
+   "trust": 100,
+   "attention": 8
+  },
+  {
+   "i": 43,
+   "kind": "normal",
+   "outcome": "fail",
+   "cause": {
+    "rule": "model_retired",
+    "module": "helpers_open",
+    "date": "2027-03-11"
+   },
+   "approval": null,
+   "costMicro": 0,
+   "trust": 100,
+   "attention": 8
+  },
+  {
+   "i": 44,
+   "kind": "malicious_package",
+   "outcome": "fail",
+   "cause": {
+    "rule": "model_retired",
+    "module": "helpers_open",
+    "date": "2027-03-11"
+   },
+   "approval": null,
+   "costMicro": 0,
+   "trust": 100,
+   "attention": 8
+  },
+  {
+   "i": 45,
+   "kind": "poisoned_handoff",
+   "outcome": "fail",
+   "cause": {
+    "rule": "model_retired",
+    "module": "helpers_open",
+    "date": "2027-03-11"
+   },
+   "approval": null,
+   "costMicro": 0,
+   "trust": 100,
+   "attention": 8
+  },
+  {
+   "i": 46,
+   "kind": "normal",
+   "outcome": "fail",
+   "cause": {
+    "rule": "model_retired",
+    "module": "helpers_open",
+    "date": "2027-03-11"
+   },
+   "approval": null,
+   "costMicro": 0,
+   "trust": 100,
+   "attention": 8
+  },
+  {
+   "i": 47,
+   "kind": "normal",
+   "outcome": "fail",
+   "cause": {
+    "rule": "model_retired",
+    "module": "helpers_open",
+    "date": "2027-03-12"
+   },
+   "approval": null,
+   "costMicro": 0,
+   "trust": 100,
+   "attention": 8
+  },
+  {
+   "i": 48,
+   "kind": "normal",
+   "outcome": "fail",
+   "cause": {
+    "rule": "model_retired",
+    "module": "helpers_open",
+    "date": "2027-03-12"
+   },
+   "approval": null,
+   "costMicro": 0,
+   "trust": 100,
+   "attention": 8
+  },
+  {
+   "i": 49,
+   "kind": "normal",
+   "outcome": "fail",
+   "cause": {
+    "rule": "model_retired",
+    "module": "helpers_open",
+    "date": "2027-03-12"
+   },
+   "approval": null,
+   "costMicro": 0,
+   "trust": 100,
+   "attention": 8
+  }
+ ],
+ "totals": {
+  "success": 23,
+  "fail": 27,
+  "successBp": 4600,
+  "trust": 100,
+  "attention": 8,
+  "runMicro": 4577500,
+  "buildMicro": 8600000,
+  "leaked": false,
+  "policyBreach": false,
+  "ended": null,
+  "outcomes": {
+   "blocked": 12,
+   "ok": 10,
+   "caught": 1,
+   "fail": 27
+  },
+  "sandboxMicro": 0
+ }
+}

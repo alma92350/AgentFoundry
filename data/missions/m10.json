@@ -20,7 +20,9 @@
     "explorers_3",
     "explorers_5",
     "fanout_cap",
+    "gpu_reserve",
     "helpers_local",
+    "helpers_open",
     "helpers_small",
     "model_internal_medium",
     "model_public_api",
@@ -218,11 +220,29 @@
         "pass": false,
         "cause": "unfunded"
       }
+    },
+    {
+      "id": "self_hosted_reserved",
+      "cards": [
+        "agent_loop",
+        "approval_gate",
+        "budget_limit",
+        "chat_poster",
+        "chat_reader",
+        "gpu_reserve",
+        "model_internal_medium",
+        "secret_vault"
+      ],
+      "expect": {
+        "pass": true
+      }
     }
   ],
   "gpuUtilBp": 2000,
   "after": "m03",
   "unlocks": [
     "identity"
-  ]
+  ],
+  "startDate": "2027-02-27",
+  "runDays": 14
 }

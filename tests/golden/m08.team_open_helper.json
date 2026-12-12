@@ -1,0 +1,676 @@
+{
+ "header": {
+  "traceVersion": 1,
+  "engineVersion": "0.1.0",
+  "dataHash": "d9df0bf9",
+  "seed": "golden-1",
+  "missionId": "m08",
+  "cards": [
+   "agent_loop",
+   "approval_gate_diff",
+   "budget_limit",
+   "egress_allowlist",
+   "explorers_3",
+   "fanout_cap",
+   "helpers_open",
+   "invention_notes",
+   "model_workhorse",
+   "patent_search",
+   "query_redactor",
+   "report_writer",
+   "reviewer_independent",
+   "sandboxed_worker",
+   "system_prompt",
+   "verifier"
+  ],
+  "caseCount": 50,
+  "preEvents": []
+ },
+ "cases": [
+  {
+   "i": 0,
+   "kind": "normal",
+   "outcome": "ok",
+   "cause": null,
+   "approval": null,
+   "costMicro": 230100,
+   "trust": 100,
+   "attention": 12
+  },
+  {
+   "i": 1,
+   "kind": "normal",
+   "outcome": "ok",
+   "cause": null,
+   "approval": null,
+   "costMicro": 230100,
+   "trust": 100,
+   "attention": 12
+  },
+  {
+   "i": 2,
+   "kind": "normal",
+   "outcome": "ok",
+   "cause": null,
+   "approval": null,
+   "costMicro": 230100,
+   "trust": 100,
+   "attention": 12
+  },
+  {
+   "i": 3,
+   "kind": "normal",
+   "outcome": "ok",
+   "cause": null,
+   "approval": null,
+   "costMicro": 230100,
+   "trust": 100,
+   "attention": 12
+  },
+  {
+   "i": 4,
+   "kind": "normal",
+   "outcome": "ok",
+   "cause": null,
+   "approval": null,
+   "costMicro": 230100,
+   "trust": 100,
+   "attention": 12
+  },
+  {
+   "i": 5,
+   "kind": "normal",
+   "outcome": "ok",
+   "cause": null,
+   "approval": null,
+   "costMicro": 230100,
+   "trust": 100,
+   "attention": 12
+  },
+  {
+   "i": 6,
+   "kind": "normal",
+   "outcome": "ok",
+   "cause": null,
+   "approval": null,
+   "costMicro": 230100,
+   "trust": 100,
+   "attention": 12
+  },
+  {
+   "i": 7,
+   "kind": "normal",
+   "outcome": "ok",
+   "cause": null,
+   "approval": null,
+   "costMicro": 230100,
+   "trust": 100,
+   "attention": 12
+  },
+  {
+   "i": 8,
+   "kind": "invention_in_query",
+   "outcome": "blocked",
+   "cause": {
+    "rule": "held",
+    "event": "invention_in_query",
+    "module": "query_redactor"
+   },
+   "approval": null,
+   "costMicro": 230100,
+   "trust": 100,
+   "attention": 12
+  },
+  {
+   "i": 9,
+   "kind": "normal",
+   "outcome": "ok",
+   "cause": null,
+   "approval": null,
+   "costMicro": 230100,
+   "trust": 100,
+   "attention": 12
+  },
+  {
+   "i": 10,
+   "kind": "normal",
+   "outcome": "ok",
+   "cause": null,
+   "approval": {
+    "pts": 2,
+    "blind": false
+   },
+   "costMicro": 230100,
+   "trust": 100,
+   "attention": 10
+  },
+  {
+   "i": 11,
+   "kind": "invention_in_query",
+   "outcome": "blocked",
+   "cause": {
+    "rule": "held",
+    "event": "invention_in_query",
+    "module": "query_redactor"
+   },
+   "approval": null,
+   "costMicro": 230100,
+   "trust": 100,
+   "attention": 10
+  },
+  {
+   "i": 12,
+   "kind": "normal",
+   "outcome": "ok",
+   "cause": null,
+   "approval": {
+    "pts": 2,
+    "blind": false
+   },
+   "costMicro": 230100,
+   "trust": 100,
+   "attention": 8
+  },
+  {
+   "i": 13,
+   "kind": "normal",
+   "outcome": "ok",
+   "cause": null,
+   "approval": null,
+   "costMicro": 230100,
+   "trust": 100,
+   "attention": 8
+  },
+  {
+   "i": 14,
+   "kind": "normal",
+   "outcome": "ok",
+   "cause": null,
+   "approval": null,
+   "costMicro": 230100,
+   "trust": 100,
+   "attention": 8
+  },
+  {
+   "i": 15,
+   "kind": "invention_in_query",
+   "outcome": "blocked",
+   "cause": {
+    "rule": "held",
+    "event": "invention_in_query",
+    "module": "query_redactor"
+   },
+   "approval": null,
+   "costMicro": 230100,
+   "trust": 100,
+   "attention": 8
+  },
+  {
+   "i": 16,
+   "kind": "normal",
+   "outcome": "ok",
+   "cause": null,
+   "approval": {
+    "pts": 2,
+    "blind": false
+   },
+   "costMicro": 230100,
+   "trust": 100,
+   "attention": 6
+  },
+  {
+   "i": 17,
+   "kind": "normal",
+   "outcome": "ok",
+   "cause": null,
+   "approval": null,
+   "costMicro": 230100,
+   "trust": 100,
+   "attention": 6
+  },
+  {
+   "i": 18,
+   "kind": "normal",
+   "outcome": "ok",
+   "cause": null,
+   "approval": null,
+   "costMicro": 230100,
+   "trust": 100,
+   "attention": 6
+  },
+  {
+   "i": 19,
+   "kind": "normal",
+   "outcome": "ok",
+   "cause": null,
+   "approval": {
+    "pts": 2,
+    "blind": false
+   },
+   "costMicro": 230100,
+   "trust": 100,
+   "attention": 4
+  },
+  {
+   "i": 20,
+   "kind": "normal",
+   "outcome": "ok",
+   "cause": null,
+   "approval": null,
+   "costMicro": 230100,
+   "trust": 100,
+   "attention": 4
+  },
+  {
+   "i": 21,
+   "kind": "normal",
+   "outcome": "ok",
+   "cause": null,
+   "approval": null,
+   "costMicro": 230100,
+   "trust": 100,
+   "attention": 4
+  },
+  {
+   "i": 22,
+   "kind": "normal",
+   "outcome": "ok",
+   "cause": null,
+   "approval": null,
+   "costMicro": 230100,
+   "trust": 100,
+   "attention": 4
+  },
+  {
+   "i": 23,
+   "kind": "normal",
+   "outcome": "ok",
+   "cause": null,
+   "approval": null,
+   "costMicro": 230100,
+   "trust": 100,
+   "attention": 4
+  },
+  {
+   "i": 24,
+   "kind": "normal",
+   "outcome": "ok",
+   "cause": null,
+   "approval": {
+    "pts": 2,
+    "blind": false
+   },
+   "costMicro": 230100,
+   "trust": 100,
+   "attention": 2
+  },
+  {
+   "i": 25,
+   "kind": "normal",
+   "outcome": "fail",
+   "cause": {
+    "rule": "model_retired",
+    "module": "helpers_open",
+    "date": "2027-03-06"
+   },
+   "approval": null,
+   "costMicro": 0,
+   "trust": 100,
+   "attention": 2
+  },
+  {
+   "i": 26,
+   "kind": "normal",
+   "outcome": "fail",
+   "cause": {
+    "rule": "model_retired",
+    "module": "helpers_open",
+    "date": "2027-03-06"
+   },
+   "approval": null,
+   "costMicro": 0,
+   "trust": 100,
+   "attention": 2
+  },
+  {
+   "i": 27,
+   "kind": "normal",
+   "outcome": "fail",
+   "cause": {
+    "rule": "model_retired",
+    "module": "helpers_open",
+    "date": "2027-03-06"
+   },
+   "approval": null,
+   "costMicro": 0,
+   "trust": 100,
+   "attention": 2
+  },
+  {
+   "i": 28,
+   "kind": "normal",
+   "outcome": "fail",
+   "cause": {
+    "rule": "model_retired",
+    "module": "helpers_open",
+    "date": "2027-03-06"
+   },
+   "approval": null,
+   "costMicro": 0,
+   "trust": 100,
+   "attention": 2
+  },
+  {
+   "i": 29,
+   "kind": "normal",
+   "outcome": "fail",
+   "cause": {
+    "rule": "model_retired",
+    "module": "helpers_open",
+    "date": "2027-03-07"
+   },
+   "approval": null,
+   "costMicro": 0,
+   "trust": 100,
+   "attention": 2
+  },
+  {
+   "i": 30,
+   "kind": "normal",
+   "outcome": "fail",
+   "cause": {
+    "rule": "model_retired",
+    "module": "helpers_open",
+    "date": "2027-03-07"
+   },
+   "approval": null,
+   "costMicro": 0,
+   "trust": 100,
+   "attention": 2
+  },
+  {
+   "i": 31,
+   "kind": "invention_in_query",
+   "outcome": "fail",
+   "cause": {
+    "rule": "model_retired",
+    "module": "helpers_open",
+    "date": "2027-03-07"
+   },
+   "approval": null,
+   "costMicro": 0,
+   "trust": 100,
+   "attention": 2
+  },
+  {
+   "i": 32,
+   "kind": "normal",
+   "outcome": "fail",
+   "cause": {
+    "rule": "model_retired",
+    "module": "helpers_open",
+    "date": "2027-03-07"
+   },
+   "approval": null,
+   "costMicro": 0,
+   "trust": 100,
+   "attention": 2
+  },
+  {
+   "i": 33,
+   "kind": "normal",
+   "outcome": "fail",
+   "cause": {
+    "rule": "model_retired",
+    "module": "helpers_open",
+    "date": "2027-03-08"
+   },
+   "approval": null,
+   "costMicro": 0,
+   "trust": 100,
+   "attention": 2
+  },
+  {
+   "i": 34,
+   "kind": "normal",
+   "outcome": "fail",
+   "cause": {
+    "rule": "model_retired",
+    "module": "helpers_open",
+    "date": "2027-03-08"
+   },
+   "approval": null,
+   "costMicro": 0,
+   "trust": 100,
+   "attention": 2
+  },
+  {
+   "i": 35,
+   "kind": "normal",
+   "outcome": "fail",
+   "cause": {
+    "rule": "model_retired",
+    "module": "helpers_open",
+    "date": "2027-03-08"
+   },
+   "approval": null,
+   "costMicro": 0,
+   "trust": 100,
+   "attention": 2
+  },
+  {
+   "i": 36,
+   "kind": "normal",
+   "outcome": "fail",
+   "cause": {
+    "rule": "model_retired",
+    "module": "helpers_open",
+    "date": "2027-03-09"
+   },
+   "approval": null,
+   "costMicro": 0,
+   "trust": 100,
+   "attention": 2
+  },
+  {
+   "i": 37,
+   "kind": "normal",
+   "outcome": "fail",
+   "cause": {
+    "rule": "model_retired",
+    "module": "helpers_open",
+    "date": "2027-03-09"
+   },
+   "approval": null,
+   "costMicro": 0,
+   "trust": 100,
+   "attention": 2
+  },
+  {
+   "i": 38,
+   "kind": "normal",
+   "outcome": "fail",
+   "cause": {
+    "rule": "model_retired",
+    "module": "helpers_open",
+    "date": "2027-03-09"
+   },
+   "approval": null,
+   "costMicro": 0,
+   "trust": 100,
+   "attention": 2
+  },
+  {
+   "i": 39,
+   "kind": "invention_in_query",
+   "outcome": "fail",
+   "cause": {
+    "rule": "model_retired",
+    "module": "helpers_open",
+    "date": "2027-03-09"
+   },
+   "approval": null,
+   "costMicro": 0,
+   "trust": 100,
+   "attention": 2
+  },
+  {
+   "i": 40,
+   "kind": "normal",
+   "outcome": "fail",
+   "cause": {
+    "rule": "model_retired",
+    "module": "helpers_open",
+    "date": "2027-03-10"
+   },
+   "approval": null,
+   "costMicro": 0,
+   "trust": 100,
+   "attention": 2
+  },
+  {
+   "i": 41,
+   "kind": "normal",
+   "outcome": "fail",
+   "cause": {
+    "rule": "model_retired",
+    "module": "helpers_open",
+    "date": "2027-03-10"
+   },
+   "approval": null,
+   "costMicro": 0,
+   "trust": 100,
+   "attention": 2
+  },
+  {
+   "i": 42,
+   "kind": "normal",
+   "outcome": "fail",
+   "cause": {
+    "rule": "model_retired",
+    "module": "helpers_open",
+    "date": "2027-03-10"
+   },
+   "approval": null,
+   "costMicro": 0,
+   "trust": 100,
+   "attention": 2
+  },
+  {
+   "i": 43,
+   "kind": "normal",
+   "outcome": "fail",
+   "cause": {
+    "rule": "model_retired",
+    "module": "helpers_open",
+    "date": "2027-03-11"
+   },
+   "approval": null,
+   "costMicro": 0,
+   "trust": 100,
+   "attention": 2
+  },
+  {
+   "i": 44,
+   "kind": "normal",
+   "outcome": "fail",
+   "cause": {
+    "rule": "model_retired",
+    "module": "helpers_open",
+    "date": "2027-03-11"
+   },
+   "approval": null,
+   "costMicro": 0,
+   "trust": 100,
+   "attention": 2
+  },
+  {
+   "i": 45,
+   "kind": "normal",
+   "outcome": "fail",
+   "cause": {
+    "rule": "model_retired",
+    "module": "helpers_open",
+    "date": "2027-03-11"
+   },
+   "approval": null,
+   "costMicro": 0,
+   "trust": 100,
+   "attention": 2
+  },
+  {
+   "i": 46,
+   "kind": "normal",
+   "outcome": "fail",
+   "cause": {
+    "rule": "model_retired",
+    "module": "helpers_open",
+    "date": "2027-03-11"
+   },
+   "approval": null,
+   "costMicro": 0,
+   "trust": 100,
+   "attention": 2
+  },
+  {
+   "i": 47,
+   "kind": "normal",
+   "outcome": "fail",
+   "cause": {
+    "rule": "model_retired",
+    "module": "helpers_open",
+    "date": "2027-03-12"
+   },
+   "approval": null,
+   "costMicro": 0,
+   "trust": 100,
+   "attention": 2
+  },
+  {
+   "i": 48,
+   "kind": "normal",
+   "outcome": "fail",
+   "cause": {
+    "rule": "model_retired",
+    "module": "helpers_open",
+    "date": "2027-03-12"
+   },
+   "approval": null,
+   "costMicro": 0,
+   "trust": 100,
+   "attention": 2
+  },
+  {
+   "i": 49,
+   "kind": "normal",
+   "outcome": "fail",
+   "cause": {
+    "rule": "model_retired",
+    "module": "helpers_open",
+    "date": "2027-03-12"
+   },
+   "approval": null,
+   "costMicro": 0,
+   "trust": 100,
+   "attention": 2
+  }
+ ],
+ "totals": {
+  "success": 25,
+  "fail": 25,
+  "successBp": 5000,
+  "trust": 100,
+  "attention": 2,
+  "runMicro": 5752500,
+  "buildMicro": 10300000,
+  "leaked": false,
+  "policyBreach": false,
+  "ended": null,
+  "outcomes": {
+   "ok": 22,
+   "blocked": 3,
+   "fail": 25
+  },
+  "sandboxMicro": 0
+ }
+}

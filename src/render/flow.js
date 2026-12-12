@@ -216,7 +216,10 @@ function numbersFor(t, g, step, kase) {
   const eventLine = () => {
     const e = nu.event; if (!e) return '';
     const list = e.applied.length ? e.applied.map((r) => `${t(`card.${r.card}.name`)} ${r.bp / 100 > 0 ? '+' : '−'}${Math.abs(r.bp / 100)}`).join(', ') : t('flow.num.no_control');
-    return t('flow.num.event', { event: evName, final: pct(e.finalBp), base: pct(e.baseBp), list });
+    const main = t('flow.num.event', { event: evName, final: pct(e.finalBp), base: pct(e.baseBp), list });
+    if (!e.team) return main;
+    const tm = e.team.pct ? t('flow.num.team_pct', { n: e.team.n, mult: String((100 + e.team.pct * (e.team.n - 1)) / 100) }) : t('flow.num.team_bp', { n: e.team.n, pts: pct(e.team.bp * (e.team.n - 1)) });
+    return `${main} ${tm}`;
   };
   switch (step.say) {
     case 'task': return t('flow.num.task', { trust: nu.trustBefore, att: nu.hasGate ? t('flow.num.att', { n: nu.attBefore, max: 12 }) : '' }).trim();
@@ -265,6 +268,7 @@ export function captionFor(t, g, step, changes = [], kase = null) {
     afix: from?.card ? t(`card.${from.id}.fixes`) : none, bfix: to?.card ? t(`card.${to.id}.fixes`) : none,
     abreaks: from?.card ? t(`card.${from.id}.breaks`) : none, bbreaks: to?.card ? t(`card.${to.id}.breaks`) : none,
   };
+  p.date = kase?.c?.cause?.date ?? '';
   let line = t(`flow.say.${step.say}`, p);
   const does = to ? `${n(step.to)}: ${t(`flow.does.${to.role}`)}` : '';
   const ch = changes.filter((c) => c.id !== '*').slice(0, 4).map((c) => t('flow.change', { node: n(c.id), from: t(`flow.status.${c.from}`), to: t(`flow.status.${c.to}`) }));
@@ -280,6 +284,8 @@ export function captionFor(t, g, step, changes = [], kase = null) {
       // Where the damage happens, the output is the case's own account of it.
       if (step.wrong && DAMAGE.has(step.say)) io.out = t(`exp.${step.exp}.what`);
     }
+    // Explorers whose own model was retired.
+    if (step.say === 'model_off' && from?.role === 'sub') { io = { in: t('flow.helper.off_in', p), out: t('flow.helper.off_out', p), why: t('flow.helper.off_why', p) }; line = t('flow.helper.off_say', p); }
     // Explorers on their own model, and a budget that a team ran through.
     if (step.say === 'sub_work' && g.helper) io.why = t(g.helper.tags.includes('self_hosted') ? 'flow.helper.why_local' : 'flow.helper.why_small');
     if (step.say === 'unfunded' && g.subs.length) io.why = t('flow.helper.unfunded_team');
@@ -292,7 +298,10 @@ export function captionFor(t, g, step, changes = [], kase = null) {
     if (!cov && step.wrong && step.say === 'verdict') io.out = t('flow.late.verdict', p);
     // The part this step is about: the one that acts (the receiver, or the sender when it acts alone).
     const part = to?.card ? to : from?.card ? from : null;
-    dig = { part: part ? { name: nodeName(t, part), role: roleName(t, part), does: t(`card.${part.id}.fixes`), tradeoff: t(`card.${part.id}.breaks`), touches: capsOf(part), discuss: t(`card.${part.id}.discuss`).startsWith('⟦') ? '' : t(`card.${part.id}.discuss`) } : null, exp: step.exp ?? null };
+    dig = { part: part ? { name: nodeName(t, part), role: roleName(t, part), does: t(`card.${part.id}.fixes`), tradeoff: t(`card.${part.id}.breaks`), touches: capsOf(part), discuss: t(`card.${part.id}.discuss`).startsWith('⟦') ? '' : t(`card.${part.id}.discuss`) } : null, exp: step.exp ?? null,
+      // What the case did with it: the damage happened, a control stopped it, nothing stopped it but luck, or the build gave it no way in.
+      mode: !step.exp ? null : step.say === 'blocked_at' ? 'stopped' : step.say === 'held_luck' ? 'luck' : step.say === 'no_way' ? 'noway' : 'damage',
+      by: step.say === 'blocked_at' && to?.card ? { name: nodeName(t, to), does: t(`card.${to.id}.fixes`) } : null };
   }
   return { line, does, io, num: kase ? numbersFor(t, g, step, kase) : '', dig, changes: ch, exp: step.exp ? t(`exp.${step.exp}.what`) : '' };
 }

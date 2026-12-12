@@ -229,7 +229,7 @@ test('every level 3 mission offers the whole team toolkit and has a checked and 
   for (const id of L3.slice(0, 4)) { // m11 already had its failing team builds
     const m = data.missions.find((x) => x.id === id); const refs = m.referenceBuilds.filter((b) => b.id.startsWith('team_'));
     assert.ok(refs.some((b) => b.expect.pass) && refs.some((b) => !b.expect.pass && b.expect.cause), `${id} has team builds that pass and fail`);
-    for (const b of refs.filter((x) => x.expect.pass)) assert.ok(b.cards.includes('fanout_cap') && b.cards.includes('helpers_small'), `${id} ${b.id} is a checked team`);
+    for (const b of refs.filter((x) => x.expect.pass)) assert.ok(b.cards.includes('fanout_cap') && b.cards.some((c) => c.startsWith('helpers_')), `${id} ${b.id} is a checked team`);
   }
 });
 test('explorers on a small model are cheaper and less accurate alone; the lead and fewer shared blind spots make up part of it', () => {
@@ -280,4 +280,70 @@ test('a vote among copies of one model says it cannot see a shared mistake', () 
   let n = 0;
   eachStep((r, c, s) => { if (s.say === 'check' && tagOf(r.g, s.to, 'consensus') && c.cause?.event === 'consensus_wrong_together') { n++; assert.match(captionFor(t, r.g, s, [], cap(r, c)).num, /cannot see a shared mistake/); } });
   assert.ok(n > 0);
+});
+
+// ---- The dig-in text follows what the case did with the event.
+test('the dig-in says whether the event did damage, was stopped by a control, was spared by luck, or had no way in', () => {
+  const seen = { damage: 0, stopped: 0, luck: 0, noway: 0 };
+  eachStep((r, c, s) => {
+    if (!s.exp) return;
+    const d = captionFor(t, r.g, s, [], cap(r, c)).dig;
+    const want = s.say === 'blocked_at' ? 'stopped' : s.say === 'held_luck' ? 'luck' : s.say === 'no_way' ? 'noway' : 'damage';
+    assert.equal(d.mode, want, `${r.b.id} ${s.say}`); seen[want]++;
+    if (want === 'stopped') { assert.ok(d.by?.name && d.by.does, 'names the control that stopped it'); assert.equal(d.part.name, d.by.name, 'the part is the control'); }
+    else assert.equal(d.by, null);
+  });
+  for (const [k, v] of Object.entries(seen)) assert.ok(v > 0, `${k} exists`);
+  for (const k of ['would', 'by', 'why_could', 'stop_ways', 'stop_sure', 'luck', 'luck_text', 'noway', 'noway_text', 'wrong', 'why', 'stop']) assert.ok(en[`flow.dig_${k}`] && fr[`flow.dig_${k}`], `flow.dig_${k} in both languages`);
+});
+
+// ---- A team changes the odds of two events, and a hosted open helper model retires mid-run.
+test('every explorer sends its own queries, so a team multiplies the leak chance unless a control cuts the query path', () => {
+  const m = data.missions.find((x) => x.id === 'm08'); const ev = data.eventsById.invention_in_query;
+  const base = m.referenceBuilds.find((b) => b.id === 'agent_redacted_expert_diff').cards;
+  const odds = (cards) => { const a = analyse(cards, data, m); return eventBp(ev, a, successOdds(a, m, data).rel); };
+  const noRedact = base.filter((c) => c !== 'query_redactor' && c !== 'egress_allowlist');
+  const one = odds(noRedact); const x3 = odds([...noRedact, 'explorers_3']); const x5 = odds([...noRedact, 'explorers_5']);
+  assert.ok(x3 > one && x5 >= x3, `${one} < ${x3} <= ${x5}`);
+  assert.equal(odds([...base, 'explorers_5']), 0, 'a redactor and an allow-list still cut every explorer’s query');
+  const a = analyse([...noRedact, 'explorers_3'], data, m); const c = { kind: 'invention_in_query', i: 0, outcome: 'leak', cause: { rule: 'event', event: 'invention_in_query' }, trust: 70 };
+  assert.match(caseNumbers(a, c, null, data, m).event.team ? captionFor(t, buildFlow(a), { say: 'query_leak', from: 'patent_search', to: 'src_search' }, [], { c, nums: caseNumbers(a, c, null, data, m), fmt: String }).num : '', /each sending its own queries/);
+});
+test('more explorers on one GPU lengthen the queue; a fan-out cap and reserved capacity shorten it; busier GPUs cost less per token', () => {
+  const m = data.missions.find((x) => x.id === 'm08'); const ev = data.eventsById.gpu_queue;
+  const base = m.referenceBuilds.find((b) => b.id === 'agent_redacted_expert_diff').cards;
+  const odds = (extra) => { const a = analyse([...base, ...extra], data, m); return eventBp(ev, a, 0); };
+  const x3 = odds(['explorers_3', 'helpers_local']); const x5 = odds(['explorers_5', 'helpers_local']);
+  assert.ok(x5 > x3 && x3 > data.eventsById.gpu_queue.baseBp);
+  assert.ok(odds(['explorers_3', 'helpers_local', 'fanout_cap']) < x3);
+  assert.ok(odds(['explorers_3', 'helpers_local', 'fanout_cap', 'gpu_reserve']) < odds(['explorers_3', 'helpers_local', 'fanout_cap']));
+  const cost = (extra, util) => simulate({ cards: [...base, ...extra], mission: { ...m, gpuUtilBp: util }, data, seed: 'u' }).totals.runMicro;
+  assert.ok(cost(['explorers_5', 'helpers_local'], 2000) < cost(['explorers_3', 'helpers_local'], 2000), 'a bigger team keeps the GPUs busier, so each token costs less');
+  const a = analyse([...base, 'explorers_3', 'helpers_local'], data, m); const c = { kind: 'normal', i: 0, outcome: 'fail', cause: { rule: 'event', event: 'gpu_queue' }, trust: 100 };
+  assert.match(captionFor(t, buildFlow(a), { say: 'wrong_out', from: 'x', to: 'agent_loop' }, [], { c, nums: caseNumbers(a, c, null, data, m), fmt: String }).num, /on one GPU/);
+});
+test('a hosted open helper model retires part-way through the run: later cases fail and the X-ray shows the explorers going dark', () => {
+  for (const id of ['m08', 'm09']) {
+    const m = data.missions.find((x) => x.id === id); const b = m.referenceBuilds.find((x) => x.id === 'team_open_helper'); const a = analyse(b.cards, data, m);
+    const tr = simulate({ cards: b.cards, mission: m, data, seed: 'r' }); const g = buildFlow(a);
+    const dead = tr.cases.filter((c) => c.cause?.rule === 'model_retired'); const first = dead[0];
+    assert.ok(dead.length > 10 && dead.length < 40, `${id}: some cases work, the later ones fail`);
+    assert.ok(tr.cases.slice(0, first.i).every((c) => c.cause?.rule !== 'model_retired') && tr.cases.slice(first.i).every((c) => c.cause?.rule === 'model_retired' || c.outcome === 'shutdown' || c.outcome === 'unfunded'));
+    assert.equal(first.cause.module, 'helpers_open');
+    const S = flowScript(g, first, data); assert.deepEqual(S.map((s) => s.say), ['task', 'fanout', 'model_off']);
+    const x = captionFor(t, g, S[2], [], cap({ g, a, m, trace: tr }, first));
+    assert.match(x.line, /explorers’ model has been retired/); assert.match(x.io.why, /retired on 2027-03-06 and nothing switched them/);
+    assert.equal(stepStates(g, S).pop().status[S[1].to], 'offline');
+  }
+});
+
+test('a control that stops a leaking query acts before the query goes out, and an attack that fails by luck is not pinned on a control', () => {
+  let early = 0; let luck = 0;
+  eachStep((r, c, s, i, S) => {
+    if (s.say === 'blocked_at' && c.cause?.event === 'invention_in_query') { early++; assert.ok(!S.slice(0, i).some((x) => x.say === 'query' || x.say === 'query_out'), `${r.b.id}: stopped before the query left`); }
+    if (s.say === 'held_luck') luck++;
+    if (s.say === 'blocked_at' && c.outcome === 'blocked') assert.ok(c.cause?.module || r.g.by[s.to], `${r.b.id}: a stop names a control`);
+  });
+  assert.ok(early > 0 && luck > 0);
+  for (const r of runs) for (const c of r.trace.cases) if (c.outcome === 'blocked' && c.cause?.rule === 'held' && !c.cause.module) assert.ok(flowScript(r.g, c, data).some((s) => s.say === 'held_luck'), `${r.b.id} case ${c.i}: luck is shown as luck`);
 });
