@@ -15,7 +15,13 @@ export function caseNumbers(a, c, prev, data, mission) {
     const n = teamWidth(a);
     // A team makes some events more likely: each explorer sends its own queries, or one more job lands on the same GPU.
     const team = n > 1 && (ev.perExplorerPct || ev.perExplorerBp) ? { n, pct: ev.perExplorerPct ?? 0, bp: ev.perExplorerBp ?? 0 } : null;
-    event = { id: ev.id, baseBp: ev.baseBp, applied, finalBp: eventBp(ev, a, odds.rel), modelScaled: !!ev.modelScale, team, pressure: ev.pressure ? a.contextBp ?? 0 : null };
+    // What the context load and the model's strength add or take off, before the controls (the same order as eventBp), so a chance
+    // that the controls push below zero is not reported as the model's doing.
+    const p0 = ev.baseBp + (ev.perExplorerBp ?? 0) * (n - 1);
+    let p = p0;
+    if (ev.pressure) p = Math.floor((p * (a.contextBp ?? 0)) / 10000);
+    if (ev.modelScale) p = Math.floor((p * (11000 - odds.rel)) / 2000);
+    event = { id: ev.id, baseBp: ev.baseBp, applied, finalBp: eventBp(ev, a, odds.rel), modelScaled: !!ev.modelScale, team, pressure: ev.pressure ? a.contextBp ?? 0 : null, adjBp: p - p0 };
   }
   return {
     odds: { ...odds, naiveBp },

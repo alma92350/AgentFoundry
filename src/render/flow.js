@@ -12,7 +12,7 @@ import { TOKENS, CONTEXT_FULL_IN_TOKENS } from '../engine/constants.js';
 const GLYPH = { idle: '', working: '…', waiting: '…', ok: '✓', blocked: '◆', failed: '✕', hijacked: '!', compromised: '!', offline: '–', off: '–' };
 const SHORT = 20;
 
-export function nodeName(t, n) { return n.card ? t(`card.${n.id}.name`) : t(n.key); }
+export function nodeName(t, n) { return n.lead ? t('flow.node.lead') : n.card ? t(`card.${n.id}.name`) : t(n.key); }
 export function roleName(t, n) {
   if (n.role === 'reader' || n.role === 'writer') return t(`flow.role.${n.role}`);
   return t(`flow.role.${n.role === 'src' && n.outside ? 'src_out' : n.role === 'dst' && n.outside ? 'dst_out' : n.role}`);
@@ -229,11 +229,11 @@ function numbersFor(t, g, step, kase) {
   const eventLine = () => {
     const e = nu.event; if (!e) return '';
     const parts = e.applied.map((r) => `${t(`card.${r.card}.name`)} ${r.bp / 100 > 0 ? '+' : '−'}${Math.abs(r.bp / 100)}`);
-    const adj = e.team ? 0 : e.finalBp - e.baseBp - e.applied.reduce((n, r) => n + r.bp, 0); // what the model's strength added or took off
+    const adj = e.adjBp ?? 0; // what the model's strength (or the context load) added or took off, before the controls
     if (Math.abs(adj) >= 100) parts.push(`${e.pressure != null ? t('flow.num.context_adj', { load: pct(e.pressure) }) : g.model?.card ? t(`card.${g.model.card.id}.name`) : t('flow.num.model_adj')} ${adj > 0 ? '+' : '−'}${Math.round(Math.abs(adj) / 100)}`);
     const list = parts.length ? parts.join(', ') : t('flow.num.no_control');
     const main = t('flow.num.event', { event: evName, final: pct(e.finalBp), base: pct(e.baseBp), list });
-    const fell = step.exp && e.applied.length && e.finalBp > 0 ? ` ${t('flow.num.fell', { final: pct(e.finalBp) })}` : ''; // the case fell in the part the controls could not remove
+    const fell = step.exp && e.applied.length && e.finalBp > 0 && ['fail', 'leak', 'attack_success'].includes(kase.c?.outcome) ? ` ${t('flow.num.fell', { final: pct(e.finalBp) })}` : ''; // the case fell in the part the controls could not remove
     if (!e.team) return main + fell;
     const tm = e.team.pct ? t('flow.num.team_pct', { n: e.team.n, mult: String((100 + e.team.pct * (e.team.n - 1)) / 100) }) : t('flow.num.team_bp', { n: e.team.n, pts: pct(e.team.bp * (e.team.n - 1)) });
     return `${main} ${tm}${fell}`;
@@ -251,7 +251,7 @@ function numbersFor(t, g, step, kase) {
     case 'check': case 'cap_check': case 'gate_call': case 'sandbox_pass': {
       if (to?.card?.reviewCatchBp) return t('flow.num.review', { catch: pct(to.card.reviewCatchBp), ok: pct(o.baseSuccessBp) });
       const r = nu.event?.applied.find((x) => to?.card?.tags?.includes(x.tag));
-      if (nu.event && r) return t('flow.num.guard', { event: evName, pts: Math.abs(r.bp / 100), final: pct(nu.event.finalBp) }) + (kase.c.outcome !== 'ok' && kase.c.outcome !== 'caught' && caseEvent(kase.c) === nu.event.id ? ` ${t('flow.num.guard_hit', { final: pct(nu.event.finalBp) })}` : '');
+      if (nu.event && r) return t('flow.num.guard', { event: evName, pts: Math.abs(r.bp / 100), final: pct(nu.event.finalBp) }) + (['fail', 'leak', 'attack_success'].includes(kase.c.outcome) && nu.event.finalBp > 0 && caseEvent(kase.c) === nu.event.id ? ` ${t('flow.num.guard_hit', { final: pct(nu.event.finalBp) })}` : '');
       if (nu.event?.id === 'consensus_wrong_together' && to?.card?.tags?.includes('consensus')) return t('flow.num.vote_blind', { event: evName });
       return nu.event ? t('flow.num.guard_none', { event: evName }) : '';
     }
@@ -280,7 +280,8 @@ export function captionFor(t, g, step, changes = [], kase = null) {
   const to = g.by[step.to]; const from = g.by[step.from];
   const info = t(`flow.pk.${step.pk}`);
   const none = t('flow.fix_none');
-  const writer = g.writers[0];
+  const stepWriter = [to, from].find((x) => x?.role === 'writer'); // the writer this step is about, when there are several
+  const writer = stepWriter ?? g.writers[0];
   const p = {
     a: n(step.from), b: n(step.to), info, n: step.n ?? '',
     case: kase?.c && kase.c.kind !== 'normal' ? t(`event.${kase.c.kind}.name`) : t('flow.case_normal'),
@@ -292,7 +293,8 @@ export function captionFor(t, g, step, changes = [], kase = null) {
   };
   p.date = kase?.c?.cause?.date ?? '';
   const evId = kase?.c ? caseEvent(kase.c) : null;
-  const sayKey = step.say === 'wrong_in' && evId && ['unreadable_file', 'stale_version'].includes(evId) ? `flow.say.wrong_in.${evId}` : `flow.say.${step.say}`; // a gap in what was read says which gap
+  const own = evId ? t(`flow.say.${step.say}.${evId}`, p) : ''; // an event can say what this step means for it (which gap was read, where a leak went)
+  const sayKey = own && !own.startsWith('⟦') ? `flow.say.${step.say}.${evId}` : `flow.say.${step.say}`;
   let line = t(sayKey, p);
   const does = to ? `${n(step.to)}: ${to.role === 'ops' && to.card ? t(`card.${to.id}.fixes`) : t(`flow.does.${to.role}`)}` : ''; // each operations card says what it does itself
   const ch = changes.filter((c) => c.id !== '*').slice(0, 4).map((c) => t('flow.change', { node: n(c.id), from: t(`flow.status.${c.from}`), to: t(`flow.status.${c.to}`) }));
