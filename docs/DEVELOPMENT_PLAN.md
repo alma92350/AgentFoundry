@@ -399,3 +399,7 @@ The team toolkit (explorers x3/x5, fan-out cap, small helper model, independent 
 ## Approach review ("1. Choose the approach, and say why")
 
 A fourth approach, "Agent with a team", is valid when the build fans out to explorers; it has its own fitting reasons (`parallel_parts`, `second_opinion`, `cheap_helpers`, or a mission's `reasonChips.team`). New chip `one_agent_enough` is a correct reason for a single agent in m04 to m10, where one agent already passes. Each reason that does not fit takes 20% off the approach points, so ticking every box no longer pays. The debrief lists the reasons that fit. Chip wording was rewritten (en, fr). Limit: the right reasons are still much alike across level 2 and 3 missions.
+
+## Allow mistakes: more days, softer time points
+
+A plan that runs long never blocks a deploy (it never did; only the credit budget does). Deadlines in m01 to m10 now cover the longest winning reference build, so an over-built team or workflow is possible, and each full day over the target takes one time point (zero ten days over) instead of two. Learners can over-build, see the time and cost points drop, and find that the simple build was good enough. The `team_*` deadline exemption in tests is removed.

@@ -1273,7 +1273,7 @@
  "warn.helper_without_team": "Le modèle des assistants n’a aucun explorateur à faire tourner : sans équipe d’explorateurs, il ne change rien.",
  "warn.missing_need": "Ce système ne peut pas encore {need}. Tous les cas échoueront.",
  "warn.nothing_to_approve": "La validation n'a rien à approuver : aucun module ne peut modifier ni envoyer quoi que ce soit.",
- "warn.over_deadline": "Délai dépassé : les points de temps vont baisser.",
+ "warn.over_deadline": "Plus long que l’objectif : vous pouvez déployer, mais vous perdez un point de temps par jour de retard.",
  "workshop.add": "Ajouter",
  "workshop.blueprint": "Votre système",
  "workshop.deploy": "Déployer ({n} sur {max})",
