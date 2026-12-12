@@ -136,7 +136,7 @@ export function buildFlow(analysis) {
   for (const w of writers) { link(lastPre, w); if (w.changes) link(w, dst); if (w.sends) link(w, extOut); }
   for (const g of post) link(dst ?? extOut ?? core, g);
 
-  return { nodes, by, edges, core, model, readers: anyRead, writers, guards: pre, post, ctx, subs, ops, task, srcIn, srcExt, dst, extOut, ghost, helper: analysis.helper ?? null, height, width: W, viewX: minX, viewW: Math.max(420, maxX - minX), flags: analysis.flags };
+  return { nodes, by, edges, core, model, readers: anyRead, writers, guards: pre, post, ctx, subs, ops, task, srcIn, srcExt, dst, extOut, ghost, helper: analysis.helper ?? null, contextBp: analysis.contextBp ?? 0, height, width: W, viewX: minX, viewW: Math.max(420, maxX - minX), flags: analysis.flags };
 }
 
 const stepOf = (from, to, pk, say, extra = {}) => ({ from, to, pk, say, wrong: false, set: {}, ...extra });
@@ -415,7 +415,11 @@ export function stepStates(g, script) {
   let status = Object.fromEntries(ids.map((id) => [id, 'idle']));
   let core = { type, stage: null, lap: 0, end: null };
   let mem = {}; let facts = {}; let ghost = null; let subs = {};
-  const snap = () => ({ ghost, subs: { ...subs }, status: { ...status }, core: { ...core }, mem: MEM_KEYS.filter((k) => mem[k]).map((k) => ({ key: k, ...mem[k] })), facts: { ...facts } });
+  // The lead's context window: it fills as the lead takes in what it reads, up to the build's context load; a rule can be lost on the way.
+  const takesIn = (s) => s.say === 'task' || (s.to === g.core.id && s.from !== g.core.id && ['return', 'wrong_in', 'sub_result', 'handoff', 'handoff_sandbox', 'inherit', 'answer', 'wrong_out', 'hijack', 'context', 'verdict', 'stop'].includes(s.say));
+  const intake = script.filter(takesIn).length; let taken = 0; let lost = false;
+  const ctxNow = () => (g.contextBp ? { bp: Math.floor((g.contextBp * taken) / Math.max(1, intake)), lost } : null);
+  const snap = () => ({ ctx: ctxNow(), ghost, subs: { ...subs }, status: { ...status }, core: { ...core }, mem: MEM_KEYS.filter((k) => mem[k]).map((k) => ({ key: k, ...mem[k] })), facts: { ...facts } });
   const states = [snap()];
   for (const s of script) {
     if (s.ghost) ghost = s.ghost;
@@ -439,6 +443,8 @@ export function stepStates(g, script) {
       core.stage = stage; core.end = null;
     }
     if (END_OF[s.say]) core.end = END_OF[s.say];
+    if (takesIn(s)) taken += 1;
+    if (s.exp === 'forgotten_rule') lost = true;
     // working memory
     mem = { ...mem };
     if (s.say === 'task') mem.task = memEntry(s);

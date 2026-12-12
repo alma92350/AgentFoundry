@@ -41,3 +41,23 @@ test('the X-ray names the context load among what moved the chance', async () =>
   const x = captionFor(t, g, s, [], { c, task: 'T', missing: '', nums: caseNumbers(a, c, null, data, m), fmt: String });
   assert.match(x.num, /Context load 40%/); assert.ok(!x.num.includes('⟦'));
 });
+
+test('the context bar fills as the lead reads, ends at the build’s load, stays lower with explorers and turns to "lost" at the forgotten rule', async () => {
+  const { buildFlow, flowScript, stepStates } = await import('../../src/engine/flow.js');
+  const endOf = (cards, mission = m) => {
+    const a = analyse(cards, data, mission); const g = buildFlow(a); const tr = simulate({ cards, mission, data, seed: 'ctx' });
+    const ok = tr.cases.find((c) => c.outcome === 'ok' && c.kind === 'normal'); const st = stepStates(g, flowScript(g, ok, data));
+    return { g, st };
+  };
+  const one = endOf(single); const many = endOf(team);
+  assert.equal(one.st[0].ctx.bp, 0);
+  assert.equal(one.st.at(-1).ctx.bp, m.contextBp);
+  assert.ok(one.st.map((s) => s.ctx.bp).every((v, i, a) => i === 0 || v >= a[i - 1]), 'only ever fills');
+  assert.ok(many.st.at(-1).ctx.bp < one.st.at(-1).ctx.bp, 'a lead with explorers carries less');
+  const a = analyse(single, data, m); const g = buildFlow(a); const tr = simulate({ cards: single, mission: m, data, seed: 'ctx' });
+  const c = tr.cases.find((x) => x.cause?.event === 'forgotten_rule'); const S = flowScript(g, c, data); const st = stepStates(g, S);
+  const at = S.findIndex((s) => s.exp === 'forgotten_rule');
+  assert.ok(at >= 0 && !st[at].ctx.lost && st[at + 1].ctx.lost && st.at(-1).ctx.lost, 'the rule is lost from the marked step on');
+  const m00 = data.missions.find((x) => x.id === 'm00'); const none = endOf(m00.referenceBuilds[0].cards, m00);
+  assert.equal(none.st.at(-1).ctx, null, 'no bar where there is no context load');
+});
