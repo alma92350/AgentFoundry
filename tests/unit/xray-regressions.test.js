@@ -361,3 +361,12 @@ test('learner walkthrough, level 3: damage sits where it happens, inherited righ
     for (const k of ['flow.late.approve_read', 'flow.late.approve_read_why', 'flow.num.no_path', 'unmet.tag.fanout', 'unmet.tag.consensus', 'unmet.tag.host_shell']) assert.ok(l[k], k);
   }
 });
+
+test('level 2 missions (m04 to m06) offer a team toolkit and a checked team build that passes', () => {
+  for (const id of ['m04', 'm05', 'm06']) {
+    const m = data.missions.find((x) => x.id === id);
+    for (const c of ['explorers_3', 'fanout_cap', 'helpers_small', 'reviewer_independent']) assert.ok(m.cards.includes(c), `${id} offers ${c}`);
+    assert.ok(m.referenceBuilds.some((b) => b.id === 'team_small_checked' && b.expect.pass), `${id} has a passing team build`);
+    assert.ok(m.referenceBuilds.some((b) => b.id.startsWith('team_') && !b.expect.pass && b.expect.cause), `${id} has a failing team build with its cause`);
+  }
+});

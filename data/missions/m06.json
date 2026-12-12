@@ -21,7 +21,14 @@
     "source_manifest",
     "output_filter",
     "approval_gate",
-    "budget_limit"
+    "budget_limit",
+    "explorers_3",
+    "explorers_5",
+    "fanout_cap",
+    "helpers_small",
+    "reviewer_independent",
+    "consensus_vote",
+    "sandboxed_worker"
   ],
   "needs": [
     "reads:docs",
@@ -125,6 +132,44 @@
       "expect": {
         "pass": false,
         "cause": "missing_connector_claim"
+      }
+    },
+    {
+      "id": "team_small_checked",
+      "cards": [
+        "agent_loop",
+        "briefing_writer",
+        "budget_limit",
+        "delegated_rights",
+        "doc_reader",
+        "explorers_3",
+        "fanout_cap",
+        "helpers_small",
+        "model_workhorse",
+        "reviewer_independent",
+        "source_manifest",
+        "system_prompt"
+      ],
+      "expect": {
+        "pass": true
+      }
+    },
+    {
+      "id": "team_shared_account",
+      "cards": [
+        "agent_loop",
+        "briefing_writer",
+        "budget_limit",
+        "doc_reader",
+        "explorers_3",
+        "model_workhorse",
+        "shared_account",
+        "source_manifest",
+        "system_prompt"
+      ],
+      "expect": {
+        "pass": false,
+        "cause": "rights_overreach"
       }
     }
   ],
