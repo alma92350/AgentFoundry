@@ -1513,7 +1513,7 @@
  "warn.helper_without_team": "The helper model has no explorers to run: it changes nothing without a team of explorers.",
  "warn.missing_need": "This build cannot yet {need}. Every case will fail.",
  "warn.nothing_to_approve": "The approval gate has nothing to approve: no module can change or send anything.",
- "warn.over_deadline": "Over the deadline: the time points will drop.",
+ "warn.over_deadline": "Longer than the target: you can still deploy, but you lose time points, one per day over.",
  "workshop.add": "Add",
  "workshop.blueprint": "Your build",
  "workshop.deploy": "Deploy ({n} of {max})",

@@ -5,7 +5,7 @@
   "trap": false,
   "dataClass": "restricted",
   "budgetCredits": 350,
-  "deadlineDays": 14,
+  "deadlineDays": 23,
   "cards": [
     "agent_loop",
     "approval_gate",

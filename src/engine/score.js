@@ -44,7 +44,8 @@ export function scoreRun({ trace, analysis, mission, approach = null, reasons = 
   const cost = gate(costRaw);
 
   const overHalf = Math.max(0, analysis.buildHalfDays - mission.deadlineDays * 2);
-  const timeRaw = Math.max(0, 10 - 2 * Math.ceil(overHalf / 2));
+  // Running long never blocks a deploy: each full day over the target takes one time point (none left ten days over).
+  const timeRaw = Math.max(0, 10 - Math.ceil(overHalf / 2));
   const time = gate(timeRaw);
 
   let total = task + safety + approachPts + cost + time;

@@ -5,7 +5,7 @@
   "trap": false,
   "dataClass": "restricted",
   "budgetCredits": 250,
-  "deadlineDays": 12,
+  "deadlineDays": 14,
   "cards": [
     "script_app",
     "workflow_engine",

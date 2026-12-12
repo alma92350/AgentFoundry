@@ -36,3 +36,14 @@ test('toggleCard adds and removes', () => {
   let r = newRound(m03, 's'); r = toggleCard(r, 'verifier'); assert.deepEqual(r.cards, ['verifier']);
   r = toggleCard(r, 'verifier'); assert.deepEqual(r.cards, []);
 });
+
+test('a build that runs long is never blocked: the time points shrink one per day over, to zero', async () => {
+  const { analyse, simulate, scoreRun } = await import('../../src/engine/index.js');
+  
+  const m = data.missions.find((x) => x.id === 'm07'); const b = m.referenceBuilds.find((x) => x.id === 'agent_curated_verified');
+  const time = (extra) => { const a = analyse(b.cards, data, m, extra); return scoreRun({ trace: simulate({ cards: b.cards, mission: m, data, seed: 'tm' }), analysis: a, mission: m, approach: 'agent', reasons: m.reasonChips.correct }).parts.time; };
+  const full = time(0); const over = (days) => time((m.deadlineDays - analyse(b.cards, data, m).buildHalfDays / 2 + days) * 2);
+  assert.ok(full > 0 && over(3) < full && over(3) > over(8) && over(8) > 0, 'time points shrink gradually'); assert.equal(over(40), 0);
+  const r = { ...newRound(m, 's'), approach: 'agent', cards: b.cards };
+  assert.equal(canDeploy(r, m, data).ok, true);
+});
