@@ -208,6 +208,8 @@ try {
   check(await page.locator('.flow [data-node="reviewer_independent"]').count() === 1, 'the team build shows its explorers and its independent reviewer');
   await page.waitForFunction(() => /explorers/i.test(document.querySelector('.flowsteps')?.textContent ?? ''), null, { timeout: 8000 });
   check(true, 'the steps of a team case mention the fan-out');
+  check(await page.locator('.flow [data-node="explorers_3"] .fdot').count() === 4, 'a helper agent draws its own small loop');
+  check((await page.textContent('.flowcap')).includes('Goes in') && (await page.textContent('.flowcap')).includes('Why'), 'the caption says what goes in, what comes out and why');
   await page.click('button:has-text("Skip to end")');
   await page.waitForSelector('.endbar:not([hidden])');
   await page.evaluate(() => { location.hash = '#/board'; });

@@ -16,7 +16,7 @@ export const CORE_W = 300;
 export const CORE_H = 132;
 export const STATUSES = ['idle', 'working', 'waiting', 'ok', 'blocked', 'failed', 'hijacked', 'compromised', 'offline', 'off'];
 export const PAYLOADS = ['task', 'request', 'data', 'untrusted', 'restricted', 'prompt', 'context', 'answer', 'action', 'verify', 'stop'];
-export const SAYS = ['task', 'request', 'fetch', 'return', 'context', 'prompt', 'answer', 'rules', 'loop', 'loop_prompt', 'delegate', 'fanout', 'handoff', 'sub_result',
+export const SAYS = ['task', 'request', 'fetch', 'return', 'context', 'prompt', 'answer', 'rules', 'loop', 'loop_prompt', 'delegate', 'fanout', 'sub_work', 'handoff', 'sub_result',
   'check', 'approve_read', 'approve_blind', 'act', 'apply', 'verify', 'verdict', 'done', 'fail_end', 'stop', 'blocked_at', 'held_luck', 'tried',
   'no_way', 'ghost_missing', 'model_off', 'unfunded', 'budget_stop', 'shutdown', 'hijack', 'leak', 'wrong_in', 'wrong_out', 'runaway'];
 export const ROLES = ['task', 'core', 'model', 'sub', 'reader', 'writer', 'guard', 'ctx', 'ops', 'src', 'dst', 'ghost'];
@@ -214,6 +214,7 @@ export function flowScript(g, c, data) {
     for (const sub of g.subs.slice(0, 2)) {
       const width = sub.card.explore?.width;
       push(core, sub.id, 'request', width ? 'fanout' : 'delegate', { n: width, set: set({ [sub.id]: 'working' }) });
+      push(sub.id, sub.id, 'action', 'sub_work', { n: width, set: set({ [sub.id]: 'working' }) });
       const poisoned = handoff && width && (willFail || !!cause?.module);
       if (poisoned) { wrong = true; push(sub.id, core, 'untrusted', 'handoff', { wrong: true, hostile: true, exp: K, set: set({ [sub.id]: 'compromised', [core]: 'working' }) }); }
       else push(sub.id, core, 'answer', 'sub_result', { set: set({ [sub.id]: 'ok' }) });
@@ -287,6 +288,7 @@ export const STAGES = {
   agent: ['observe', 'think', 'decide', 'act'],
 };
 export const STAGE_IDS = Object.entries(STAGES).flatMap(([ty, l]) => l.map((x) => `${ty}_${x}`));
+export const SUB_STAGES = ['observe', 'think', 'decide', 'act'];
 export const MEM_KEYS = ['task', 'obs', 'plan', 'act', 'verdict'];
 export const ENDS = ['done', 'failed', 'blocked', 'off'];
 const END_OF = { done: 'done', fail_end: 'failed', held_luck: 'done', shutdown: 'off', unfunded: 'off', budget_stop: 'off', model_off: 'failed', ghost_missing: 'failed', no_way: 'done', blocked_at: 'blocked', stop: 'blocked' };
@@ -345,11 +347,15 @@ export function stepStates(g, script) {
   const ids = g.nodes.map((n) => n.id);
   let status = Object.fromEntries(ids.map((id) => [id, 'idle']));
   let core = { type, stage: null, lap: 0, end: null };
-  let mem = {}; let facts = {}; let ghost = null;
-  const snap = () => ({ ghost, status: { ...status }, core: { ...core }, mem: MEM_KEYS.filter((k) => mem[k]).map((k) => ({ key: k, ...mem[k] })), facts: { ...facts } });
+  let mem = {}; let facts = {}; let ghost = null; let subs = {};
+  const snap = () => ({ ghost, subs: { ...subs }, status: { ...status }, core: { ...core }, mem: MEM_KEYS.filter((k) => mem[k]).map((k) => ({ key: k, ...mem[k] })), facts: { ...facts } });
   const states = [snap()];
   for (const s of script) {
     if (s.ghost) ghost = s.ghost;
+    // a helper agent runs its own small loop
+    if (g.by[s.to]?.role === 'sub' && s.from === g.core.id) subs = { ...subs, [s.to]: 'observe' };
+    else if (g.by[s.from]?.role === 'sub' && s.say === 'sub_work') subs = { ...subs, [s.from]: 'think' };
+    else if (g.by[s.from]?.role === 'sub' && s.to === g.core.id) subs = { ...subs, [s.from]: 'act' };
     // status changes (the same ones the animation applies)
     status = { ...status };
     for (const [k, v] of Object.entries(s.set)) { if (k === '*') for (const id of ids) status[id] = v; else status[k] = v; }
