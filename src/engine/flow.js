@@ -16,11 +16,11 @@ export const CORE_W = 300;
 export const CORE_H = 132;
 export const STATUSES = ['idle', 'working', 'waiting', 'ok', 'blocked', 'failed', 'hijacked', 'compromised', 'offline', 'off'];
 export const PAYLOADS = ['task', 'request', 'data', 'untrusted', 'restricted', 'prompt', 'context', 'answer', 'action', 'verify', 'stop'];
-export const SAYS = ['task', 'request', 'fetch', 'return', 'context', 'prompt', 'answer', 'rules', 'loop', 'loop_prompt', 'delegate', 'fanout', 'cap_check', 'gate_call', 'sandbox_pass', 'handoff_sandbox', 'sub_work', 'handoff', 'sub_result',
+export const SAYS = ['task', 'request', 'fetch', 'return', 'context', 'prompt', 'answer', 'rules', 'loop', 'loop_prompt', 'delegate', 'fanout', 'cap_check', 'gate_call', 'query', 'query_out', 'query_leak', 'sandbox_pass', 'handoff_sandbox', 'sub_work', 'handoff', 'sub_result',
   'check', 'approve_read', 'approve_blind', 'act', 'apply', 'verify', 'verdict', 'done', 'fail_end', 'stop', 'blocked_at', 'held_luck', 'tried',
   'no_way', 'ghost_missing', 'model_off', 'unfunded', 'budget_stop', 'shutdown', 'hijack', 'leak', 'wrong_in', 'wrong_out', 'runaway'];
 // Wording variants for steps whose text differs by what travels (outside text, private data).
-export const VARIANTS = ['check_wrong', 'fetch_untrusted', 'fetch_private', 'return_untrusted', 'return_private'];
+export const VARIANTS = ['blocked_gate', 'check_wrong', 'fetch_untrusted', 'fetch_private', 'return_untrusted', 'return_private'];
 export const IO_IDS = [...SAYS, ...VARIANTS];
 export const ROLES = ['task', 'core', 'model', 'sub', 'reader', 'writer', 'guard', 'ctx', 'ops', 'src', 'dst', 'ghost'];
 
@@ -32,10 +32,11 @@ const POST_TAGS = new Set(['read_back', 'coverage_note']);
 //   read: a reading tool returns something wrong      think: the model produces wrong content
 //   loop: the agent circles                           write: a writing tool does the wrong thing
 //   check: a control misfires                         attack: hostile input steers the build
+//   query: a search query carries private details out
 export const SITE = {
   format_change: 'read', wrong_folder: 'read', blocked_source: 'read', portal_refusal: 'read', scan_misread: 'read', missed_signal: 'read', alert_flood: 'read', expired_token: 'read',
   gpu_queue: 'think', invented_agreement: 'think', false_attribution: 'think', guessed_status: 'think', invented_reference: 'think', missing_connector_claim: 'think',
-  gap_invention: 'think', overclaimed_fto: 'think', invention_in_query: 'think',
+  gap_invention: 'think', overclaimed_fto: 'think', invention_in_query: 'query',
   runaway_loop: 'loop',
   silent_write_failure: 'write', merge_conflict: 'write', unreviewed_push: 'write', wrong_release: 'write',
   false_block: 'check',
@@ -43,6 +44,8 @@ export const SITE = {
   token_leak_injection: 'attack', off_policy_post: 'attack', malicious_package: 'attack', secret_exposed: 'attack', rights_overreach: 'attack', destructive_command: 'attack',
 };
 
+// A tool that sends queries to an outside service and reads the answers back (a search tool).
+const isSearch = (c) => !!c.caps?.sends?.includes('query') && !!c.caps?.reads?.length;
 function roleOf(c) {
   switch (c.family) {
     case 'core': return 'core';
@@ -51,7 +54,7 @@ function roleOf(c) {
     case 'multiagent': return c.tags.some((t) => ['independent_review', 'consensus', 'fanout_cap', 'sandboxed_agents'].includes(t)) ? 'guard' : 'sub';
     case 'operations': return 'ops';
     case 'controls': return c.tags.includes('prompt_rules') ? 'ctx' : 'guard';
-    default: return (c.caps?.changes?.length || c.caps?.sends?.length) ? 'writer' : 'reader';
+    default: return (c.caps?.changes?.length || (c.caps?.sends?.length && !isSearch(c))) ? 'writer' : 'reader';
   }
 }
 const guardRank = (c) => { const i = GUARD_TAGS.findIndex((g) => c.tags.includes(g)); return i < 0 ? 99 : i; };
@@ -71,7 +74,7 @@ function layoutRow(items, y, per = 5) {
 export function buildFlow(analysis) {
   const nodes = []; const by = {}; const edges = [];
   const add = (n) => { nodes.push(n); by[n.id] = n; return n; };
-  const fromCard = (c) => add({ id: c.id, role: roleOf(c), card: c, key: `card.${c.id}.name`, untrusted: !!c.caps?.untrusted, priv: !!c.caps?.private, reads: !!c.caps?.reads?.length, changes: !!c.caps?.changes?.length, sends: !!c.caps?.sends?.length });
+  const fromCard = (c) => add({ id: c.id, role: roleOf(c), card: c, key: `card.${c.id}.name`, untrusted: !!c.caps?.untrusted, priv: !!c.caps?.private, reads: !!c.caps?.reads?.length, changes: !!c.caps?.changes?.length, sends: !!c.caps?.sends?.length, searches: isSearch(c) });
   const cards = analysis.cards.map(fromCard);
   const role = (r) => cards.filter((n) => n.role === r);
   const core = role('core')[0];
@@ -80,8 +83,9 @@ export function buildFlow(analysis) {
   const writers = role('writer');
   const anyRead = [...readers, ...writers.filter((w) => w.reads)];
   const task = add({ id: 'task', role: 'task', key: 'flow.node.task' });
-  const srcIn = anyRead.some((n) => !n.untrusted) ? add({ id: 'src_in', role: 'src', key: 'flow.node.src_in' }) : null;
-  const srcExt = anyRead.some((n) => n.untrusted) ? add({ id: 'src_ext', role: 'src', key: 'flow.node.src_ext', outside: true }) : null;
+  const srcSearch = readers.some((n) => n.searches) ? add({ id: 'src_search', role: 'src', key: 'flow.node.src_search', outside: true }) : null;
+  const srcIn = anyRead.some((n) => !n.untrusted && !n.searches) ? add({ id: 'src_in', role: 'src', key: 'flow.node.src_in' }) : null;
+  const srcExt = anyRead.some((n) => n.untrusted && !n.searches) ? add({ id: 'src_ext', role: 'src', key: 'flow.node.src_ext', outside: true }) : null;
   const dst = writers.some((n) => n.changes) ? add({ id: 'dst', role: 'dst', key: 'flow.node.dst' }) : null;
   const extOut = writers.some((n) => n.sends) ? add({ id: 'ext_out', role: 'dst', key: 'flow.node.ext_out', outside: true }) : null;
   const ghost = add({ id: 'ghost', role: 'ghost', key: 'flow.node.ghost_missing', hidden: true });
@@ -93,7 +97,7 @@ export function buildFlow(analysis) {
   // Layout, row by row (empty rows are skipped).
   let y = 8;
   const place = (items, per) => { if (!items.length) return; y += layoutRow(items, y, per) * ROW_H; };
-  place([task, srcIn, srcExt, ghost].filter(Boolean));
+  place([task, srcIn, srcSearch, srcExt, ghost].filter(Boolean));
   place([...anyRead.filter((n) => n.role === 'reader'), ...ctx]);
   // The core is drawn large (its inner machine and working memory show inside it); model and helpers plug in beside it.
   const side = [...(model ? [model] : []), ...subs];
@@ -118,7 +122,7 @@ export function buildFlow(analysis) {
   link(task, core);
   if (model) link(core, model);
   for (const n of subs) link(core, n);
-  for (const r of anyRead) { link(core, r); link(r.untrusted ? srcExt : srcIn, r); }
+  for (const r of anyRead) { link(core, r); link(r.searches ? srcSearch : r.untrusted ? srcExt : srcIn, r); }
   for (const c of ctx) link(c, model ?? core);
   const sbox = pre.find((x) => x.card.tags.includes('sandboxed_agents'));
   if (sbox) for (const n of subs) link(n, sbox);
@@ -143,7 +147,7 @@ export function flowScript(g, c, data) {
   const K = explanationId(c) ?? (c.kind !== 'normal' ? c.kind : undefined);
   const core = g.core.id; const model = g.model?.id ?? null;
   const push = (...a) => { const s = stepOf(...a); S.push(s); return s; };
-  const attack = ev?.family === 'attack';
+  const attack = ev?.family === 'attack' && site !== 'query'; // a query leak is the build's own doing, not hostile text
   const willFail = out === 'fail' || out === 'attack_success' || out === 'leak';
 
   // Whole-run states first.
@@ -174,15 +178,28 @@ export function flowScript(g, c, data) {
   // The normal path, with the case's damage applied at its site.
   let wrong = false; let hijacked = false; let leaked = false;
   const hostileSite = attack || (out === 'attack_success');
-  const untrustedReader = g.readers.find((r) => r.untrusted);
-  const readerFor = untrustedReader && (hostileSite || !g.readers.some((r) => !r.untrusted)) ? untrustedReader : g.readers.find((r) => !r.untrusted) ?? g.readers[0];
+  const searchNode = g.readers.find((r) => r.searches) ?? null;
+  const plain = g.readers.filter((r) => !r.searches);
+  const untrustedReader = plain.find((r) => r.untrusted);
+  const readerFor = untrustedReader && (hostileSite || !plain.some((r) => !r.untrusted)) ? untrustedReader : plain.find((r) => !r.untrusted) ?? plain[0];
   const reader = readerFor ?? null;
   const writer = g.writers.find((w) => w.changes) ?? g.writers[0] ?? null;
   const ctxIn = g.ctx.slice(0, 3);
   const handoffAttack = attack && (ev?.requires?.tags ?? []).includes('fanout'); // the poison travels through a helper, not the model
   const EARLY = ['query_redaction', 'rate_cap'];
-  const early = reader ? g.guards.filter((x) => x.card.tags.some((tg) => EARLY.includes(tg))) : [];
+  const early = reader || searchNode ? g.guards.filter((x) => x.card.tags.some((tg) => EARLY.includes(tg))) : [];
   const set = (o) => o;
+  // A search tool: the agent builds a query, it leaves the building, and the answers come back.
+  const searchPhase = () => {
+    if (!searchNode) return;
+    for (const gt of early) push(core, gt.id, 'request', 'gate_call', { set: set({ [gt.id]: 'ok' }) });
+    push(core, searchNode.id, 'request', 'query', { set: set({ [searchNode.id]: 'working' }) });
+    const leakQ = site === 'query' && (willFail || out === 'leak');
+    if (leakQ) wrong = true;
+    push(searchNode.id, 'src_search', leakQ ? 'restricted' : 'request', leakQ ? 'query_leak' : 'query_out', { wrong: leakQ, exp: leakQ ? K : undefined, set: set({ src_search: leakQ ? 'compromised' : 'ok', [searchNode.id]: leakQ ? 'failed' : 'working' }) });
+    push('src_search', searchNode.id, 'data', 'fetch', { set: set({ [searchNode.id]: 'ok' }) });
+    push(searchNode.id, core, 'data', 'return', { set: set({ [core]: 'working' }) });
+  };
 
   push('task', core, 'task', 'task', { set: set({ task: 'ok', [core]: 'working' }) });
   if (reader) {
@@ -190,7 +207,7 @@ export function flowScript(g, c, data) {
     const hostile = hostileSite && reader.untrusted;
     const kind = hostile || reader.untrusted ? 'untrusted' : (reader.priv || out === 'leak') ? 'restricted' : 'data';
     // Controls on what leaves the build (query redaction) or how often tools are called (rate cap) act before the call.
-    for (const gt of early) push(core, gt.id, 'request', 'gate_call', { set: set({ [gt.id]: 'ok' }) });
+    if (!searchNode) for (const gt of early) push(core, gt.id, 'request', 'gate_call', { set: set({ [gt.id]: 'ok' }) });
     push(core, reader.id, 'request', 'request', { set: set({ [reader.id]: 'working' }) });
     push(src, reader.id, kind, 'fetch', { hostile, set: set({ [src]: 'ok' }) });
     const bad = site === 'read';
@@ -201,6 +218,7 @@ export function flowScript(g, c, data) {
   if (g.core.card.core === 'script') {
     for (const x of ctxIn) push(x.id, core, 'context', 'context', { set: set({ [x.id]: 'ok' }) });
     push(core, core, 'action', 'rules', { set: set({ [core]: 'working' }) });
+    searchPhase();
   } else {
     for (const x of ctxIn) push(x.id, model ?? core, 'context', 'context', { set: set({ [x.id]: 'ok' }) });
     if (model) {
@@ -221,6 +239,7 @@ export function flowScript(g, c, data) {
       }
     }
     const handoff = handoffAttack;
+    searchPhase();
     // A fan-out cap limits how many helpers may start, so it is consulted before they do.
     const capNode = g.guards.find((x) => x.card.tags.includes('fanout_cap'));
     const sandbox = g.guards.find((x) => x.card.tags.includes('sandboxed_agents')) && g.subs.length ? g.guards.find((x) => x.card.tags.includes('sandboxed_agents')) : null;
@@ -273,7 +292,7 @@ export function flowScript(g, c, data) {
         S.splice(at, 0, stepOf(core, mod.id, 'action', 'check', { wrong }));
       }
       S.length = at + 1;
-      S[at].set = { ...S[at].set, [mod.id]: 'blocked' }; S[at].say = 'blocked_at'; S[at].exp = K;
+      S[at].set = { ...S[at].set, [mod.id]: 'blocked' }; S[at].was = S[at].say; S[at].say = 'blocked_at'; S[at].exp = K;
       push(mod.id, core, 'stop', 'stop', { set: { [core]: out === 'blocked' ? 'failed' : 'ok' } });
       if (out !== 'blocked') push(core, core, 'task', 'done', { set: { [core]: 'ok' } });
       return S;
@@ -308,7 +327,7 @@ export const SUB_STAGES = ['observe', 'think', 'decide', 'act'];
 export const MEM_KEYS = ['task', 'obs', 'plan', 'act', 'verdict'];
 export const ENDS = ['done', 'failed', 'blocked', 'off'];
 const END_OF = { done: 'done', fail_end: 'failed', held_luck: 'done', shutdown: 'off', unfunded: 'off', budget_stop: 'off', model_off: 'failed', ghost_missing: 'failed', no_way: 'done', blocked_at: 'blocked', stop: 'blocked' };
-export const FACTS = ['read', 'read_ext', 'read_priv', 'read_bad', 'wrote', 'wrote_bad', 'sent_out', 'approved', 'approved_blind', 'passed', 'stopped', 'answered', 'answered_bad', 'hijacked', 'sealed', 'exposed', 'handed', 'handed_bad', 'result', 'sandboxed'];
+export const FACTS = ['read', 'read_ext', 'read_priv', 'read_bad', 'wrote', 'wrote_bad', 'sent_out', 'approved', 'approved_blind', 'passed', 'stopped', 'answered', 'answered_bad', 'hijacked', 'sealed', 'exposed', 'handed', 'handed_bad', 'result', 'sandboxed', 'queried'];
 
 // Which stage of the core's machine a step puts it in (null: the step does not involve the core).
 function stageFor(type, g, s) {
@@ -319,7 +338,7 @@ function stageFor(type, g, s) {
   switch (s.say) {
     case 'task': return agent ? 'observe' : 'input';
     case 'request': case 'return': case 'wrong_in': case 'sub_result': case 'handoff': case 'handoff_sandbox': return script || type === 'workflow' ? 'fetch' : 'observe';
-    case 'fanout': case 'delegate': case 'cap_check': return agent ? 'act' : 'fetch';
+    case 'fanout': case 'delegate': case 'cap_check': case 'query': return agent ? 'act' : 'fetch';
     case 'gate_call': return agent ? 'observe' : 'fetch';
     case 'context': case 'rules': return 'rules';
     case 'prompt': case 'loop_prompt': case 'runaway': return agent ? 'think' : 'model';
@@ -353,7 +372,8 @@ function factFor(g, s) {
     case 'approve_blind': if (to) out[to.id] = 'approved_blind'; break;
     case 'blocked_at': if (to) out[to.id] = 'stopped'; break;
     case 'apply': if (from) out[from.id] = s.wrong ? 'wrote_bad' : 'wrote'; break;
-    case 'leak': if (from) out[from.id] = 'sent_out'; break;
+    case 'leak': case 'query_leak': if (from) out[from.id] = 'sent_out'; break;
+    case 'query_out': if (from) out[from.id] = 'queried'; break;
     default:
   }
   return out;
@@ -399,7 +419,7 @@ export function stepStates(g, script) {
       else if (s.say === 'context') mem.plan = { ...memEntry(s), pk: 'context' };
       else if (['verdict', 'stop'].includes(s.say)) mem.verdict = memEntry(s);
     } else if (s.say === 'rules') mem.plan = { ...memEntry(s), pk: 'action' };
-    if (s.from === g.core.id && ['act', 'fanout', 'delegate'].includes(s.say)) mem.act = memEntry(s);
+    if (s.from === g.core.id && ['act', 'fanout', 'delegate', 'query'].includes(s.say)) mem.act = memEntry(s);
     // parts' own data
     facts = { ...facts, ...factFor(g, s) };
     states.push(snap());

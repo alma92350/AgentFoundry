@@ -177,7 +177,9 @@ test('controls on what leaves or how often tools are called run before the first
     if (!early.length || !g.readers.length) continue;
     const c = trace.cases.find((x) => x.outcome === 'ok'); if (!c) continue;
     const script = flowScript(g, c, data);
-    const firstRead = script.findIndex((s) => g.readers.some((r) => r.id === s.to) && s.say === 'request');
+    const search = g.readers.some((r) => r.searches);
+    // With a search tool, a control on queries acts before the query leaves; otherwise before the first read.
+    const firstRead = script.findIndex((s) => (search ? s.say === 'query' : g.readers.some((r) => r.id === s.to) && s.say === 'request'));
     for (const e of early) { const at = script.findIndex((s) => s.to === e.id); assert.ok(at >= 0 && at < firstRead, `${e.id} before the first read`); seen++; }
   }
   assert.ok(seen > 0, 'a reference build uses one of them');
@@ -236,4 +238,19 @@ test('sandboxed workers wrap every helper: its output passes through the sandbox
 
 test('the independent reviewer card carries a discussion prompt in both languages', () => {
   assert.ok(en['card.reviewer_independent.discuss'] && fr['card.reviewer_independent.discuss'] && en['card.discuss'] && fr['card.discuss']);
+});
+
+test('a search tool is drawn as a reader of an outside service, and the query leak is shown where it happens', () => {
+  const r = runs.find((x) => x.graph.readers.some((n) => n.searches));
+  assert.ok(r, 'a reference build has a search tool');
+  const g = r.graph; const search = g.readers.find((n) => n.searches);
+  assert.ok(g.by.src_search && !g.writers.includes(search), 'the tool is a reader and the outside service exists');
+  let leak = 0; let normal = 0;
+  for (const run of runs.filter((x) => x.graph.readers.some((n) => n.searches))) for (const c of run.trace.cases) {
+    const S = flowScript(run.graph, c, data);
+    const q = S.findIndex((s) => s.say === 'query_out' || s.say === 'query_leak');
+    if (c.kind === 'invention_in_query' && c.outcome === 'leak') { leak++; assert.ok(q >= 0 && S[q].say === 'query_leak' && S[q].wrong, 'the leak happens at the query'); assert.ok(!S.some((s) => s.say === 'hijack'), 'it is not a hijack'); }
+    if (c.outcome === 'ok' && q >= 0) { normal++; assert.equal(S[q].say, 'query_out'); assert.ok(S.findIndex((s) => s.say === 'query') < q); }
+  }
+  assert.ok(leak > 0 && normal > 0);
 });

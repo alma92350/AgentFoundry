@@ -33,9 +33,9 @@ function packetShape(pk, hostile) {
   return s('circle', { r: 9, class: 'pshape' });
 }
 
-const EVENT_SAYS = new Set(['blocked_at', 'hijack', 'handoff', 'handoff_sandbox', 'wrong_in', 'wrong_out', 'leak', 'runaway', 'held_luck', 'no_way']);
+const EVENT_SAYS = new Set(['query_leak', 'blocked_at', 'hijack', 'handoff', 'handoff_sandbox', 'wrong_in', 'wrong_out', 'leak', 'runaway', 'held_luck', 'no_way']);
 const pct = (bp) => String(Math.round(bp / 10) / 10);
-const DAMAGE = new Set(['wrong_in', 'wrong_out', 'handoff', 'apply', 'leak', 'runaway', 'fail_end']);
+const DAMAGE = new Set(['query_leak', 'wrong_in', 'wrong_out', 'handoff', 'apply', 'leak', 'runaway', 'fail_end']);
 const MEM_Y = 64; const MEM_STEP = 14;
 
 export function flowView({ t, graph, reduceMotion }) {
@@ -243,6 +243,7 @@ export function captionFor(t, g, step, changes = [], kase = null) {
   const capsOf = (node) => {
     if (!node) return '';
     if (node.card) return res(node.card.caps?.reads?.length ? node.card.caps.reads : [...(node.card.caps?.changes ?? []), ...(node.card.caps?.sends ?? [])]);
+    if (node.id === 'src_search') return res(g.readers.filter((r) => r.searches).flatMap((r) => r.card.caps?.reads ?? []));
     if (node.role === 'src') return res(g.readers.filter((r) => !!r.untrusted === !!node.outside).flatMap((r) => r.card.caps?.reads ?? []));
     if (node.role === 'dst') return res(g.writers.flatMap((w) => (node.outside ? w.card.caps?.sends : w.card.caps?.changes) ?? []));
     return '';
@@ -255,7 +256,7 @@ export function captionFor(t, g, step, changes = [], kase = null) {
     a: n(step.from), b: n(step.to), info, n: step.n ?? '',
     case: kase?.c && kase.c.kind !== 'normal' ? t(`event.${kase.c.kind}.name`) : t('flow.case_normal'),
     task: kase?.task ?? '',
-    what: (['ghost_missing', 'no_way'].includes(step.say) && kase?.missing) || (step.say === 'gate_call' && capsOf(g.readers[0])) || capsOf(to) || capsOf(from) || info,
+    what: (['ghost_missing', 'no_way'].includes(step.say) && kase?.missing) || (step.say === 'blocked_at' && step.was === 'gate_call' && capsOf(g.readers.find((r) => r.searches) ?? g.readers[0])) || (step.say === 'gate_call' && capsOf(g.readers[0])) || capsOf(to) || capsOf(from) || info,
     target: (writer ? res([...(writer.card.caps?.changes ?? []), ...(writer.card.caps?.sends ?? [])]) : '') || t('flow.target_none'),
     afix: from?.card ? t(`card.${from.id}.fixes`) : none, bfix: to?.card ? t(`card.${to.id}.fixes`) : none,
     abreaks: from?.card ? t(`card.${from.id}.breaks`) : none, bbreaks: to?.card ? t(`card.${to.id}.breaks`) : none,
@@ -265,7 +266,7 @@ export function captionFor(t, g, step, changes = [], kase = null) {
   const ch = changes.filter((c) => c.id !== '*').slice(0, 4).map((c) => t('flow.change', { node: n(c.id), from: t(`flow.status.${c.from}`), to: t(`flow.status.${c.to}`) }));
   let io = { in: '', out: '', why: '' }; let dig = null;
   if (kase) {
-    const v = step.say === 'check' && step.wrong ? 'check_wrong' : ['fetch', 'return'].includes(step.say) && ['untrusted', 'restricted'].includes(step.pk) ? `${step.say}_${step.pk === 'restricted' ? 'private' : 'untrusted'}` : step.say;
+    const v = step.say === 'blocked_at' && ['gate_call', 'cap_check'].includes(step.was) ? 'blocked_gate' : step.say === 'check' && step.wrong ? 'check_wrong' : ['fetch', 'return'].includes(step.say) && ['untrusted', 'restricted'].includes(step.pk) ? `${step.say}_${step.pk === 'restricted' ? 'private' : 'untrusted'}` : step.say;
     io = { in: t(`flow.in.${v}`, p), out: t(`flow.out.${v}`, p), why: t(`flow.why.${v}`, p) };
     if (step.exp) {
       // A control that stops the case: say what it did, and what would have happened without it.
