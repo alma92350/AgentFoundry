@@ -58,7 +58,8 @@
     "correct": [
       "open_ended",
       "high_damage",
-      "judgement"
+      "judgement",
+      "one_agent_enough"
     ]
   },
   "referenceBuilds": [

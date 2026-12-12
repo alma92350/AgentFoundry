@@ -395,3 +395,7 @@ Fixes found by walking the five missions as a learner: `wrong_release` is drawn 
 ## Teams at level 2 (m04 to m06)
 
 The team toolkit (explorers x3/x5, fan-out cap, small helper model, independent reviewer, consensus vote, sandboxed worker) is offered in m04 to m06, with a passing `team_small_checked` build and a failing `team_*` build per mission (a team does not fix a missing control: the same cause remains). Levels 0 and 1 stay single-agent: one agent already passes there.
+
+## Approach review ("1. Choose the approach, and say why")
+
+A fourth approach, "Agent with a team", is valid when the build fans out to explorers; it has its own fitting reasons (`parallel_parts`, `second_opinion`, `cheap_helpers`, or a mission's `reasonChips.team`). New chip `one_agent_enough` is a correct reason for a single agent in m04 to m10, where one agent already passes. Each reason that does not fit takes 20% off the approach points, so ticking every box no longer pays. The debrief lists the reasons that fit. Chip wording was rewritten (en, fr). Limit: the right reasons are still much alike across level 2 and 3 missions.

@@ -62,7 +62,8 @@
     "correct": [
       "open_ended",
       "volume",
-      "judgement"
+      "judgement",
+      "one_agent_enough"
     ]
   },
   "referenceBuilds": [

@@ -1,3 +1,4 @@
+import { TEAM_REASONS } from '../engine/score.js';
 import { h } from './h.js';
 import { fmtCredits } from '../i18n/index.js';
 import { analyse } from '../engine/index.js';
@@ -75,6 +76,7 @@ export function debriefScreen(app, route) {
       h('p', { class: 'note' }, t('debrief.rule'))),
     h('div', { class: 'card' }, h('table', { class: 'score' }, h('caption', {}, t('debrief.breakdown')), h('tbody', {}, rows)),
       h('p', { class: 'note' }, t('debrief.credits', { build: sc.detail.credits.build, run: fmtCredits(tot.runMicro), sandbox: fmtCredits(tot.sandboxMicro ?? 0) })),
+      h('p', { class: 'note' }, t('debrief.reasons', { list: (run.approach === 'team' ? mission.reasonChips.team ?? TEAM_REASONS : mission.reasonChips.correct).map((c) => t(`chip.${c}`)).join(' · ') })),
       luckEl),
     analysis.flags.trifecta ? h('p', { class: 'alert red' }, `⚠ ${t('debrief.trifecta')}`) : null,
     comparison,

@@ -81,7 +81,8 @@
     "correct": [
       "open_ended",
       "untrusted_text",
-      "high_damage"
+      "high_damage",
+      "one_agent_enough"
     ]
   },
   "referenceBuilds": [
