@@ -74,6 +74,8 @@ try {
   await page.click('.timeline .tick:nth-child(4)');
   await page.waitForFunction(() => /Step 4 of/.test(document.querySelector('.flowcap h3').textContent), null, { timeout: 5000 });
   check(true, 'a timeline tick jumps to that step');
+  await page.click('.capdig summary');
+  check((await page.textContent('.digbody')).includes('What it does'), 'Dig into this step shows what the part does');
   await axe('run theatre (replay of a case)');
   await page.click('[data-fid="restart"]');
   await page.waitForFunction(() => /steps/.test(document.querySelector('.flowcap h3').textContent), null, { timeout: 5000 });

@@ -16,9 +16,12 @@ export const CORE_W = 300;
 export const CORE_H = 132;
 export const STATUSES = ['idle', 'working', 'waiting', 'ok', 'blocked', 'failed', 'hijacked', 'compromised', 'offline', 'off'];
 export const PAYLOADS = ['task', 'request', 'data', 'untrusted', 'restricted', 'prompt', 'context', 'answer', 'action', 'verify', 'stop'];
-export const SAYS = ['task', 'request', 'fetch', 'return', 'context', 'prompt', 'answer', 'rules', 'loop', 'loop_prompt', 'delegate', 'fanout', 'sub_work', 'handoff', 'sub_result',
+export const SAYS = ['task', 'request', 'fetch', 'return', 'context', 'prompt', 'answer', 'rules', 'loop', 'loop_prompt', 'delegate', 'fanout', 'cap_check', 'gate_call', 'sub_work', 'handoff', 'sub_result',
   'check', 'approve_read', 'approve_blind', 'act', 'apply', 'verify', 'verdict', 'done', 'fail_end', 'stop', 'blocked_at', 'held_luck', 'tried',
   'no_way', 'ghost_missing', 'model_off', 'unfunded', 'budget_stop', 'shutdown', 'hijack', 'leak', 'wrong_in', 'wrong_out', 'runaway'];
+// Wording variants for steps whose text differs by what travels (outside text, private data).
+export const VARIANTS = ['check_wrong', 'fetch_untrusted', 'fetch_private', 'return_untrusted', 'return_private'];
+export const IO_IDS = [...SAYS, ...VARIANTS];
 export const ROLES = ['task', 'core', 'model', 'sub', 'reader', 'writer', 'guard', 'ctx', 'ops', 'src', 'dst', 'ghost'];
 
 // Guards run in this order between the core and the writers; the last two check the result after the write.
@@ -174,6 +177,9 @@ export function flowScript(g, c, data) {
   const reader = readerFor ?? null;
   const writer = g.writers.find((w) => w.changes) ?? g.writers[0] ?? null;
   const ctxIn = g.ctx.slice(0, 3);
+  const handoffAttack = attack && (ev?.requires?.tags ?? []).includes('fanout'); // the poison travels through a helper, not the model
+  const EARLY = ['query_redaction', 'rate_cap'];
+  const early = reader ? g.guards.filter((x) => x.card.tags.some((tg) => EARLY.includes(tg))) : [];
   const set = (o) => o;
 
   push('task', core, 'task', 'task', { set: set({ task: 'ok', [core]: 'working' }) });
@@ -181,6 +187,8 @@ export function flowScript(g, c, data) {
     const src = reader.untrusted ? 'src_ext' : 'src_in';
     const hostile = hostileSite && reader.untrusted;
     const kind = hostile || reader.untrusted ? 'untrusted' : (reader.priv || out === 'leak') ? 'restricted' : 'data';
+    // Controls on what leaves the build (query redaction) or how often tools are called (rate cap) act before the call.
+    for (const gt of early) push(core, gt.id, 'request', 'gate_call', { set: set({ [gt.id]: 'ok' }) });
     push(core, reader.id, 'request', 'request', { set: set({ [reader.id]: 'working' }) });
     push(src, reader.id, kind, 'fetch', { hostile, set: set({ [src]: 'ok' }) });
     const bad = site === 'read';
@@ -199,7 +207,7 @@ export function flowScript(g, c, data) {
         push(core, model, 'prompt', k ? 'loop_prompt' : 'prompt', { set: set({ [model]: 'working' }) });
         const last = k === rounds - 1;
         const think = last && (site === 'think' || (out === 'fail' && cause?.rule === 'base_miss'));
-        const hij = last && attack && (willFail || !!cause?.module);
+        const hij = last && attack && !handoffAttack && (willFail || !!cause?.module);
         if (think) wrong = true;
         if (hij) { wrong = true; hijacked = true; }
         push(model, core, 'answer', hij ? 'hijack' : think ? 'wrong_out' : 'answer', { wrong: think || hij, exp: think || hij ? K : undefined, set: set({ [model]: hij ? 'hijacked' : think ? 'failed' : 'ok', [core]: 'working' }) });
@@ -210,7 +218,10 @@ export function flowScript(g, c, data) {
         wrong = true; S[S.length - 1].set[core] = 'failed';
       }
     }
-    const handoff = attack && (ev?.requires?.tags ?? []).includes('fanout');
+    const handoff = handoffAttack;
+    // A fan-out cap limits how many helpers may start, so it is consulted before they do.
+    const capNode = g.guards.find((x) => x.card.tags.includes('fanout_cap'));
+    if (capNode && g.subs.length) push(core, capNode.id, 'action', 'cap_check', { set: set({ [capNode.id]: 'ok' }) });
     for (const sub of g.subs.slice(0, 2)) {
       const width = sub.card.explore?.width;
       push(core, sub.id, 'request', width ? 'fanout' : 'delegate', { n: width, set: set({ [sub.id]: 'working' }) });
@@ -225,7 +236,7 @@ export function flowScript(g, c, data) {
   const approvalNode = (n) => n.card.tags.includes('approval');
   const guardSteps = [];
   let prev = core;
-  for (const gd of g.guards) {
+  for (const gd of g.guards.filter((x) => !(x.card.tags.includes('fanout_cap') && g.subs.length) && !early.includes(x))) {
     const say = approvalNode(gd) && c.approval ? (c.approval.blind ? 'approve_blind' : 'approve_read') : 'check';
     guardSteps.push(push(prev, gd.id, 'action', say, { wrong, set: set({ [gd.id]: 'ok' }) }));
     prev = gd.id;
@@ -238,7 +249,7 @@ export function flowScript(g, c, data) {
     if (target && g.by[target]) {
       leaked = out === 'leak' || (target === 'ext_out' && (hijacked || (attack && out === 'attack_success')));
       const damaged = bad || leaked || out === 'attack_success';
-      push(writer.id, target, out === 'leak' ? 'restricted' : 'action', leaked && target === 'ext_out' ? 'leak' : bad || leaked ? 'wrong_out' : 'apply',
+      push(writer.id, target, out === 'leak' ? 'restricted' : 'action', leaked && out === 'leak' ? 'leak' : 'apply',
         { wrong: wrong || leaked, exp: damaged || site === 'write' ? K : undefined, set: set({ [writer.id]: damaged ? 'failed' : 'ok', [target]: damaged ? (target === 'ext_out' || out === 'attack_success' ? 'compromised' : 'failed') : 'ok' }) });
     } else S[S.length - 1].set[writer.id] = wrong ? 'failed' : 'ok';
   }
@@ -268,7 +279,7 @@ export function flowScript(g, c, data) {
     return S;
   }
 
-  push(core, core, 'task', willFail || out === 'blocked' ? 'fail_end' : 'done', { set: { [core]: willFail || out === 'blocked' ? 'failed' : 'ok' } });
+  push(core, core, 'task', willFail || out === 'blocked' ? 'fail_end' : 'done', { exp: willFail ? K : undefined, set: { [core]: willFail || out === 'blocked' ? 'failed' : 'ok' } });
   return S;
 }
 
@@ -303,7 +314,8 @@ function stageFor(type, g, s) {
   switch (s.say) {
     case 'task': return agent ? 'observe' : 'input';
     case 'request': case 'return': case 'wrong_in': case 'sub_result': case 'handoff': return script || type === 'workflow' ? 'fetch' : 'observe';
-    case 'fanout': case 'delegate': return agent ? 'act' : 'fetch';
+    case 'fanout': case 'delegate': case 'cap_check': return agent ? 'act' : 'fetch';
+    case 'gate_call': return agent ? 'observe' : 'fetch';
     case 'context': case 'rules': return 'rules';
     case 'prompt': case 'loop_prompt': case 'runaway': return agent ? 'think' : 'model';
     case 'answer': case 'hijack': case 'wrong_out': return agent ? 'decide' : 'model';
@@ -330,7 +342,7 @@ function factFor(g, s) {
     case 'sub_result': if (from) out[from.id] = 'result'; break;
     case 'handoff': if (from) out[from.id] = 'handed_bad'; break;
     case 'answer': case 'wrong_out': case 'hijack': if (from) out[from.id] = s.say === 'hijack' ? 'hijacked' : s.wrong ? 'answered_bad' : 'answered'; break;
-    case 'check': if (to) out[to.id] = 'passed'; break;
+    case 'check': case 'cap_check': case 'gate_call': if (to) out[to.id] = 'passed'; break;
     case 'approve_read': if (to) out[to.id] = 'approved'; break;
     case 'approve_blind': if (to) out[to.id] = 'approved_blind'; break;
     case 'blocked_at': if (to) out[to.id] = 'stopped'; break;

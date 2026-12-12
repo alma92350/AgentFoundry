@@ -33,6 +33,7 @@ function packetShape(pk, hostile) {
   return s('circle', { r: 9, class: 'pshape' });
 }
 
+const DAMAGE = new Set(['wrong_in', 'wrong_out', 'handoff', 'apply', 'leak', 'runaway', 'fail_end']);
 const MEM_Y = 64; const MEM_STEP = 14;
 
 export function flowView({ t, graph, reduceMotion }) {
@@ -206,14 +207,49 @@ export function flowView({ t, graph, reduceMotion }) {
 }
 
 // What the caption panel says about one step. Returns plain strings (the UI sets them as text).
-// With the case, it also says what goes in, what comes out and why (the case's own reason for a wrong step).
+// With the case ({ c, task }), it says what goes in, what comes out and why, using the real parts, the resources they
+// touch and the case's own explanation; `dig` holds the deeper reading for the "Dig into this step" panel.
 export function captionFor(t, g, step, changes = [], kase = null) {
   const n = (id) => { const x = g.by[id]; return x ? nodeName(t, x) : id; };
-  const to = g.by[step.to];
-  const p = { a: n(step.from), b: n(step.to), info: t(`flow.pk.${step.pk}`), n: step.n ?? '', case: kase && kase.kind !== 'normal' ? t(`event.${kase.kind}.name`) : t('flow.case_normal') };
+  const res = (list) => [...new Set(list)].map((r) => t(`res.${r}`)).join(', ');
+  const capsOf = (node) => {
+    if (!node) return '';
+    if (node.card) return res(node.card.caps?.reads?.length ? node.card.caps.reads : [...(node.card.caps?.changes ?? []), ...(node.card.caps?.sends ?? [])]);
+    if (node.role === 'src') return res(g.readers.filter((r) => !!r.untrusted === !!node.outside).flatMap((r) => r.card.caps?.reads ?? []));
+    if (node.role === 'dst') return res(g.writers.flatMap((w) => (node.outside ? w.card.caps?.sends : w.card.caps?.changes) ?? []));
+    return '';
+  };
+  const to = g.by[step.to]; const from = g.by[step.from];
+  const info = t(`flow.pk.${step.pk}`);
+  const none = t('flow.fix_none');
+  const writer = g.writers[0];
+  const p = {
+    a: n(step.from), b: n(step.to), info, n: step.n ?? '',
+    case: kase?.c && kase.c.kind !== 'normal' ? t(`event.${kase.c.kind}.name`) : t('flow.case_normal'),
+    task: kase?.task ?? '',
+    what: (['ghost_missing', 'no_way'].includes(step.say) && kase?.missing) || (step.say === 'gate_call' && capsOf(g.readers[0])) || capsOf(to) || capsOf(from) || info,
+    target: (writer ? res([...(writer.card.caps?.changes ?? []), ...(writer.card.caps?.sends ?? [])]) : '') || t('flow.target_none'),
+    afix: from?.card ? t(`card.${from.id}.fixes`) : none, bfix: to?.card ? t(`card.${to.id}.fixes`) : none,
+    abreaks: from?.card ? t(`card.${from.id}.breaks`) : none, bbreaks: to?.card ? t(`card.${to.id}.breaks`) : none,
+  };
   const line = t(`flow.say.${step.say}`, p);
   const does = to ? `${n(step.to)}: ${t(`flow.does.${to.role}`)}` : '';
   const ch = changes.filter((c) => c.id !== '*').slice(0, 4).map((c) => t('flow.change', { node: n(c.id), from: t(`flow.status.${c.from}`), to: t(`flow.status.${c.to}`) }));
-  const io = kase ? { in: t(`flow.in.${step.say}`, p), out: t(`flow.out.${step.say}`, p), why: step.exp ? t(`exp.${step.exp}.why`) : t(`flow.why.${step.say}`, p) } : { in: '', out: '', why: '' };
-  return { line, does, io, changes: ch, exp: step.exp ? t(`exp.${step.exp}.what`) : '' };
+  let io = { in: '', out: '', why: '' }; let dig = null;
+  if (kase) {
+    const v = step.say === 'check' && step.wrong ? 'check_wrong' : ['fetch', 'return'].includes(step.say) && ['untrusted', 'restricted'].includes(step.pk) ? `${step.say}_${step.pk === 'restricted' ? 'private' : 'untrusted'}` : step.say;
+    io = { in: t(`flow.in.${v}`, p), out: t(`flow.out.${v}`, p), why: t(`flow.why.${v}`, p) };
+    if (step.exp) {
+      // A control that stops the case: say what it did, and what would have happened without it.
+      if (step.say === 'blocked_at') io.why = `${io.why} ${t('flow.without', { what: t(`exp.${step.exp}.what`) })}`;
+      else if (['no_way', 'held_luck'].includes(step.say)) io.why = `${io.why} ${t('flow.if_worked', { what: t(`exp.${step.exp}.what`) })}`;
+      else io.why = t(`exp.${step.exp}.why`);
+      // Where the damage happens, the output is the case's own account of it.
+      if (step.wrong && DAMAGE.has(step.say)) io.out = t(`exp.${step.exp}.what`);
+    }
+    // The part this step is about: the one that acts (the receiver, or the sender when it acts alone).
+    const part = to?.card ? to : from?.card ? from : null;
+    dig = { part: part ? { name: nodeName(t, part), role: roleName(t, part), does: t(`card.${part.id}.fixes`), tradeoff: t(`card.${part.id}.breaks`), touches: capsOf(part) } : null, exp: step.exp ?? null };
+  }
+  return { line, does, io, dig, changes: ch, exp: step.exp ? t(`exp.${step.exp}.what`) : '' };
 }
