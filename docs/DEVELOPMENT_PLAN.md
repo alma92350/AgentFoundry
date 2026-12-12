@@ -423,3 +423,7 @@ Fix: a deck event that did not apply to the build (for example "Input format cha
 ## The lead agent's context window (m07 to m11)
 
 New mission field `contextBp` (how heavy the reading is for one agent's window) and event `forgotten_rule` (`pressure: true`): its chance is its base chance times the lead's context load. A single agent carries the whole load; a lead with explorers carries 35% of it (`CONTEXT_LEAD_PCT`), because it only gets their summaries. New card `shared_notes` (memory family) keeps standing rules in a file the agent re-reads, which removes the risk. New team reason chip `light_lead`. The X-ray lists "Context load N%" among what moved the chance. Passing single-agent and fan-out reference builds in m07, m09, m10 and m11 carry the notes file. Limits: no context bar in the X-ray yet, and a long context does not yet raise the token cost per loop.
+
+## Context bar in the X-ray
+
+`stepStates` now carries `ctx` ({ bp, lost } or null): the lead's context fills in proportion to what it takes in (task, reads, answers, results), up to the build's `contextBp` (35% of it with explorers), and `lost` turns true from the step marked `forgotten_rule`. The core draws a bar under its working memory with "Context N%" or "Rule lost". Only drawn where the mission has a context load. Test: `tests/unit/context.test.js`. Not done: the extra token cost of a long context.

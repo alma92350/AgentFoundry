@@ -446,6 +446,8 @@
  "flow.cov.verdict_out": "{b} peut transmettre les lacunes au lecteur.",
  "flow.cov.verdict_say": "{a} donne à {b} la liste de ce qui a été couvert ou non.",
  "flow.cov.verdict_why": "Une lacune listée se voit ; une lacune que personne ne liste ressemble à une réponse complète.",
+ "flow.ctx.bar": "Contexte {n} %",
+ "flow.ctx.lost": "Règle perdue",
  "flow.dig": "Creuser cette étape",
  "flow.dig_by": "Ce qui l’a arrêté",
  "flow.dig_by_text": "Un contrôle de l’assemblage.",

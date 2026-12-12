@@ -86,11 +86,16 @@ export function flowView({ t, graph, reduceMotion }) {
     const memBox = s('rect', { x: n.x + 160, y: n.y + 38, width: 132, height: 86, rx: 6, class: 'fmem' });
     const memTitle = s('text', { x: n.x + 166, y: n.y + 50, class: 'fmemt' }, t('flow.mem.title'));
     const memLines = Array.from({ length: 5 }, (_, i) => s('text', { x: n.x + 166, y: n.y + MEM_Y + i * MEM_STEP, class: 'fmeml' }, ''));
+    // The lead's context window, under the working memory: it fills as the lead reads, and turns red when a rule is lost.
+    const ctxText = s('text', { x: n.x + 290, y: n.y + 50, 'text-anchor': 'end', class: 'fctxt' }, '');
+    const ctxBack = s('rect', { x: n.x + 160, y: n.y + 127, width: 132, height: 5, rx: 2, class: 'fctxb' });
+    const ctxFill = s('rect', { x: n.x + 160, y: n.y + 127, width: 0, height: 5, rx: 2, class: 'fctxf' });
+    if (g.contextBp) grp.append(ctxBack, ctxFill, ctxText);
     grp.append(exit, memBox, memTitle, ...memLines);
-    return { type, stages, items, exit, memLines };
+    return { type, stages, items, exit, memLines, ctxText, ctxFill };
   }
 
-  function updateCore(core, mem) {
+  function updateCore(core, mem, ctx) {
     const { type, stages, items } = coreUi;
     const at = stages.indexOf(core.stage);
     const ended = !!core.end;
@@ -112,6 +117,13 @@ export function flowView({ t, graph, reduceMotion }) {
       el.textContent = cut(`${t(`flow.mem.${m.key}`)}: ${t(`flow.pk.${m.pk}`)}${marks}`, 25);
       el.setAttribute('class', `fmeml${m.wrong ? ' bad' : ''}`);
     });
+    if (g.contextBp) {
+      const bp = ctx?.bp ?? 0;
+      coreUi.ctxFill.setAttribute('width', String(Math.round((132 * bp) / 10000)));
+      coreUi.ctxFill.setAttribute('class', `fctxf${ctx?.lost ? ' bad' : bp >= 7000 ? ' full' : ''}`);
+      coreUi.ctxText.textContent = ctx?.lost ? t('flow.ctx.lost') : t('flow.ctx.bar', { n: Math.round(bp / 100) });
+      coreUi.ctxText.setAttribute('class', `fctxt${ctx?.lost ? ' bad' : ''}`);
+    }
     void type;
   }
 
@@ -177,7 +189,7 @@ export function flowView({ t, graph, reduceMotion }) {
       setOne(id, st); setStat(id, st, state.facts[id]);
     }
     for (const [id, dots] of subUi) for (const [st, d] of Object.entries(dots)) d.setAttribute('class', `fdot${state.subs?.[id] === st ? ' cur' : ''}`);
-    updateCore(state.core, state.mem);
+    updateCore(state.core, state.mem, state.ctx);
     return changes;
   }
   function launch(step, ms) {

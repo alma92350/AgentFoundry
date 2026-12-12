@@ -267,7 +267,7 @@ From level 2 the player can add a team: a lead agent that fans work out to paral
 
 Risks are shared, not just added: a team with the same model for lead and helpers has correlated errors, so voting between copies adds little.
 
-**The lead's context window.** One agent that reads everything carries it all in its context window; old instructions are compacted away and a standing rule can be forgotten. The mission sets a context load; a single agent carries all of it, a lead with explorers about a third, because it only receives their summaries. The event "Early rule forgotten" scales with that load. A **shared notes file** keeps the standing rules outside the compacted context and removes the risk. Not yet modelled: a context bar on screen and the extra token cost of a long context.
+**The lead's context window.** One agent that reads everything carries it all in its context window; old instructions are compacted away and a standing rule can be forgotten. The mission sets a context load; a single agent carries all of it, a lead with explorers about a third, because it only receives their summaries. The event "Early rule forgotten" scales with that load. A **shared notes file** keeps the standing rules outside the compacted context and removes the risk. The X-ray shows the lead's context as a bar under its working memory: it fills as the lead reads, ends at the build's load, stays lower with explorers, and turns red with "Rule lost" at the step where a rule is forgotten. Not yet modelled: the extra token cost of a long context.
 
 ## Build X-ray, replay and discussion
 

@@ -268,6 +268,12 @@ details.fam input[type="search"] { font: inherit; min-width: 12rem; max-width: 1
 .fmem { fill: var(--surface); stroke: var(--rule); stroke-width: 1.5; }
 .fmemt { font-size: 9px; fill: var(--muted); text-transform: uppercase; letter-spacing: .03em; }
 .fmeml { font-size: 10px; fill: var(--ink); }
+.fctxb { fill: var(--surface); stroke: var(--rule); stroke-width: 1; }
+.fctxf { fill: var(--muted); }
+.fctxf.full { fill: var(--warn-ink, var(--ink)); }
+.fctxf.bad { fill: var(--bad-ink); }
+.fctxt { font-size: 9px; fill: var(--muted); }
+.fctxt.bad { fill: var(--bad-ink); font-weight: 700; }
 .fmeml.bad { fill: var(--bad-ink); font-weight: 700; }
 .ffact { font-size: 10px; fill: var(--muted); }
 .fnode.role-core .fstat { font-size: 11px; }

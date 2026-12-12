@@ -686,6 +686,8 @@
  "flow.cov.verdict_out": "{b} can pass the gaps on to the reader.",
  "flow.cov.verdict_say": "{a} gives {b} the list of what was and was not covered.",
  "flow.cov.verdict_why": "A gap that is listed can be seen by the reader; a gap nobody lists looks like a complete answer.",
+ "flow.ctx.bar": "Context {n}%",
+ "flow.ctx.lost": "Rule lost",
  "flow.dig": "Dig into this step",
  "flow.dig_by": "What stopped it",
  "flow.dig_by_text": "A control in the build.",
