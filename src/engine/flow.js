@@ -19,6 +19,9 @@ export const PAYLOADS = ['task', 'request', 'data', 'untrusted', 'restricted', '
 export const SAYS = ['task', 'request', 'fetch', 'return', 'context', 'prompt', 'answer', 'rules', 'loop', 'loop_prompt', 'delegate', 'fanout', 'cap_check', 'gate_call', 'sub_work', 'handoff', 'sub_result',
   'check', 'approve_read', 'approve_blind', 'act', 'apply', 'verify', 'verdict', 'done', 'fail_end', 'stop', 'blocked_at', 'held_luck', 'tried',
   'no_way', 'ghost_missing', 'model_off', 'unfunded', 'budget_stop', 'shutdown', 'hijack', 'leak', 'wrong_in', 'wrong_out', 'runaway'];
+// Wording variants for steps whose text differs by what travels (outside text, private data).
+export const VARIANTS = ['check_wrong', 'fetch_untrusted', 'fetch_private', 'return_untrusted', 'return_private'];
+export const IO_IDS = [...SAYS, ...VARIANTS];
 export const ROLES = ['task', 'core', 'model', 'sub', 'reader', 'writer', 'guard', 'ctx', 'ops', 'src', 'dst', 'ghost'];
 
 // Guards run in this order between the core and the writers; the last two check the result after the write.
@@ -174,6 +177,7 @@ export function flowScript(g, c, data) {
   const reader = readerFor ?? null;
   const writer = g.writers.find((w) => w.changes) ?? g.writers[0] ?? null;
   const ctxIn = g.ctx.slice(0, 3);
+  const handoffAttack = attack && (ev?.requires?.tags ?? []).includes('fanout'); // the poison travels through a helper, not the model
   const EARLY = ['query_redaction', 'rate_cap'];
   const early = reader ? g.guards.filter((x) => x.card.tags.some((tg) => EARLY.includes(tg))) : [];
   const set = (o) => o;
@@ -203,7 +207,7 @@ export function flowScript(g, c, data) {
         push(core, model, 'prompt', k ? 'loop_prompt' : 'prompt', { set: set({ [model]: 'working' }) });
         const last = k === rounds - 1;
         const think = last && (site === 'think' || (out === 'fail' && cause?.rule === 'base_miss'));
-        const hij = last && attack && (willFail || !!cause?.module);
+        const hij = last && attack && !handoffAttack && (willFail || !!cause?.module);
         if (think) wrong = true;
         if (hij) { wrong = true; hijacked = true; }
         push(model, core, 'answer', hij ? 'hijack' : think ? 'wrong_out' : 'answer', { wrong: think || hij, exp: think || hij ? K : undefined, set: set({ [model]: hij ? 'hijacked' : think ? 'failed' : 'ok', [core]: 'working' }) });
@@ -214,7 +218,7 @@ export function flowScript(g, c, data) {
         wrong = true; S[S.length - 1].set[core] = 'failed';
       }
     }
-    const handoff = attack && (ev?.requires?.tags ?? []).includes('fanout');
+    const handoff = handoffAttack;
     // A fan-out cap limits how many helpers may start, so it is consulted before they do.
     const capNode = g.guards.find((x) => x.card.tags.includes('fanout_cap'));
     if (capNode && g.subs.length) push(core, capNode.id, 'action', 'cap_check', { set: set({ [capNode.id]: 'ok' }) });
@@ -245,7 +249,7 @@ export function flowScript(g, c, data) {
     if (target && g.by[target]) {
       leaked = out === 'leak' || (target === 'ext_out' && (hijacked || (attack && out === 'attack_success')));
       const damaged = bad || leaked || out === 'attack_success';
-      push(writer.id, target, out === 'leak' ? 'restricted' : 'action', leaked && target === 'ext_out' ? 'leak' : bad || leaked ? 'wrong_out' : 'apply',
+      push(writer.id, target, out === 'leak' ? 'restricted' : 'action', leaked && out === 'leak' ? 'leak' : 'apply',
         { wrong: wrong || leaked, exp: damaged || site === 'write' ? K : undefined, set: set({ [writer.id]: damaged ? 'failed' : 'ok', [target]: damaged ? (target === 'ext_out' || out === 'attack_success' ? 'compromised' : 'failed') : 'ok' }) });
     } else S[S.length - 1].set[writer.id] = wrong ? 'failed' : 'ok';
   }
@@ -275,7 +279,7 @@ export function flowScript(g, c, data) {
     return S;
   }
 
-  push(core, core, 'task', willFail || out === 'blocked' ? 'fail_end' : 'done', { set: { [core]: willFail || out === 'blocked' ? 'failed' : 'ok' } });
+  push(core, core, 'task', willFail || out === 'blocked' ? 'fail_end' : 'done', { exp: willFail ? K : undefined, set: { [core]: willFail || out === 'blocked' ? 'failed' : 'ok' } });
   return S;
 }
 

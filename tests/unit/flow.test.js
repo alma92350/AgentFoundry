@@ -144,8 +144,8 @@ test('every step of every case says what goes in, what comes out and why, in pla
   const t = (k, p = {}) => { assert.ok(en[k] !== undefined, `string ${k}`); return en[k].replace(/\{(\w+)\}/g, (_, n) => p[n] ?? ''); };
   for (const { graph: g, trace } of runs) {
     for (const c of trace.cases.slice(0, 12)) for (const stp of flowScript(g, c, data)) {
-      const io = captionFor(t, g, stp, [], c).io;
-      for (const k of ['in', 'out', 'why']) assert.ok(io[k] && io[k].length < (k === 'why' ? 240 : 130) && !/\{/.test(io[k]), `${k}: ${io[k]}`);
+      const io = captionFor(t, g, stp, [], { c, task: 'Task' }).io;
+      for (const k of ['in', 'out', 'why']) assert.ok(io[k] && io[k].length < (k === 'why' ? 260 : 170) && !/\{/.test(io[k]), `${k}: ${io[k]}`);
     }
   }
 });
@@ -181,4 +181,17 @@ test('controls on what leaves or how often tools are called run before the first
     for (const e of early) { const at = script.findIndex((s) => s.to === e.id); assert.ok(at >= 0 && at < firstRead, `${e.id} before the first read`); seen++; }
   }
   assert.ok(seen > 0, 'a reference build uses one of them');
+});
+
+test('step text names the real parts, resources and case, and a stopping control says what it prevented', async () => {
+  const { captionFor } = await import('../../src/render/flow.js');
+  let blocked = 0; let reads = 0;
+  for (const { graph: g, trace } of runs) {
+    for (const c of trace.cases) for (const stp of flowScript(g, c, data)) {
+      const x = captionFor((k, p) => en[k]?.replace(/\{(\w+)\}/g, (_, n) => p?.[n] ?? '') ?? k, g, stp, [], { c, task: 'Task' });
+      if (stp.say === 'blocked_at') { blocked++; if (stp.exp) assert.match(x.io.why, /Without it: /, 'a control says what it prevented'); assert.ok(x.dig.part, 'dig names the control'); }
+      if (stp.say === 'request' && g.by[stp.to]?.card?.caps?.reads?.length) { reads++; assert.ok(x.io.in.includes(en[`res.${g.by[stp.to].card.caps.reads[0]}`]), 'the request names what is read'); }
+    }
+  }
+  assert.ok(blocked > 0 && reads > 0);
 });
