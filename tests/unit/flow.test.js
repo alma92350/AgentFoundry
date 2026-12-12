@@ -158,3 +158,14 @@ test('helper agents have their own small loop that follows the fan-out', () => {
   const seen = new Set(states.map((s) => s.subs[team.graph.subs[0].id]).filter(Boolean));
   for (const st of ['observe', 'think', 'act']) assert.ok(seen.has(st), `helper visits ${st}`);
 });
+
+test('the fan-out cap is consulted before the helpers start, not after', () => {
+  const team = runs.find((r) => r.graph.subs.length && r.graph.guards.some((x) => x.card.tags.includes('fanout_cap')));
+  assert.ok(team, 'a reference build has a fan-out cap');
+  const c = team.trace.cases.find((x) => x.outcome === 'ok');
+  const script = flowScript(team.graph, c, data);
+  const cap = script.findIndex((s) => s.say === 'cap_check');
+  const fan = script.findIndex((s) => s.say === 'fanout' || s.say === 'delegate');
+  assert.ok(cap >= 0 && cap < fan, `cap step ${cap} comes before the first fan-out step ${fan}`);
+  assert.equal(script.filter((s) => s.to === script[cap].to && s.say === 'check').length, 0, 'it is not checked again at the end');
+});

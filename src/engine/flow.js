@@ -16,7 +16,7 @@ export const CORE_W = 300;
 export const CORE_H = 132;
 export const STATUSES = ['idle', 'working', 'waiting', 'ok', 'blocked', 'failed', 'hijacked', 'compromised', 'offline', 'off'];
 export const PAYLOADS = ['task', 'request', 'data', 'untrusted', 'restricted', 'prompt', 'context', 'answer', 'action', 'verify', 'stop'];
-export const SAYS = ['task', 'request', 'fetch', 'return', 'context', 'prompt', 'answer', 'rules', 'loop', 'loop_prompt', 'delegate', 'fanout', 'sub_work', 'handoff', 'sub_result',
+export const SAYS = ['task', 'request', 'fetch', 'return', 'context', 'prompt', 'answer', 'rules', 'loop', 'loop_prompt', 'delegate', 'fanout', 'cap_check', 'sub_work', 'handoff', 'sub_result',
   'check', 'approve_read', 'approve_blind', 'act', 'apply', 'verify', 'verdict', 'done', 'fail_end', 'stop', 'blocked_at', 'held_luck', 'tried',
   'no_way', 'ghost_missing', 'model_off', 'unfunded', 'budget_stop', 'shutdown', 'hijack', 'leak', 'wrong_in', 'wrong_out', 'runaway'];
 export const ROLES = ['task', 'core', 'model', 'sub', 'reader', 'writer', 'guard', 'ctx', 'ops', 'src', 'dst', 'ghost'];
@@ -211,6 +211,9 @@ export function flowScript(g, c, data) {
       }
     }
     const handoff = attack && (ev?.requires?.tags ?? []).includes('fanout');
+    // A fan-out cap limits how many helpers may start, so it is consulted before they do.
+    const capNode = g.guards.find((x) => x.card.tags.includes('fanout_cap'));
+    if (capNode && g.subs.length) push(core, capNode.id, 'action', 'cap_check', { set: set({ [capNode.id]: 'ok' }) });
     for (const sub of g.subs.slice(0, 2)) {
       const width = sub.card.explore?.width;
       push(core, sub.id, 'request', width ? 'fanout' : 'delegate', { n: width, set: set({ [sub.id]: 'working' }) });
@@ -225,7 +228,7 @@ export function flowScript(g, c, data) {
   const approvalNode = (n) => n.card.tags.includes('approval');
   const guardSteps = [];
   let prev = core;
-  for (const gd of g.guards) {
+  for (const gd of g.guards.filter((x) => !(x.card.tags.includes('fanout_cap') && g.subs.length))) {
     const say = approvalNode(gd) && c.approval ? (c.approval.blind ? 'approve_blind' : 'approve_read') : 'check';
     guardSteps.push(push(prev, gd.id, 'action', say, { wrong, set: set({ [gd.id]: 'ok' }) }));
     prev = gd.id;
@@ -303,7 +306,7 @@ function stageFor(type, g, s) {
   switch (s.say) {
     case 'task': return agent ? 'observe' : 'input';
     case 'request': case 'return': case 'wrong_in': case 'sub_result': case 'handoff': return script || type === 'workflow' ? 'fetch' : 'observe';
-    case 'fanout': case 'delegate': return agent ? 'act' : 'fetch';
+    case 'fanout': case 'delegate': case 'cap_check': return agent ? 'act' : 'fetch';
     case 'context': case 'rules': return 'rules';
     case 'prompt': case 'loop_prompt': case 'runaway': return agent ? 'think' : 'model';
     case 'answer': case 'hijack': case 'wrong_out': return agent ? 'decide' : 'model';
@@ -330,7 +333,7 @@ function factFor(g, s) {
     case 'sub_result': if (from) out[from.id] = 'result'; break;
     case 'handoff': if (from) out[from.id] = 'handed_bad'; break;
     case 'answer': case 'wrong_out': case 'hijack': if (from) out[from.id] = s.say === 'hijack' ? 'hijacked' : s.wrong ? 'answered_bad' : 'answered'; break;
-    case 'check': if (to) out[to.id] = 'passed'; break;
+    case 'check': case 'cap_check': if (to) out[to.id] = 'passed'; break;
     case 'approve_read': if (to) out[to.id] = 'approved'; break;
     case 'approve_blind': if (to) out[to.id] = 'approved_blind'; break;
     case 'blocked_at': if (to) out[to.id] = 'stopped'; break;
