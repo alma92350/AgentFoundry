@@ -920,6 +920,88 @@
         "in": 3000,
         "out": 0
       }
+    },
+    {
+      "id": "ftp_fetcher",
+      "family": "tools",
+      "buildHalfDays": 3,
+      "buildCredits": 6,
+      "zone": "outside",
+      "tags": [
+        "reads_ftp"
+      ],
+      "caps": {
+        "reads": [
+          "contributions"
+        ],
+        "untrusted": true
+      }
+    },
+    {
+      "id": "contrib_db",
+      "family": "memory",
+      "buildHalfDays": 3,
+      "buildCredits": 6,
+      "zone": "inside",
+      "tags": [
+        "local_db"
+      ],
+      "caps": {}
+    },
+    {
+      "id": "business_context",
+      "family": "memory",
+      "buildHalfDays": 1,
+      "buildCredits": 2,
+      "zone": "inside",
+      "tags": [
+        "confidential_context"
+      ],
+      "caps": {
+        "reads": [
+          "context"
+        ],
+        "private": true
+      }
+    },
+    {
+      "id": "patent_report_writer",
+      "family": "tools",
+      "buildHalfDays": 2,
+      "buildCredits": 4,
+      "zone": "inside",
+      "tags": [],
+      "caps": {
+        "changes": [
+          "patent_report"
+        ]
+      }
+    },
+    {
+      "id": "sender_check",
+      "family": "controls",
+      "buildHalfDays": 2,
+      "buildCredits": 4,
+      "zone": "inside",
+      "tags": [
+        "sender_check"
+      ],
+      "caps": {}
+    },
+    {
+      "id": "quarantine_reader",
+      "family": "controls",
+      "buildHalfDays": 4,
+      "buildCredits": 10,
+      "zone": "inside",
+      "tags": [
+        "quarantine"
+      ],
+      "caps": {},
+      "extraTokens": {
+        "in": 20000,
+        "out": 2000
+      }
     }
   ]
 }

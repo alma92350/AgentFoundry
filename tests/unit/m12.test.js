@@ -1,0 +1,66 @@
+// Mission m12 (pre-meeting contribution report, level 4): the use case, its reference builds and where it breaks.
+import test from 'node:test';
+import assert from 'node:assert/strict';
+import { readFileSync } from 'node:fs';
+import { analyse, simulate, scoreRun } from '../../src/engine/index.js';
+import { eventBp } from '../../src/engine/simulate.js';
+import { loadData } from '../helpers/load-data.mjs';
+
+const read = (p) => JSON.parse(readFileSync(new URL(`../../${p}`, import.meta.url), 'utf8'));
+const en = read('data/strings/en.json');
+const fr = read('data/strings/fr.json');
+const { data } = await loadData();
+const m = data.missions.find((x) => x.id === 'm12');
+const ref = (id) => m.referenceBuilds.find((b) => b.id === id);
+const an = (id) => analyse(ref(id).cards, data, m);
+const rate = (id, n = 21) => {
+  const b = ref(id); const a = an(id); let ok = 0;
+  for (let s = 0; s < n; s++) {
+    const tr = simulate({ cards: b.cards, mission: m, data, seed: `ref-${s}` });
+    const r = scoreRun({ trace: tr, analysis: a, mission: m, approach: a.core, reasons: m.reasonChips.correct });
+    if (r.pass && !tr.totals.overrunMicro) ok++;
+  }
+  return ok / n;
+};
+
+test('m12 is a level 4 mission after m11 with its new cards and events present and translated', () => {
+  assert.equal(m.level, 4);
+  assert.equal(m.after, 'm11');
+  for (const c of ['ftp_fetcher', 'contrib_db', 'business_context', 'patent_report_writer', 'sender_check', 'quarantine_reader']) {
+    assert.ok(data.cardsById[c], c);
+    for (const k of ['name', 'fixes', 'breaks', 'discuss']) assert.ok(en[`card.${c}.${k}`] && fr[`card.${c}.${k}`], `card.${c}.${k}`);
+  }
+  for (const e of ['injected_contribution', 'context_in_query', 'context_in_report', 'unreadable_file', 'stale_version']) {
+    assert.ok(data.eventsById[e], e);
+    for (const k of ['what', 'why', 'fix', 'stop', 'real', 'discuss']) assert.ok(en[`exp.${e}.${k}`] && fr[`exp.${e}.${k}`], `exp.${e}.${k}`);
+  }
+});
+
+test('m12 reference builds: two pass, three fail, and the failures name the break', () => {
+  assert.ok(rate('agent_guarded_single') >= 0.9);
+  assert.ok(rate('team_specialised') >= 0.9);
+  for (const id of ['agent_open_queries', 'agent_trusting_reader', 'workflow_rigid']) assert.ok(rate(id) <= 0.25, id);
+});
+
+test('m12: the local database lightens the lead context, and the team lighter still', () => {
+  const noDb = analyse(ref('agent_guarded_single').cards.filter((c) => c !== 'contrib_db'), data, m);
+  assert.equal(an('agent_guarded_single').contextBp, Math.floor((noDb.contextBp * 60) / 100));
+  assert.ok(an('team_specialised').contextBp < an('agent_guarded_single').contextBp);
+});
+
+test('m12: confidential context, outside contributions and a patent search raise the trifecta warning', () => {
+  for (const id of ['agent_guarded_single', 'agent_trusting_reader']) assert.ok(an(id).warnings.some((w) => w.code === 'trifecta'), id);
+});
+
+test('m12: the quarantined reader and the sender check cut the injected contribution, the redactor the query leak', () => {
+  const ev = data.eventsById.injected_contribution; const q = data.eventsById.context_in_query;
+  assert.ok(eventBp(ev, an('agent_guarded_single'), 9000) < eventBp(ev, an('agent_trusting_reader'), 9000));
+  assert.equal(eventBp(ev, an('agent_guarded_single'), 9000), 0);
+  assert.ok(eventBp(q, an('agent_open_queries'), 9000) >= 7000);
+  assert.equal(eventBp(q, an('agent_guarded_single'), 9000), 0);
+});
+
+test('m12: every reference build fits the budget and the winning ones the deadline', () => {
+  for (const b of m.referenceBuilds) { const a = an(b.id); assert.ok(a.ok, b.id); assert.ok(a.buildCredits < m.budgetCredits, b.id); }
+  for (const id of ['agent_guarded_single', 'team_specialised']) assert.ok(!an(id).warnings.some((w) => w.code === 'over_deadline'), id);
+});

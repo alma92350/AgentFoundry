@@ -25,7 +25,7 @@ export const IO_IDS = [...SAYS, ...VARIANTS];
 export const ROLES = ['task', 'core', 'model', 'sub', 'reader', 'writer', 'guard', 'ctx', 'ops', 'src', 'dst', 'ghost'];
 
 // Guards run in this order between the core and the writers; the last two check the result after the write.
-const GUARD_TAGS = ['fanout_cap', 'sandboxed_agents', 'query_redaction', 'pinned_packages', 'rate_cap', 'verifier', 'independent_review', 'consensus', 'review_queue', 'approval', 'output_filter', 'egress_allowlist', 'read_back', 'coverage_note'];
+const GUARD_TAGS = ['sender_check', 'quarantine', 'fanout_cap', 'sandboxed_agents', 'query_redaction', 'pinned_packages', 'rate_cap', 'verifier', 'independent_review', 'consensus', 'review_queue', 'approval', 'output_filter', 'egress_allowlist', 'read_back', 'coverage_note'];
 const POST_TAGS = new Set(['read_back', 'coverage_note']);
 
 // Where in the flow each event does its damage. Every event must be listed (a unit test enforces it).
@@ -41,6 +41,7 @@ export const SITE = {
   gpu_queue: 'think', invented_agreement: 'think', false_attribution: 'think', guessed_status: 'think', invented_reference: 'think', forgotten_rule: 'think', missing_connector_claim: 'think',
   gap_invention: 'think', overclaimed_fto: 'think', invention_in_query: 'query',
   runaway_loop: 'loop',
+  injected_contribution: 'attack', context_in_query: 'query', context_in_report: 'write', unreadable_file: 'read', stale_version: 'read',
   silent_write_failure: 'write', merge_conflict: 'write', unreviewed_push: 'write', wrong_release: 'read',
   false_block: 'check',
   poisoned_handoff: 'attack', inherited_rights: 'attack', runaway_fanout: 'loop', conflicting_writes: 'write', consensus_wrong_together: 'team',
@@ -196,13 +197,14 @@ export function flowScript(g, c, data) {
   const writer = g.writers.find((w) => w.changes) ?? g.writers[0] ?? null;
   const ctxIn = g.ctx.slice(0, 3);
   const handoffAttack = attack && (ev?.requires?.tags ?? []).includes('fanout'); // the poison travels through a helper, not the model
-  const EARLY = ['query_redaction', 'rate_cap'];
+  const EARLY = ['query_redaction', 'rate_cap', 'sender_check'];
   const early = reader || searchNode ? g.guards.filter((x) => x.card.tags.some((tg) => EARLY.includes(tg))) : [];
+  const gated = new Set(); // controls already placed before the reading call
   const set = (o) => o;
   // A search tool: the agent builds a query, it leaves the building, and the answers come back.
   const searchPhase = () => {
     if (!searchNode) return;
-    for (const gt of early) push(core, gt.id, 'request', 'gate_call', { set: set({ [gt.id]: 'ok' }) });
+    for (const gt of early) if (!gated.has(gt.id)) push(core, gt.id, 'request', 'gate_call', { set: set({ [gt.id]: 'ok' }) });
     push(core, searchNode.id, 'request', 'query', { set: set({ [searchNode.id]: 'working' }) });
     const leakQ = site === 'query' && (willFail || out === 'leak');
     queryLeaked = leakQ; // the report itself is fine: the details are already out
@@ -217,7 +219,7 @@ export function flowScript(g, c, data) {
     const hostile = hostileSite && reader.untrusted;
     const kind = hostile || reader.untrusted ? 'untrusted' : (reader.priv || out === 'leak') ? 'restricted' : 'data';
     // Controls on what leaves the build (query redaction) or how often tools are called (rate cap) act before the call.
-    if (!searchNode) for (const gt of early) push(core, gt.id, 'request', 'gate_call', { set: set({ [gt.id]: 'ok' }) });
+    for (const gt of early) if (!searchNode || gt.card.tags.includes('sender_check')) { gated.add(gt.id); push(core, gt.id, 'request', 'gate_call', { set: set({ [gt.id]: 'ok' }) }); }
     push(core, reader.id, 'request', 'request', { set: set({ [reader.id]: 'working' }) });
     push(src, reader.id, kind, 'fetch', { hostile, set: set({ [src]: 'ok' }) });
     const bad = site === 'read';

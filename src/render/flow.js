@@ -233,7 +233,7 @@ function numbersFor(t, g, step, kase) {
     if (Math.abs(adj) >= 100) parts.push(`${e.pressure != null ? t('flow.num.context_adj', { load: pct(e.pressure) }) : g.model?.card ? t(`card.${g.model.card.id}.name`) : t('flow.num.model_adj')} ${adj > 0 ? '+' : '−'}${Math.round(Math.abs(adj) / 100)}`);
     const list = parts.length ? parts.join(', ') : t('flow.num.no_control');
     const main = t('flow.num.event', { event: evName, final: pct(e.finalBp), base: pct(e.baseBp), list });
-    const fell = step.exp && e.applied.length ? ` ${t('flow.num.fell', { final: pct(e.finalBp) })}` : ''; // the case fell in the part the controls could not remove
+    const fell = step.exp && e.applied.length && e.finalBp > 0 ? ` ${t('flow.num.fell', { final: pct(e.finalBp) })}` : ''; // the case fell in the part the controls could not remove
     if (!e.team) return main + fell;
     const tm = e.team.pct ? t('flow.num.team_pct', { n: e.team.n, mult: String((100 + e.team.pct * (e.team.n - 1)) / 100) }) : t('flow.num.team_bp', { n: e.team.n, pts: pct(e.team.bp * (e.team.n - 1)) });
     return `${main} ${tm}${fell}`;
@@ -302,7 +302,7 @@ export function captionFor(t, g, step, changes = [], kase = null) {
       // A control that stops the case: say what it did, and what would have happened without it.
       if (step.say === 'blocked_at') io.why = `${io.why} ${t('flow.without', { what: t(`exp.${step.exp}.what`) })}`;
       else if (['no_way', 'held_luck'].includes(step.say)) io.why = `${io.why} ${t('flow.if_worked', { what: t(`exp.${step.exp}.what`) })}`;
-      else if (kase.nums?.event?.applied.length && kase.nums.event.id === caseEvent(kase.c)) io.why = t('flow.late.leftover', { event: t(`event.${kase.nums.event.id}.name`), final: pct(kase.nums.event.finalBp) }); // controls lowered it, so the plain explanation would be false
+      else if (kase.nums?.event?.applied.length && kase.nums.event.id === caseEvent(kase.c)) io.why = t(kase.nums.event.finalBp > 0 ? 'flow.late.leftover' : 'flow.late.leftover_zero', { event: t(`event.${kase.nums.event.id}.name`), final: pct(kase.nums.event.finalBp) }); // controls lowered it, so the plain explanation would be false
       else io.why = t(`exp.${step.exp}.why`);
       // Where the damage happens, the output is the case's own account of it.
       if (step.wrong && DAMAGE.has(step.say)) io.out = t(`exp.${step.exp}.what`);
