@@ -31,6 +31,14 @@ try {
   await page.waitForSelector('.flow .fnode');
   await page.waitForTimeout(1500);
   check((await overflow()) <= 0, `no sideways scroll on the run screen (${await overflow()}px)`);
+  await page.click('button:has-text("Skip to end")');
+  await page.click('.strip .cell:nth-child(1)');
+  await page.click('[data-fid="step"]');
+  await page.waitForTimeout(500);
+  check(await page.locator('.fnode.role-core .fst').count() >= 4, 'the core machine is drawn on a phone');
+  check((await overflow()) <= 0, `no sideways scroll while replaying a case (${await overflow()}px)`);
+  const tickH = await page.locator('.timeline .tick').first().evaluate((el) => el.getBoundingClientRect().height);
+  check(tickH >= 28, `timeline ticks are big enough to touch (${tickH}px)`);
 
   // A build in progress survives a reload.
   await page.evaluate(() => { location.hash = '#/workshop/m05'; });

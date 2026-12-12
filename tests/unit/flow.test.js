@@ -1,7 +1,7 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
-import { buildFlow, flowScript, finalStatus, SITE, STATUSES, PAYLOADS, SAYS, W } from '../../src/engine/flow.js';
+import { buildFlow, flowScript, finalStatus, stepStates, failStep, STAGES, ENDS, FACTS, STAGE_IDS, SITE, STATUSES, PAYLOADS, SAYS, W } from '../../src/engine/flow.js';
 import { analyse, simulate } from '../../src/engine/index.js';
 import { loadData } from '../helpers/load-data.mjs';
 
@@ -80,4 +80,61 @@ test('every narration, payload, status and role has English and French text', ()
   const need = [...SAYS.map((k) => `flow.say.${k}`), ...PAYLOADS.map((k) => `flow.pk.${k}`), ...STATUSES.map((k) => `flow.status.${k}`),
     'flow.title', 'flow.stage', 'flow.legend', 'flow.wrong', 'flow.change', 'flow.step_of', 'flow.steps', 'flow.parts', 'flow.node.task'];
   for (const k of need) { assert.ok(en[k], `en ${k}`); assert.ok(fr[k], `fr ${k}`); }
+});
+
+test('every step has a state: the core machine, working memory and parts follow the script', () => {
+  let facts = 0;
+  for (const { graph: g, trace, b } of runs) {
+    const type = g.core.card.core;
+    for (const c of trace.cases.slice(0, 12)) {
+      const script = flowScript(g, c, data);
+      const states = stepStates(g, script);
+      assert.equal(states.length, script.length + 1, `${b.id}: one state per step plus the start`);
+      assert.deepEqual(states, stepStates(g, script), 'deterministic');
+      assert.ok(Object.values(states[0].status).every((v) => v === 'idle') && states[0].core.stage === null && states[0].core.end === null, 'starts idle');
+      let lap = 0;
+      for (const s of states) {
+        if (s.core.stage) assert.ok(STAGES[type].includes(s.core.stage), `${b.id}: ${s.core.stage} is a stage of a ${type}`);
+        if (type === 'agent') { assert.ok(s.core.lap >= lap, 'laps never go back'); lap = s.core.lap; } else assert.equal(s.core.lap, 0);
+        for (const f of Object.values(s.facts)) { assert.ok(FACTS.includes(f), `fact ${f}`); facts++; }
+        assert.ok(s.mem.length <= 5);
+      }
+      const last = states[states.length - 1];
+      assert.ok(ENDS.includes(last.core.end), `${b.id} case ${c.i} (${c.outcome}) ends in a known state (got ${last.core.end})`);
+      assert.notEqual(states[1].status, states[0].status, 'states are separate snapshots, so stepping back is just showing an earlier one');
+    }
+  }
+  assert.ok(facts > 50, 'parts carry facts about what they did');
+});
+
+test('an agent loops: the lap counter counts the rounds; a script has no model stage', () => {
+  const agent = runs.find((r) => r.graph.core.card.core === 'agent' && r.graph.model);
+  const c = agent.trace.cases.find((x) => x.outcome === 'ok');
+  const states = stepStates(agent.graph, flowScript(agent.graph, c, data));
+  assert.equal(Math.max(...states.map((s) => s.core.lap)), 2, 'two rounds of observe, think, decide');
+  const seen = new Set(states.map((s) => s.core.stage));
+  for (const st of ['observe', 'think', 'decide', 'act']) assert.ok(seen.has(st), `agent visits ${st}`);
+  const script = runs.find((r) => r.graph.core.card.core === 'script');
+  const sc = script.trace.cases.find((x) => x.outcome === 'ok');
+  const seen2 = new Set(stepStates(script.graph, flowScript(script.graph, sc, data)).map((s) => s.core.stage));
+  assert.ok(!seen2.has('model') && seen2.has('rules'), 'a script applies rules and never asks a model');
+});
+
+test('the failing step is marked, and the secret vault says what it does with the token', () => {
+  const r = runs.find((x) => x.trace.cases.some((c) => c.outcome === 'attack_success'));
+  const c = r.trace.cases.find((x) => x.outcome === 'attack_success');
+  assert.ok(failStep(flowScript(r.graph, c, data)) >= 0, 'a successful attack has a failing step');
+  const ok = runs.map((x) => x.trace.cases.find((y) => y.outcome === 'ok' && y.kind === 'normal' && flowScript(x.graph, y, data).length)).find(Boolean);
+  assert.ok(ok);
+  const vault = runs.find((x) => x.graph.ctx.some((n) => n.card.tags.includes('vault')));
+  if (vault) {
+    const vc = vault.trace.cases.find((y) => y.outcome === 'ok') ?? vault.trace.cases[0];
+    const last = stepStates(vault.graph, flowScript(vault.graph, vc, data)).pop();
+    assert.ok(Object.values(last.facts).includes('sealed'), 'the vault shows its token is sealed');
+  }
+});
+
+test('stage and fact strings exist in English and French', () => {
+  for (const id of STAGE_IDS) { assert.ok(en[`flow.stage.${id}`], id); assert.ok(fr[`flow.stage.${id}`], `fr ${id}`); }
+  for (const id of FACTS) { assert.ok(en[`flow.fact.${id}`], id); assert.ok(fr[`flow.fact.${id}`], `fr ${id}`); }
 });

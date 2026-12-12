@@ -11,7 +11,9 @@
 
 export const W = 760;
 export const ROW_H = 72;
-export const NODE_H = 50;
+export const NODE_H = 58;
+export const CORE_W = 300;
+export const CORE_H = 132;
 export const STATUSES = ['idle', 'working', 'waiting', 'ok', 'blocked', 'failed', 'hijacked', 'compromised', 'offline', 'off'];
 export const PAYLOADS = ['task', 'request', 'data', 'untrusted', 'restricted', 'prompt', 'context', 'answer', 'action', 'verify', 'stop'];
 export const SAYS = ['task', 'request', 'fetch', 'return', 'context', 'prompt', 'answer', 'rules', 'loop', 'loop_prompt', 'delegate', 'fanout', 'handoff', 'sub_result',
@@ -86,11 +88,18 @@ export function buildFlow(analysis) {
   const ctx = role('ctx'); const subs = role('sub'); const ops = role('ops');
 
   // Layout, row by row (empty rows are skipped).
-  let y = 8; let rows = 0;
-  const place = (items, per) => { if (!items.length) return; rows += layoutRow(items, y, per); y = 8 + rows * ROW_H; };
-  place([srcIn, srcExt, ghost].filter(Boolean));
+  let y = 8;
+  const place = (items, per) => { if (!items.length) return; y += layoutRow(items, y, per) * ROW_H; };
+  place([task, srcIn, srcExt, ghost].filter(Boolean));
   place([...anyRead.filter((n) => n.role === 'reader'), ...ctx]);
-  place([task, core, ...(model ? [model] : []), ...subs]);
+  // The core is drawn large (its inner machine and working memory show inside it); model and helpers plug in beside it.
+  const side = [...(model ? [model] : []), ...subs];
+  const cols = Math.ceil(side.length / 2);
+  const totalW = CORE_W + (cols ? 12 + cols * 146 - 8 : 0);
+  const cx0 = Math.round((W - totalW) / 2);
+  Object.assign(core, { x: cx0, y, w: CORE_W, h: CORE_H });
+  side.forEach((n, k) => { n.w = 138; n.h = NODE_H; n.x = cx0 + CORE_W + 12 + Math.floor(k / 2) * 146; n.y = y + (k % 2 ? CORE_H - NODE_H : 0); });
+  y += CORE_H + 22;
   place(pre);
   place(writers);
   place([dst, extOut, ...post].filter(Boolean));
@@ -267,4 +276,115 @@ export function finalStatus(g, script) {
   const st = Object.fromEntries(g.nodes.map((n) => [n.id, 'idle']));
   for (const s of script) for (const [k, v] of Object.entries(s.set)) { if (k === '*') for (const id of Object.keys(st)) st[id] = v; else st[k] = v; }
   return st;
+}
+
+// ---- State per step: what the core's inner machine, its working memory and each part show after every step.
+// states[0] is the start; states[k + 1] is the picture after step k. Pure: the view only draws a state, so playing
+// forward, stepping back and jumping all show exactly the same thing.
+export const STAGES = {
+  script: ['input', 'fetch', 'rules', 'act'],
+  workflow: ['input', 'fetch', 'model', 'check', 'act'],
+  agent: ['observe', 'think', 'decide', 'act'],
+};
+export const STAGE_IDS = Object.entries(STAGES).flatMap(([ty, l]) => l.map((x) => `${ty}_${x}`));
+export const MEM_KEYS = ['task', 'obs', 'plan', 'act', 'verdict'];
+export const ENDS = ['done', 'failed', 'blocked', 'off'];
+const END_OF = { done: 'done', fail_end: 'failed', held_luck: 'done', shutdown: 'off', unfunded: 'off', budget_stop: 'off', model_off: 'failed', ghost_missing: 'failed', no_way: 'done', blocked_at: 'blocked', stop: 'blocked' };
+export const FACTS = ['read', 'read_ext', 'read_priv', 'read_bad', 'wrote', 'wrote_bad', 'sent_out', 'approved', 'approved_blind', 'passed', 'stopped', 'answered', 'answered_bad', 'hijacked', 'sealed', 'exposed', 'handed', 'handed_bad', 'result'];
+
+// Which stage of the core's machine a step puts it in (null: the step does not involve the core).
+function stageFor(type, g, s) {
+  const core = g.core.id;
+  const inv = s.from === core || s.to === core;
+  if (!inv) return null;
+  const agent = type === 'agent'; const script = type === 'script';
+  switch (s.say) {
+    case 'task': return agent ? 'observe' : 'input';
+    case 'request': case 'return': case 'wrong_in': case 'sub_result': case 'handoff': return script || type === 'workflow' ? 'fetch' : 'observe';
+    case 'fanout': case 'delegate': return agent ? 'act' : 'fetch';
+    case 'context': case 'rules': return 'rules';
+    case 'prompt': case 'loop_prompt': case 'runaway': return agent ? 'think' : 'model';
+    case 'answer': case 'hijack': case 'wrong_out': return agent ? 'decide' : 'model';
+    case 'loop': return 'observe';
+    case 'check': case 'approve_read': case 'approve_blind': return agent ? 'act' : 'check';
+    case 'act': case 'apply': case 'leak': return 'act';
+    case 'verdict': case 'verify': return agent ? 'observe' : 'check';
+    default: return null;
+  }
+}
+
+const memEntry = (s) => ({ pk: s.pk, wrong: !!s.wrong, hostile: !!s.hostile, restricted: s.pk === 'restricted' });
+
+function factFor(g, s) {
+  const to = g.by[s.to]; const from = g.by[s.from];
+  const out = {};
+  if (!to && !from) return out;
+  if (from?.role === 'ctx' && from.card) {
+    const tags = from.card.tags ?? [];
+    if (tags.includes('vault')) out[from.id] = 'sealed'; else if (tags.includes('has_token')) out[from.id] = 'exposed';
+  }
+  switch (s.say) {
+    case 'return': case 'wrong_in': if (from) out[from.id] = s.wrong ? 'read_bad' : s.pk === 'untrusted' ? 'read_ext' : s.pk === 'restricted' ? 'read_priv' : 'read'; break;
+    case 'sub_result': if (from) out[from.id] = 'result'; break;
+    case 'handoff': if (from) out[from.id] = 'handed_bad'; break;
+    case 'answer': case 'wrong_out': case 'hijack': if (from) out[from.id] = s.say === 'hijack' ? 'hijacked' : s.wrong ? 'answered_bad' : 'answered'; break;
+    case 'check': if (to) out[to.id] = 'passed'; break;
+    case 'approve_read': if (to) out[to.id] = 'approved'; break;
+    case 'approve_blind': if (to) out[to.id] = 'approved_blind'; break;
+    case 'blocked_at': if (to) out[to.id] = 'stopped'; break;
+    case 'apply': if (from) out[from.id] = s.wrong ? 'wrote_bad' : 'wrote'; break;
+    case 'leak': if (from) out[from.id] = 'sent_out'; break;
+    default:
+  }
+  return out;
+}
+
+export function stepStates(g, script) {
+  const type = g.core.card.core ?? 'script';
+  const stages = STAGES[type] ?? STAGES.script;
+  const ids = g.nodes.map((n) => n.id);
+  let status = Object.fromEntries(ids.map((id) => [id, 'idle']));
+  let core = { type, stage: null, lap: 0, end: null };
+  let mem = {}; let facts = {}; let ghost = null;
+  const snap = () => ({ ghost, status: { ...status }, core: { ...core }, mem: MEM_KEYS.filter((k) => mem[k]).map((k) => ({ key: k, ...mem[k] })), facts: { ...facts } });
+  const states = [snap()];
+  for (const s of script) {
+    if (s.ghost) ghost = s.ghost;
+    // status changes (the same ones the animation applies)
+    status = { ...status };
+    for (const [k, v] of Object.entries(s.set)) { if (k === '*') for (const id of ids) status[id] = v; else status[k] = v; }
+    if (s.from !== s.to && status[s.to] === 'idle') status[s.to] = 'working';
+    // the core's machine
+    const stage = stageFor(type, g, s);
+    core = { ...core };
+    if (stage) {
+      const was = stages.indexOf(core.stage);
+      if (type === 'agent') {
+        if (!core.lap) core.lap = 1;
+        else if (s.say === 'loop' || (stage === 'think' && was >= 2)) core.lap += 1;
+      }
+      core.stage = stage; core.end = null;
+    }
+    if (END_OF[s.say]) core.end = END_OF[s.say];
+    // working memory
+    mem = { ...mem };
+    if (s.say === 'task') mem.task = memEntry(s);
+    else if (s.to === g.core.id && s.from !== g.core.id) {
+      if (['return', 'wrong_in', 'sub_result', 'handoff'].includes(s.say)) mem.obs = memEntry(s);
+      else if (['answer', 'hijack', 'wrong_out'].includes(s.say)) mem.plan = memEntry(s);
+      else if (s.say === 'context') mem.plan = { ...memEntry(s), pk: 'context' };
+      else if (['verdict', 'stop'].includes(s.say)) mem.verdict = memEntry(s);
+    } else if (s.say === 'rules') mem.plan = { ...memEntry(s), pk: 'action' };
+    if (s.from === g.core.id && ['act', 'fanout', 'delegate'].includes(s.say)) mem.act = memEntry(s);
+    // parts' own data
+    facts = { ...facts, ...factFor(g, s) };
+    states.push(snap());
+  }
+  return states;
+}
+
+// Index of the step where a case first goes wrong or is stopped (-1 when nothing does).
+export function failStep(script) {
+  const bad = new Set(['failed', 'hijacked', 'compromised', 'blocked']);
+  return script.findIndex((s) => s.wrong || Object.values(s.set).some((v) => bad.has(v)));
 }
