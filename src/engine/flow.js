@@ -145,7 +145,7 @@ import { explanationId } from './outcomes.js';
 
 // Script for one traced case. Deterministic: same graph and case give the same steps.
 export function flowScript(g, c, data) {
-  const S = []; const evId = caseEvent(c); const ev = evId ? data?.eventsById?.[evId] ?? null : null; const site = ev ? SITE[evId] ?? 'think' : null;
+  const S = []; const evId = caseEvent(c); const ev = evId ? data?.eventsById?.[evId] ?? null : null; const site = ev && !(c.kind !== 'normal' && c.outcome === 'ok') ? SITE[evId] ?? 'think' : null; // an event that did not apply or did not hit leaves an ordinary case
   const cause = c.cause ?? null; const out = c.outcome;
   const K = explanationId(c) ?? (evId ?? undefined);
   const core = g.core.id; const model = g.model?.id ?? null;

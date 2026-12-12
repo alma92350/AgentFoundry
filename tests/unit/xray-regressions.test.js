@@ -396,3 +396,12 @@ test('level 1 walkthrough: a read-back that misses a silent write failure says s
   });
   assert.ok(miss > 0 && left > 0 && refused > 0);
 });
+
+test('level 0 walkthrough: an input change that a model step copes with is an ordinary case, with no damage drawn', () => {
+  let n = 0;
+  for (const r of runs) for (const c of r.trace.cases) {
+    if (c.kind === 'normal' || c.outcome !== 'ok') continue;
+    n++; assert.ok(!flowScript(r.g, c, data).some((s) => s.exp || s.wrong), `${r.m.id}/${r.b.id} case ${c.i}: ${c.kind} did not hit, so nothing is marked`);
+  }
+  assert.ok(n > 0);
+});

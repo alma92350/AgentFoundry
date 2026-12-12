@@ -415,3 +415,7 @@ Fixes: damage at the write now shows its chance (the write step used to have no 
 ## Level 1 learner walkthrough (m01 to m03)
 
 Fixes: a read-back that misses a silent write failure says it missed it (it used to say the mistake was in the plan); a damage that fell in a chance the controls had lowered no longer says "nothing limited it"; a portal refusal ends the case at the read (new `refused` step) instead of carrying on to a write; the model's strength is listed among what moved a chance ("Small model +9"). Test: last test in `tests/unit/xray-regressions.test.js`.
+
+## Level 0 learner walkthrough (m00)
+
+Fix: a deck event that did not apply to the build (for example "Input format changed" against a workflow with a model step) drew a damage step and the script-only explanation although the case ended well. It is now drawn as an ordinary case. Test: last test in `tests/unit/xray-regressions.test.js`.
