@@ -292,7 +292,7 @@ export function captionFor(t, g, step, changes = [], kase = null) {
   };
   p.date = kase?.c?.cause?.date ?? '';
   let line = t(`flow.say.${step.say}`, p);
-  const does = to ? `${n(step.to)}: ${t(`flow.does.${to.role}`)}` : '';
+  const does = to ? `${n(step.to)}: ${to.role === 'ops' && to.card ? t(`card.${to.id}.fixes`) : t(`flow.does.${to.role}`)}` : ''; // each operations card says what it does itself
   const ch = changes.filter((c) => c.id !== '*').slice(0, 4).map((c) => t('flow.change', { node: n(c.id), from: t(`flow.status.${c.from}`), to: t(`flow.status.${c.to}`) }));
   let io = { in: '', out: '', why: '' }; let dig = null;
   if (kase) {
