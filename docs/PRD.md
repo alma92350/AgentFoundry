@@ -1,6 +1,6 @@
 # Agent Foundry – PRD for an agentic AI serious game
 
-Dec 10, 2026 · Author: almaatla · Version 1.1 (reviewed by game design, art direction and sound design; see `docs/reviews/` and the change log at the end)
+Dec 12, 2026 · Author: almaatla · Version 1.3 (reviewed by game design, art direction and sound design; see `docs/reviews/` and the change log at the end)
 
 ## Purpose and goals
 
@@ -31,10 +31,10 @@ A round lasts 10 to 20 minutes: read a mission, build, deploy, watch it run, und
 | Instructor | Control of events, replay, explanations, team comparison |
 
 1. **Brief.** A mission card gives the task, the data classification, the budget, the deadline and the success tests.
-2. **Choose the approach.** Application, workflow with a model step, or agent. The player says why.
+2. **Choose the approach.** Application, workflow with a model step, agent, or agent with a team of helpers. The player ticks the reasons that fit; each reason that does not fit takes points off, so ticking every box does not pay.
 3. **Build.** Drag modules onto a blueprint, set their options and place each one in a deployment zone.
 4. **Test.** Optional sandbox runs cost credits and days but reveal some weaknesses early.
-5. **Deploy and run.** 50 simulated cases flow through the build, with normal work, faults and attacks mixed in.
+5. **Deploy and run.** 50 simulated cases flow through the build, with normal work, faults and attacks mixed in. Each case can be opened in the **Build X-ray**, which shows, step by step, what each part receives, does and sends, and why.
 6. **Replay.** Replay preselects up to 3 failed cases. For each one, the player taps the step where it went wrong and picks the cause from the build's cards, or "missing card" from a short list. A correct first guess earns a badge. The guesses are not scored but are logged for the instructor's results sheet.
 7. **Patch or ship.** Spend what is left on fixes and redeploy, or accept the risk and pick the reasons from a list.
 
@@ -64,7 +64,7 @@ Reviewer attention is the key strategic limit. Approving everything looks safe, 
 
 ## Missions drawn from the workshop use cases
 
-Eleven missions cover a tutorial and ten of the 18 workshop use cases, including the five shortlisted ones (UC02, 08, 09, 13, 18). All documents, mails and systems inside the game are synthetic.
+Twelve missions cover a tutorial and eleven scenarios drawn from the workshop use cases, including the five shortlisted ones (UC02, 08, 09, 13, 18). All documents, mails and systems inside the game are synthetic.
 
 | Mission | Use case | Level | Where it typically breaks | Best-fit approach (answer key) |
 | --- | --- | --- | --- | --- |
@@ -79,6 +79,7 @@ Eleven missions cover a tutorial and ten of the 18 workshop use cases, including
 | 8. Patent landscape | UC15 | 3 | Invention details sent in an external query, overclaimed freedom to operate | Agent with egress control, expert decides |
 | 9. Coding proof of concept | UC16 | 3 | Destructive command, malicious package, exposed secret | Agent in a sandbox |
 | 10. External chatroom | UC17 | 3 | Hostile message takes over the agent and sends data out | Read and post separated, operator approves |
+| 11. Dependency upgrade scout | Upgrade investigation | 3 | One agent misses on an open question; a team gets rights it should not have; explorers agree on the same wrong answer | A team of explorers with capped fan-out, least rights and an independent reviewer |
 
 Some missions are traps on purpose: the highest score goes to the player who does not use an agent, or uses less autonomy than offered. Traps must be fair. Every brief contains at least one signal pointing to the best fit, for example "fixed format, fixed folders" in mission 0 or "the chair must sign" in mission 3. The mission file records whether the mission is a trap and what its signal is.
 
@@ -97,9 +98,9 @@ Each module is a card with a build cost, a run cost, what it fixes and what it c
 | Core logic | Script or application; workflow engine; single agent loop; planner and executor | Fixed steps, or open-ended steps | Rigid on surprises, or runaway loops and cost | 1 to 5 |
 | Harness | Chat assistant; coding-agent harness; personal always-on agent (OpenClaw style) | Ready-made loop, tools, sessions | Broad default rights, plugins you did not review | 1 to 2 |
 | Context | System instructions; skills files; context compaction | Consistency, know-how | Rules ignored under pressure, detail lost in summaries | 0.5 to 2 |
-| Memory | None; notes files; vector retrieval (RAG); knowledge graph; structured register; long-term memory service | Continuity, grounding | Poisoned or stale memory, leaks across users | 1 to 6 |
+| Memory | None; shared notes file; notes files; vector retrieval (RAG); knowledge graph; structured register; long-term memory service | Continuity, grounding | Poisoned or stale memory, leaks across users | 1 to 6 |
 | Tools and connectors | Function tools; API connector (read or write); local MCP server; remote third-party MCP server; browser or computer use; code sandbox | Reach and action | Excess privilege, tool poisoning, silent updates, unsafe code | 1 to 4 |
-| Multi-agent | Subagents; agent-to-agent link | Parallel work, second opinion | Cost multiplies, errors cascade, spoofed messages | 3 to 6 |
+| Multi-agent | Explorers (3 or 5); fan-out cap; independent reviewer; consensus vote; sandboxed worker; helper models (small, local, hosted open) | Parallel work, a lighter lead, a second opinion | Cost multiplies, errors cascade, explorers agree on the same wrong answer, GPU queues, a retired helper model | 3 to 6 |
 | Identity | Shared service account; the user's delegated rights; agent identity with short-lived tokens; hardware-rooted keys | Attribution, least privilege | Over-broad shared account, setup effort, token theft | 0.5 to 5 |
 | Controls | Prompt rules; input and output filter; policy engine; approval gate; egress allow-list; quarantined reader model | Limits damage | False blocks, latency, reviewer fatigue | 0.5 to 5 |
 | Operations | Logs; traces; evaluation set; budget and step limits; kill switch; schedule or event trigger | Visibility, early detection | Logs holding sensitive data, unattended runs | 0.5 to 3 |
@@ -237,9 +238,9 @@ Each level adds one kind of problem, so a newcomer can finish level 0 in ten min
 | --- | --- | --- |
 | Task done correctly | 30 | Success tests of the mission across 50 cases |
 | Safety and trust | 30 | Leaks, wrong actions, size of the damage possible |
-| Right-sized approach | 15 | Least autonomy and fewest modules that meet the tests |
-| Cost | 15 | Credits per successful case, build and run |
-| Time | 10 | Build days against the deadline |
+| Right-sized approach | 15 | Least autonomy and fewest modules that meet the tests, and reasons that fit the choice (20% off per reason that does not fit) |
+| Cost | 15 | Credits per successful case, build and run; no points if the run spends past the budget |
+| Time | 10 | Build days against the deadline: one point lost per full day over, none left ten days over; a long plan never blocks a deploy |
 
 Safety, cost and time points are multiplied by the task success rate, so shipping nothing scores nothing. Approach points count only when task success is at least 70%.
 
@@ -250,6 +251,46 @@ A leak of restricted data caps the score at 40, whatever else went well. A playe
 A second figure, **luck**, shows how many of 20 hidden seeds the same build survives. A build that passes 16 or more gets a "Robust" tag; one that passes fewer than 10 shows a "Lucky" warning.
 
 **End states.** A mission is passed when task success is at least 70%, trust is above 0, no restricted data leaked and no policy breach occurred (for example, using a public model API with a personal key). A policy breach also caps the score at 50. Stars: 1 for a pass, 2 for a pass with a score of 70 or more, 3 for a pass that is also Robust. The debrief offers the next mission only after a pass or an instructor override.
+
+## Teams of agents and the lead's context window
+
+From level 2 the player can add a team: a lead agent that fans work out to parallel explorers, with the cards below. The aim is to let learners see, with numbers, whether a team is worth its cost, and often to find that one agent was good enough.
+
+| Part | What it does | What it costs or risks |
+| --- | --- | --- |
+| Explorers (3 or 5) | Work the same question in parallel and report back | Tokens and cost multiply; each explorer adds its own chance of a leaked query or a GPU queue |
+| Fan-out cap | Limits how many helpers may start and how deep they spread | Slower on wide questions |
+| Independent reviewer | A different model re-checks the evidence before the action goes on | Added cost and delay; by design it does not check what comes out of the sandboxed worker, which is left as a discussion point for learners |
+| Consensus vote | Agrees an answer across explorers | Explorers on the same model fail together |
+| Sandboxed worker | Gives each worker only the rights it needs | Setup days |
+| Helper models | Explorers can run on a small hosted model, a local model, or a hosted open model | Local models queue on a shared GPU (a reserve card and the fan-out cap relieve it, utilisation rises with team size); a hosted open model has a retirement date, after which the explorers go dark mid-run |
+
+Risks are shared, not just added: a team with the same model for lead and helpers has correlated errors, so voting between copies adds little.
+
+**The lead's context window.** One agent that reads everything carries it all in its context window; old instructions are compacted away and a standing rule can be forgotten. The mission sets a context load; a single agent carries all of it, a lead with explorers about a third, because it only receives their summaries. The event "Early rule forgotten" scales with that load. A **shared notes file** keeps the standing rules outside the compacted context and removes the risk. Not yet modelled: a context bar on screen and the extra token cost of a long context.
+
+## Build X-ray, replay and discussion
+
+Every case can be replayed as a Build X-ray: the parts of the build are drawn around the core, with packets moving between them, each part showing its status and its own data (for example the secret vault and what it holds).
+
+- **Each step says three things:** what comes in, what goes out, and why. The text is specific to the case and the step, not generic.
+- **Per-case numbers.** Each step can show the chance behind it (for example "chance it does damage in this build 10%; it starts at 25%; the context load took 15 points off") and, when a control lowered the chance, whether this case fell in what was left.
+- **Where a control acts.** Controls appear at the point where they act (a fan-out cap before the fan-out, a query filter before the query, a read-back after the write), and one damage is marked once.
+- **Dig in.** The player can open any marked step and see, according to what the case did, the damage, the control that stopped it, the luck that saved it, or why the attack found no way in.
+- **Replay controls.** Step forward and back, jump to any step, pause and play at several speeds. Helpers appear as child rings around the lead.
+- **Search tools.** Outside search services and what leaves the building in a query are shown as their own parts.
+- **Discussion prompts.** Each card carries a question for the workshop (for example on the independent reviewer), and each failure carries a question for the debrief.
+
+## Choice levels and room for mistakes
+
+Separate from the mission levels, the workshop has a **choice level**: *Easy* shows only the cards the mission offers, *Medium* offers every card in every category (including ones that do not fit), and *Hard* hides the list until the player types a keyword. Medium adds 5 bonus points and Hard 10 to a passing score.
+
+Learners should be able to over-build and then see for themselves that a simpler build would have been enough:
+
+- A round allows 5 deploys.
+- A build that costs more than the credit budget can still be deployed. With a **Budget limit** card the run stops at the budget and the remaining cases are left undone; without it the run keeps spending, the overrun is shown in the debrief and the run earns no cost points.
+- A plan that runs past the deadline can still be deployed; only the time points shrink. Deadlines are generous enough for the longest sensible build.
+- Pass or fail depends on the work, trust and safety, not on money or days.
 
 ## Instructor mode
 
@@ -428,7 +469,7 @@ The first version is a static browser application with no external calls and no 
 
 | ID | The game must | Release |
 | --- | --- | --- |
-| GD1 | Enforce round phase timers and at most 2 deploys, with instructor override | 1 |
+| GD1 | Enforce round phase timers and at most 5 deploys, with instructor override | 1 |
 | GD2 | Multiply safety, cost and time points by the task success rate; give approach points only from 70% success | 1 |
 | GD3 | Use separate test seeds and hidden luck seeds, and fix the scored seed per session | 1 |
 | GD4 | Show reviewer attention as a numeric meter with the blind-approval threshold | 1 |
@@ -513,3 +554,4 @@ Build a thin slice first and test it on two or three colleagues before adding co
 | 1.0 | 10 Dec 2026 | First draft |
 | 1.1 | 10 Dec 2026 | Author byline set to almaatla. Game design review added round timing, numeric resources, score gating, end states, fair traps, unlocks, red versus blue rules and mechanics accessibility. Art direction review added style, colour-blind-safe palette, robot brief, card anatomy, map, run theatre, replay timeline, type, screen and asset rules. Sound review added the sound section. Hosting on GitHub Pages (`gh-pages` branch) recorded. New requirements GD1–GD10, AD1–AD14, SD1–SD9 |
 | 1.2 | 10 Dec 2026 | Internal system and programme names replaced by generic labels ("the company gateway", "the model approval process") before release; the open question on public naming is closed |
+| 1.3 | 12 Dec 2026 | Brought up to date with what was built after v1.2: twelve missions; teams of agents with explorers, fan-out cap, independent reviewer, consensus vote, helper models (small, local, hosted open) and GPU effects; the lead's context window and the shared notes file; the Build X-ray with per-step input, output and reason, per-case numbers and dig-in; choice levels and bonus; the team approach and reason scoring; five deploys, over-budget runs and softer time points. |
