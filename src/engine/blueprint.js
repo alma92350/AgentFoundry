@@ -49,7 +49,7 @@ export function analyse(cardIds, data, mission = null, extraHalfDays = 0) {
 
   const buildHalfDays = cards.reduce((n, c) => n + c.buildHalfDays, 0) + extraHalfDays;
   const buildCredits = cards.reduce((n, c) => n + c.buildCredits, 0);
-  if (mission && buildCredits > mission.budgetCredits) errors.push({ code: 'over_budget', credits: buildCredits, budget: mission.budgetCredits });
+  if (mission && buildCredits > mission.budgetCredits) warnings.push({ code: 'over_budget', credits: buildCredits, budget: mission.budgetCredits });
 
   const missing = [];
   for (const need of mission?.needs ?? []) {

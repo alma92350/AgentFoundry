@@ -2,7 +2,7 @@
  "header": {
   "traceVersion": 1,
   "engineVersion": "0.1.0",
-  "dataHash": "5e6c9358",
+  "dataHash": "082db896",
   "seed": "golden-1",
   "missionId": "m05",
   "cards": [
@@ -622,6 +622,7 @@
    "fail": 34,
    "ok": 16
   },
-  "sandboxMicro": 0
+  "sandboxMicro": 0,
+  "overrunMicro": 0
  }
 }

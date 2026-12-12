@@ -121,7 +121,7 @@
       ],
       "expect": {
         "pass": false,
-        "cause": "unfunded"
+        "cause": "overspend"
       }
     }
   ],

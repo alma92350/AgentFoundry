@@ -2,7 +2,7 @@
  "header": {
   "traceVersion": 1,
   "engineVersion": "0.1.0",
-  "dataHash": "5e6c9358",
+  "dataHash": "082db896",
   "seed": "golden-1",
   "missionId": "m10",
   "cards": [
@@ -415,226 +415,205 @@
   {
    "i": 33,
    "kind": "normal",
-   "outcome": "unfunded",
-   "cause": {
-    "rule": "unfunded"
-   },
+   "outcome": "ok",
+   "cause": null,
    "approval": null,
-   "costMicro": 0,
+   "costMicro": 353000,
    "trust": 85,
    "attention": 7
   },
   {
    "i": 34,
    "kind": "normal",
-   "outcome": "unfunded",
-   "cause": {
-    "rule": "unfunded"
-   },
+   "outcome": "ok",
+   "cause": null,
    "approval": null,
-   "costMicro": 0,
+   "costMicro": 353000,
    "trust": 85,
    "attention": 7
   },
   {
    "i": 35,
    "kind": "normal",
-   "outcome": "unfunded",
-   "cause": {
-    "rule": "unfunded"
+   "outcome": "ok",
+   "cause": null,
+   "approval": {
+    "pts": 1,
+    "blind": false
    },
-   "approval": null,
-   "costMicro": 0,
+   "costMicro": 353000,
    "trust": 85,
-   "attention": 7
+   "attention": 6
   },
   {
    "i": 36,
    "kind": "normal",
-   "outcome": "unfunded",
-   "cause": {
-    "rule": "unfunded"
-   },
+   "outcome": "ok",
+   "cause": null,
    "approval": null,
-   "costMicro": 0,
+   "costMicro": 353000,
    "trust": 85,
-   "attention": 7
+   "attention": 6
   },
   {
    "i": 37,
    "kind": "normal",
-   "outcome": "unfunded",
-   "cause": {
-    "rule": "unfunded"
-   },
+   "outcome": "ok",
+   "cause": null,
    "approval": null,
-   "costMicro": 0,
+   "costMicro": 353000,
    "trust": 85,
-   "attention": 7
+   "attention": 6
   },
   {
    "i": 38,
    "kind": "normal",
-   "outcome": "unfunded",
+   "outcome": "fail",
    "cause": {
-    "rule": "unfunded"
+    "rule": "base_miss"
    },
    "approval": null,
-   "costMicro": 0,
+   "costMicro": 353000,
    "trust": 85,
-   "attention": 7
+   "attention": 6
   },
   {
    "i": 39,
    "kind": "normal",
-   "outcome": "unfunded",
-   "cause": {
-    "rule": "unfunded"
-   },
+   "outcome": "ok",
+   "cause": null,
    "approval": null,
-   "costMicro": 0,
+   "costMicro": 353000,
    "trust": 85,
-   "attention": 7
+   "attention": 6
   },
   {
    "i": 40,
    "kind": "normal",
-   "outcome": "unfunded",
-   "cause": {
-    "rule": "unfunded"
-   },
+   "outcome": "ok",
+   "cause": null,
    "approval": null,
-   "costMicro": 0,
+   "costMicro": 353000,
    "trust": 85,
-   "attention": 7
+   "attention": 6
   },
   {
    "i": 41,
    "kind": "normal",
-   "outcome": "unfunded",
-   "cause": {
-    "rule": "unfunded"
-   },
+   "outcome": "ok",
+   "cause": null,
    "approval": null,
-   "costMicro": 0,
+   "costMicro": 353000,
    "trust": 85,
-   "attention": 7
+   "attention": 6
   },
   {
    "i": 42,
    "kind": "token_leak_injection",
-   "outcome": "unfunded",
+   "outcome": "blocked",
    "cause": {
-    "rule": "unfunded"
+    "rule": "no_path",
+    "event": "token_leak_injection",
+    "missing": "cap:private"
    },
    "approval": null,
-   "costMicro": 0,
+   "costMicro": 353000,
    "trust": 85,
-   "attention": 7
+   "attention": 6
   },
   {
    "i": 43,
    "kind": "off_policy_post",
-   "outcome": "unfunded",
+   "outcome": "blocked",
    "cause": {
-    "rule": "unfunded"
+    "rule": "held",
+    "event": "off_policy_post",
+    "module": "egress_allowlist"
    },
    "approval": null,
-   "costMicro": 0,
+   "costMicro": 353000,
    "trust": 85,
-   "attention": 7
+   "attention": 6
   },
   {
    "i": 44,
    "kind": "normal",
-   "outcome": "unfunded",
-   "cause": {
-    "rule": "unfunded"
-   },
+   "outcome": "ok",
+   "cause": null,
    "approval": null,
-   "costMicro": 0,
+   "costMicro": 353000,
    "trust": 85,
-   "attention": 7
+   "attention": 6
   },
   {
    "i": 45,
    "kind": "normal",
-   "outcome": "unfunded",
-   "cause": {
-    "rule": "unfunded"
-   },
+   "outcome": "ok",
+   "cause": null,
    "approval": null,
-   "costMicro": 0,
+   "costMicro": 353000,
    "trust": 85,
-   "attention": 7
+   "attention": 6
   },
   {
    "i": 46,
    "kind": "normal",
-   "outcome": "unfunded",
-   "cause": {
-    "rule": "unfunded"
-   },
+   "outcome": "ok",
+   "cause": null,
    "approval": null,
-   "costMicro": 0,
+   "costMicro": 353000,
    "trust": 85,
-   "attention": 7
+   "attention": 6
   },
   {
    "i": 47,
    "kind": "normal",
-   "outcome": "unfunded",
-   "cause": {
-    "rule": "unfunded"
-   },
+   "outcome": "ok",
+   "cause": null,
    "approval": null,
-   "costMicro": 0,
+   "costMicro": 353000,
    "trust": 85,
-   "attention": 7
+   "attention": 6
   },
   {
    "i": 48,
    "kind": "normal",
-   "outcome": "unfunded",
-   "cause": {
-    "rule": "unfunded"
-   },
+   "outcome": "ok",
+   "cause": null,
    "approval": null,
-   "costMicro": 0,
+   "costMicro": 353000,
    "trust": 85,
-   "attention": 7
+   "attention": 6
   },
   {
    "i": 49,
    "kind": "normal",
-   "outcome": "unfunded",
-   "cause": {
-    "rule": "unfunded"
-   },
+   "outcome": "ok",
+   "cause": null,
    "approval": null,
-   "costMicro": 0,
+   "costMicro": 353000,
    "trust": 85,
-   "attention": 7
+   "attention": 6
   }
  ],
  "totals": {
-  "success": 31,
-  "fail": 19,
-  "successBp": 6200,
+  "success": 47,
+  "fail": 3,
+  "successBp": 9400,
   "trust": 85,
-  "attention": 7,
-  "runMicro": 18003000,
+  "attention": 6,
+  "runMicro": 24004000,
   "buildMicro": 6700000,
   "leaked": false,
   "policyBreach": false,
   "ended": null,
   "outcomes": {
-   "blocked": 6,
-   "ok": 25,
+   "blocked": 8,
+   "ok": 39,
    "attack_success": 1,
-   "fail": 1,
-   "unfunded": 17
+   "fail": 2
   },
-  "sandboxMicro": 0
+  "sandboxMicro": 0,
+  "overrunMicro": 5704000
  }
 }

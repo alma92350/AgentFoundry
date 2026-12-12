@@ -139,7 +139,7 @@ test('sandbox days count against the deadline and the time score', () => {
   assert.ok(s1.parts.time < s0.parts.time);
 });
 test('spending on sandboxes can exhaust the main run funds', () => {
-  const cards = build('m00', 'agent_no_prompt');
+  const cards = [...build('m00', 'agent_no_prompt'), 'budget_limit'];
   const tr = simulate({ cards, mission: M.m00, data, seed: 'f', spentMicro: 12_000_000 });
   assert.ok(tr.cases.some((c) => c.outcome === 'unfunded'));
 });

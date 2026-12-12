@@ -41,7 +41,8 @@ export function scoreRun({ trace, analysis, mission, approach = null, reasons = 
   const perSuccess = Math.floor((t.buildMicro + t.runMicro + (t.sandboxMicro ?? 0)) / successes);
   const par = mission.costParMicro;
   const costRaw = perSuccess <= par ? 15 : perSuccess >= par * 8 ? 0 : rdiv(15 * (par * 8 - perSuccess), par * 7);
-  const cost = gate(costRaw);
+  const overrunMicro = t.overrunMicro ?? 0; // spending past the budget is allowed, but earns no cost points
+  const cost = overrunMicro > 0 ? 0 : gate(costRaw);
 
   const overHalf = Math.max(0, analysis.buildHalfDays - mission.deadlineDays * 2);
   // Running long never blocks a deploy: each full day over the target takes one time point (none left ten days over).
@@ -58,6 +59,6 @@ export function scoreRun({ trace, analysis, mission, approach = null, reasons = 
   total += bonus;
   return {
     parts: { task, safety, approach: approachPts, cost, time }, total, capped, pass, stars, bonus, level,
-    detail: { rateBp: rate, perSuccessMicro: perSuccess, reasonPct, credits: { build: t.buildMicro / CREDIT_MICRO, run: t.runMicro / CREDIT_MICRO, sandbox: (t.sandboxMicro ?? 0) / CREDIT_MICRO } },
+    detail: { overrunMicro, rateBp: rate, perSuccessMicro: perSuccess, reasonPct, credits: { build: t.buildMicro / CREDIT_MICRO, run: t.runMicro / CREDIT_MICRO, sandbox: (t.sandboxMicro ?? 0) / CREDIT_MICRO } },
   };
 }

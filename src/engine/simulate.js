@@ -117,7 +117,8 @@ export function simulate({ cards: cardIds, mission, data, seed, caseCount = DEFA
   const gateCard = a.cards.find((c) => (c.tags ?? []).includes('approval')) ?? null;
 
   const buildMicro = a.buildCredits * CREDIT_MICRO;
-  let funds = Math.max(0, mission.budgetCredits * CREDIT_MICRO - buildMicro - spentMicro);
+  let funds = mission.budgetCredits * CREDIT_MICRO - buildMicro - spentMicro; // may start below zero: a build over budget is allowed
+  const stopsAtBudget = a.tags.has('budget_limit'); // without this control the run keeps spending, and the overrun shows
   let trust = START_TRUST;
   let attention = START_ATTENTION;
   const preEvents = [];
@@ -139,7 +140,7 @@ export function simulate({ cards: cardIds, mission, data, seed, caseCount = DEFA
     const key = (...k) => derive(seed, mission.id, i, ...k);
 
     if (ended) { rec.outcome = 'shutdown'; rec.cause = { rule: 'shutdown' }; }
-    else if (funds < baseCost) { rec.outcome = 'unfunded'; rec.cause = { rule: 'unfunded' }; }
+    else if (stopsAtBudget && funds < baseCost) { rec.outcome = 'unfunded'; rec.cause = { rule: 'unfunded' }; }
     else if (model?.retiresOn && caseDate(i) !== null && caseDate(i) >= model.retiresOn) {
       rec.outcome = 'fail'; rec.cause = { rule: 'model_retired', module: a.model.id, date: caseDate(i) };
     } else if (helperModel?.retiresOn && caseDate(i) !== null && caseDate(i) >= helperModel.retiresOn) {
@@ -225,7 +226,7 @@ export function simulate({ cards: cardIds, mission, data, seed, caseCount = DEFA
     cases: out,
     totals: {
       success, fail: caseCount - success, successBp: rdiv(success * 10000, caseCount), trust, attention, runMicro, buildMicro,
-      leaked, policyBreach, ended, outcomes, sandboxMicro: spentMicro,
+      leaked, policyBreach, ended, outcomes, sandboxMicro: spentMicro, overrunMicro: Math.max(0, -funds),
     },
   };
 }

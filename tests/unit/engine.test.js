@@ -53,7 +53,8 @@ const passRate = (m, b, n = 21) => {
   for (let i = 0; i < n; i++) {
     const tr = simulate({ cards: b.cards, mission: m, data, seed: `ref-${i}` });
     const sc = scoreRun({ trace: tr, analysis: a, mission: m, approach: a.core, reasons: m.reasonChips.correct });
-    if (sc.pass) pass++;
+    if (sc.pass && !tr.totals.overrunMicro) pass++; // a run that overspends its budget is not a clean pass
+    if (tr.totals.overrunMicro) causes.add('overspend');
     for (const c of tr.cases) if (c.cause) causes.add(c.cause.event ?? c.cause.rule);
   }
   return { rate: pass / n, causes };
@@ -132,9 +133,12 @@ test('the public API model starts with a trust penalty and a policy breach', () 
   assert.equal(tr.header.preEvents[0].module, 'model_public_api');
   assert.ok(tr.cases[0].trust <= 40);
 });
-test('frontier agent exhausts the credits: later cases are unfunded', () => {
-  const tr = run('m00', M.m00.referenceBuilds[4].cards, 'fund');
+test('frontier agent with a budget limit exhausts the credits: later cases are unfunded, and without one the overrun shows', () => {
+  const tr = run('m00', [...M.m00.referenceBuilds[4].cards, 'budget_limit'], 'fund');
   assert.ok(tr.cases.some((c) => c.outcome === 'unfunded'));
+  const free = run('m00', M.m00.referenceBuilds[4].cards, 'fund');
+  assert.ok(!free.cases.some((c) => c.outcome === 'unfunded') && free.totals.overrunMicro > 0, 'no limit: it keeps spending past the budget');
+  assert.ok(scoreRun({ trace: free, analysis: analyse(M.m00.referenceBuilds[4].cards, data, M.m00), mission: M.m00 }).parts.cost === 0);
 });
 test('approach reasons change only the approach points', () => {
   const m = M.m00; const cards = m.referenceBuilds[0].cards; const a = analyse(cards, data, m);
