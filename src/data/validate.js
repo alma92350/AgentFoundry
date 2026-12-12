@@ -67,7 +67,7 @@ export const DYNAMIC_KEYS = {
   'flow.end': ENDS,
   'flow.mem': ['title', 'task', 'obs', 'plan', 'act', 'verdict'],
   'flow.coretype': ['script', 'workflow', 'agent'],
-  'flow.node': ['task', 'src_in', 'src_ext', 'dst', 'ext_out', 'ghost_missing', 'ghost_attack'],
+  'flow.node': ['task', 'src_in', 'src_ext', 'dst', 'ext_out', 'ghost_missing', 'ghost_attack', 'src_search'],
 };
 
 // French strings: only known keys, same placeholders; missing keys fall back to English.

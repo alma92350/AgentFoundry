@@ -336,3 +336,22 @@ Not done:
 - Sandboxed workers: the tag lowers three events build-wide (poisoned handoff, inherited rights, conflicting writes), and those events only exist when explorers run, so it applies to all fan-out explorers. The X-ray drew it as a helper with its own loop. It is now a wrapper: each helper's output passes through it (output marked untrusted, rights cut) before the core sees it; a case it stops ends there; a poisoned handoff that still gets through says the sandbox lowers the odds but cannot rule the attack out.
 - Not done: the numbers are those the engine uses (odds and case records), not a replay of the dice for each step; the dig panel does not yet list every number.
 - Discussion prompt on the independent reviewer card (`card.reviewer_independent.discuss`, shown on the card and in the step's dig panel; any card can carry one): the reviewer and the sandbox are separate, additive effects in the rules, and the prompt invites learners to propose that the reviewer read the helpers' raw output, and to reason about the odds and cost.
+- Search tools in the X-ray. A tool that sends queries to an outside service and reads the answers (the patent search) was drawn as a writer and never used: the invention notes were picked as the reader, so the query leaving the building was invisible. It is now a reader of a new "Outside search service" node: the agent builds a query, controls on queries (query redactor, rate cap) act before it leaves, the query goes out, and the answers come back. The "invention details sent in a search" event is shown as the query carrying private details out (not as a hijack); with the redactor the case stops before the call. A control that stops a call now says "the call about to be made", not "the proposed action".
+
+### X-ray review: point to test
+
+Every point raised during the X-ray review is guarded by a unit test, so it runs in the PR `test` job (browser tests only run on `main`). See `tests/unit/xray-regressions.test.js` and `tests/unit/flow.test.js`.
+
+| Point raised | Test |
+|---|---|
+| Controls sit where they act (fan-out cap, query/rate gates, sandbox, reviewers, pre-write checks, read-back) | every control sits where it acts |
+| Poisoned handoff shown without a hijacked model | the poisoned handoff goes through a helper |
+| Harmful write vs. real leak | a harmful write is an "apply" |
+| Patent search tool and outside search service visible | a query that carries private details out… |
+| Specific text: "Without it", "Had it worked", missing need, wrong check | stopping, luck and missing-tool steps… |
+| Dig panel | the dig panel gives the part… |
+| Step, Back, Restart, jump | the state after k steps does not depend on how it was reached |
+| Vault sealed / credentials exposed | the secret vault says its token is sealed… |
+| Sandbox applies to explorers only | sandboxed workers lower three events… |
+| Reviewer intervention and its odds | the independent reviewer retries misses… |
+| French strings | every X-ray string… exists in French |
