@@ -915,7 +915,11 @@
       "tags": [
         "shared_notes"
       ],
-      "caps": {}
+      "caps": {},
+      "extraTokens": {
+        "in": 3000,
+        "out": 0
+      }
     }
   ]
 }

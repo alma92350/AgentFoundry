@@ -845,6 +845,7 @@
  "flow.num.att": ", reviewer attention {n}/{max}",
  "flow.num.attempt": "One attempt gets an ordinary case right about {p}% of the time here (the work fits this core {fit}%, adjusted for the model).",
  "flow.num.context_adj": "Context load {load}%",
+ "flow.num.context_cost": "The lead’s context is {load}% full and is sent again every round, which adds {more}% to its input tokens.",
  "flow.num.end": "This case cost {cost} credits. Trust {tb} → {ta}.",
  "flow.num.event": "“{event}”: chance it does damage in this build {final}%. It starts at {base}%; {list}.",
  "flow.num.fanout": "One explorer: {one}%. {n} explorers: {team}%, not the {naive}% independent tries would give, because they share blind spots.",
