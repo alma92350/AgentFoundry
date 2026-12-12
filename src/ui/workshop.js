@@ -6,7 +6,7 @@ import { cityMap } from '../render/map.js';
 import { isUnlocked } from '../state/unlocks.js';
 import { canDeploy, canSandbox, deploy, sandbox, MAX_DEPLOYS, MAX_SANDBOX, setApproach, toggleCard, toggleReason } from '../state/round.js';
 
-const APPROACHES = ['script', 'workflow', 'agent'];
+const APPROACHES = ['script', 'workflow', 'agent', 'team'];
 export const LEVELS = ['easy', 'medium', 'hard'];
 // Which parts of the drawer are open and what was typed, kept while the screen redraws.
 const openFam = new Map(); const keywords = new Map();
