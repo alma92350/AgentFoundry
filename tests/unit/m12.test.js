@@ -64,3 +64,18 @@ test('m12: every reference build fits the budget and the winning ones the deadli
   for (const b of m.referenceBuilds) { const a = an(b.id); assert.ok(a.ok, b.id); assert.ok(a.buildCredits < m.budgetCredits, b.id); }
   for (const id of ['agent_guarded_single', 'team_specialised']) assert.ok(!an(id).warnings.some((w) => w.code === 'over_deadline'), id);
 });
+
+test('m12 X-ray: both report writers act, and each operations card explains itself', async () => {
+  const { buildFlow, flowScript } = await import('../../src/engine/flow.js');
+  const { captionFor } = await import('../../src/render/flow.js');
+  const t = (k, p = {}) => (en[k] === undefined ? `⟦${k}⟧` : en[k].replace(/\{(\w+)\}/g, (_, n) => p[n] ?? ''));
+  const g = buildFlow(an('agent_guarded_single'));
+  const tr = simulate({ cards: ref('agent_guarded_single').cards, mission: m, data, seed: 'a' });
+  const c = tr.cases.find((x) => x.outcome === 'ok');
+  const S = flowScript(g, c, data);
+  for (const w of ['report_writer', 'patent_report_writer']) assert.ok(S.some((s) => s.say === 'act' && s.to === w), `${w} is called`);
+  const ops = g.ops.map((o) => t(`card.${o.id}.fixes`));
+  assert.equal(new Set(ops).size, ops.length);
+  const stepFor = { from: 'agent_loop', say: 'check' };
+  for (const o of g.ops) assert.ok(captionFor(t, g, { ...stepFor, to: o.id }, [], { c, task: 'x' }).does.includes(t(`card.${o.id}.fixes`)), o.id);
+});

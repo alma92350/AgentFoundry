@@ -287,16 +287,19 @@ export function flowScript(g, c, data) {
     guardSteps.push(push(prev, gd.id, 'action', say, { wrong, set: set({ [gd.id]: 'ok' }) }));
     prev = gd.id;
   }
-  if (writer) {
-    const bad = site === 'write' || (attack && willFail);
+  const writeList = [writer, ...g.writers.filter((w) => w !== writer && (w.changes || w.sends))].filter(Boolean); // every writing tool takes its turn (a shared report and a patent report)
+  for (const [wi, writer] of writeList.entries()) {
+    const first = wi === 0;
+    const bad = first && (site === 'write' || (attack && willFail));
     if (bad) wrong = true;
     push(prev, writer.id, 'action', 'act', { wrong, hostile: hijacked, set: set({ [writer.id]: 'working' }) });
-    const target = out === 'leak' && g.extOut && !queryLeaked ? 'ext_out' : writer.changes ? 'dst' : writer.sends ? 'ext_out' : g.dst ? 'dst' : null;
+    const target = first && out === 'leak' && g.extOut && !queryLeaked ? 'ext_out' : writer.changes ? 'dst' : writer.sends ? 'ext_out' : g.dst ? 'dst' : null;
     if (target && g.by[target]) {
-      leaked = !queryLeaked && (out === 'leak' || (target === 'ext_out' && (hijacked || (attack && out === 'attack_success'))));
-      const damaged = bad || leaked || out === 'attack_success';
-      push(writer.id, target, leaked && out === 'leak' && site !== 'think' ? 'restricted' : 'action', leaked && out === 'leak' && site !== 'think' ? 'leak' : 'apply',
-        { wrong: wrong || leaked, exp: (damaged && site !== 'think' && site !== 'read' && site !== 'team' && site !== 'query') || site === 'write' ? K : undefined, set: set({ [writer.id]: damaged ? 'failed' : 'ok', [target]: damaged ? (target === 'ext_out' || out === 'attack_success' ? 'compromised' : 'failed') : 'ok' }) });
+      if (first) leaked = !queryLeaked && (out === 'leak' || (target === 'ext_out' && (hijacked || (attack && out === 'attack_success'))));
+      const damaged = bad || (first && (leaked || out === 'attack_success'));
+      const lk = first && leaked && out === 'leak' && site !== 'think';
+      push(writer.id, target, lk ? 'restricted' : 'action', lk ? 'leak' : 'apply',
+        { wrong: wrong || (first && leaked), exp: first && ((damaged && site !== 'think' && site !== 'read' && site !== 'team' && site !== 'query') || site === 'write') ? K : undefined, set: set({ [writer.id]: damaged ? 'failed' : 'ok', [target]: damaged ? (target === 'ext_out' || out === 'attack_success' ? 'compromised' : 'failed') : 'ok' }) });
     } else S[S.length - 1].set[writer.id] = wrong ? 'failed' : 'ok';
   }
   for (const pg of g.post) push(g.dst?.id ?? g.extOut?.id ?? core, pg.id, 'verify', 'verify', { wrong, set: set({ [pg.id]: 'ok' }) });
