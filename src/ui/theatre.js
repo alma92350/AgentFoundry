@@ -54,7 +54,16 @@ export function theatreScreen(app, route) {
     if (!d) { digBody.replaceChildren(); return; }
     const rows = [];
     if (d.part) { rows.push(digRow('part', `${d.part.name} (${d.part.role})`), digRow('does', d.part.does), digRow('tradeoff', d.part.tradeoff)); if (d.part.touches) rows.push(digRow('touches', d.part.touches)); if (d.part.discuss) rows.push(digRow('talk', d.part.discuss)); }
-    if (d.exp) for (const [k, key] of [['wrong', 'what'], ['why', 'why'], ['stop', 'stop'], ['cost', 'fix'], ['real', 'real'], ['talk', 'discuss']]) rows.push(digRow(k, t(`exp.${d.exp}.${key}`)));
+    if (d.exp) {
+      // The rows follow what the case did: damage done, stopped by a control, spared by luck, or never possible here.
+      const ex = (key) => t(`exp.${d.exp}.${key}`);
+      const m = d.mode ?? 'damage';
+      if (m === 'damage') rows.push(digRow('wrong', ex('what')), digRow('why', ex('why')), digRow('stop', ex('stop')));
+      else if (m === 'stopped') rows.push(digRow('would', ex('what')), digRow('by', d.by ? `${d.by.name}: ${d.by.does}` : t('flow.dig_by_text')), digRow('why_could', ex('why')), digRow('stop_ways', ex('stop')));
+      else if (m === 'luck') rows.push(digRow('would', ex('what')), digRow('luck', t('flow.dig_luck_text')), digRow('why_could', ex('why')), digRow('stop_sure', ex('stop')));
+      else rows.push(digRow('would', ex('what')), digRow('noway', t('flow.dig_noway_text')), digRow('why_could', ex('why')), digRow('stop_ways', ex('stop')));
+      rows.push(digRow('cost', ex('fix')), digRow('real', ex('real')), digRow('talk', ex('discuss')));
+    }
     digBody.replaceChildren(...rows);
   };
   const setNum = (n) => { capNum.v.textContent = n ?? ''; capNum.p.hidden = !n; };

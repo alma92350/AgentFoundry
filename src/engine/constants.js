@@ -12,6 +12,9 @@ export const PASS_RATE_BP = 7000;
 export const CORRELATION_BP = 5000;
 // Explorers on a model other than the lead's share fewer blind spots with it.
 export const CORRELATION_MIXED_BP = 3000;
+// A team on a self-hosted model keeps the GPUs busier: cheaper per token, longer queues.
+export const UTIL_PER_EXPLORER_BP = 1500;
+export const UTIL_MAX_BP = 8500;
 export const GOOD_OUTCOMES = new Set(['ok', 'caught', 'blocked']);
 export const DEFAULT_CASES = 50;
 export const SANDBOX_CASES = 10;

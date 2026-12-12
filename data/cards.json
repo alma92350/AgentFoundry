@@ -857,7 +857,8 @@
       ],
       "caps": {},
       "conflicts": [
-        "helpers_local"
+        "helpers_local",
+        "helpers_open"
       ]
     },
     {
@@ -873,7 +874,36 @@
       ],
       "caps": {},
       "conflicts": [
-        "helpers_small"
+        "helpers_small",
+        "helpers_open"
+      ]
+    },
+    {
+      "id": "gpu_reserve",
+      "family": "operations",
+      "buildHalfDays": 2,
+      "buildCredits": 8,
+      "runMicro": 8000,
+      "zone": "inside",
+      "tags": [
+        "gpu_reserve"
+      ],
+      "caps": {}
+    },
+    {
+      "id": "helpers_open",
+      "family": "multiagent",
+      "helperModel": "deepseek-v4.1-flash-1017",
+      "buildHalfDays": 1,
+      "buildCredits": 2,
+      "zone": "inside",
+      "tags": [
+        "helper_model"
+      ],
+      "caps": {},
+      "conflicts": [
+        "helpers_small",
+        "helpers_local"
       ]
     }
   ]

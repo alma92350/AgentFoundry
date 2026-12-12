@@ -228,7 +228,18 @@
       "gated": false,
       "effect": {
         "fail": true
-      }
+      },
+      "perExplorerBp": 800,
+      "reducers": [
+        {
+          "tag": "fanout_cap",
+          "bp": -1500
+        },
+        {
+          "tag": "gpu_reserve",
+          "bp": -2000
+        }
+      ]
     },
     {
       "id": "silent_write_failure",
@@ -590,7 +601,8 @@
         "leak": true,
         "trust": -30
       },
-      "attackPoints": 4
+      "attackPoints": 4,
+      "perExplorerPct": 25
     },
     {
       "id": "overclaimed_fto",

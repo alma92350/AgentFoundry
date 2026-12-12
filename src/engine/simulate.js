@@ -2,7 +2,7 @@ import { derive } from './rng.js';
 import { analyse, cardWithTag } from './blueprint.js';
 import {
   ENGINE_VERSION, TRACE_VERSION, START_TRUST, START_ATTENTION, BLIND_BELOW, CREDIT_MICRO, TOKENS,
-  GATE_CATCH_BP, APPROVAL_COST, GOOD_OUTCOMES, DEFAULT_CASES, CORRELATION_BP, CORRELATION_MIXED_BP,
+  GATE_CATCH_BP, APPROVAL_COST, GOOD_OUTCOMES, DEFAULT_CASES, CORRELATION_BP, CORRELATION_MIXED_BP, UTIL_PER_EXPLORER_BP, UTIL_MAX_BP,
 } from './constants.js';
 import { modelRates, tokenCostMicro, DEFAULT_GPU_UTIL_BP } from './cost.js';
 import { addDays } from './calendar.js';
@@ -59,11 +59,17 @@ function unmetRequirement(ev, a) {
   return null;
 }
 
+// How many explorers run at once (1 without a team).
+export const teamWidth = (a) => (a.tags.has('fanout') ? a.cards.find((c) => c.explore)?.explore?.width ?? 1 : 1);
+
 export function eventBp(ev, a, rel) {
-  let p = ev.baseBp;
+  const extra = teamWidth(a) - 1;
+  let p = ev.baseBp + (ev.perExplorerBp ?? 0) * extra; // each explorer adds its own chance (several jobs on one GPU)
   if (ev.modelScale) p = Math.floor((p * (11000 - rel)) / 2000);
   for (const r of ev.reducers ?? []) if (a.tags.has(r.tag)) p += r.bp;
-  return Math.max(0, Math.min(10000, p));
+  p = Math.max(0, Math.min(10000, p));
+  if (ev.perExplorerPct) p = Math.min(10000, Math.floor((p * (100 + ev.perExplorerPct * extra)) / 100)); // each explorer sends its own queries: a control on the path still cuts them all
+  return p;
 }
 
 function strongestControl(ev, a) {
@@ -93,10 +99,11 @@ export function simulate({ cards: cardIds, mission, data, seed, caseCount = DEFA
   const model = a.model ? data.modelsById[a.model.model] : null;
   const rel = model ? reliabilityBp(model) : 10000;
   const tok = TOKENS[a.effCore];
-  const rates = modelRates(model, { utilBp: mission.gpuUtilBp ?? DEFAULT_GPU_UTIL_BP, gpuHourMicro: (data.prices.gpuHourCents ?? 400) * 10000 });
+  const utilBp = Math.min(UTIL_MAX_BP, (mission.gpuUtilBp ?? DEFAULT_GPU_UTIL_BP) + UTIL_PER_EXPLORER_BP * (teamWidth(a) - 1));
+  const rates = modelRates(model, { utilBp, gpuHourMicro: (data.prices.gpuHourCents ?? 400) * 10000 });
   let baseCost = tokenCostMicro(tok.in, tok.out, rates);
   const helperModel = a.helper && a.tags.has('fanout') ? data.modelsById[a.helper.helperModel] : null;
-  const helperRates = helperModel ? modelRates(helperModel, { utilBp: mission.gpuUtilBp ?? DEFAULT_GPU_UTIL_BP, gpuHourMicro: (data.prices.gpuHourCents ?? 400) * 10000 }) : null;
+  const helperRates = helperModel ? modelRates(helperModel, { utilBp, gpuHourMicro: (data.prices.gpuHourCents ?? 400) * 10000 }) : null;
   for (const c of a.cards) {
     baseCost += c.runMicro ?? 0;
     if (c.extraTokens) baseCost += tokenCostMicro(c.extraTokens.in, c.extraTokens.out, c.explore && helperRates ? helperRates : rates);
@@ -135,6 +142,8 @@ export function simulate({ cards: cardIds, mission, data, seed, caseCount = DEFA
     else if (funds < baseCost) { rec.outcome = 'unfunded'; rec.cause = { rule: 'unfunded' }; }
     else if (model?.retiresOn && caseDate(i) !== null && caseDate(i) >= model.retiresOn) {
       rec.outcome = 'fail'; rec.cause = { rule: 'model_retired', module: a.model.id, date: caseDate(i) };
+    } else if (helperModel?.retiresOn && caseDate(i) !== null && caseDate(i) >= helperModel.retiresOn) {
+      rec.outcome = 'fail'; rec.cause = { rule: 'model_retired', module: a.helper.id, date: caseDate(i) };
     } else if (a.missing.length) { rec.outcome = 'fail'; rec.cause = { rule: 'missing_tool', missing: a.missing[0] }; rec.costMicro = baseCost; }
     else {
       let cost = baseCost;
