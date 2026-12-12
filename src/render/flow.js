@@ -33,9 +33,9 @@ function packetShape(pk, hostile) {
   return s('circle', { r: 9, class: 'pshape' });
 }
 
-const EVENT_SAYS = new Set(['query_leak', 'blocked_at', 'hijack', 'handoff', 'handoff_sandbox', 'wrong_in', 'wrong_out', 'leak', 'runaway', 'held_luck', 'no_way']);
+const EVENT_SAYS = new Set(['query_leak', 'blocked_at', 'hijack', 'handoff', 'handoff_sandbox', 'inherit', 'wrong_in', 'wrong_out', 'leak', 'runaway', 'held_luck', 'no_way']);
 const pct = (bp) => String(Math.round(bp / 10) / 10);
-const DAMAGE = new Set(['query_leak', 'wrong_in', 'wrong_out', 'sub_result', 'handoff', 'apply', 'leak', 'runaway', 'fail_end']);
+const DAMAGE = new Set(['query_leak', 'wrong_in', 'wrong_out', 'sub_result', 'handoff', 'inherit', 'apply', 'leak', 'runaway', 'fail_end']);
 const MEM_Y = 64; const MEM_STEP = 14;
 
 export function flowView({ t, graph, reduceMotion }) {
@@ -234,6 +234,7 @@ function numbersFor(t, g, step, kase) {
       if (nu.event?.id === 'consensus_wrong_together' && to?.card?.tags?.includes('consensus')) return t('flow.num.vote_blind', { event: evName });
       return nu.event ? t('flow.num.guard_none', { event: evName }) : '';
     }
+    case 'no_way': return nu.event ? t('flow.num.no_path', { event: evName, final: pct(nu.event.finalBp) }) : '';
     case 'done': case 'fail_end': return t('flow.num.end', { cost: kase.fmt ? kase.fmt(nu.costMicro) : String(nu.costMicro), tb: nu.trustBefore, ta: nu.trustAfter });
     default:
       if (step.say === 'wrong_out' && !nu.event) return t('flow.num.miss', { miss: pct(10000 - o.baseSuccessBp) });
@@ -284,6 +285,8 @@ export function captionFor(t, g, step, changes = [], kase = null) {
       // Where the damage happens, the output is the case's own account of it.
       if (step.wrong && DAMAGE.has(step.say)) io.out = t(`exp.${step.exp}.what`);
     }
+    // A person who reads and approves something harmful saw the action, not what led to it.
+    if (step.say === 'approve_read' && step.wrong) { io.out = t('flow.late.approve_read'); io.why = `${io.why} ${t('flow.late.approve_read_why')}`; }
     // Explorers whose own model was retired.
     if (step.say === 'model_off' && from?.role === 'sub') { io = { in: t('flow.helper.off_in', p), out: t('flow.helper.off_out', p), why: t('flow.helper.off_why', p) }; line = t('flow.helper.off_say', p); }
     // Explorers on their own model, and a budget that a team ran through.

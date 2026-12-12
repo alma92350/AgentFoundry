@@ -387,3 +387,7 @@ A read of every mission's step text as a learner found and fixed:
 - **Fixed in the walkthrough:** a control that stops a leaking query is shown before the query goes out; an attack that failed by luck is shown as luck, not pinned on the first control.
 - **New reference builds:** `team_local_reserved` (m07, m08), `team_open_helper` (m08, m09), `team_raw_query` (m08), `self_hosted_reserved` (m10).
 - **Not done:** the GPU util rise applies to every self-hosted model in a team build, not only the helper; the mission dates are the same for all level 3 missions.
+
+## Level 3 learner walkthrough (m07 to m11)
+
+Fixes found by walking the five missions as a learner: `wrong_release` is drawn at the read, `wrong_folder` and `alert_flood` at the write; an approved harmful action says it looked fine after reading; "no way" cases show 0% here and the chance with the missing part (with readable part names); `inherited_rights` has its own `inherit` step instead of the poisoned-handoff text. Tests: last test in `tests/unit/xray-regressions.test.js`.

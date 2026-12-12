@@ -347,3 +347,17 @@ test('a control that stops a leaking query acts before the query goes out, and a
   assert.ok(early > 0 && luck > 0);
   for (const r of runs) for (const c of r.trace.cases) if (c.outcome === 'blocked' && c.cause?.rule === 'held' && !c.cause.module) assert.ok(flowScript(r.g, c, data).some((s) => s.say === 'held_luck'), `${r.b.id} case ${c.i}: luck is shown as luck`);
 });
+
+test('learner walkthrough, level 3: damage sits where it happens, inherited rights has its own step, no-way and wrong-approval wording, readable missing parts', () => {
+  assert.equal(SITE.wrong_release, 'read'); assert.equal(SITE.wrong_folder, 'write'); assert.equal(SITE.alert_flood, 'write'); assert.equal(SITE.rights_overreach, 'think');
+  let inherit = 0;
+  eachStep((r, c, s) => {
+    if (c.cause?.event === 'inherited_rights' && c.outcome === 'attack_success') assert.ok(!['handoff', 'handoff_sandbox'].includes(s.say), `${r.b.id}: not narrated as a poisoned handoff`);
+    if (s.say === 'inherit') inherit++;
+  });
+  assert.ok(inherit > 0, 'inherit step is shown');
+  for (const l of [en, fr]) {
+    for (const k of ['say', 'in', 'out', 'why']) assert.ok(l[`flow.${k}.inherit`], `flow.${k}.inherit`);
+    for (const k of ['flow.late.approve_read', 'flow.late.approve_read_why', 'flow.num.no_path', 'unmet.tag.fanout', 'unmet.tag.consensus', 'unmet.tag.host_shell']) assert.ok(l[k], k);
+  }
+});
