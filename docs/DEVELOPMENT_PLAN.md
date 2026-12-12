@@ -431,3 +431,14 @@ New mission field `contextBp` (how heavy the reading is for one agent's window) 
 ## Token cost of a long context
 
 The lead's input tokens per case grow by `CONTEXT_FULL_IN_TOKENS` (60,000, one agent's usual input) times its context load, because every loop round re-sends the context. A lead with explorers pays for 35% of that. The `shared_notes` card carries `extraTokens` (3,000 in) for re-reading the file. The prompt step in the X-ray says how much the context adds. Measured: per successful case in m08 a single agent costs 2.92 credits against 2.60 for the small-model team, in m09 3.22 against 2.83.
+
+## Mission m12: pre-meeting contribution report (level 4)
+
+New level 4 mission after m11: a pre-meeting report on 200 to 300 zipped contributions (change requests, liaison statements, discussion papers in docx, xls, pptx and pdf) fetched from an FTP repository with a status listing, extracted into a local database, analysed against a template that is refined over time, then a patent opportunity analysis with confidential business context and a second report.
+
+- Cards: `ftp_fetcher`, `contrib_db` (the lead's context load drops to 60%, `CONTEXT_DB_PCT`), `business_context`, `patent_report_writer`, `sender_check` (acts before the read), `quarantine_reader`. Existing cards cover patent search, claim checking (`verifier`), report writing, team parts and the shared notes file.
+- Events: `injected_contribution` (hacked or impersonated sender), `context_in_query` (confidential focus points in a patent search; each explorer adds its own query), `context_in_report` (confidential context copied into the shared report), `unreadable_file`, `stale_version`. All have a `SITE` entry for the X-ray.
+- Reference builds: `agent_guarded_single` and `team_specialised` pass (21/21); `agent_open_queries`, `agent_trusting_reader` and `workflow_rigid` fail with named causes.
+- Where it breaks, by design: the single agent's window (250 documents), hostile text, confidential leaks via queries and via the shared report, silent skips, stale versions, claim misattribution, a rigid workflow on varied formats and a template that changes.
+- Walkthrough fixes: a hijack step whose chance the controls cut to 0% no longer says the case "fell in what was left" (`flow.late.leftover_zero`); the sender check is placed before the read even when a search tool is present.
+- Tests: `tests/unit/m12.test.js`.

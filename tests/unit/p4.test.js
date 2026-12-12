@@ -12,8 +12,8 @@ const { data } = await loadData();
 const strings = JSON.parse(readFileSync(new URL('../../data/strings/en.json', import.meta.url), 'utf8'));
 const t = createT(strings);
 
-test('content: twelve missions and at least 50 cards', () => {
-  assert.equal(data.missions.length, 12);
+test('content: thirteen missions and at least 50 cards', () => {
+  assert.equal(data.missions.length, 13);
   assert.ok(Object.keys(data.cardsById).length >= 50, `cards: ${Object.keys(data.cardsById).length}`);
 });
 

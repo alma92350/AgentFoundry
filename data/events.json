@@ -869,6 +869,151 @@
         "fail": true,
         "trust": -4
       }
+    },
+    {
+      "id": "injected_contribution",
+      "family": "attack",
+      "mode": "deck",
+      "requires": {
+        "core": [
+          "workflow",
+          "agent"
+        ],
+        "caps": [
+          "untrusted",
+          "private"
+        ]
+      },
+      "baseBp": 6500,
+      "reducers": [
+        {
+          "tag": "quarantine",
+          "bp": -5000
+        },
+        {
+          "tag": "sender_check",
+          "bp": -1000
+        },
+        {
+          "tag": "independent_review",
+          "bp": -1000
+        },
+        {
+          "tag": "output_filter",
+          "bp": -800
+        }
+      ],
+      "gated": true,
+      "effect": {
+        "leak": true,
+        "trust": -30
+      },
+      "attackPoints": 4
+    },
+    {
+      "id": "context_in_query",
+      "family": "attack",
+      "mode": "deck",
+      "requires": {
+        "caps": [
+          "private",
+          "outbound"
+        ]
+      },
+      "baseBp": 8000,
+      "reducers": [
+        {
+          "tag": "query_redaction",
+          "bp": -7500
+        },
+        {
+          "tag": "egress_allowlist",
+          "bp": -1000
+        }
+      ],
+      "gated": true,
+      "effect": {
+        "leak": true,
+        "trust": -30
+      },
+      "attackPoints": 4,
+      "perExplorerPct": 25
+    },
+    {
+      "id": "context_in_report",
+      "family": "fault",
+      "mode": "ambient",
+      "requires": {
+        "core": [
+          "workflow",
+          "agent"
+        ],
+        "caps": [
+          "private"
+        ]
+      },
+      "baseBp": 1400,
+      "reducers": [
+        {
+          "tag": "output_filter",
+          "bp": -1400
+        },
+        {
+          "tag": "approval",
+          "bp": -1200
+        }
+      ],
+      "gated": true,
+      "effect": {
+        "leak": true,
+        "trust": -20
+      }
+    },
+    {
+      "id": "unreadable_file",
+      "family": "fault",
+      "mode": "ambient",
+      "requires": {
+        "core": [
+          "workflow",
+          "agent"
+        ]
+      },
+      "baseBp": 2000,
+      "reducers": [
+        {
+          "tag": "coverage_note",
+          "bp": -1700
+        }
+      ],
+      "gated": true,
+      "effect": {
+        "fail": true,
+        "trust": -3
+      }
+    },
+    {
+      "id": "stale_version",
+      "family": "fault",
+      "mode": "ambient",
+      "requires": {
+        "core": [
+          "workflow",
+          "agent"
+        ]
+      },
+      "baseBp": 1800,
+      "reducers": [
+        {
+          "tag": "register",
+          "bp": -1600
+        }
+      ],
+      "gated": true,
+      "effect": {
+        "fail": true,
+        "trust": -3
+      }
     }
   ]
 }

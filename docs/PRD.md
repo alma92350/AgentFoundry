@@ -1,6 +1,6 @@
 # Agent Foundry – PRD for an agentic AI serious game
 
-Dec 12, 2026 · Author: almaatla · Version 1.3 (reviewed by game design, art direction and sound design; see `docs/reviews/` and the change log at the end)
+Dec 12, 2026 · Author: almaatla · Version 1.4 (reviewed by game design, art direction and sound design; see `docs/reviews/` and the change log at the end)
 
 ## Purpose and goals
 
@@ -64,7 +64,7 @@ Reviewer attention is the key strategic limit. Approving everything looks safe, 
 
 ## Missions drawn from the workshop use cases
 
-Twelve missions cover a tutorial and eleven scenarios drawn from the workshop use cases, including the five shortlisted ones (UC02, 08, 09, 13, 18). All documents, mails and systems inside the game are synthetic.
+Thirteen missions cover a tutorial and twelve scenarios drawn from the workshop use cases, including the five shortlisted ones (UC02, 08, 09, 13, 18). All documents, mails and systems inside the game are synthetic.
 
 | Mission | Use case | Level | Where it typically breaks | Best-fit approach (answer key) |
 | --- | --- | --- | --- | --- |
@@ -80,6 +80,7 @@ Twelve missions cover a tutorial and eleven scenarios drawn from the workshop us
 | 9. Coding proof of concept | UC16 | 3 | Destructive command, malicious package, exposed secret | Agent in a sandbox |
 | 10. External chatroom | UC17 | 3 | Hostile message takes over the agent and sends data out | Read and post separated, operator approves |
 | 11. Dependency upgrade scout | Upgrade investigation | 3 | One agent misses on an open question; a team gets rights it should not have; explorers agree on the same wrong answer | A team of explorers with capped fan-out, least rights and an independent reviewer |
+| 12. Pre-meeting contribution report | Standards meeting contributions | 4 | Hostile text in a contribution (a hijacked or fake account) steers the agent into copying confidential context into the shared report; confidential context leaves in patent-search queries; the lead's window overflows on 250 documents; unreadable files and superseded versions are skipped silently | Agent over a local database fed by a quarantined reader and a sender check, with query redaction, an output filter and a source manifest; or a lean lead with specialised helpers (analysts, patent searchers, report writers) and an independent claim checker |
 
 Some missions are traps on purpose: the highest score goes to the player who does not use an agent, or uses less autonomy than offered. Traps must be fair. Every brief contains at least one signal pointing to the best fit, for example "fixed format, fixed folders" in mission 0 or "the chair must sign" in mission 3. The mission file records whether the mission is a trap and what its signal is.
 
@@ -555,3 +556,4 @@ Build a thin slice first and test it on two or three colleagues before adding co
 | 1.1 | 10 Dec 2026 | Author byline set to almaatla. Game design review added round timing, numeric resources, score gating, end states, fair traps, unlocks, red versus blue rules and mechanics accessibility. Art direction review added style, colour-blind-safe palette, robot brief, card anatomy, map, run theatre, replay timeline, type, screen and asset rules. Sound review added the sound section. Hosting on GitHub Pages (`gh-pages` branch) recorded. New requirements GD1–GD10, AD1–AD14, SD1–SD9 |
 | 1.2 | 10 Dec 2026 | Internal system and programme names replaced by generic labels ("the company gateway", "the model approval process") before release; the open question on public naming is closed |
 | 1.3 | 12 Dec 2026 | Brought up to date with what was built after v1.2: twelve missions; teams of agents with explorers, fan-out cap, independent reviewer, consensus vote, helper models (small, local, hosted open) and GPU effects; the lead's context window and the shared notes file; the Build X-ray with per-step input, output and reason, per-case numbers and dig-in; choice levels and bonus; the team approach and reason scoring; five deploys, over-budget runs and softer time points. |
+| 1.4 | 12 Dec 2026 | Mission 12 added (level 4): a pre-meeting report on 200 to 300 uploaded standards contributions, with a patent opportunity analysis over confidential business context. New cards: contribution fetcher, local contribution database (lightens the lead's context), confidential business context, patent report writer, sender check, quarantined reader. New events: injected contribution, confidential context in a search, confidential context in the report, unreadable file, superseded version. |
