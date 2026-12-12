@@ -1057,6 +1057,8 @@
  "flow.say.verdict": "{a} reports what it found to {b}.",
  "flow.say.verify": "{b} reads the result back to check it.",
  "flow.say.wrong_in": "{a} returns wrong information and nothing notices.",
+ "flow.say.wrong_in.stale_version": "{a} returns the contributions, but one is an old version that a revision replaced, and nothing says so.",
+ "flow.say.wrong_in.unreadable_file": "{a} returns the contributions, but a file it could not read is missing, and nothing says so.",
  "flow.say.wrong_out": "The wrong content is passed on.",
  "flow.stage": "Diagram of your build: its parts, the information passing between them and each part's status",
  "flow.stage.agent_act": "Act",

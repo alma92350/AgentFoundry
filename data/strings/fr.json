@@ -817,6 +817,8 @@
  "flow.say.verdict": "{a} rapporte ce qu'elle a trouvé à {b}.",
  "flow.say.verify": "{b} relit le résultat pour le vérifier.",
  "flow.say.wrong_in": "{a} renvoie une information fausse et personne ne le remarque.",
+ "flow.say.wrong_in.stale_version": "{a} rend les contributions, mais l’une est une ancienne version remplacée par une révision, et rien ne le signale.",
+ "flow.say.wrong_in.unreadable_file": "{a} rend les contributions, mais un fichier illisible manque, et rien ne le signale.",
  "flow.say.wrong_out": "Le contenu faux est transmis.",
  "flow.stage": "Schéma de votre assemblage : ses parties, les informations échangées et l'état de chaque partie",
  "flow.stage.agent_act": "Agir",
