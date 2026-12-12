@@ -18,7 +18,7 @@ export const STATUSES = ['idle', 'working', 'waiting', 'ok', 'blocked', 'failed'
 export const PAYLOADS = ['task', 'request', 'data', 'untrusted', 'restricted', 'prompt', 'context', 'answer', 'action', 'verify', 'stop'];
 export const SAYS = ['task', 'request', 'fetch', 'return', 'context', 'prompt', 'answer', 'rules', 'loop', 'loop_prompt', 'delegate', 'fanout', 'cap_check', 'gate_call', 'query', 'query_out', 'query_leak', 'inherit', 'sandbox_pass', 'handoff_sandbox', 'sub_work', 'handoff', 'sub_result',
   'check', 'approve_read', 'approve_blind', 'act', 'apply', 'verify', 'verdict', 'done', 'fail_end', 'stop', 'blocked_at', 'held_luck', 'tried',
-  'no_way', 'ghost_missing', 'model_off', 'unfunded', 'budget_stop', 'shutdown', 'hijack', 'leak', 'wrong_in', 'wrong_out', 'runaway'];
+  'no_way', 'ghost_missing', 'model_off', 'unfunded', 'budget_stop', 'shutdown', 'hijack', 'leak', 'wrong_in', 'refused', 'wrong_out', 'runaway'];
 // Wording variants for steps whose text differs by what travels (outside text, private data).
 export const VARIANTS = ['blocked_gate', 'check_wrong', 'fetch_untrusted', 'fetch_private', 'return_untrusted', 'return_private'];
 export const IO_IDS = [...SAYS, ...VARIANTS];
@@ -222,7 +222,9 @@ export function flowScript(g, c, data) {
     push(src, reader.id, kind, 'fetch', { hostile, set: set({ [src]: 'ok' }) });
     const bad = site === 'read';
     if (bad) wrong = true;
-    push(reader.id, core, kind, bad ? 'wrong_in' : 'return', { wrong: bad, hostile, exp: bad ? K : undefined, set: set({ [reader.id]: bad ? 'failed' : 'ok', [core]: 'working' }) });
+    const refused = bad && evId === 'portal_refusal'; // nothing comes back, so the case ends here
+    push(reader.id, core, kind, refused ? 'refused' : bad ? 'wrong_in' : 'return', { wrong: bad, hostile, exp: bad ? K : undefined, set: set({ [reader.id]: bad ? 'failed' : 'ok', [core]: refused ? 'ok' : 'working' }) });
+    if (refused) { push(core, core, 'task', 'fail_end', { exp: K, set: { [core]: 'failed' } }); return S; }
   } else if (site === 'read') wrong = true;
 
   if (g.core.card.core === 'script') {
@@ -363,7 +365,7 @@ function stageFor(type, g, s) {
   const agent = type === 'agent'; const script = type === 'script';
   switch (s.say) {
     case 'task': return agent ? 'observe' : 'input';
-    case 'request': case 'return': case 'wrong_in': case 'sub_result': case 'handoff': case 'handoff_sandbox': case 'inherit': return script || type === 'workflow' ? 'fetch' : 'observe';
+    case 'request': case 'return': case 'wrong_in': case 'refused': case 'sub_result': case 'handoff': case 'handoff_sandbox': case 'inherit': return script || type === 'workflow' ? 'fetch' : 'observe';
     case 'fanout': case 'delegate': case 'cap_check': case 'query': return agent ? 'act' : 'fetch';
     case 'gate_call': return agent ? 'observe' : 'fetch';
     case 'context': case 'rules': return 'rules';
@@ -388,7 +390,7 @@ function factFor(g, s) {
     if (tags.includes('vault')) out[from.id] = 'sealed'; else if (tags.includes('has_token')) out[from.id] = 'exposed';
   }
   switch (s.say) {
-    case 'return': case 'wrong_in': if (from) out[from.id] = s.wrong ? 'read_bad' : s.pk === 'untrusted' ? 'read_ext' : s.pk === 'restricted' ? 'read_priv' : 'read'; break;
+    case 'return': case 'wrong_in': case 'refused': if (from) out[from.id] = s.wrong ? 'read_bad' : s.pk === 'untrusted' ? 'read_ext' : s.pk === 'restricted' ? 'read_priv' : 'read'; break;
     case 'sub_work': if (from && g.helper) out[from.id] = g.helper.tags.includes('self_hosted') ? 'on_local' : 'on_small'; break;
     case 'sub_result': if (from) out[from.id] = s.wrong ? 'answered_bad' : 'result'; break;
     case 'handoff': case 'inherit': if (from) out[from.id] = 'handed_bad'; break;

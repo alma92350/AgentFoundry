@@ -6,7 +6,7 @@
 // The view is driven by states (see stepStates in the engine): render(state) draws one picture, so stepping back and
 // jumping work exactly like playing forward. launch(step) only flies the packet.
 import { s } from './svg.js';
-import { STAGES, SUB_STAGES, caseEvent } from '../engine/flow.js';
+import { STAGES, SUB_STAGES, SITE, caseEvent } from '../engine/flow.js';
 
 const GLYPH = { idle: '', working: '…', waiting: '…', ok: '✓', blocked: '◆', failed: '✕', hijacked: '!', compromised: '!', offline: '–', off: '–' };
 const SHORT = 20;
@@ -33,9 +33,9 @@ function packetShape(pk, hostile) {
   return s('circle', { r: 9, class: 'pshape' });
 }
 
-const EVENT_SAYS = new Set(['query_leak', 'blocked_at', 'hijack', 'handoff', 'handoff_sandbox', 'inherit', 'wrong_in', 'wrong_out', 'leak', 'runaway', 'held_luck', 'no_way']);
+const EVENT_SAYS = new Set(['query_leak', 'blocked_at', 'hijack', 'handoff', 'handoff_sandbox', 'inherit', 'wrong_in', 'refused', 'wrong_out', 'leak', 'runaway', 'held_luck', 'no_way']);
 const pct = (bp) => String(Math.round(bp / 10) / 10);
-const DAMAGE = new Set(['query_leak', 'wrong_in', 'wrong_out', 'sub_result', 'handoff', 'inherit', 'apply', 'leak', 'runaway', 'fail_end']);
+const DAMAGE = new Set(['query_leak', 'wrong_in', 'refused', 'wrong_out', 'sub_result', 'handoff', 'inherit', 'apply', 'leak', 'runaway', 'fail_end']);
 const MEM_Y = 64; const MEM_STEP = 14;
 
 export function flowView({ t, graph, reduceMotion }) {
@@ -215,7 +215,10 @@ function numbersFor(t, g, step, kase) {
   const evName = nu.event ? t(`event.${nu.event.id}.name`) : '';
   const eventLine = () => {
     const e = nu.event; if (!e) return '';
-    const list = e.applied.length ? e.applied.map((r) => `${t(`card.${r.card}.name`)} ${r.bp / 100 > 0 ? '+' : '−'}${Math.abs(r.bp / 100)}`).join(', ') : t('flow.num.no_control');
+    const parts = e.applied.map((r) => `${t(`card.${r.card}.name`)} ${r.bp / 100 > 0 ? '+' : '−'}${Math.abs(r.bp / 100)}`);
+    const adj = e.team ? 0 : e.finalBp - e.baseBp - e.applied.reduce((n, r) => n + r.bp, 0); // what the model's strength added or took off
+    if (Math.abs(adj) >= 100) parts.push(`${g.model?.card ? t(`card.${g.model.card.id}.name`) : t('flow.num.model_adj')} ${adj > 0 ? '+' : '−'}${Math.round(Math.abs(adj) / 100)}`);
+    const list = parts.length ? parts.join(', ') : t('flow.num.no_control');
     const main = t('flow.num.event', { event: evName, final: pct(e.finalBp), base: pct(e.baseBp), list });
     const fell = step.exp && e.applied.length ? ` ${t('flow.num.fell', { final: pct(e.finalBp) })}` : ''; // the case fell in the part the controls could not remove
     if (!e.team) return main + fell;
@@ -282,6 +285,7 @@ export function captionFor(t, g, step, changes = [], kase = null) {
       // A control that stops the case: say what it did, and what would have happened without it.
       if (step.say === 'blocked_at') io.why = `${io.why} ${t('flow.without', { what: t(`exp.${step.exp}.what`) })}`;
       else if (['no_way', 'held_luck'].includes(step.say)) io.why = `${io.why} ${t('flow.if_worked', { what: t(`exp.${step.exp}.what`) })}`;
+      else if (kase.nums?.event?.applied.length && kase.nums.event.id === caseEvent(kase.c)) io.why = t('flow.late.leftover', { event: t(`event.${kase.nums.event.id}.name`), final: pct(kase.nums.event.finalBp) }); // controls lowered it, so the plain explanation would be false
       else io.why = t(`exp.${step.exp}.why`);
       // Where the damage happens, the output is the case's own account of it.
       if (step.wrong && DAMAGE.has(step.say)) io.out = t(`exp.${step.exp}.what`);
@@ -298,8 +302,10 @@ export function captionFor(t, g, step, changes = [], kase = null) {
     if (cov && step.say === 'verify') { io = { in: t('flow.cov.in', p), out: t('flow.cov.out', p), why: io.why }; line = t('flow.cov.say', p); }
     else if (cov) { io = { in: t('flow.cov.verdict_in', p), out: t('flow.cov.verdict_out', p), why: t('flow.cov.verdict_why', p) }; line = t('flow.cov.verdict_say', p); }
     // A read-back after a wrong plan: the write matches the plan, so the check cannot help.
-    if (!cov && step.wrong && step.say === 'verify') io.out = t('flow.late.verify', p);
-    if (!cov && step.wrong && step.say === 'verdict') io.out = t('flow.late.verdict', p);
+    // ...unless this very check is what watches the damage: then it simply missed it this time.
+    const watches = (node) => SITE[kase.nums?.event?.id] === 'write' && !!kase.nums.event.applied.some((r) => node?.card?.tags?.includes(r.tag));
+    if (!cov && step.wrong && step.say === 'verify') io.out = t(watches(to) ? 'flow.late.verify_miss' : 'flow.late.verify', p);
+    if (!cov && step.wrong && step.say === 'verdict') io.out = t(watches(from) ? 'flow.late.verdict_miss' : 'flow.late.verdict', p);
     // The part this step is about: the one that acts (the receiver, or the sender when it acts alone).
     const part = to?.card ? to : from?.card ? from : null;
     dig = { part: part ? { name: nodeName(t, part), role: roleName(t, part), does: t(`card.${part.id}.fixes`), tradeoff: t(`card.${part.id}.breaks`), touches: capsOf(part), discuss: t(`card.${part.id}.discuss`).startsWith('⟦') ? '' : t(`card.${part.id}.discuss`) } : null, exp: step.exp ?? null,
