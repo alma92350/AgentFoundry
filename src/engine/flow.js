@@ -16,7 +16,7 @@ export const CORE_W = 300;
 export const CORE_H = 132;
 export const STATUSES = ['idle', 'working', 'waiting', 'ok', 'blocked', 'failed', 'hijacked', 'compromised', 'offline', 'off'];
 export const PAYLOADS = ['task', 'request', 'data', 'untrusted', 'restricted', 'prompt', 'context', 'answer', 'action', 'verify', 'stop'];
-export const SAYS = ['task', 'request', 'fetch', 'return', 'context', 'prompt', 'answer', 'rules', 'loop', 'loop_prompt', 'delegate', 'fanout', 'cap_check', 'gate_call', 'sub_work', 'handoff', 'sub_result',
+export const SAYS = ['task', 'request', 'fetch', 'return', 'context', 'prompt', 'answer', 'rules', 'loop', 'loop_prompt', 'delegate', 'fanout', 'cap_check', 'gate_call', 'sandbox_pass', 'handoff_sandbox', 'sub_work', 'handoff', 'sub_result',
   'check', 'approve_read', 'approve_blind', 'act', 'apply', 'verify', 'verdict', 'done', 'fail_end', 'stop', 'blocked_at', 'held_luck', 'tried',
   'no_way', 'ghost_missing', 'model_off', 'unfunded', 'budget_stop', 'shutdown', 'hijack', 'leak', 'wrong_in', 'wrong_out', 'runaway'];
 // Wording variants for steps whose text differs by what travels (outside text, private data).
@@ -25,7 +25,7 @@ export const IO_IDS = [...SAYS, ...VARIANTS];
 export const ROLES = ['task', 'core', 'model', 'sub', 'reader', 'writer', 'guard', 'ctx', 'ops', 'src', 'dst', 'ghost'];
 
 // Guards run in this order between the core and the writers; the last two check the result after the write.
-const GUARD_TAGS = ['fanout_cap', 'query_redaction', 'pinned_packages', 'rate_cap', 'verifier', 'independent_review', 'consensus', 'review_queue', 'approval', 'output_filter', 'egress_allowlist', 'read_back', 'coverage_note'];
+const GUARD_TAGS = ['fanout_cap', 'sandboxed_agents', 'query_redaction', 'pinned_packages', 'rate_cap', 'verifier', 'independent_review', 'consensus', 'review_queue', 'approval', 'output_filter', 'egress_allowlist', 'read_back', 'coverage_note'];
 const POST_TAGS = new Set(['read_back', 'coverage_note']);
 
 // Where in the flow each event does its damage. Every event must be listed (a unit test enforces it).
@@ -48,7 +48,7 @@ function roleOf(c) {
     case 'core': return 'core';
     case 'model': return 'model';
     case 'context': case 'memory': case 'identity': return 'ctx';
-    case 'multiagent': return c.tags.some((t) => ['independent_review', 'consensus', 'fanout_cap'].includes(t)) ? 'guard' : 'sub';
+    case 'multiagent': return c.tags.some((t) => ['independent_review', 'consensus', 'fanout_cap', 'sandboxed_agents'].includes(t)) ? 'guard' : 'sub';
     case 'operations': return 'ops';
     case 'controls': return c.tags.includes('prompt_rules') ? 'ctx' : 'guard';
     default: return (c.caps?.changes?.length || c.caps?.sends?.length) ? 'writer' : 'reader';
@@ -120,6 +120,8 @@ export function buildFlow(analysis) {
   for (const n of subs) link(core, n);
   for (const r of anyRead) { link(core, r); link(r.untrusted ? srcExt : srcIn, r); }
   for (const c of ctx) link(c, model ?? core);
+  const sbox = pre.find((x) => x.card.tags.includes('sandboxed_agents'));
+  if (sbox) for (const n of subs) link(n, sbox);
   const entry = pre[0] ?? null;
   if (entry) link(core, entry);
   pre.forEach((g, i) => { if (i) link(pre[i - 1], g); });
@@ -221,14 +223,17 @@ export function flowScript(g, c, data) {
     const handoff = handoffAttack;
     // A fan-out cap limits how many helpers may start, so it is consulted before they do.
     const capNode = g.guards.find((x) => x.card.tags.includes('fanout_cap'));
+    const sandbox = g.guards.find((x) => x.card.tags.includes('sandboxed_agents')) && g.subs.length ? g.guards.find((x) => x.card.tags.includes('sandboxed_agents')) : null;
     if (capNode && g.subs.length) push(core, capNode.id, 'action', 'cap_check', { set: set({ [capNode.id]: 'ok' }) });
     for (const sub of g.subs.slice(0, 2)) {
       const width = sub.card.explore?.width;
       push(core, sub.id, 'request', width ? 'fanout' : 'delegate', { n: width, set: set({ [sub.id]: 'working' }) });
       push(sub.id, sub.id, 'action', 'sub_work', { n: width, set: set({ [sub.id]: 'working' }) });
       const poisoned = handoff && width && (willFail || !!cause?.module);
-      if (poisoned) { wrong = true; push(sub.id, core, 'untrusted', 'handoff', { wrong: true, hostile: true, exp: K, set: set({ [sub.id]: 'compromised', [core]: 'working' }) }); }
-      else push(sub.id, core, 'answer', 'sub_result', { set: set({ [sub.id]: 'ok' }) });
+      if (sandbox) push(sub.id, sandbox.id, poisoned ? 'untrusted' : 'answer', 'sandbox_pass', { wrong: !!poisoned, hostile: !!poisoned, set: set({ [sandbox.id]: 'ok' }) });
+      const src = sandbox ? sandbox.id : sub.id;
+      if (poisoned) { wrong = true; push(src, core, 'untrusted', sandbox ? 'handoff_sandbox' : 'handoff', { wrong: true, hostile: true, exp: K, set: set({ [sub.id]: 'compromised', [core]: 'working' }) }); }
+      else push(src, core, 'answer', 'sub_result', { set: set({ [sub.id]: 'ok' }) });
     }
   }
 
@@ -236,7 +241,7 @@ export function flowScript(g, c, data) {
   const approvalNode = (n) => n.card.tags.includes('approval');
   const guardSteps = [];
   let prev = core;
-  for (const gd of g.guards.filter((x) => !(x.card.tags.includes('fanout_cap') && g.subs.length) && !early.includes(x))) {
+  for (const gd of g.guards.filter((x) => !(x.card.tags.includes('fanout_cap') && g.subs.length) && !(x.card.tags.includes('sandboxed_agents') && g.subs.length) && !early.includes(x))) {
     const say = approvalNode(gd) && c.approval ? (c.approval.blind ? 'approve_blind' : 'approve_read') : 'check';
     guardSteps.push(push(prev, gd.id, 'action', say, { wrong, set: set({ [gd.id]: 'ok' }) }));
     prev = gd.id;
@@ -303,7 +308,7 @@ export const SUB_STAGES = ['observe', 'think', 'decide', 'act'];
 export const MEM_KEYS = ['task', 'obs', 'plan', 'act', 'verdict'];
 export const ENDS = ['done', 'failed', 'blocked', 'off'];
 const END_OF = { done: 'done', fail_end: 'failed', held_luck: 'done', shutdown: 'off', unfunded: 'off', budget_stop: 'off', model_off: 'failed', ghost_missing: 'failed', no_way: 'done', blocked_at: 'blocked', stop: 'blocked' };
-export const FACTS = ['read', 'read_ext', 'read_priv', 'read_bad', 'wrote', 'wrote_bad', 'sent_out', 'approved', 'approved_blind', 'passed', 'stopped', 'answered', 'answered_bad', 'hijacked', 'sealed', 'exposed', 'handed', 'handed_bad', 'result'];
+export const FACTS = ['read', 'read_ext', 'read_priv', 'read_bad', 'wrote', 'wrote_bad', 'sent_out', 'approved', 'approved_blind', 'passed', 'stopped', 'answered', 'answered_bad', 'hijacked', 'sealed', 'exposed', 'handed', 'handed_bad', 'result', 'sandboxed'];
 
 // Which stage of the core's machine a step puts it in (null: the step does not involve the core).
 function stageFor(type, g, s) {
@@ -313,7 +318,7 @@ function stageFor(type, g, s) {
   const agent = type === 'agent'; const script = type === 'script';
   switch (s.say) {
     case 'task': return agent ? 'observe' : 'input';
-    case 'request': case 'return': case 'wrong_in': case 'sub_result': case 'handoff': return script || type === 'workflow' ? 'fetch' : 'observe';
+    case 'request': case 'return': case 'wrong_in': case 'sub_result': case 'handoff': case 'handoff_sandbox': return script || type === 'workflow' ? 'fetch' : 'observe';
     case 'fanout': case 'delegate': case 'cap_check': return agent ? 'act' : 'fetch';
     case 'gate_call': return agent ? 'observe' : 'fetch';
     case 'context': case 'rules': return 'rules';
@@ -341,6 +346,7 @@ function factFor(g, s) {
     case 'return': case 'wrong_in': if (from) out[from.id] = s.wrong ? 'read_bad' : s.pk === 'untrusted' ? 'read_ext' : s.pk === 'restricted' ? 'read_priv' : 'read'; break;
     case 'sub_result': if (from) out[from.id] = 'result'; break;
     case 'handoff': if (from) out[from.id] = 'handed_bad'; break;
+    case 'sandbox_pass': if (to) out[to.id] = 'sandboxed'; if (from) out[from.id] = s.wrong ? 'handed_bad' : 'result'; break;
     case 'answer': case 'wrong_out': case 'hijack': if (from) out[from.id] = s.say === 'hijack' ? 'hijacked' : s.wrong ? 'answered_bad' : 'answered'; break;
     case 'check': case 'cap_check': case 'gate_call': if (to) out[to.id] = 'passed'; break;
     case 'approve_read': if (to) out[to.id] = 'approved'; break;
@@ -367,7 +373,7 @@ export function stepStates(g, script) {
     // a helper agent runs its own small loop
     if (g.by[s.to]?.role === 'sub' && s.from === g.core.id) subs = { ...subs, [s.to]: 'observe' };
     else if (g.by[s.from]?.role === 'sub' && s.say === 'sub_work') subs = { ...subs, [s.from]: 'think' };
-    else if (g.by[s.from]?.role === 'sub' && s.to === g.core.id) subs = { ...subs, [s.from]: 'act' };
+    else if (g.by[s.from]?.role === 'sub' && (s.to === g.core.id || s.say === 'sandbox_pass')) subs = { ...subs, [s.from]: 'act' };
     // status changes (the same ones the animation applies)
     status = { ...status };
     for (const [k, v] of Object.entries(s.set)) { if (k === '*') for (const id of ids) status[id] = v; else status[k] = v; }
@@ -388,7 +394,7 @@ export function stepStates(g, script) {
     mem = { ...mem };
     if (s.say === 'task') mem.task = memEntry(s);
     else if (s.to === g.core.id && s.from !== g.core.id) {
-      if (['return', 'wrong_in', 'sub_result', 'handoff'].includes(s.say)) mem.obs = memEntry(s);
+      if (['return', 'wrong_in', 'sub_result', 'handoff', 'handoff_sandbox'].includes(s.say)) mem.obs = memEntry(s);
       else if (['answer', 'hijack', 'wrong_out'].includes(s.say)) mem.plan = memEntry(s);
       else if (s.say === 'context') mem.plan = { ...memEntry(s), pk: 'context' };
       else if (['verdict', 'stop'].includes(s.say)) mem.verdict = memEntry(s);

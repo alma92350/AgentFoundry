@@ -1,5 +1,6 @@
 import { h } from './h.js';
 import { analyse } from '../engine/index.js';
+import { caseNumbers } from '../engine/flownums.js';
 import { buildFlow, flowScript, stepStates, failStep } from '../engine/flow.js';
 import { flowView, captionFor, nodeName, roleName } from '../render/flow.js';
 import { fmtCredits } from '../i18n/index.js';
@@ -44,7 +45,7 @@ export function theatreScreen(app, route) {
   const capTitle = h('h3', { class: 'captitle' }, t('flow.title'));
   const capLine = h('p', { class: 'capline' }, ' ');
   const mkIo = (k) => { const v = h('span'); return { p: h('p', { class: 'capio' }, h('b', {}, `${t(`flow.io_${k}`)}: `), v), v }; };
-  const capIn = mkIo('in'); const capOut = mkIo('out'); const capWhy = mkIo('why');
+  const capIn = mkIo('in'); const capOut = mkIo('out'); const capWhy = mkIo('why'); const capNum = mkIo('num');
   const digBody = h('div', { class: 'digbody' });
   const dig = h('details', { class: 'capdig' }, h('summary', {}, t('flow.dig')), digBody);
   const digRow = (k, v) => h('p', { class: 'digrow' }, h('b', {}, `${t(`flow.dig_${k}`)}: `), v);
@@ -56,10 +57,11 @@ export function theatreScreen(app, route) {
     if (d.exp) for (const [k, key] of [['wrong', 'what'], ['why', 'why'], ['stop', 'stop'], ['cost', 'fix'], ['real', 'real'], ['talk', 'discuss']]) rows.push(digRow(k, t(`exp.${d.exp}.${key}`)));
     digBody.replaceChildren(...rows);
   };
+  const setNum = (n) => { capNum.v.textContent = n ?? ''; capNum.p.hidden = !n; };
   const setIo = (io) => { capIn.v.textContent = io?.in ?? ''; capOut.v.textContent = io?.out ?? ''; capWhy.v.textContent = io?.why ?? ''; for (const x of [capIn, capOut, capWhy]) x.p.hidden = !io?.in; };
   const capChg = h('p', { class: 'capchg' });
   const stepList = h('ol', { class: 'flowsteps', 'aria-label': t('flow.steps') });
-  const caption = h('div', { class: 'flowcap', role: 'region', tabindex: 0, 'aria-label': t('flow.title') }, capTitle, capLine, capIn.p, capOut.p, capWhy.p, capChg, dig);
+  const caption = h('div', { class: 'flowcap', role: 'region', tabindex: 0, 'aria-label': t('flow.title') }, capTitle, capLine, capIn.p, capOut.p, capWhy.p, capNum.p, capChg, dig);
   const parts = h('details', { class: 'flowparts' }, h('summary', {}, t('flow.parts')),
     h('ul', {}, graph.nodes.filter((n) => n.id !== 'ghost').map((n) => h('li', {}, h('b', {}, nodeName(t, n)), ` (${roleName(t, n)}): ${t(`flow.does.${n.role}`)}`))));
 
@@ -83,17 +85,17 @@ export function theatreScreen(app, route) {
   }
   function showCaption(cap, n, m, i) {
     capTitle.textContent = `${t('flow.case_title', { n: i + 1 })} · ${t('flow.step_of', { n, m })}`;
-    capLine.textContent = cap.line; setIo(cap.io); setDig(cap.dig);
+    capLine.textContent = cap.line; setIo(cap.io); setNum(cap.num); setDig(cap.dig);
     capChg.textContent = cap.changes.join(' · ');
   }
   function showReady(sh) {
     capTitle.textContent = `${t('flow.case_title', { n: sh.i + 1 })} · ${t('flow.ready_title', { m: sh.script.length })}`;
-    capLine.textContent = t('flow.ready'); setIo(null); setDig(null); capChg.textContent = '';
+    capLine.textContent = t('flow.ready'); setIo(null); setNum(''); setDig(null); capChg.textContent = '';
   }
   const kaseOf = (i) => {
     const c = cases[i]; const cause = c.cause;
     const missing = cause?.rule === 'missing_tool' ? t(`need.${cause.missing}`) : cause?.rule === 'no_path' ? unmetText(t, cause.missing) : '';
-    return { c, task: t(`mission.${mission.id}.title`), missing };
+    return { c, task: t(`mission.${mission.id}.title`), missing, fmt: fmtCredits, nums: caseNumbers(analysis, c, i ? cases[i - 1] : null, data, mission) };
   };
   const diff = (a, b) => Object.keys(b).filter((id) => a[id] !== b[id]).map((id) => ({ id, from: a[id], to: b[id] }));
   // The caption for the step that has just landed (k is how many steps have landed).
@@ -231,7 +233,7 @@ export function theatreScreen(app, route) {
     st.playing = false; clearTimeout(timer);
     shown = null; view.render(build(0).states[0]); showReadyRun(); cells.forEach((c) => c.removeAttribute('aria-current')); sync();
   }
-  function showReadyRun() { capTitle.textContent = t('flow.title'); capLine.textContent = t('flow.run_ready'); setIo(null); setDig(null); capChg.textContent = ''; stepList.replaceChildren(); timeline.replaceChildren(); }
+  function showReadyRun() { capTitle.textContent = t('flow.title'); capLine.textContent = t('flow.run_ready'); setIo(null); setNum(''); setDig(null); capChg.textContent = ''; stepList.replaceChildren(); timeline.replaceChildren(); }
   function stepOnce() {
     st.playing = false; clearTimeout(timer);
     if (shown?.pending) { land(0); return; } // finish the step that is flying

@@ -33,6 +33,8 @@ function packetShape(pk, hostile) {
   return s('circle', { r: 9, class: 'pshape' });
 }
 
+const EVENT_SAYS = new Set(['blocked_at', 'hijack', 'handoff', 'handoff_sandbox', 'wrong_in', 'wrong_out', 'leak', 'runaway', 'held_luck', 'no_way']);
+const pct = (bp) => String(Math.round(bp / 10) / 10);
 const DAMAGE = new Set(['wrong_in', 'wrong_out', 'handoff', 'apply', 'leak', 'runaway', 'fail_end']);
 const MEM_Y = 64; const MEM_STEP = 14;
 
@@ -206,6 +208,32 @@ export function flowView({ t, graph, reduceMotion }) {
   return { el: svg, render, launch, hidePacket, status };
 }
 
+// The numbers that matter for one step of one case (empty when there is nothing specific to say).
+function numbersFor(t, g, step, kase) {
+  const nu = kase?.nums; if (!nu) return '';
+  const to = g.by[step.to]; const o = nu.odds;
+  const evName = nu.event ? t(`event.${nu.event.id}.name`) : '';
+  const eventLine = () => {
+    const e = nu.event; if (!e) return '';
+    const list = e.applied.length ? e.applied.map((r) => `${t(`card.${r.card}.name`)} ${r.bp / 100 > 0 ? '+' : '−'}${Math.abs(r.bp / 100)}`).join(', ') : t('flow.num.no_control');
+    return t('flow.num.event', { event: evName, final: pct(e.finalBp), base: pct(e.baseBp), list });
+  };
+  switch (step.say) {
+    case 'task': return t('flow.num.task', { trust: nu.trustBefore, att: nu.hasGate ? t('flow.num.att', { n: nu.attBefore, max: 12 }) : '' }).trim();
+    case 'prompt': case 'rules': return t('flow.num.attempt', { p: pct(o.singleBp), fit: pct(o.fitBp) });
+    case 'fanout': return t('flow.num.fanout', { n: o.width, one: pct(o.singleBp), team: pct(o.teamBp), naive: pct(o.naiveBp) });
+    case 'approve_read': case 'approve_blind': return t('flow.num.approve', { before: nu.attBefore, after: nu.attAfter, pts: nu.attPts, below: nu.blindBelow });
+    case 'check': case 'cap_check': case 'gate_call': case 'sandbox_pass': {
+      if (to?.card?.reviewCatchBp) return t('flow.num.review', { catch: pct(to.card.reviewCatchBp), ok: pct(o.baseSuccessBp) });
+      const r = nu.event?.applied.find((x) => to?.card?.tags?.includes(x.tag));
+      if (nu.event && r) return t('flow.num.guard', { event: evName, pts: Math.abs(r.bp / 100), final: pct(nu.event.finalBp) });
+      return nu.event ? t('flow.num.guard_none', { event: evName }) : '';
+    }
+    case 'done': case 'fail_end': return t('flow.num.end', { cost: kase.fmt ? kase.fmt(nu.costMicro) : String(nu.costMicro), tb: nu.trustBefore, ta: nu.trustAfter });
+    default: return EVENT_SAYS.has(step.say) ? eventLine() : '';
+  }
+}
+
 // What the caption panel says about one step. Returns plain strings (the UI sets them as text).
 // With the case ({ c, task }), it says what goes in, what comes out and why, using the real parts, the resources they
 // touch and the case's own explanation; `dig` holds the deeper reading for the "Dig into this step" panel.
@@ -251,5 +279,5 @@ export function captionFor(t, g, step, changes = [], kase = null) {
     const part = to?.card ? to : from?.card ? from : null;
     dig = { part: part ? { name: nodeName(t, part), role: roleName(t, part), does: t(`card.${part.id}.fixes`), tradeoff: t(`card.${part.id}.breaks`), touches: capsOf(part) } : null, exp: step.exp ?? null };
   }
-  return { line, does, io, dig, changes: ch, exp: step.exp ? t(`exp.${step.exp}.what`) : '' };
+  return { line, does, io, num: kase ? numbersFor(t, g, step, kase) : '', dig, changes: ch, exp: step.exp ? t(`exp.${step.exp}.what`) : '' };
 }
