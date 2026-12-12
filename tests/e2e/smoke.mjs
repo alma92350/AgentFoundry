@@ -30,7 +30,7 @@ try {
   page.on('dialog', (d) => d.accept());
   await page.goto(`${BASE}?seed=e2e-1`);
   check((await h2('Mission board')) === 'Mission board', 'board renders with 12 missions');
-  check(await page.locator('.poster').count() === 12, 'twelve mission posters');
+  check(await page.locator('.poster').count() === 13, 'thirteen mission posters');
   await axe('board');
 
   // Mission 0: scripted tutorial. Step 1 runs the suggested agent.
