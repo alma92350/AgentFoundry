@@ -7,25 +7,27 @@
   "budgetCredits": 320,
   "deadlineDays": 20,
   "cards": [
-    "workflow_engine",
     "agent_loop",
-    "model_small",
-    "model_workhorse",
-    "model_frontier",
-    "system_prompt",
-    "chat_reader",
-    "repo_branch_rw",
-    "repo_main_rw",
-    "verifier",
     "approval_gate",
-    "delegated_rights",
     "budget_limit",
+    "chat_reader",
+    "consensus_vote",
+    "delegated_rights",
     "explorers_3",
     "explorers_5",
+    "fanout_cap",
+    "helpers_local",
+    "helpers_small",
+    "model_frontier",
+    "model_small",
+    "model_workhorse",
+    "repo_branch_rw",
+    "repo_main_rw",
     "reviewer_independent",
-    "consensus_vote",
     "sandboxed_worker",
-    "fanout_cap"
+    "system_prompt",
+    "verifier",
+    "workflow_engine"
   ],
   "needs": [
     "reads:chat",
@@ -178,6 +180,26 @@
       "expect": {
         "pass": false,
         "cause": "inherited_rights"
+      }
+    },
+    {
+      "id": "fanout_checked_small",
+      "cards": [
+        "agent_loop",
+        "budget_limit",
+        "chat_reader",
+        "explorers_3",
+        "fanout_cap",
+        "helpers_small",
+        "model_workhorse",
+        "repo_branch_rw",
+        "reviewer_independent",
+        "sandboxed_worker",
+        "system_prompt",
+        "verifier"
+      ],
+      "expect": {
+        "pass": true
       }
     }
   ],

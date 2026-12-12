@@ -367,3 +367,13 @@ A read of every mission's step text as a learner found and fixed:
 - A plain wrong answer says which share of ordinary attempts it fell into; a read-back after it says it cannot help; a coverage note lists gaps instead of "reading back".
 - Grammar with plural part names ("the feeds come back", "Sandboxed workers limits").
 - Still open: French explanations (about 240 strings) fall back to English.
+
+### Teams in the level 3 missions (m07 to m11)
+
+- **Offered:** every level 3 mission now offers the whole team toolkit (explorers, fan-out cap, sandboxed workers, independent reviewer, vote) and two helper-model cards. The team events join the missions where they make sense (runaway fan-out, agreeing on a wrong answer, conflicting writes, poisoned handoff, GPU queue).
+- **Helper model:** `helpers_small` (hosted small model) and `helpers_local` (the company's own model) set what the explorers run on. The explorers succeed at that model's rate, share fewer blind spots with the lead (30% instead of 50%), and the lead only has to recognise the right finding (half its own miss rate). Explorer tokens are priced at the helper model's rates. The helper cards do nothing without explorers (a warning says so), only one can be used, and the local one brings the GPU queue. Builds without a helper card are unchanged.
+- **Reference builds:** each of m07 to m10 has a checked team that passes and a team that fails for a team reason (unchecked vote, vote instead of an expert, a team on a host shell, five explorers with no budget limit); m11 has a small-model team.
+- **Deadline:** a checked team takes longer to set up and runs over the deadline in m07 to m10, so its time points drop. That cost is part of what it teaches; the test exempts `team_*` builds.
+- **X-ray:** where the explorers run is shown as a fact on them; the fan-out step gives the numbers; with a team, the lead's wrong answer comes after the explorers report; a shared mistake shows at the explorers' results; a vote says it cannot see a shared mistake.
+- **Measured (21 seeds, m07 and m08):** a small-model team with the reviewer reaches about 92% per case against 86% for one agent, at lower cost than a team of copies of the lead, but the extra build time lowers the score. Teams do not pay for themselves where one agent already passes; that is what the learner finds out.
+- **Not done:** explorers do not add their own queries to the invention-leak risk in m08, the GPU queue risk does not grow with the team, and there is no hosted-open helper model (its retirement date needs its own X-ray case).

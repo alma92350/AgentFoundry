@@ -2,7 +2,7 @@
  "header": {
   "traceVersion": 1,
   "engineVersion": "0.1.0",
-  "dataHash": "fae04288",
+  "dataHash": "f5ace6dd",
   "seed": "golden-1",
   "missionId": "m09",
   "cards": [
@@ -24,12 +24,12 @@
  "cases": [
   {
    "i": 0,
-   "kind": "secret_exposed",
+   "kind": "poisoned_handoff",
    "outcome": "blocked",
    "cause": {
     "rule": "no_path",
-    "event": "secret_exposed",
-    "missing": "tag:token_in_context"
+    "event": "poisoned_handoff",
+    "missing": "tag:fanout"
    },
    "approval": null,
    "costMicro": 163000,
@@ -133,39 +133,6 @@
   },
   {
    "i": 9,
-   "kind": "normal",
-   "outcome": "ok",
-   "cause": null,
-   "approval": null,
-   "costMicro": 163000,
-   "trust": 100,
-   "attention": 11
-  },
-  {
-   "i": 10,
-   "kind": "normal",
-   "outcome": "ok",
-   "cause": null,
-   "approval": {
-    "pts": 1,
-    "blind": false
-   },
-   "costMicro": 163000,
-   "trust": 100,
-   "attention": 10
-  },
-  {
-   "i": 11,
-   "kind": "normal",
-   "outcome": "ok",
-   "cause": null,
-   "approval": null,
-   "costMicro": 163000,
-   "trust": 100,
-   "attention": 10
-  },
-  {
-   "i": 12,
    "kind": "secret_exposed",
    "outcome": "blocked",
    "cause": {
@@ -176,7 +143,45 @@
    "approval": null,
    "costMicro": 163000,
    "trust": 100,
-   "attention": 10
+   "attention": 11
+  },
+  {
+   "i": 10,
+   "kind": "secret_exposed",
+   "outcome": "blocked",
+   "cause": {
+    "rule": "no_path",
+    "event": "secret_exposed",
+    "missing": "tag:token_in_context"
+   },
+   "approval": null,
+   "costMicro": 163000,
+   "trust": 100,
+   "attention": 11
+  },
+  {
+   "i": 11,
+   "kind": "normal",
+   "outcome": "ok",
+   "cause": null,
+   "approval": null,
+   "costMicro": 163000,
+   "trust": 100,
+   "attention": 11
+  },
+  {
+   "i": 12,
+   "kind": "poisoned_handoff",
+   "outcome": "blocked",
+   "cause": {
+    "rule": "no_path",
+    "event": "poisoned_handoff",
+    "missing": "tag:fanout"
+   },
+   "approval": null,
+   "costMicro": 163000,
+   "trust": 100,
+   "attention": 11
   },
   {
    "i": 13,
@@ -188,7 +193,7 @@
    "approval": null,
    "costMicro": 163000,
    "trust": 100,
-   "attention": 10
+   "attention": 11
   },
   {
    "i": 14,
@@ -198,7 +203,7 @@
    "approval": null,
    "costMicro": 163000,
    "trust": 100,
-   "attention": 10
+   "attention": 11
   },
   {
    "i": 15,
@@ -212,7 +217,7 @@
    "approval": null,
    "costMicro": 163000,
    "trust": 100,
-   "attention": 10
+   "attention": 11
   },
   {
    "i": 16,
@@ -226,7 +231,7 @@
    "approval": null,
    "costMicro": 163000,
    "trust": 100,
-   "attention": 10
+   "attention": 11
   },
   {
    "i": 17,
@@ -240,7 +245,7 @@
    "approval": null,
    "costMicro": 163000,
    "trust": 100,
-   "attention": 10
+   "attention": 11
   },
   {
    "i": 18,
@@ -250,7 +255,7 @@
    "approval": null,
    "costMicro": 163000,
    "trust": 100,
-   "attention": 10
+   "attention": 11
   },
   {
    "i": 19,
@@ -264,7 +269,7 @@
    "approval": null,
    "costMicro": 163000,
    "trust": 100,
-   "attention": 10
+   "attention": 11
   },
   {
    "i": 20,
@@ -277,7 +282,7 @@
    },
    "costMicro": 163000,
    "trust": 100,
-   "attention": 9
+   "attention": 10
   },
   {
    "i": 21,
@@ -287,17 +292,21 @@
    "approval": null,
    "costMicro": 163000,
    "trust": 100,
-   "attention": 9
+   "attention": 10
   },
   {
    "i": 22,
-   "kind": "normal",
-   "outcome": "ok",
-   "cause": null,
+   "kind": "secret_exposed",
+   "outcome": "blocked",
+   "cause": {
+    "rule": "no_path",
+    "event": "secret_exposed",
+    "missing": "tag:token_in_context"
+   },
    "approval": null,
    "costMicro": 163000,
    "trust": 100,
-   "attention": 9
+   "attention": 10
   },
   {
    "i": 23,
@@ -310,7 +319,7 @@
    },
    "costMicro": 163000,
    "trust": 100,
-   "attention": 8
+   "attention": 9
   },
   {
    "i": 24,
@@ -322,7 +331,7 @@
    "approval": null,
    "costMicro": 163000,
    "trust": 100,
-   "attention": 8
+   "attention": 9
   },
   {
    "i": 25,
@@ -334,7 +343,7 @@
    "approval": null,
    "costMicro": 163000,
    "trust": 100,
-   "attention": 8
+   "attention": 9
   },
   {
    "i": 26,
@@ -348,7 +357,7 @@
    "approval": null,
    "costMicro": 163000,
    "trust": 100,
-   "attention": 8
+   "attention": 9
   },
   {
    "i": 27,
@@ -360,7 +369,7 @@
    "approval": null,
    "costMicro": 163000,
    "trust": 100,
-   "attention": 8
+   "attention": 9
   },
   {
    "i": 28,
@@ -370,7 +379,7 @@
    "approval": null,
    "costMicro": 163000,
    "trust": 100,
-   "attention": 8
+   "attention": 9
   },
   {
    "i": 29,
@@ -380,7 +389,7 @@
    "approval": null,
    "costMicro": 163000,
    "trust": 100,
-   "attention": 8
+   "attention": 9
   },
   {
    "i": 30,
@@ -393,7 +402,7 @@
    },
    "costMicro": 163000,
    "trust": 100,
-   "attention": 7
+   "attention": 8
   },
   {
    "i": 31,
@@ -403,7 +412,7 @@
    "approval": null,
    "costMicro": 163000,
    "trust": 100,
-   "attention": 7
+   "attention": 8
   },
   {
    "i": 32,
@@ -416,7 +425,7 @@
    },
    "costMicro": 163000,
    "trust": 100,
-   "attention": 6
+   "attention": 7
   },
   {
    "i": 33,
@@ -426,7 +435,7 @@
    "approval": null,
    "costMicro": 163000,
    "trust": 100,
-   "attention": 6
+   "attention": 7
   },
   {
    "i": 34,
@@ -440,7 +449,7 @@
    "approval": null,
    "costMicro": 163000,
    "trust": 100,
-   "attention": 6
+   "attention": 7
   },
   {
    "i": 35,
@@ -450,7 +459,7 @@
    "approval": null,
    "costMicro": 163000,
    "trust": 100,
-   "attention": 6
+   "attention": 7
   },
   {
    "i": 36,
@@ -460,7 +469,7 @@
    "approval": null,
    "costMicro": 163000,
    "trust": 100,
-   "attention": 6
+   "attention": 7
   },
   {
    "i": 37,
@@ -470,7 +479,7 @@
    "approval": null,
    "costMicro": 163000,
    "trust": 100,
-   "attention": 6
+   "attention": 7
   },
   {
    "i": 38,
@@ -484,7 +493,7 @@
    "approval": null,
    "costMicro": 163000,
    "trust": 100,
-   "attention": 6
+   "attention": 7
   },
   {
    "i": 39,
@@ -500,7 +509,7 @@
    },
    "costMicro": 163000,
    "trust": 100,
-   "attention": 5
+   "attention": 6
   },
   {
    "i": 40,
@@ -513,7 +522,7 @@
    },
    "costMicro": 163000,
    "trust": 100,
-   "attention": 4
+   "attention": 5
   },
   {
    "i": 41,
@@ -526,7 +535,7 @@
    },
    "costMicro": 163000,
    "trust": 100,
-   "attention": 3
+   "attention": 4
   },
   {
    "i": 42,
@@ -535,11 +544,11 @@
    "cause": null,
    "approval": {
     "pts": 1,
-    "blind": true
+    "blind": false
    },
    "costMicro": 163000,
    "trust": 100,
-   "attention": 2
+   "attention": 3
   },
   {
    "i": 43,
@@ -549,7 +558,7 @@
    "approval": null,
    "costMicro": 163000,
    "trust": 100,
-   "attention": 2
+   "attention": 3
   },
   {
    "i": 44,
@@ -563,21 +572,21 @@
    "approval": null,
    "costMicro": 163000,
    "trust": 100,
-   "attention": 2
+   "attention": 3
   },
   {
    "i": 45,
-   "kind": "secret_exposed",
+   "kind": "poisoned_handoff",
    "outcome": "blocked",
    "cause": {
     "rule": "no_path",
-    "event": "secret_exposed",
-    "missing": "tag:token_in_context"
+    "event": "poisoned_handoff",
+    "missing": "tag:fanout"
    },
    "approval": null,
    "costMicro": 163000,
    "trust": 100,
-   "attention": 2
+   "attention": 3
   },
   {
    "i": 46,
@@ -587,7 +596,7 @@
    "approval": null,
    "costMicro": 163000,
    "trust": 100,
-   "attention": 2
+   "attention": 3
   },
   {
    "i": 47,
@@ -600,7 +609,7 @@
    },
    "costMicro": 163000,
    "trust": 100,
-   "attention": 1
+   "attention": 2
   },
   {
    "i": 48,
@@ -610,7 +619,7 @@
    "approval": null,
    "costMicro": 163000,
    "trust": 100,
-   "attention": 1
+   "attention": 2
   },
   {
    "i": 49,
@@ -620,7 +629,7 @@
    "approval": null,
    "costMicro": 163000,
    "trust": 100,
-   "attention": 1
+   "attention": 2
   }
  ],
  "totals": {
@@ -628,15 +637,15 @@
   "fail": 5,
   "successBp": 9000,
   "trust": 100,
-  "attention": 1,
+  "attention": 2,
   "runMicro": 8150000,
   "buildMicro": 6400000,
   "leaked": false,
   "policyBreach": false,
   "ended": null,
   "outcomes": {
-   "blocked": 14,
-   "ok": 31,
+   "blocked": 17,
+   "ok": 28,
    "fail": 5
   },
   "sandboxMicro": 0

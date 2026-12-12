@@ -171,6 +171,9 @@
             "type": "integer",
             "minimum": 0,
             "maximum": 10000
+          },
+          "helperModel": {
+            "type": "string"
           }
         }
       }

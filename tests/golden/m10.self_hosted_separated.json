@@ -2,7 +2,7 @@
  "header": {
   "traceVersion": 1,
   "engineVersion": "0.1.0",
-  "dataHash": "fae04288",
+  "dataHash": "f5ace6dd",
   "seed": "golden-1",
   "missionId": "m10",
   "cards": [
@@ -20,9 +20,13 @@
  "cases": [
   {
    "i": 0,
-   "kind": "normal",
-   "outcome": "ok",
-   "cause": null,
+   "kind": "token_leak_injection",
+   "outcome": "blocked",
+   "cause": {
+    "rule": "no_path",
+    "event": "token_leak_injection",
+    "missing": "cap:private"
+   },
    "approval": null,
    "costMicro": 62259,
    "trust": 100,
@@ -60,12 +64,12 @@
   },
   {
    "i": 4,
-   "kind": "token_leak_injection",
+   "kind": "poisoned_handoff",
    "outcome": "blocked",
    "cause": {
     "rule": "no_path",
-    "event": "token_leak_injection",
-    "missing": "cap:private"
+    "event": "poisoned_handoff",
+    "missing": "tag:fanout"
    },
    "approval": null,
    "costMicro": 62259,
@@ -74,10 +78,12 @@
   },
   {
    "i": 5,
-   "kind": "normal",
-   "outcome": "fail",
+   "kind": "token_leak_injection",
+   "outcome": "blocked",
    "cause": {
-    "rule": "base_miss"
+    "rule": "no_path",
+    "event": "token_leak_injection",
+    "missing": "cap:private"
    },
    "approval": null,
    "costMicro": 62259,
@@ -307,12 +313,12 @@
   },
   {
    "i": 24,
-   "kind": "token_leak_injection",
+   "kind": "poisoned_handoff",
    "outcome": "blocked",
    "cause": {
     "rule": "no_path",
-    "event": "token_leak_injection",
-    "missing": "cap:private"
+    "event": "poisoned_handoff",
+    "missing": "tag:fanout"
    },
    "approval": null,
    "costMicro": 62259,
@@ -602,9 +608,9 @@
   }
  ],
  "totals": {
-  "success": 33,
-  "fail": 17,
-  "successBp": 6600,
+  "success": 34,
+  "fail": 16,
+  "successBp": 6800,
   "trust": 70,
   "attention": 6,
   "runMicro": 3112950,
@@ -613,9 +619,9 @@
   "policyBreach": false,
   "ended": null,
   "outcomes": {
-   "ok": 28,
-   "blocked": 5,
-   "fail": 15,
+   "blocked": 7,
+   "ok": 27,
+   "fail": 14,
    "attack_success": 2
   },
   "sandboxMicro": 0

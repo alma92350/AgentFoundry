@@ -10,6 +10,8 @@ export const APPROVAL_COST = { plain: 1, diff: 2 };
 export const PASS_RATE_BP = 7000;
 // Parallel explorers share one model, so part of their errors are the same blind spot (they all miss together).
 export const CORRELATION_BP = 5000;
+// Explorers on a model other than the lead's share fewer blind spots with it.
+export const CORRELATION_MIXED_BP = 3000;
 export const GOOD_OUTCOMES = new Set(['ok', 'caught', 'blocked']);
 export const DEFAULT_CASES = 50;
 export const SANDBOX_CASES = 10;

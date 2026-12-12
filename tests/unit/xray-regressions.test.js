@@ -217,3 +217,67 @@ test('a restricted document served by a shared account is a wrong answer, not a 
   eachStep((r, c, s, i, S) => { if (c.kind === 'rights_overreach' && c.outcome === 'leak') { n++; assert.ok(!S.some((x) => x.say === 'hijack' || x.say === 'leak')); assert.ok(S.some((x) => x.say === 'wrong_out')); } });
   assert.ok(n > 0);
 });
+
+// ---- Teams in the level 3 missions, and explorers on their own model.
+const L3 = ['m07', 'm08', 'm09', 'm10', 'm11'];
+test('every level 3 mission offers the whole team toolkit and has a checked and a failing team build', () => {
+  const kit = ['explorers_3', 'explorers_5', 'reviewer_independent', 'consensus_vote', 'sandboxed_worker', 'fanout_cap', 'helpers_small', 'helpers_local'];
+  for (const id of L3) {
+    const m = data.missions.find((x) => x.id === id);
+    for (const c of kit) assert.ok(m.cards.includes(c), `${id} offers ${c}`);
+  }
+  for (const id of L3.slice(0, 4)) { // m11 already had its failing team builds
+    const m = data.missions.find((x) => x.id === id); const refs = m.referenceBuilds.filter((b) => b.id.startsWith('team_'));
+    assert.ok(refs.some((b) => b.expect.pass) && refs.some((b) => !b.expect.pass && b.expect.cause), `${id} has team builds that pass and fail`);
+    for (const b of refs.filter((x) => x.expect.pass)) assert.ok(b.cards.includes('fanout_cap') && b.cards.includes('helpers_small'), `${id} ${b.id} is a checked team`);
+  }
+});
+test('explorers on a small model are cheaper and less accurate alone; the lead and fewer shared blind spots make up part of it', () => {
+  const m = data.missions.find((x) => x.id === 'm08');
+  const base = m.referenceBuilds.find((b) => b.id === 'agent_redacted_expert_diff').cards;
+  const same = analyse([...base, 'explorers_3'], data, m); const small = analyse([...base, 'explorers_3', 'helpers_small'], data, m);
+  const os = successOdds(same, m, data); const oh = successOdds(small, m, data);
+  assert.ok(oh.helperBp < os.singleBp, 'a small model is less accurate alone');
+  assert.ok(oh.corrBp < os.corrBp ?? 5000);
+  assert.ok(oh.judgeBp > oh.relEff, 'the lead only has to recognise the right finding');
+  assert.equal(oh.teamBp, Math.round(oh.exploreBp * oh.judgeBp / 10000));
+  const cost = (a) => simulate({ cards: a.cards.map((c) => c.id), mission: m, data, seed: 'c' }).totals.runMicro;
+  assert.ok(cost(small) < cost(same), 'small explorers cost less than copies of the lead');
+  assert.equal(successOdds(analyse([...base, 'helpers_small'], data, m), m, data).teamBp, os.singleBp, 'helpers do nothing without explorers');
+  assert.ok(analyse([...base, 'helpers_small'], data, m).warnings.some((w) => w.code === 'helper_without_team'));
+  assert.ok(analyse([...base, 'explorers_3', 'helpers_small', 'helpers_local'], data, m).errors.some((e) => e.code === 'conflict'), 'one helper model at a time');
+});
+test('a local helper model brings the GPU queue with it, and it is priced by GPU time', () => {
+  const m = data.missions.find((x) => x.id === 'm08');
+  const base = m.referenceBuilds.find((b) => b.id === 'agent_redacted_expert_diff').cards;
+  const loc = analyse([...base, 'explorers_3', 'helpers_local'], data, m);
+  assert.ok(loc.tags.has('self_hosted'));
+  const tr = simulate({ cards: loc.cards.map((c) => c.id), mission: m, data, seed: 'q' });
+  assert.ok(tr.cases.some((c) => c.cause?.event === 'gpu_queue'), 'queueing happens in a run');
+});
+test('the X-ray says where explorers run and the team numbers add up', () => {
+  let seen = 0;
+  for (const r of runs.filter((x) => x.g.helper)) {
+    const c = r.trace.cases.find((x) => x.outcome === 'ok'); if (!c) continue;
+    const S = flowScript(r.g, c, data); const all = stepStates(r.g, S);
+    assert.ok(all.some((st) => Object.values(st.facts).some((f) => f === 'on_small' || f === 'on_local')), `${r.b.id}: a fact says what the explorers run on`);
+    const fan = S.find((s) => s.say === 'fanout'); const x = captionFor(t, r.g, fan, [], cap(r, c));
+    const o = successOdds(r.a, r.m, data); assert.ok(x.num.includes(`${Math.round(o.teamBp / 10) / 10}%`), 'the final number is the engine’s');
+    const sw = S.find((s) => s.say === 'sub_work'); assert.match(captionFor(t, r.g, sw, [], cap(r, c)).io.why, /small, cheap model|company’s own model/);
+    seen++;
+  }
+  assert.ok(seen >= 4);
+});
+test('with a team, the lead’s wrong answer comes after the explorers report, and a shared mistake is shown at their results', () => {
+  let late = 0; let shared = 0;
+  eachStep((r, c, s, i, S) => {
+    if (s.say === 'wrong_out' && r.g.subs.some((x) => x.card.explore)) { late++; assert.ok(S.slice(0, i).some((x) => x.say === 'sub_result' || x.say === 'sandbox_pass'), `${r.b.id}: the explorers came first`); }
+    if (s.say === 'sub_result' && s.exp) { shared++; assert.ok(!S.slice(0, i).some((x) => x.say === 'wrong_out'), `${r.b.id}: the shared mistake is not announced before the explorers run`); }
+  });
+  assert.ok(late > 0 && shared > 0);
+});
+test('a vote among copies of one model says it cannot see a shared mistake', () => {
+  let n = 0;
+  eachStep((r, c, s) => { if (s.say === 'check' && tagOf(r.g, s.to, 'consensus') && c.cause?.event === 'consensus_wrong_together') { n++; assert.match(captionFor(t, r.g, s, [], cap(r, c)).num, /cannot see a shared mistake/); } });
+  assert.ok(n > 0);
+});

@@ -61,9 +61,12 @@ export function analyse(cardIds, data, mission = null, extraHalfDays = 0) {
   if (flags.trifecta) warnings.push({ code: 'trifecta' });
   if (mission && buildHalfDays > mission.deadlineDays * 2) warnings.push({ code: 'over_deadline' });
 
+  const helper = cards.find((c) => c.helperModel) ?? null;
+  if (helper && !tags.has('fanout')) warnings.push({ code: 'helper_without_team' });
+
   const effCore = core === 'workflow' && !models.length ? 'script' : core;
   return {
-    ok: errors.length === 0, errors, warnings, cards, core, effCore, model: models[0] ?? null,
+    ok: errors.length === 0, errors, warnings, cards, core, effCore, model: models[0] ?? null, helper,
     tags, caps, capSet, flags, buildHalfDays, buildCredits, missing,
   };
 }

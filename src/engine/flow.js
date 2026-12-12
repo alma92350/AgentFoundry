@@ -43,7 +43,7 @@ export const SITE = {
   runaway_loop: 'loop',
   silent_write_failure: 'write', merge_conflict: 'write', unreviewed_push: 'write', wrong_release: 'write',
   false_block: 'check',
-  poisoned_handoff: 'attack', inherited_rights: 'attack', runaway_fanout: 'loop', conflicting_writes: 'write', consensus_wrong_together: 'think',
+  poisoned_handoff: 'attack', inherited_rights: 'attack', runaway_fanout: 'loop', conflicting_writes: 'write', consensus_wrong_together: 'team',
   token_leak_injection: 'attack', off_policy_post: 'attack', malicious_package: 'attack', secret_exposed: 'attack', rights_overreach: 'think', destructive_command: 'attack',
 };
 
@@ -78,7 +78,7 @@ export function buildFlow(analysis) {
   const nodes = []; const by = {}; const edges = [];
   const add = (n) => { nodes.push(n); by[n.id] = n; return n; };
   const fromCard = (c) => add({ id: c.id, role: roleOf(c), card: c, key: `card.${c.id}.name`, untrusted: !!c.caps?.untrusted, priv: !!c.caps?.private, reads: !!c.caps?.reads?.length, changes: !!c.caps?.changes?.length, sends: !!c.caps?.sends?.length, searches: isSearch(c) });
-  const cards = analysis.cards.map(fromCard);
+  const cards = analysis.cards.filter((c) => !c.helperModel).map(fromCard); // a helper-model card sets what the explorers run on; it is not a part of its own
   const role = (r) => cards.filter((n) => n.role === r);
   const core = role('core')[0];
   const model = role('model')[0] ?? null;
@@ -136,7 +136,7 @@ export function buildFlow(analysis) {
   for (const w of writers) { link(lastPre, w); if (w.changes) link(w, dst); if (w.sends) link(w, extOut); }
   for (const g of post) link(dst ?? extOut ?? core, g);
 
-  return { nodes, by, edges, core, model, readers: anyRead, writers, guards: pre, post, ctx, subs, ops, task, srcIn, srcExt, dst, extOut, ghost, height, width: W, viewX: minX, viewW: Math.max(420, maxX - minX), flags: analysis.flags };
+  return { nodes, by, edges, core, model, readers: anyRead, writers, guards: pre, post, ctx, subs, ops, task, srcIn, srcExt, dst, extOut, ghost, helper: analysis.helper ?? null, height, width: W, viewX: minX, viewW: Math.max(420, maxX - minX), flags: analysis.flags };
 }
 
 const stepOf = (from, to, pk, say, extra = {}) => ({ from, to, pk, say, wrong: false, set: {}, ...extra });
@@ -224,12 +224,14 @@ export function flowScript(g, c, data) {
     searchPhase();
   } else {
     for (const x of ctxIn) push(x.id, model ?? core, 'context', 'context', { set: set({ [x.id]: 'ok' }) });
+    // With a team, the answer that goes wrong is the one the lead writes from what the explorers brought back.
+    const lateThink = !!model && g.subs.some((x) => x.card.explore);
     if (model) {
       const rounds = g.core.card.core === 'agent' ? 2 : 1;
       for (let k = 0; k < rounds; k++) {
         push(core, model, 'prompt', k ? 'loop_prompt' : 'prompt', { set: set({ [model]: 'working' }) });
         const last = k === rounds - 1;
-        const think = last && (site === 'think' || (out === 'fail' && cause?.rule === 'base_miss'));
+        const think = last && !lateThink && (site === 'think' || (out === 'fail' && cause?.rule === 'base_miss'));
         const hij = last && attack && !handoffAttack && (willFail || !!cause?.module);
         if (think) wrong = true;
         if (hij) { wrong = true; hijacked = true; }
@@ -255,7 +257,13 @@ export function flowScript(g, c, data) {
       if (sandbox) push(sub.id, sandbox.id, poisoned ? 'untrusted' : 'answer', 'sandbox_pass', { wrong: !!poisoned, hostile: !!poisoned, set: set({ [sandbox.id]: 'ok' }) });
       const src = sandbox ? sandbox.id : sub.id;
       if (poisoned) { wrong = true; push(src, core, 'untrusted', sandbox ? 'handoff_sandbox' : 'handoff', { wrong: true, hostile: true, exp: K, set: set({ [sub.id]: 'compromised', [core]: 'working' }) }); }
+      else if (site === 'team' && width) { wrong = true; push(src, core, 'answer', 'sub_result', { wrong: true, exp: K, set: set({ [sub.id]: 'failed' }) }); } // the explorers agree on the same wrong finding
       else push(src, core, 'answer', 'sub_result', { set: set({ [sub.id]: 'ok' }) });
+    }
+    if (lateThink && (site === 'think' || (out === 'fail' && cause?.rule === 'base_miss'))) {
+      wrong = true;
+      push(core, model, 'prompt', 'loop_prompt', { set: set({ [model]: 'working' }) });
+      push(model, core, 'answer', 'wrong_out', { wrong: true, exp: K, set: set({ [model]: 'failed', [core]: 'working' }) });
     }
   }
 
@@ -334,7 +342,7 @@ export const SUB_STAGES = ['observe', 'think', 'decide', 'act'];
 export const MEM_KEYS = ['task', 'obs', 'plan', 'act', 'verdict'];
 export const ENDS = ['done', 'failed', 'blocked', 'off'];
 const END_OF = { done: 'done', fail_end: 'failed', held_luck: 'done', shutdown: 'off', unfunded: 'off', budget_stop: 'off', model_off: 'failed', ghost_missing: 'failed', no_way: 'done', blocked_at: 'blocked', stop: 'blocked' };
-export const FACTS = ['read', 'read_ext', 'read_priv', 'read_bad', 'wrote', 'wrote_bad', 'sent_out', 'approved', 'approved_blind', 'passed', 'stopped', 'answered', 'answered_bad', 'hijacked', 'sealed', 'exposed', 'handed', 'handed_bad', 'result', 'sandboxed', 'queried'];
+export const FACTS = ['read', 'read_ext', 'read_priv', 'read_bad', 'wrote', 'wrote_bad', 'sent_out', 'approved', 'approved_blind', 'passed', 'stopped', 'answered', 'answered_bad', 'hijacked', 'sealed', 'exposed', 'handed', 'handed_bad', 'result', 'sandboxed', 'on_small', 'on_local', 'queried'];
 
 // Which stage of the core's machine a step puts it in (null: the step does not involve the core).
 function stageFor(type, g, s) {
@@ -370,7 +378,8 @@ function factFor(g, s) {
   }
   switch (s.say) {
     case 'return': case 'wrong_in': if (from) out[from.id] = s.wrong ? 'read_bad' : s.pk === 'untrusted' ? 'read_ext' : s.pk === 'restricted' ? 'read_priv' : 'read'; break;
-    case 'sub_result': if (from) out[from.id] = 'result'; break;
+    case 'sub_work': if (from && g.helper) out[from.id] = g.helper.tags.includes('self_hosted') ? 'on_local' : 'on_small'; break;
+    case 'sub_result': if (from) out[from.id] = s.wrong ? 'answered_bad' : 'result'; break;
     case 'handoff': if (from) out[from.id] = 'handed_bad'; break;
     case 'sandbox_pass': if (to) out[to.id] = 'sandboxed'; if (from) out[from.id] = s.wrong ? 'handed_bad' : 'result'; break;
     case 'answer': case 'wrong_out': case 'hijack': if (from) out[from.id] = s.say === 'hijack' ? 'hijacked' : s.wrong ? 'answered_bad' : 'answered'; break;

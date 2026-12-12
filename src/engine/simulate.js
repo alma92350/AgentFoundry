@@ -2,7 +2,7 @@ import { derive } from './rng.js';
 import { analyse, cardWithTag } from './blueprint.js';
 import {
   ENGINE_VERSION, TRACE_VERSION, START_TRUST, START_ATTENTION, BLIND_BELOW, CREDIT_MICRO, TOKENS,
-  GATE_CATCH_BP, APPROVAL_COST, GOOD_OUTCOMES, DEFAULT_CASES, CORRELATION_BP,
+  GATE_CATCH_BP, APPROVAL_COST, GOOD_OUTCOMES, DEFAULT_CASES, CORRELATION_BP, CORRELATION_MIXED_BP,
 } from './constants.js';
 import { modelRates, tokenCostMicro, DEFAULT_GPU_UTIL_BP } from './cost.js';
 import { addDays } from './calendar.js';
@@ -11,12 +11,12 @@ const rdiv = (a, b) => Math.floor((2 * a + b) / (2 * b)); // integer rounding di
 
 // Chance that at least one of `width` explorers finds the answer, when each succeeds with pBp.
 // A share (CORRELATION_BP) of the misses is a blind spot all of them share, so copies of one model help less than independent ones.
-export function exploreSuccessBp(pBp, width) {
+export function exploreSuccessBp(pBp, width, correlationBp = CORRELATION_BP) {
   if (!width || width < 2) return pBp;
   const miss = 10000 - pBp;
   let all = miss;
   for (let k = 1; k < width; k++) all = Math.floor((all * miss) / 10000);
-  return 10000 - Math.floor((CORRELATION_BP * miss + (10000 - CORRELATION_BP) * all) / 10000);
+  return 10000 - Math.floor((correlationBp * miss + (10000 - correlationBp) * all) / 10000);
 }
 
 // The odds that one ordinary case comes out right in this build: one attempt, a team of explorers, and a reviewer's retries.
@@ -32,9 +32,20 @@ export function successOdds(a, mission, data) {
   const fitBp = mission.coreFit[a.effCore] ?? 0;
   const singleBp = rdiv(fitBp * relEff, 10000);
   const width = explore?.width ?? 1;
-  const teamBp = exploreSuccessBp(singleBp, explore?.width);
+  // Explorers on their own (cheaper) model: they find the answer at that model's rate, fewer blind spots are shared with the lead,
+  // and the lead only has to recognise the right finding, which is easier than finding it.
+  const helperModel = a.helper && explore ? data.modelsById[a.helper.helperModel] : null;
+  let teamBp; let exploreBp = null; let helperBp = null; let judgeBp = null; let corrBp = CORRELATION_BP;
+  if (helperModel) {
+    const relH = reliabilityBp(helperModel);
+    helperBp = rdiv(fitBp * (10000 - Math.floor(((10000 - relH) * sens) / 100)), 10000);
+    judgeBp = 10000 - Math.floor((10000 - relEff) / 2);
+    corrBp = a.model && a.model.model === a.helper.helperModel ? CORRELATION_BP : CORRELATION_MIXED_BP;
+    exploreBp = exploreSuccessBp(helperBp, width, corrBp);
+    teamBp = rdiv(exploreBp * judgeBp, 10000);
+  } else teamBp = exploreSuccessBp(singleBp, explore?.width);
   const baseSuccessBp = 10000 - Math.floor(((10000 - teamBp) * (10000 - reviewCatchBp)) / 10000);
-  return { rel, relEff, fitBp, singleBp, width, teamBp, reviewCatchBp, baseSuccessBp };
+  return { rel, relEff, fitBp, singleBp, width, teamBp, reviewCatchBp, baseSuccessBp, helperBp, judgeBp, corrBp, exploreBp };
 }
 
 export const reliabilityBp = (model) => Math.max(0, Math.min(10000, 6000 + model.qualityX10 * 6));
@@ -84,9 +95,11 @@ export function simulate({ cards: cardIds, mission, data, seed, caseCount = DEFA
   const tok = TOKENS[a.effCore];
   const rates = modelRates(model, { utilBp: mission.gpuUtilBp ?? DEFAULT_GPU_UTIL_BP, gpuHourMicro: (data.prices.gpuHourCents ?? 400) * 10000 });
   let baseCost = tokenCostMicro(tok.in, tok.out, rates);
+  const helperModel = a.helper && a.tags.has('fanout') ? data.modelsById[a.helper.helperModel] : null;
+  const helperRates = helperModel ? modelRates(helperModel, { utilBp: mission.gpuUtilBp ?? DEFAULT_GPU_UTIL_BP, gpuHourMicro: (data.prices.gpuHourCents ?? 400) * 10000 }) : null;
   for (const c of a.cards) {
     baseCost += c.runMicro ?? 0;
-    if (c.extraTokens) baseCost += tokenCostMicro(c.extraTokens.in, c.extraTokens.out, rates);
+    if (c.extraTokens) baseCost += tokenCostMicro(c.extraTokens.in, c.extraTokens.out, c.explore && helperRates ? helperRates : rates);
   }
   // In-game calendar: the cases are spread over runDays, so a model can retire in the middle of a run.
   const caseDate = (i) => (mission.startDate && mission.runDays ? addDays(mission.startDate, Math.floor((i * mission.runDays) / caseCount)) : null);

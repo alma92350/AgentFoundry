@@ -7,20 +7,28 @@
   "budgetCredits": 300,
   "deadlineDays": 14,
   "cards": [
-    "script_app",
-    "workflow_engine",
     "agent_loop",
+    "budget_limit",
+    "consensus_vote",
+    "curated_corpus",
+    "eval_set",
+    "explorers_3",
+    "explorers_5",
+    "fanout_cap",
+    "helpers_local",
+    "helpers_small",
+    "model_frontier",
     "model_small",
     "model_workhorse",
-    "model_frontier",
-    "system_prompt",
-    "spec_reader",
-    "curated_corpus",
     "report_writer",
-    "verifier",
+    "reviewer_independent",
+    "sandboxed_worker",
+    "script_app",
     "source_manifest",
-    "eval_set",
-    "budget_limit"
+    "spec_reader",
+    "system_prompt",
+    "verifier",
+    "workflow_engine"
   ],
   "needs": [
     "reads:specs",
@@ -35,10 +43,13 @@
   "approvalRateBp": 3000,
   "deck": [],
   "ambient": [
-    "wrong_release",
     "blocked_source",
+    "consensus_wrong_together",
     "gap_invention",
-    "runaway_loop"
+    "gpu_queue",
+    "runaway_fanout",
+    "runaway_loop",
+    "wrong_release"
   ],
   "bestApproach": "agent",
   "approachPts": {
@@ -117,6 +128,44 @@
       ],
       "expect": {
         "pass": false
+      }
+    },
+    {
+      "id": "team_small_checked",
+      "cards": [
+        "agent_loop",
+        "budget_limit",
+        "curated_corpus",
+        "explorers_3",
+        "fanout_cap",
+        "helpers_small",
+        "model_workhorse",
+        "report_writer",
+        "reviewer_independent",
+        "source_manifest",
+        "system_prompt",
+        "verifier"
+      ],
+      "expect": {
+        "pass": true
+      }
+    },
+    {
+      "id": "team_vote_unchecked",
+      "cards": [
+        "agent_loop",
+        "budget_limit",
+        "consensus_vote",
+        "curated_corpus",
+        "explorers_5",
+        "model_workhorse",
+        "report_writer",
+        "source_manifest",
+        "system_prompt"
+      ],
+      "expect": {
+        "pass": false,
+        "cause": "consensus_wrong_together"
       }
     }
   ],

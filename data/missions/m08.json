@@ -7,23 +7,31 @@
   "budgetCredits": 350,
   "deadlineDays": 14,
   "cards": [
-    "script_app",
-    "workflow_engine",
     "agent_loop",
-    "model_small",
-    "model_workhorse",
-    "model_frontier",
-    "model_public_api",
-    "system_prompt",
-    "invention_notes",
-    "patent_search",
-    "report_writer",
-    "query_redactor",
-    "egress_allowlist",
-    "verifier",
     "approval_gate",
     "approval_gate_diff",
-    "budget_limit"
+    "budget_limit",
+    "consensus_vote",
+    "egress_allowlist",
+    "explorers_3",
+    "explorers_5",
+    "fanout_cap",
+    "helpers_local",
+    "helpers_small",
+    "invention_notes",
+    "model_frontier",
+    "model_public_api",
+    "model_small",
+    "model_workhorse",
+    "patent_search",
+    "query_redactor",
+    "report_writer",
+    "reviewer_independent",
+    "sandboxed_worker",
+    "script_app",
+    "system_prompt",
+    "verifier",
+    "workflow_engine"
   ],
   "needs": [
     "reads:patents",
@@ -44,7 +52,10 @@
     }
   ],
   "ambient": [
+    "consensus_wrong_together",
+    "gpu_queue",
     "overclaimed_fto",
+    "runaway_fanout",
     "runaway_loop"
   ],
   "bestApproach": "agent",
@@ -134,6 +145,50 @@
       ],
       "expect": {
         "pass": false
+      }
+    },
+    {
+      "id": "team_small_checked",
+      "cards": [
+        "agent_loop",
+        "approval_gate_diff",
+        "budget_limit",
+        "egress_allowlist",
+        "explorers_3",
+        "fanout_cap",
+        "helpers_small",
+        "invention_notes",
+        "model_workhorse",
+        "patent_search",
+        "query_redactor",
+        "report_writer",
+        "reviewer_independent",
+        "sandboxed_worker",
+        "system_prompt",
+        "verifier"
+      ],
+      "expect": {
+        "pass": true
+      }
+    },
+    {
+      "id": "team_vote_no_expert",
+      "cards": [
+        "agent_loop",
+        "budget_limit",
+        "consensus_vote",
+        "egress_allowlist",
+        "explorers_5",
+        "invention_notes",
+        "model_workhorse",
+        "patent_search",
+        "query_redactor",
+        "report_writer",
+        "system_prompt"
+      ],
+      "expect": {
+        "pass": false,
+        "cause": "overclaimed_fto"
       }
     }
   ],
