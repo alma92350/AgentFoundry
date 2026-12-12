@@ -169,3 +169,16 @@ test('the fan-out cap is consulted before the helpers start, not after', () => {
   assert.ok(cap >= 0 && cap < fan, `cap step ${cap} comes before the first fan-out step ${fan}`);
   assert.equal(script.filter((s) => s.to === script[cap].to && s.say === 'check').length, 0, 'it is not checked again at the end');
 });
+
+test('controls on what leaves or how often tools are called run before the first tool call', () => {
+  let seen = 0;
+  for (const { graph: g, trace } of runs) {
+    const early = g.guards.filter((x) => x.card.tags.some((t) => ['query_redaction', 'rate_cap'].includes(t)));
+    if (!early.length || !g.readers.length) continue;
+    const c = trace.cases.find((x) => x.outcome === 'ok'); if (!c) continue;
+    const script = flowScript(g, c, data);
+    const firstRead = script.findIndex((s) => g.readers.some((r) => r.id === s.to) && s.say === 'request');
+    for (const e of early) { const at = script.findIndex((s) => s.to === e.id); assert.ok(at >= 0 && at < firstRead, `${e.id} before the first read`); seen++; }
+  }
+  assert.ok(seen > 0, 'a reference build uses one of them');
+});
