@@ -194,7 +194,8 @@ export function flowScript(g, c, data) {
   const untrustedReader = plain.find((r) => r.untrusted);
   const readerFor = untrustedReader && (hostileSite || !plain.some((r) => !r.untrusted)) ? untrustedReader : plain.find((r) => !r.untrusted) ?? plain[0];
   const reader = readerFor ?? null;
-  const writer = g.writers.find((w) => w.changes) ?? g.writers[0] ?? null;
+  const byShare = [...g.writers].sort((x, y) => Number(x.card.tags.includes('confidential_output')) - Number(y.card.tags.includes('confidential_output'))); // the shared report is written first; a confidential output comes after it
+  const writer = byShare.find((w) => w.changes) ?? byShare[0] ?? null;
   const ctxIn = g.ctx.slice(0, 3);
   const handoffAttack = attack && (ev?.requires?.tags ?? []).includes('fanout'); // the poison travels through a helper, not the model
   const EARLY = ['query_redaction', 'rate_cap', 'sender_check'];
@@ -287,7 +288,7 @@ export function flowScript(g, c, data) {
     guardSteps.push(push(prev, gd.id, 'action', say, { wrong, set: set({ [gd.id]: 'ok' }) }));
     prev = gd.id;
   }
-  const writeList = [writer, ...g.writers.filter((w) => w !== writer && (w.changes || w.sends))].filter(Boolean); // every writing tool takes its turn (a shared report and a patent report)
+  const writeList = [writer, ...byShare.filter((w) => w !== writer && (w.changes || w.sends))].filter(Boolean); // every writing tool takes its turn (a shared report and a patent report)
   for (const [wi, writer] of writeList.entries()) {
     const first = wi === 0;
     const bad = first && (site === 'write' || (attack && willFail));

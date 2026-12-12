@@ -970,7 +970,9 @@
       "buildHalfDays": 2,
       "buildCredits": 4,
       "zone": "inside",
-      "tags": [],
+      "tags": [
+        "confidential_output"
+      ],
       "caps": {
         "changes": [
           "patent_report"

@@ -79,3 +79,21 @@ test('m12 X-ray: both report writers act, and each operations card explains itse
   const stepFor = { from: 'agent_loop', say: 'check' };
   for (const o of g.ops) assert.ok(captionFor(t, g, { ...stepFor, to: o.id }, [], { c, task: 'x' }).does.includes(t(`card.${o.id}.fixes`)), o.id);
 });
+
+test('m12 walkthrough: the shared report is written first and carries the leak; a skipped file says so', async () => {
+  const { buildFlow, flowScript } = await import('../../src/engine/flow.js');
+  const { captionFor } = await import('../../src/render/flow.js');
+  const t = (k, p = {}) => (en[k] === undefined ? `⟦${k}⟧` : en[k].replace(/\{(\w+)\}/g, (_, n) => p[n] ?? ''));
+  const b = ref('agent_trusting_reader'); const g = buildFlow(an(b.id));
+  let seen = 0; let said = 0;
+  for (let s = 0; s < 40 && (!seen || !said); s++) {
+    const tr = simulate({ cards: b.cards, mission: m, data, seed: `w${s}` });
+    for (const c of tr.cases) {
+      const S = flowScript(g, c, data);
+      const leak = S.findIndex((x) => x.say === 'leak');
+      if (leak >= 0) { seen++; assert.equal(S.filter((x) => x.say === 'act')[0].to, 'report_writer'); assert.equal(S[leak - 1].to, 'report_writer'); }
+      if (c.cause?.event === 'unreadable_file' && S.some((x) => x.say === 'wrong_in')) { said++; const st = S.find((x) => x.say === 'wrong_in'); assert.match(captionFor(t, g, st, [], { c, task: 'x' }).line, /could not read/); }
+    }
+  }
+  assert.ok(seen > 0 && said > 0);
+});

@@ -291,7 +291,9 @@ export function captionFor(t, g, step, changes = [], kase = null) {
     abreaks: from?.card ? t(`card.${from.id}.breaks`) : none, bbreaks: to?.card ? t(`card.${to.id}.breaks`) : none,
   };
   p.date = kase?.c?.cause?.date ?? '';
-  let line = t(`flow.say.${step.say}`, p);
+  const evId = kase?.c ? caseEvent(kase.c) : null;
+  const sayKey = step.say === 'wrong_in' && evId && ['unreadable_file', 'stale_version'].includes(evId) ? `flow.say.wrong_in.${evId}` : `flow.say.${step.say}`; // a gap in what was read says which gap
+  let line = t(sayKey, p);
   const does = to ? `${n(step.to)}: ${to.role === 'ops' && to.card ? t(`card.${to.id}.fixes`) : t(`flow.does.${to.role}`)}` : ''; // each operations card says what it does itself
   const ch = changes.filter((c) => c.id !== '*').slice(0, 4).map((c) => t('flow.change', { node: n(c.id), from: t(`flow.status.${c.from}`), to: t(`flow.status.${c.to}`) }));
   let io = { in: '', out: '', why: '' }; let dig = null;
