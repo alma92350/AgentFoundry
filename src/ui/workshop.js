@@ -173,6 +173,7 @@ function cardItem(t, c, round, update) {
     h('p', { class: 'costs' }, `${fmtDays(c.buildHalfDays)} ${t('unit.days')} · ${c.buildCredits} ${t('unit.credits')}`),
     h('p', { class: 'fixes' }, h('b', {}, '🛡 ', t('card.fixes')), ' ', t(`card.${c.id}.fixes`)),
     h('p', { class: 'breaks' }, h('b', {}, '⚠ ', t('card.breaks')), ' ', t(`card.${c.id}.breaks`)),
+    t(`card.${c.id}.discuss`).startsWith('⟦') ? null : h('p', { class: 'discuss' }, h('b', {}, '💬 ', t('card.discuss')), ' ', t(`card.${c.id}.discuss`)),
     h('button', { class: 'btn', 'data-fid': `card-${c.id}`, 'aria-pressed': placed, 'aria-label': `${placed ? t('workshop.remove_short') : t('workshop.add')}: ${name}`, onclick: () => update(toggleCard(round, c.id)) }, placed ? t('workshop.remove_short') : t('workshop.add')));
   item.addEventListener('dragstart', (e) => e.dataTransfer?.setData('text/plain', c.id));
   return item;
