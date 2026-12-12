@@ -44,7 +44,7 @@ A round lasts 10 to 20 minutes: read a mission, build, deploy, watch it run, und
 | --- | --- | --- | --- | --- | --- | --- | --- |
 | Minutes | 1 | 1 | 5–7 | 0–2 | 2 | 2–3 | 3 |
 
-A round allows at most 2 deploys. The second run uses the same seed and is the one scored. The run plays automatically at 4× and pauses only on flagged cases, so it never needs real-time input.
+A round allows at most 5 deploys (raised from 2 so learners can try, over-build and learn). The second run uses the same seed and is the one scored. The run plays automatically at 4× and pauses only on flagged cases, so it never needs real-time input.
 
 **Resources**
 

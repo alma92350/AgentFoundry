@@ -403,3 +403,7 @@ A fourth approach, "Agent with a team", is valid when the build fans out to expl
 ## Allow mistakes: more days, softer time points
 
 A plan that runs long never blocks a deploy (it never did; only the credit budget does). Deadlines in m01 to m10 now cover the longest winning reference build, so an over-built team or workflow is possible, and each full day over the target takes one time point (zero ten days over) instead of two. Learners can over-build, see the time and cost points drop, and find that the simple build was good enough. The `team_*` deadline exemption in tests is removed.
+
+## Allow mistakes: more deploys, over budget
+
+Five deploys per round (was two). A build over the credit budget is a warning, not an error, and sandbox tests are no longer blocked by funds. The Budget limit card now acts: with it a run stops at the budget (later cases are `unfunded`); without it the run keeps spending and `totals.overrunMicro` shows the overrun, which earns no cost points and appears in the debrief. Pass/fail and the time points stay separate from money. Reference builds count an overspending run as not passing (cause `overspend` in tests).

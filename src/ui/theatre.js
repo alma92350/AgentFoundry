@@ -126,7 +126,7 @@ export function theatreScreen(app, route) {
     attNum.textContent = String(c.attention); attBar.style.width = `${(c.attention / 12) * 100}%`;
     attState.textContent = c.attention < 4 ? t('run.blind') : t('run.reading');
     const spent = run.trace.totals.buildMicro + cases.slice(0, i + 1).reduce((n, x) => n + x.costMicro, 0);
-    creditsLeft.textContent = fmtCredits(Math.max(0, mission.budgetCredits * 100000 - spent));
+    creditsLeft.textContent = fmtCredits(mission.budgetCredits * 100000 - spent);
     const repeatedEnd = (c.outcome === 'shutdown' || c.outcome === 'unfunded') && st.endLogged === c.outcome;
     if (c.outcome !== 'ok' && !repeatedEnd) {
       if (c.outcome === 'shutdown' || c.outcome === 'unfunded') st.endLogged = c.outcome;

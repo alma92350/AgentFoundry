@@ -21,10 +21,10 @@ test('cannot deploy without an approach or with an invalid build', () => {
   r = { ...r, cards: [] };
   assert.equal(canDeploy(r, m03, data).reason, 'invalid');
 });
-test('two deploys per round on the same seed; instructor can override', () => {
+test('five deploys per round on the same seed; instructor can override', () => {
   let r = setApproach(newRound(m03, 'same'), 'workflow');
   for (const c of ['workflow_engine', 'model_workhorse', 'transcript_reader', 'minutes_writer']) r = toggleCard(r, c);
-  r = deploy(r, m03, data); r = deploy(r, m03, data);
+  for (let k = 0; k < MAX_DEPLOYS; k++) r = deploy(r, m03, data);
   assert.equal(r.deploys, MAX_DEPLOYS);
   assert.equal(canDeploy(r, m03, data).reason, 'limit');
   assert.throws(() => deploy(r, m03, data), /limit/);
@@ -46,4 +46,20 @@ test('a build that runs long is never blocked: the time points shrink one per da
   assert.ok(full > 0 && over(3) < full && over(3) > over(8) && over(8) > 0, 'time points shrink gradually'); assert.equal(over(40), 0);
   const r = { ...newRound(m, 's'), approach: 'agent', cards: b.cards };
   assert.equal(canDeploy(r, m, data).ok, true);
+});
+
+test('a build over the credit budget can still be deployed; without a budget limit the run overspends and earns no cost points', async () => {
+  const { analyse, simulate, scoreRun } = await import('../../src/engine/index.js');
+  const m = { ...data.missionsById.m07, budgetCredits: 20 }; const cards = m.referenceBuilds.find((x) => x.id === 'agent_curated_verified').cards.filter((c) => c !== 'budget_limit');
+  const a = analyse(cards, data, m);
+  assert.ok(a.ok && a.warnings.some((w) => w.code === 'over_budget'), 'over budget is a warning, not an error');
+  const r = { ...newRound(m, 's'), approach: 'agent', cards };
+  assert.equal(canDeploy(r, m, data).ok, true);
+  const tr = simulate({ cards, mission: m, data, seed: 'ob' });
+  assert.ok(tr.totals.overrunMicro > 0 && !tr.cases.some((c) => c.outcome === 'unfunded'));
+  const sc = scoreRun({ trace: tr, analysis: a, mission: m, approach: 'agent', reasons: m.reasonChips.correct });
+  assert.equal(sc.parts.cost, 0); assert.ok(sc.detail.overrunMicro > 0);
+  const lim = [...cards, 'budget_limit']; const m2 = { ...m, budgetCredits: analyse(lim, data, m).buildCredits + 3 };
+  const t2 = simulate({ cards: lim, mission: m2, data, seed: 'ob' });
+  assert.ok(t2.cases.some((c) => c.outcome === 'unfunded') && !t2.totals.overrunMicro, 'a budget limit stops the run at the budget');
 });
