@@ -277,3 +277,6 @@ details.fam input[type="search"] { font: inherit; min-width: 12rem; max-width: 1
 .tick.cur { border-color: var(--ink); outline: 3px solid var(--ink); outline-offset: 1px; font-weight: 700; }
 .tick.bad { border-color: var(--bad-ink); background: var(--tint-bad); font-weight: 700; }
 .strip .cell[aria-current="true"] { outline: 3px solid var(--ink); outline-offset: 1px; }
+.fdot { fill: var(--surface); stroke: var(--muted); stroke-width: 1.5; }
+.fdot.cur { fill: var(--ink); stroke: var(--ink); }
+.capio { margin: 4px 0; }

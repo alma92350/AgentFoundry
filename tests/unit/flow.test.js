@@ -138,3 +138,23 @@ test('stage and fact strings exist in English and French', () => {
   for (const id of STAGE_IDS) { assert.ok(en[`flow.stage.${id}`], id); assert.ok(fr[`flow.stage.${id}`], `fr ${id}`); }
   for (const id of FACTS) { assert.ok(en[`flow.fact.${id}`], id); assert.ok(fr[`flow.fact.${id}`], `fr ${id}`); }
 });
+
+test('every step of every case says what goes in, what comes out and why, in plain words', async () => {
+  const { captionFor } = await import('../../src/render/flow.js');
+  const t = (k, p = {}) => { assert.ok(en[k] !== undefined, `string ${k}`); return en[k].replace(/\{(\w+)\}/g, (_, n) => p[n] ?? ''); };
+  for (const { graph: g, trace } of runs) {
+    for (const c of trace.cases.slice(0, 12)) for (const stp of flowScript(g, c, data)) {
+      const io = captionFor(t, g, stp, [], c).io;
+      for (const k of ['in', 'out', 'why']) assert.ok(io[k] && io[k].length < (k === 'why' ? 240 : 130) && !/\{/.test(io[k]), `${k}: ${io[k]}`);
+    }
+  }
+});
+
+test('helper agents have their own small loop that follows the fan-out', () => {
+  const team = runs.find((r) => r.graph.subs.length && r.trace.cases.some((c) => c.outcome === 'ok'));
+  assert.ok(team, 'a reference team build exists');
+  const c = team.trace.cases.find((x) => x.outcome === 'ok');
+  const states = stepStates(team.graph, flowScript(team.graph, c, data));
+  const seen = new Set(states.map((s) => s.subs[team.graph.subs[0].id]).filter(Boolean));
+  for (const st of ['observe', 'think', 'act']) assert.ok(seen.has(st), `helper visits ${st}`);
+});

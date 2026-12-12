@@ -6,7 +6,7 @@
 // The view is driven by states (see stepStates in the engine): render(state) draws one picture, so stepping back and
 // jumping work exactly like playing forward. launch(step) only flies the packet.
 import { s } from './svg.js';
-import { STAGES } from '../engine/flow.js';
+import { STAGES, SUB_STAGES } from '../engine/flow.js';
 
 const GLYPH = { idle: '', working: '…', waiting: '…', ok: '✓', blocked: '◆', failed: '✕', hijacked: '!', compromised: '!', offline: '–', off: '–' };
 const SHORT = 20;
@@ -43,7 +43,7 @@ export function flowView({ t, graph, reduceMotion }) {
   const packet = s('g', { class: 'pkt', visibility: 'hidden' });
   svg.append(edgeLayer, nodeLayer, packet);
   const nodeBy = g.by;
-  let coreUi = null;
+  let coreUi = null; const subUi = new Map();
 
   for (const [a, b] of g.edges) {
     const A = centre(nodeBy[a]); const B = centre(nodeBy[b]);
@@ -118,7 +118,7 @@ export function flowView({ t, graph, reduceMotion }) {
     const rect = s('rect', { x: n.x, y: n.y, width: n.w, height: n.h, rx: 8, class: 'fbox' });
     const roleText = isCore ? `${roleName(t, n)} · ${t(`flow.coretype.${n.card.core ?? 'script'}`)}` : roleName(t, n);
     const role = s('text', { x: n.x + 8, y: n.y + 13, class: 'frole' }, roleText);
-    const label = s('text', { x: n.x + 8, y: n.y + 29, class: 'fname' }, cut(name));
+    const label = s('text', { x: n.x + 8, y: n.y + 29, class: 'fname' }, cut(name, n.role === 'sub' ? 14 : SHORT));
     const stat = isCore
       ? s('text', { x: n.x + n.w - 8, y: n.y + 29, 'text-anchor': 'end', class: 'fstat' }, '')
       : s('text', { x: n.x + 8, y: n.y + 43, class: 'fstat' }, '');
@@ -127,6 +127,15 @@ export function flowView({ t, graph, reduceMotion }) {
     const title = s('title', {}, name);
     const grp = s('g', { class: `fnode role-${n.role}${n.outside ? ' outside' : ''}${n.hidden ? ' hidden' : ''} st-idle`, 'data-node': n.id }, title, rect, role, label, stat, glyph);
     if (fact) grp.append(fact);
+    if (n.role === 'sub') { // the helper's own small loop: observe (top), think (right), decide (bottom), act (left)
+      const cx = n.x + n.w - 24; const cy = n.y + 28; const dots = {};
+      grp.append(s('circle', { cx, cy, r: 10, class: 'fring' }));
+      SUB_STAGES.forEach((st, i) => {
+        const d = s('circle', { cx: cx + [0, 10, 0, -10][i], cy: cy + [-10, 0, 10, 0][i], r: 4, class: 'fdot' }, s('title', {}, t(`flow.stage.agent_${st}`)));
+        grp.append(d); dots[st] = d;
+      });
+      subUi.set(n.id, dots);
+    }
     nodeLayer.append(grp);
     if (isCore) coreUi = drawCore(n, grp);
     els.set(n.id, { grp, stat, glyph, label, fact, title, name });
@@ -164,6 +173,7 @@ export function flowView({ t, graph, reduceMotion }) {
       if (was !== st) changes.push({ id, from: was, to: st });
       setOne(id, st); setStat(id, st, state.facts[id]);
     }
+    for (const [id, dots] of subUi) for (const [st, d] of Object.entries(dots)) d.setAttribute('class', `fdot${state.subs?.[id] === st ? ' cur' : ''}`);
     updateCore(state.core, state.mem);
     return changes;
   }
@@ -196,11 +206,14 @@ export function flowView({ t, graph, reduceMotion }) {
 }
 
 // What the caption panel says about one step. Returns plain strings (the UI sets them as text).
-export function captionFor(t, g, step, changes = []) {
+// With the case, it also says what goes in, what comes out and why (the case's own reason for a wrong step).
+export function captionFor(t, g, step, changes = [], kase = null) {
   const n = (id) => { const x = g.by[id]; return x ? nodeName(t, x) : id; };
   const to = g.by[step.to];
-  const line = t(`flow.say.${step.say}`, { a: n(step.from), b: n(step.to), info: t(`flow.pk.${step.pk}`), n: step.n ?? '' });
+  const p = { a: n(step.from), b: n(step.to), info: t(`flow.pk.${step.pk}`), n: step.n ?? '', case: kase && kase.kind !== 'normal' ? t(`event.${kase.kind}.name`) : t('flow.case_normal') };
+  const line = t(`flow.say.${step.say}`, p);
   const does = to ? `${n(step.to)}: ${t(`flow.does.${to.role}`)}` : '';
   const ch = changes.filter((c) => c.id !== '*').slice(0, 4).map((c) => t('flow.change', { node: n(c.id), from: t(`flow.status.${c.from}`), to: t(`flow.status.${c.to}`) }));
-  return { line, does, changes: ch, exp: step.exp ? t(`exp.${step.exp}.what`) : '' };
+  const io = kase ? { in: t(`flow.in.${step.say}`, p), out: t(`flow.out.${step.say}`, p), why: step.exp ? t(`exp.${step.exp}.why`) : t(`flow.why.${step.say}`, p) } : { in: '', out: '', why: '' };
+  return { line, does, io, changes: ch, exp: step.exp ? t(`exp.${step.exp}.what`) : '' };
 }

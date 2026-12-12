@@ -323,3 +323,7 @@ Not done:
 - Packets now start and end on a part's edge, so they stay visible around the large core. Strings are in English and French; unit tests cover every reference build and case; e2e and phone checks cover the replay controls.
 
 **Not done.** The ring does not draw child rings for a team's helper agents (they stay separate parts). Parts show one fact at a time, not a history. Keyboard shortcuts for stepping (arrow keys) are not added; the buttons and timeline are keyboard reachable.
+
+### Follow-up: helper rings and per-step input, output and why
+- Each helper agent draws its own small loop (observe, think, decide, act) that follows the fan-out; a new "works alone" step (`sub_work`) shows it. Helpers are still separate parts, not rings nested inside the core.
+- Every step's caption now says what **goes in**, what **comes out** and **why**, in short plain sentences (`flow.in/out/why.<step>`). For a step where the case goes wrong, "why" is the case's own explanation (`exp.<event>.why`); for the others it is the general reason for that step. The sentences name the case's event, the parts and the kind of information, not the real text.
