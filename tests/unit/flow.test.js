@@ -195,3 +195,41 @@ test('step text names the real parts, resources and case, and a stopping control
   }
   assert.ok(blocked > 0 && reads > 0);
 });
+
+test('per-case numbers come from the same formulas as the simulation', async () => {
+  const { caseNumbers } = await import('../../src/engine/flownums.js');
+  const { captionFor } = await import('../../src/render/flow.js');
+  const { eventBp, successOdds } = await import('../../src/engine/simulate.js');
+  let withEvent = 0; let fan = 0;
+  for (const { m, b, graph: g, trace } of runs) {
+    const a = analyse(b.cards, data, m);
+    const odds = successOdds(a, m, data);
+    assert.ok(odds.baseSuccessBp >= 0 && odds.baseSuccessBp <= 10000 && odds.teamBp >= odds.singleBp);
+    for (const c of trace.cases.slice(0, 15)) {
+      const nu = caseNumbers(a, c, c.i ? trace.cases[c.i - 1] : null, data, m);
+      assert.equal(nu.trustAfter, c.trust);
+      if (nu.event) { withEvent++; assert.equal(nu.event.finalBp, eventBp(data.eventsById[c.kind], a, odds.rel)); }
+      const t = (k, p) => en[k]?.replace(/\{(\w+)\}/g, (_, n) => p?.[n] ?? '') ?? `<<${k}>>`;
+      for (const stp of flowScript(g, c, data)) {
+        const x = captionFor(t, g, stp, [], { c, task: 'T', nums: nu, fmt: (v) => String(v) });
+        assert.ok(!/<<|NaN|undefined/.test(x.num), `numbers: ${x.num}`);
+        if (stp.say === 'fanout') { fan++; assert.ok(x.num.includes(`${Math.round(odds.teamBp / 10) / 10}%`)); }
+        if (stp.say === 'blocked_at' && nu.event) assert.ok(x.num.includes('%'), 'a stopping step gives the event chance');
+      }
+    }
+  }
+  assert.ok(withEvent > 20 && fan > 0);
+});
+
+test('sandboxed workers wrap every helper: its output passes through the sandbox before the core', () => {
+  const r = runs.find((x) => x.graph.subs.length && x.graph.guards.some((n) => n.card.tags.includes('sandboxed_agents')));
+  assert.ok(r, 'a reference build uses sandboxed workers');
+  const sb = r.graph.guards.find((n) => n.card.tags.includes('sandboxed_agents')).id;
+  for (const c of r.trace.cases.slice(0, 20)) {
+    const S = flowScript(r.graph, c, data);
+    const pass = S.findIndex((s) => s.say === 'sandbox_pass' || (s.say === 'blocked_at' && s.to === sb));
+    const back = S.findIndex((s) => s.from === sb && s.to === r.graph.core.id);
+    if (pass >= 0 && back >= 0) assert.ok(pass < back, 'the sandbox is passed before the result reaches the core');
+    assert.equal(S.filter((s) => s.say === 'check' && s.to === sb).length, 0, 'it is not checked again just before the write');
+  }
+});

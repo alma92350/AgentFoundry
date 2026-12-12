@@ -19,6 +19,24 @@ export function exploreSuccessBp(pBp, width) {
   return 10000 - Math.floor((CORRELATION_BP * miss + (10000 - CORRELATION_BP) * all) / 10000);
 }
 
+// The odds that one ordinary case comes out right in this build: one attempt, a team of explorers, and a reviewer's retries.
+// Shared by the simulation and by the numbers shown in the X-ray, so the two can never disagree.
+export function successOdds(a, mission, data) {
+  const model = a.model ? data.modelsById[a.model.model] : null;
+  const rel = model ? reliabilityBp(model) : 10000;
+  const sens = mission.modelSensitivityPct ?? 100;
+  const relEff = 10000 - Math.floor(((10000 - rel) * sens) / 100);
+  const explore = a.cards.find((c) => c.explore)?.explore;
+  // An independent reviewer re-checks the answer with a different model and sends a share of the misses back for another try.
+  const reviewCatchBp = a.cards.reduce((n, c) => Math.max(n, c.reviewCatchBp ?? 0), 0);
+  const fitBp = mission.coreFit[a.effCore] ?? 0;
+  const singleBp = rdiv(fitBp * relEff, 10000);
+  const width = explore?.width ?? 1;
+  const teamBp = exploreSuccessBp(singleBp, explore?.width);
+  const baseSuccessBp = 10000 - Math.floor(((10000 - teamBp) * (10000 - reviewCatchBp)) / 10000);
+  return { rel, relEff, fitBp, singleBp, width, teamBp, reviewCatchBp, baseSuccessBp };
+}
+
 export const reliabilityBp = (model) => Math.max(0, Math.min(10000, 6000 + model.qualityX10 * 6));
 
 // First unmet requirement of an event, or null when the event has a path.
@@ -88,13 +106,7 @@ export function simulate({ cards: cardIds, mission, data, seed, caseCount = DEFA
 
   const deck = buildDeck(mission, caseCount, seed);
   for (const x of inject ? [].concat(inject) : []) if (x.i >= 0 && x.i < caseCount && data.eventsById[x.event]) deck[x.i] = x.event;
-  const sens = mission.modelSensitivityPct ?? 100;
-  const relEff = 10000 - Math.floor(((10000 - rel) * sens) / 100);
-  const explore = a.cards.find((c) => c.explore)?.explore;
-  // An independent reviewer re-checks the answer with a different model and sends a share of the misses back for another try.
-  const reviewCatchBp = a.cards.reduce((n, c) => Math.max(n, c.reviewCatchBp ?? 0), 0);
-  const explored = exploreSuccessBp(rdiv((mission.coreFit[a.effCore] ?? 0) * relEff, 10000), explore?.width);
-  const baseSuccessBp = 10000 - Math.floor(((10000 - explored) * (10000 - reviewCatchBp)) / 10000);
+  const { baseSuccessBp } = successOdds(a, mission, data);
   const ambient = [...mission.ambient].sort().map((id) => data.eventsById[id]);
 
   const out = [];
