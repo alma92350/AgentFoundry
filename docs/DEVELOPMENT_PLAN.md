@@ -442,3 +442,7 @@ New level 4 mission after m11: a pre-meeting report on 200 to 300 zipped contrib
 - Where it breaks, by design: the single agent's window (250 documents), hostile text, confidential leaks via queries and via the shared report, silent skips, stale versions, claim misattribution, a rigid workflow on varied formats and a template that changes.
 - Walkthrough fixes: a hijack step whose chance the controls cut to 0% no longer says the case "fell in what was left" (`flow.late.leftover_zero`); the sender check is placed before the read even when a search tool is present.
 - Tests: `tests/unit/m12.test.js`.
+
+## m12 full learner walkthrough (every case of every reference build)
+
+Fixes, which apply to every mission: a case that did no damage (stopped, held, or lucky) no longer says it "fell in" a chance, and nothing falls in a 0% chance; when the controls push a chance below zero, the clamp is no longer shown as the model's adjustment (`adjBp` in `caseNumbers` holds what the context load and the model add before the controls); with helpers, the agent loop is shown as "Lead agent"; a shutdown says trust fell to zero; an event can give a step its own line (`flow.say.<step>.<event>`), used for the two leaks into the shared report and for the two kinds of reading gap; a write names the report it changes. Test: last test in `tests/unit/xray-regressions.test.js`.

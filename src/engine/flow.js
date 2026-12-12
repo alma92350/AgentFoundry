@@ -97,6 +97,7 @@ export function buildFlow(analysis) {
   const guards = role('guard').sort((a, b) => guardRank(a.card) - guardRank(b.card));
   const pre = guards.filter((g) => !isPost(g)); const post = guards.filter(isPost);
   const ctx = role('ctx'); const subs = role('sub'); const ops = role('ops');
+  if (core && subs.length && core.card.core === 'agent') core.lead = true; // with helpers, the agent loop is the lead that hands out the work
 
   // Layout, row by row (empty rows are skipped).
   let y = 8;

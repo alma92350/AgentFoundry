@@ -405,3 +405,21 @@ test('level 0 walkthrough: an input change that a model step copes with is an or
   }
   assert.ok(n > 0);
 });
+
+test('level 4 walkthrough (m12): a stopped case never "fell in" a chance, the clamp is not blamed on the model, a team has a lead, and the leak and shutdown say what happened', () => {
+  let stopped = 0; let lead = 0; let leak = 0; let shut = 0;
+  eachStep((r, c, s) => {
+    const x = captionFor(t, r.g, s, [], cap(r, c));
+    if (!['fail', 'leak', 'attack_success'].includes(c.outcome)) { if (/fell in that/.test(x.num)) assert.fail(`${r.m.id}/${r.b.id} case ${c.i} (${c.outcome}): a case that did no damage did not fall in anything`); stopped++; }
+    if (/fell in that 0%/.test(x.num)) assert.fail(`${r.m.id}/${r.b.id}: nothing falls in a 0% chance`);
+    if (s.say === 'task' && r.g.subs.length && r.g.core.card.core === 'agent') { lead++; assert.match(x.line, new RegExp(en['flow.node.lead'])); }
+    if (s.say === 'leak' && r.m.id === 'm12' && ['context_in_report', 'injected_contribution'].includes(caseEventOf(c))) { leak++; assert.match(x.line, /shared report/); }
+    if (s.say === 'shutdown') { shut++; assert.match(x.io.why, /Trust fell to zero/); }
+  });
+  for (const r of runs) for (const c of r.trace.cases) {
+    const e = caseNumbers(r.a, c, null, data, r.m).event;
+    if (e && !e.modelScaled && e.pressure == null) assert.equal(e.adjBp, 0, `${e.id}: no model adjustment for an event the model does not scale`);
+  }
+  assert.ok(stopped > 0 && lead > 0 && shut > 0);
+  assert.ok(leak > 0, "an m12 leak into the shared report is checked");
+});
