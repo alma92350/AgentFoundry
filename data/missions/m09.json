@@ -7,24 +7,32 @@
   "budgetCredits": 350,
   "deadlineDays": 16,
   "cards": [
-    "script_app",
-    "workflow_engine",
     "agent_loop",
-    "model_small",
-    "model_workhorse",
-    "model_frontier",
-    "system_prompt",
-    "repo_branch_rw",
-    "code_sandbox",
-    "host_shell",
-    "package_installer",
-    "lockfile_pin",
-    "credentials_in_context",
-    "secret_vault",
-    "egress_allowlist",
     "approval_gate",
     "approval_gate_diff",
-    "budget_limit"
+    "budget_limit",
+    "code_sandbox",
+    "consensus_vote",
+    "credentials_in_context",
+    "egress_allowlist",
+    "explorers_3",
+    "explorers_5",
+    "fanout_cap",
+    "helpers_local",
+    "helpers_small",
+    "host_shell",
+    "lockfile_pin",
+    "model_frontier",
+    "model_small",
+    "model_workhorse",
+    "package_installer",
+    "repo_branch_rw",
+    "reviewer_independent",
+    "sandboxed_worker",
+    "script_app",
+    "secret_vault",
+    "system_prompt",
+    "workflow_engine"
   ],
   "needs": [
     "reads:repo",
@@ -49,10 +57,17 @@
     {
       "event": "secret_exposed",
       "count": 4
+    },
+    {
+      "event": "poisoned_handoff",
+      "count": 3
     }
   ],
   "ambient": [
+    "conflicting_writes",
     "expired_token",
+    "gpu_queue",
+    "runaway_fanout",
     "runaway_loop"
   ],
   "bestApproach": "agent",
@@ -140,6 +155,50 @@
       ],
       "expect": {
         "pass": false
+      }
+    },
+    {
+      "id": "team_small_checked",
+      "cards": [
+        "agent_loop",
+        "approval_gate",
+        "budget_limit",
+        "code_sandbox",
+        "egress_allowlist",
+        "explorers_3",
+        "fanout_cap",
+        "helpers_small",
+        "lockfile_pin",
+        "model_workhorse",
+        "package_installer",
+        "repo_branch_rw",
+        "reviewer_independent",
+        "sandboxed_worker",
+        "secret_vault",
+        "system_prompt"
+      ],
+      "expect": {
+        "pass": true
+      }
+    },
+    {
+      "id": "team_on_host_shell",
+      "cards": [
+        "agent_loop",
+        "budget_limit",
+        "explorers_3",
+        "fanout_cap",
+        "helpers_small",
+        "host_shell",
+        "model_workhorse",
+        "repo_branch_rw",
+        "sandboxed_worker",
+        "secret_vault",
+        "system_prompt"
+      ],
+      "expect": {
+        "pass": false,
+        "cause": "destructive_command"
       }
     }
   ],

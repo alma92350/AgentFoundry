@@ -38,7 +38,7 @@ export const DYNAMIC_KEYS = {
   chip: ['fixed_steps', 'judgement', 'open_ended', 'high_damage', 'untrusted_text', 'cost', 'volume'],
   outcome: ['ok', 'caught', 'blocked', 'fail', 'attack_success', 'leak', 'unfunded', 'shutdown'],
   err: ['unknown_card', 'not_offered', 'no_core', 'many_core', 'script_model', 'agent_no_model', 'many_model', 'many_identity', 'conflict', 'card_limit', 'over_budget'],
-  warn: ['missing_need', 'nothing_to_approve', 'over_deadline'],
+  warn: ['missing_need', 'nothing_to_approve', 'over_deadline', 'helper_without_team'],
   cause: ['event', 'held', 'held_luck', 'no_path', 'missing_tool', 'base_miss', 'unfunded', 'shutdown', 'policy_breach', 'model_retired'],
   luck: ['computing', 'result', 'robust', 'mixed', 'fragile', 'lucky'],
   'sandbox.block': ['tutorial', 'invalid', 'limit'],

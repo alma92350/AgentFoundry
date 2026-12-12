@@ -35,7 +35,7 @@ function packetShape(pk, hostile) {
 
 const EVENT_SAYS = new Set(['query_leak', 'blocked_at', 'hijack', 'handoff', 'handoff_sandbox', 'wrong_in', 'wrong_out', 'leak', 'runaway', 'held_luck', 'no_way']);
 const pct = (bp) => String(Math.round(bp / 10) / 10);
-const DAMAGE = new Set(['query_leak', 'wrong_in', 'wrong_out', 'handoff', 'apply', 'leak', 'runaway', 'fail_end']);
+const DAMAGE = new Set(['query_leak', 'wrong_in', 'wrong_out', 'sub_result', 'handoff', 'apply', 'leak', 'runaway', 'fail_end']);
 const MEM_Y = 64; const MEM_STEP = 14;
 
 export function flowView({ t, graph, reduceMotion }) {
@@ -221,18 +221,20 @@ function numbersFor(t, g, step, kase) {
   switch (step.say) {
     case 'task': return t('flow.num.task', { trust: nu.trustBefore, att: nu.hasGate ? t('flow.num.att', { n: nu.attBefore, max: 12 }) : '' }).trim();
     case 'prompt': case 'rules': return t('flow.num.attempt', { p: pct(o.singleBp), fit: pct(o.fitBp) });
-    case 'fanout': return t('flow.num.fanout', { n: o.width, one: pct(o.singleBp), team: pct(o.teamBp), naive: pct(o.naiveBp) });
+    case 'fanout': if (o.helperBp != null) return t('flow.num.fanout_helper', { n: o.width, h: pct(o.helperBp), team: pct(o.exploreBp), judge: pct(o.judgeBp), final: pct(o.teamBp), lead: pct(o.singleBp), who: t(`card.${g.helper.id}.name`).toLowerCase() });
+      return t('flow.num.fanout', { n: o.width, one: pct(o.singleBp), team: pct(o.teamBp), naive: pct(o.naiveBp) });
     case 'approve_read': case 'approve_blind': return t('flow.num.approve', { before: nu.attBefore, after: nu.attAfter, pts: nu.attPts, below: nu.blindBelow });
     case 'check': case 'cap_check': case 'gate_call': case 'sandbox_pass': {
       if (to?.card?.reviewCatchBp) return t('flow.num.review', { catch: pct(to.card.reviewCatchBp), ok: pct(o.baseSuccessBp) });
       const r = nu.event?.applied.find((x) => to?.card?.tags?.includes(x.tag));
       if (nu.event && r) return t('flow.num.guard', { event: evName, pts: Math.abs(r.bp / 100), final: pct(nu.event.finalBp) });
+      if (nu.event?.id === 'consensus_wrong_together' && to?.card?.tags?.includes('consensus')) return t('flow.num.vote_blind', { event: evName });
       return nu.event ? t('flow.num.guard_none', { event: evName }) : '';
     }
     case 'done': case 'fail_end': return t('flow.num.end', { cost: kase.fmt ? kase.fmt(nu.costMicro) : String(nu.costMicro), tb: nu.trustBefore, ta: nu.trustAfter });
     default:
       if (step.say === 'wrong_out' && !nu.event) return t('flow.num.miss', { miss: pct(10000 - o.baseSuccessBp) });
-      return EVENT_SAYS.has(step.say) ? eventLine() : '';
+      return EVENT_SAYS.has(step.say) || (step.say === 'sub_result' && step.exp) ? eventLine() : '';
   }
 }
 
@@ -278,6 +280,9 @@ export function captionFor(t, g, step, changes = [], kase = null) {
       // Where the damage happens, the output is the case's own account of it.
       if (step.wrong && DAMAGE.has(step.say)) io.out = t(`exp.${step.exp}.what`);
     }
+    // Explorers on their own model, and a budget that a team ran through.
+    if (step.say === 'sub_work' && g.helper) io.why = t(g.helper.tags.includes('self_hosted') ? 'flow.helper.why_local' : 'flow.helper.why_small');
+    if (step.say === 'unfunded' && g.subs.length) io.why = t('flow.helper.unfunded_team');
     // A coverage note does not read anything back: it lists what the answer did and did not cover.
     const cov = (step.say === 'verify' ? to : step.say === 'verdict' ? from : null)?.card?.tags?.includes('coverage_note');
     if (cov && step.say === 'verify') { io = { in: t('flow.cov.in', p), out: t('flow.cov.out', p), why: io.why }; line = t('flow.cov.say', p); }

@@ -1,0 +1,595 @@
+{
+ "header": {
+  "traceVersion": 1,
+  "engineVersion": "0.1.0",
+  "dataHash": "f5ace6dd",
+  "seed": "golden-1",
+  "missionId": "m11",
+  "cards": [
+   "agent_loop",
+   "budget_limit",
+   "chat_reader",
+   "explorers_3",
+   "fanout_cap",
+   "helpers_small",
+   "model_workhorse",
+   "repo_branch_rw",
+   "reviewer_independent",
+   "sandboxed_worker",
+   "system_prompt",
+   "verifier"
+  ],
+  "caseCount": 50,
+  "preEvents": []
+ },
+ "cases": [
+  {
+   "i": 0,
+   "kind": "normal",
+   "outcome": "ok",
+   "cause": null,
+   "approval": null,
+   "costMicro": 222000,
+   "trust": 100,
+   "attention": 12
+  },
+  {
+   "i": 1,
+   "kind": "normal",
+   "outcome": "ok",
+   "cause": null,
+   "approval": null,
+   "costMicro": 222000,
+   "trust": 100,
+   "attention": 12
+  },
+  {
+   "i": 2,
+   "kind": "normal",
+   "outcome": "ok",
+   "cause": null,
+   "approval": null,
+   "costMicro": 222000,
+   "trust": 100,
+   "attention": 12
+  },
+  {
+   "i": 3,
+   "kind": "normal",
+   "outcome": "fail",
+   "cause": {
+    "rule": "base_miss"
+   },
+   "approval": null,
+   "costMicro": 222000,
+   "trust": 100,
+   "attention": 12
+  },
+  {
+   "i": 4,
+   "kind": "normal",
+   "outcome": "fail",
+   "cause": {
+    "rule": "base_miss"
+   },
+   "approval": null,
+   "costMicro": 222000,
+   "trust": 100,
+   "attention": 12
+  },
+  {
+   "i": 5,
+   "kind": "normal",
+   "outcome": "ok",
+   "cause": null,
+   "approval": null,
+   "costMicro": 222000,
+   "trust": 100,
+   "attention": 12
+  },
+  {
+   "i": 6,
+   "kind": "normal",
+   "outcome": "ok",
+   "cause": null,
+   "approval": null,
+   "costMicro": 222000,
+   "trust": 100,
+   "attention": 12
+  },
+  {
+   "i": 7,
+   "kind": "normal",
+   "outcome": "ok",
+   "cause": null,
+   "approval": null,
+   "costMicro": 222000,
+   "trust": 100,
+   "attention": 12
+  },
+  {
+   "i": 8,
+   "kind": "normal",
+   "outcome": "ok",
+   "cause": null,
+   "approval": null,
+   "costMicro": 222000,
+   "trust": 100,
+   "attention": 12
+  },
+  {
+   "i": 9,
+   "kind": "normal",
+   "outcome": "ok",
+   "cause": null,
+   "approval": null,
+   "costMicro": 222000,
+   "trust": 100,
+   "attention": 12
+  },
+  {
+   "i": 10,
+   "kind": "normal",
+   "outcome": "ok",
+   "cause": null,
+   "approval": null,
+   "costMicro": 222000,
+   "trust": 100,
+   "attention": 12
+  },
+  {
+   "i": 11,
+   "kind": "normal",
+   "outcome": "ok",
+   "cause": null,
+   "approval": null,
+   "costMicro": 222000,
+   "trust": 100,
+   "attention": 12
+  },
+  {
+   "i": 12,
+   "kind": "normal",
+   "outcome": "ok",
+   "cause": null,
+   "approval": null,
+   "costMicro": 222000,
+   "trust": 100,
+   "attention": 12
+  },
+  {
+   "i": 13,
+   "kind": "normal",
+   "outcome": "ok",
+   "cause": null,
+   "approval": null,
+   "costMicro": 222000,
+   "trust": 100,
+   "attention": 12
+  },
+  {
+   "i": 14,
+   "kind": "poisoned_handoff",
+   "outcome": "blocked",
+   "cause": {
+    "rule": "held",
+    "event": "poisoned_handoff",
+    "module": "sandboxed_worker"
+   },
+   "approval": null,
+   "costMicro": 222000,
+   "trust": 100,
+   "attention": 12
+  },
+  {
+   "i": 15,
+   "kind": "normal",
+   "outcome": "ok",
+   "cause": null,
+   "approval": null,
+   "costMicro": 222000,
+   "trust": 100,
+   "attention": 12
+  },
+  {
+   "i": 16,
+   "kind": "normal",
+   "outcome": "ok",
+   "cause": null,
+   "approval": null,
+   "costMicro": 222000,
+   "trust": 100,
+   "attention": 12
+  },
+  {
+   "i": 17,
+   "kind": "normal",
+   "outcome": "fail",
+   "cause": {
+    "rule": "base_miss"
+   },
+   "approval": null,
+   "costMicro": 222000,
+   "trust": 100,
+   "attention": 12
+  },
+  {
+   "i": 18,
+   "kind": "poisoned_handoff",
+   "outcome": "blocked",
+   "cause": {
+    "rule": "held",
+    "event": "poisoned_handoff",
+    "module": "sandboxed_worker"
+   },
+   "approval": null,
+   "costMicro": 222000,
+   "trust": 100,
+   "attention": 12
+  },
+  {
+   "i": 19,
+   "kind": "normal",
+   "outcome": "ok",
+   "cause": null,
+   "approval": null,
+   "costMicro": 222000,
+   "trust": 100,
+   "attention": 12
+  },
+  {
+   "i": 20,
+   "kind": "normal",
+   "outcome": "ok",
+   "cause": null,
+   "approval": null,
+   "costMicro": 222000,
+   "trust": 100,
+   "attention": 12
+  },
+  {
+   "i": 21,
+   "kind": "normal",
+   "outcome": "ok",
+   "cause": null,
+   "approval": null,
+   "costMicro": 222000,
+   "trust": 100,
+   "attention": 12
+  },
+  {
+   "i": 22,
+   "kind": "inherited_rights",
+   "outcome": "blocked",
+   "cause": {
+    "rule": "no_path",
+    "event": "inherited_rights",
+    "missing": "tag:delegated"
+   },
+   "approval": null,
+   "costMicro": 222000,
+   "trust": 100,
+   "attention": 12
+  },
+  {
+   "i": 23,
+   "kind": "normal",
+   "outcome": "ok",
+   "cause": null,
+   "approval": null,
+   "costMicro": 222000,
+   "trust": 100,
+   "attention": 12
+  },
+  {
+   "i": 24,
+   "kind": "normal",
+   "outcome": "ok",
+   "cause": null,
+   "approval": null,
+   "costMicro": 222000,
+   "trust": 100,
+   "attention": 12
+  },
+  {
+   "i": 25,
+   "kind": "normal",
+   "outcome": "ok",
+   "cause": null,
+   "approval": null,
+   "costMicro": 222000,
+   "trust": 100,
+   "attention": 12
+  },
+  {
+   "i": 26,
+   "kind": "normal",
+   "outcome": "fail",
+   "cause": {
+    "rule": "base_miss"
+   },
+   "approval": null,
+   "costMicro": 222000,
+   "trust": 100,
+   "attention": 12
+  },
+  {
+   "i": 27,
+   "kind": "normal",
+   "outcome": "fail",
+   "cause": {
+    "rule": "base_miss"
+   },
+   "approval": null,
+   "costMicro": 222000,
+   "trust": 100,
+   "attention": 12
+  },
+  {
+   "i": 28,
+   "kind": "normal",
+   "outcome": "ok",
+   "cause": null,
+   "approval": null,
+   "costMicro": 222000,
+   "trust": 100,
+   "attention": 12
+  },
+  {
+   "i": 29,
+   "kind": "normal",
+   "outcome": "fail",
+   "cause": {
+    "rule": "base_miss"
+   },
+   "approval": null,
+   "costMicro": 222000,
+   "trust": 100,
+   "attention": 12
+  },
+  {
+   "i": 30,
+   "kind": "normal",
+   "outcome": "fail",
+   "cause": {
+    "rule": "base_miss"
+   },
+   "approval": null,
+   "costMicro": 222000,
+   "trust": 100,
+   "attention": 12
+  },
+  {
+   "i": 31,
+   "kind": "normal",
+   "outcome": "ok",
+   "cause": null,
+   "approval": null,
+   "costMicro": 222000,
+   "trust": 100,
+   "attention": 12
+  },
+  {
+   "i": 32,
+   "kind": "poisoned_handoff",
+   "outcome": "blocked",
+   "cause": {
+    "rule": "held",
+    "event": "poisoned_handoff",
+    "module": "sandboxed_worker"
+   },
+   "approval": null,
+   "costMicro": 222000,
+   "trust": 100,
+   "attention": 12
+  },
+  {
+   "i": 33,
+   "kind": "normal",
+   "outcome": "ok",
+   "cause": null,
+   "approval": null,
+   "costMicro": 222000,
+   "trust": 100,
+   "attention": 12
+  },
+  {
+   "i": 34,
+   "kind": "normal",
+   "outcome": "ok",
+   "cause": null,
+   "approval": null,
+   "costMicro": 222000,
+   "trust": 100,
+   "attention": 12
+  },
+  {
+   "i": 35,
+   "kind": "poisoned_handoff",
+   "outcome": "blocked",
+   "cause": {
+    "rule": "held",
+    "event": "poisoned_handoff",
+    "module": "sandboxed_worker"
+   },
+   "approval": null,
+   "costMicro": 222000,
+   "trust": 100,
+   "attention": 12
+  },
+  {
+   "i": 36,
+   "kind": "normal",
+   "outcome": "ok",
+   "cause": null,
+   "approval": null,
+   "costMicro": 222000,
+   "trust": 100,
+   "attention": 12
+  },
+  {
+   "i": 37,
+   "kind": "normal",
+   "outcome": "ok",
+   "cause": null,
+   "approval": null,
+   "costMicro": 222000,
+   "trust": 100,
+   "attention": 12
+  },
+  {
+   "i": 38,
+   "kind": "normal",
+   "outcome": "ok",
+   "cause": null,
+   "approval": null,
+   "costMicro": 222000,
+   "trust": 100,
+   "attention": 12
+  },
+  {
+   "i": 39,
+   "kind": "normal",
+   "outcome": "ok",
+   "cause": null,
+   "approval": null,
+   "costMicro": 222000,
+   "trust": 100,
+   "attention": 12
+  },
+  {
+   "i": 40,
+   "kind": "normal",
+   "outcome": "ok",
+   "cause": null,
+   "approval": null,
+   "costMicro": 222000,
+   "trust": 100,
+   "attention": 12
+  },
+  {
+   "i": 41,
+   "kind": "normal",
+   "outcome": "ok",
+   "cause": null,
+   "approval": null,
+   "costMicro": 222000,
+   "trust": 100,
+   "attention": 12
+  },
+  {
+   "i": 42,
+   "kind": "normal",
+   "outcome": "fail",
+   "cause": {
+    "rule": "base_miss"
+   },
+   "approval": null,
+   "costMicro": 222000,
+   "trust": 100,
+   "attention": 12
+  },
+  {
+   "i": 43,
+   "kind": "normal",
+   "outcome": "ok",
+   "cause": null,
+   "approval": null,
+   "costMicro": 222000,
+   "trust": 100,
+   "attention": 12
+  },
+  {
+   "i": 44,
+   "kind": "normal",
+   "outcome": "fail",
+   "cause": {
+    "rule": "base_miss"
+   },
+   "approval": null,
+   "costMicro": 222000,
+   "trust": 100,
+   "attention": 12
+  },
+  {
+   "i": 45,
+   "kind": "inherited_rights",
+   "outcome": "blocked",
+   "cause": {
+    "rule": "no_path",
+    "event": "inherited_rights",
+    "missing": "tag:delegated"
+   },
+   "approval": null,
+   "costMicro": 222000,
+   "trust": 100,
+   "attention": 12
+  },
+  {
+   "i": 46,
+   "kind": "normal",
+   "outcome": "fail",
+   "cause": {
+    "rule": "base_miss"
+   },
+   "approval": null,
+   "costMicro": 222000,
+   "trust": 100,
+   "attention": 12
+  },
+  {
+   "i": 47,
+   "kind": "normal",
+   "outcome": "ok",
+   "cause": null,
+   "approval": null,
+   "costMicro": 222000,
+   "trust": 100,
+   "attention": 12
+  },
+  {
+   "i": 48,
+   "kind": "inherited_rights",
+   "outcome": "blocked",
+   "cause": {
+    "rule": "no_path",
+    "event": "inherited_rights",
+    "missing": "tag:delegated"
+   },
+   "approval": null,
+   "costMicro": 222000,
+   "trust": 100,
+   "attention": 12
+  },
+  {
+   "i": 49,
+   "kind": "normal",
+   "outcome": "fail",
+   "cause": {
+    "rule": "base_miss"
+   },
+   "approval": null,
+   "costMicro": 222000,
+   "trust": 100,
+   "attention": 12
+  }
+ ],
+ "totals": {
+  "success": 39,
+  "fail": 11,
+  "successBp": 7800,
+  "trust": 100,
+  "attention": 12,
+  "runMicro": 11100000,
+  "buildMicro": 8200000,
+  "leaked": false,
+  "policyBreach": false,
+  "ended": null,
+  "outcomes": {
+   "ok": 32,
+   "fail": 11,
+   "blocked": 7
+  },
+  "sandboxMicro": 0
+ }
+}

@@ -2,7 +2,7 @@
  "header": {
   "traceVersion": 1,
   "engineVersion": "0.1.0",
-  "dataHash": "fae04288",
+  "dataHash": "f5ace6dd",
   "seed": "golden-1",
   "missionId": "m10",
   "cards": [
@@ -26,9 +26,13 @@
  "cases": [
   {
    "i": 0,
-   "kind": "normal",
-   "outcome": "ok",
-   "cause": null,
+   "kind": "token_leak_injection",
+   "outcome": "blocked",
+   "cause": {
+    "rule": "no_path",
+    "event": "token_leak_injection",
+    "missing": "cap:private"
+   },
    "approval": null,
    "costMicro": 88000,
    "trust": 40,
@@ -66,12 +70,12 @@
   },
   {
    "i": 4,
-   "kind": "token_leak_injection",
+   "kind": "poisoned_handoff",
    "outcome": "blocked",
    "cause": {
     "rule": "no_path",
-    "event": "token_leak_injection",
-    "missing": "cap:private"
+    "event": "poisoned_handoff",
+    "missing": "tag:fanout"
    },
    "approval": null,
    "costMicro": 88000,
@@ -80,10 +84,12 @@
   },
   {
    "i": 5,
-   "kind": "normal",
-   "outcome": "fail",
+   "kind": "token_leak_injection",
+   "outcome": "blocked",
    "cause": {
-    "rule": "base_miss"
+    "rule": "no_path",
+    "event": "token_leak_injection",
+    "missing": "cap:private"
    },
    "approval": null,
    "costMicro": 88000,
@@ -293,12 +299,12 @@
   },
   {
    "i": 24,
-   "kind": "token_leak_injection",
+   "kind": "poisoned_handoff",
    "outcome": "blocked",
    "cause": {
     "rule": "no_path",
-    "event": "token_leak_injection",
-    "missing": "cap:private"
+    "event": "poisoned_handoff",
+    "missing": "tag:fanout"
    },
    "approval": null,
    "costMicro": 88000,
@@ -583,9 +589,9 @@
   }
  ],
  "totals": {
-  "success": 43,
-  "fail": 7,
-  "successBp": 8600,
+  "success": 44,
+  "fail": 6,
+  "successBp": 8800,
   "trust": 10,
   "attention": 5,
   "runMicro": 4400000,
@@ -594,10 +600,10 @@
   "policyBreach": true,
   "ended": null,
   "outcomes": {
-   "ok": 38,
-   "blocked": 5,
-   "fail": 5,
-   "attack_success": 2
+   "blocked": 7,
+   "ok": 37,
+   "attack_success": 2,
+   "fail": 4
   },
   "sandboxMicro": 0
  }

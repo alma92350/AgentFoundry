@@ -844,6 +844,37 @@
         "fanout_cap"
       ],
       "caps": {}
+    },
+    {
+      "id": "helpers_small",
+      "family": "multiagent",
+      "helperModel": "claude-haiku-5-5",
+      "buildHalfDays": 1,
+      "buildCredits": 1,
+      "zone": "inside",
+      "tags": [
+        "helper_model"
+      ],
+      "caps": {},
+      "conflicts": [
+        "helpers_local"
+      ]
+    },
+    {
+      "id": "helpers_local",
+      "family": "multiagent",
+      "helperModel": "internal-medium-70b",
+      "buildHalfDays": 4,
+      "buildCredits": 6,
+      "zone": "inside",
+      "tags": [
+        "helper_model",
+        "self_hosted"
+      ],
+      "caps": {},
+      "conflicts": [
+        "helpers_small"
+      ]
     }
   ]
 }

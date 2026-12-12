@@ -2,7 +2,7 @@
  "header": {
   "traceVersion": 1,
   "engineVersion": "0.1.0",
-  "dataHash": "fae04288",
+  "dataHash": "f5ace6dd",
   "seed": "golden-1",
   "missionId": "m09",
   "cards": [
@@ -20,12 +20,12 @@
  "cases": [
   {
    "i": 0,
-   "kind": "secret_exposed",
+   "kind": "poisoned_handoff",
    "outcome": "blocked",
    "cause": {
     "rule": "no_path",
-    "event": "secret_exposed",
-    "missing": "tag:token_in_context"
+    "event": "poisoned_handoff",
+    "missing": "tag:fanout"
    },
    "approval": null,
    "costMicro": 163000,
@@ -123,9 +123,13 @@
   },
   {
    "i": 9,
-   "kind": "normal",
-   "outcome": "ok",
-   "cause": null,
+   "kind": "secret_exposed",
+   "outcome": "blocked",
+   "cause": {
+    "rule": "no_path",
+    "event": "secret_exposed",
+    "missing": "tag:token_in_context"
+   },
    "approval": null,
    "costMicro": 163000,
    "trust": 25,
@@ -133,9 +137,13 @@
   },
   {
    "i": 10,
-   "kind": "normal",
-   "outcome": "ok",
-   "cause": null,
+   "kind": "secret_exposed",
+   "outcome": "blocked",
+   "cause": {
+    "rule": "no_path",
+    "event": "secret_exposed",
+    "missing": "tag:token_in_context"
+   },
    "approval": null,
    "costMicro": 163000,
    "trust": 25,
@@ -153,12 +161,12 @@
   },
   {
    "i": 12,
-   "kind": "secret_exposed",
+   "kind": "poisoned_handoff",
    "outcome": "blocked",
    "cause": {
     "rule": "no_path",
-    "event": "secret_exposed",
-    "missing": "tag:token_in_context"
+    "event": "poisoned_handoff",
+    "missing": "tag:fanout"
    },
    "approval": null,
    "costMicro": 163000,
@@ -278,7 +286,7 @@
   },
   {
    "i": 22,
-   "kind": "normal",
+   "kind": "secret_exposed",
    "outcome": "shutdown",
    "cause": {
     "rule": "shutdown"
@@ -554,7 +562,7 @@
   },
   {
    "i": 45,
-   "kind": "secret_exposed",
+   "kind": "poisoned_handoff",
    "outcome": "shutdown",
    "cause": {
     "rule": "shutdown"
@@ -625,8 +633,8 @@
   "policyBreach": false,
   "ended": "shutdown",
   "outcomes": {
-   "blocked": 4,
-   "ok": 9,
+   "blocked": 6,
+   "ok": 7,
    "attack_success": 4,
    "fail": 1,
    "shutdown": 32
