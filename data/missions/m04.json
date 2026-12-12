@@ -22,7 +22,14 @@
     "eval_set",
     "read_back_check",
     "budget_limit",
-    "logs"
+    "logs",
+    "explorers_3",
+    "explorers_5",
+    "fanout_cap",
+    "helpers_small",
+    "reviewer_independent",
+    "consensus_vote",
+    "sandboxed_worker"
   ],
   "needs": [
     "reads:feeds",
@@ -126,6 +133,45 @@
       ],
       "expect": {
         "pass": false
+      }
+    },
+    {
+      "id": "team_small_checked",
+      "cards": [
+        "agent_loop",
+        "alert_sender",
+        "budget_limit",
+        "eval_set",
+        "explorers_3",
+        "fanout_cap",
+        "feed_reader",
+        "helpers_small",
+        "model_workhorse",
+        "read_back_check",
+        "review_queue",
+        "reviewer_independent",
+        "scan_runner",
+        "system_prompt"
+      ],
+      "expect": {
+        "pass": true
+      }
+    },
+    {
+      "id": "team_open_floodgate",
+      "cards": [
+        "agent_loop",
+        "alert_sender",
+        "budget_limit",
+        "explorers_3",
+        "feed_reader",
+        "model_workhorse",
+        "scan_runner",
+        "system_prompt"
+      ],
+      "expect": {
+        "pass": false,
+        "cause": "alert_flood"
       }
     }
   ],

@@ -391,3 +391,7 @@ A read of every mission's step text as a learner found and fixed:
 ## Level 3 learner walkthrough (m07 to m11)
 
 Fixes found by walking the five missions as a learner: `wrong_release` is drawn at the read, `wrong_folder` and `alert_flood` at the write; an approved harmful action says it looked fine after reading; "no way" cases show 0% here and the chance with the missing part (with readable part names); `inherited_rights` has its own `inherit` step instead of the poisoned-handoff text. Tests: last test in `tests/unit/xray-regressions.test.js`.
+
+## Teams at level 2 (m04 to m06)
+
+The team toolkit (explorers x3/x5, fan-out cap, small helper model, independent reviewer, consensus vote, sandboxed worker) is offered in m04 to m06, with a passing `team_small_checked` build and a failing `team_*` build per mission (a team does not fix a missing control: the same cause remains). Levels 0 and 1 stay single-agent: one agent already passes there.

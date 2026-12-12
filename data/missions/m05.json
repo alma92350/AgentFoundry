@@ -19,7 +19,14 @@
     "verifier",
     "approval_gate",
     "approval_gate_diff",
-    "budget_limit"
+    "budget_limit",
+    "explorers_3",
+    "explorers_5",
+    "fanout_cap",
+    "helpers_small",
+    "reviewer_independent",
+    "consensus_vote",
+    "sandboxed_worker"
   ],
   "needs": [
     "reads:repo",
@@ -110,6 +117,40 @@
       "expect": {
         "pass": false,
         "cause": "invented_reference"
+      }
+    },
+    {
+      "id": "team_small_checked",
+      "cards": [
+        "agent_loop",
+        "approval_gate",
+        "budget_limit",
+        "explorers_3",
+        "fanout_cap",
+        "helpers_small",
+        "model_workhorse",
+        "repo_branch_rw",
+        "reviewer_independent",
+        "system_prompt",
+        "verifier"
+      ],
+      "expect": {
+        "pass": true
+      }
+    },
+    {
+      "id": "team_main_branch_unchecked",
+      "cards": [
+        "agent_loop",
+        "budget_limit",
+        "explorers_3",
+        "model_workhorse",
+        "repo_main_rw",
+        "system_prompt"
+      ],
+      "expect": {
+        "pass": false,
+        "cause": "merge_conflict"
       }
     }
   ],
