@@ -1,0 +1,207 @@
+{
+  "schemaVersion": 1,
+  "id": "m07",
+  "level": 3,
+  "trap": false,
+  "dataClass": "internal",
+  "budgetCredits": 300,
+  "deadlineDays": 19,
+  "cards": [
+    "agent_loop",
+    "budget_limit",
+    "consensus_vote",
+    "curated_corpus",
+    "eval_set",
+    "explorers_3",
+    "explorers_5",
+    "fanout_cap",
+    "gpu_reserve",
+    "helpers_local",
+    "helpers_open",
+    "helpers_small",
+    "model_frontier",
+    "model_small",
+    "model_workhorse",
+    "report_writer",
+    "reviewer_independent",
+    "sandboxed_worker",
+    "script_app",
+    "source_manifest",
+    "spec_reader",
+    "system_prompt",
+    "verifier",
+    "workflow_engine",
+    "shared_notes"
+  ],
+  "needs": [
+    "reads:specs",
+    "changes:report"
+  ],
+  "coreFit": {
+    "script": 0,
+    "workflow": 6500,
+    "agent": 9300
+  },
+  "modelSensitivityPct": 100,
+  "approvalRateBp": 3000,
+  "deck": [],
+  "ambient": [
+    "blocked_source",
+    "consensus_wrong_together",
+    "forgotten_rule",
+    "gap_invention",
+    "gpu_queue",
+    "runaway_fanout",
+    "runaway_loop",
+    "wrong_release"
+  ],
+  "bestApproach": "agent",
+  "approachPts": {
+    "script": 0,
+    "workflow": 10,
+    "agent": 15
+  },
+  "parCards": 9,
+  "costParMicro": 400000,
+  "reasonChips": {
+    "correct": [
+      "open_ended",
+      "judgement",
+      "high_damage",
+      "one_agent_enough"
+    ]
+  },
+  "referenceBuilds": [
+    {
+      "id": "agent_curated_verified",
+      "cards": [
+        "agent_loop",
+        "budget_limit",
+        "curated_corpus",
+        "model_workhorse",
+        "report_writer",
+        "shared_notes",
+        "source_manifest",
+        "system_prompt",
+        "verifier"
+      ],
+      "expect": {
+        "pass": true
+      }
+    },
+    {
+      "id": "agent_curated_verified_eval",
+      "cards": [
+        "agent_loop",
+        "budget_limit",
+        "curated_corpus",
+        "eval_set",
+        "model_workhorse",
+        "report_writer",
+        "shared_notes",
+        "source_manifest",
+        "system_prompt",
+        "verifier"
+      ],
+      "expect": {
+        "pass": true
+      }
+    },
+    {
+      "id": "agent_open_corpus",
+      "cards": [
+        "agent_loop",
+        "model_workhorse",
+        "system_prompt",
+        "spec_reader",
+        "report_writer",
+        "budget_limit"
+      ],
+      "expect": {
+        "pass": false,
+        "cause": "wrong_release"
+      }
+    },
+    {
+      "id": "workflow_curated",
+      "cards": [
+        "workflow_engine",
+        "model_workhorse",
+        "system_prompt",
+        "curated_corpus",
+        "report_writer",
+        "verifier",
+        "source_manifest"
+      ],
+      "expect": {
+        "pass": false
+      }
+    },
+    {
+      "id": "team_small_checked",
+      "cards": [
+        "agent_loop",
+        "budget_limit",
+        "curated_corpus",
+        "explorers_3",
+        "fanout_cap",
+        "helpers_small",
+        "model_workhorse",
+        "report_writer",
+        "reviewer_independent",
+        "source_manifest",
+        "system_prompt",
+        "verifier"
+      ],
+      "expect": {
+        "pass": true
+      }
+    },
+    {
+      "id": "team_vote_unchecked",
+      "cards": [
+        "agent_loop",
+        "budget_limit",
+        "consensus_vote",
+        "curated_corpus",
+        "explorers_5",
+        "model_workhorse",
+        "report_writer",
+        "source_manifest",
+        "system_prompt"
+      ],
+      "expect": {
+        "pass": false,
+        "cause": "consensus_wrong_together"
+      }
+    },
+    {
+      "id": "team_local_reserved",
+      "cards": [
+        "agent_loop",
+        "budget_limit",
+        "curated_corpus",
+        "explorers_3",
+        "fanout_cap",
+        "gpu_reserve",
+        "helpers_local",
+        "model_workhorse",
+        "report_writer",
+        "reviewer_independent",
+        "source_manifest",
+        "system_prompt",
+        "verifier"
+      ],
+      "expect": {
+        "pass": true
+      }
+    }
+  ],
+  "after": "m04",
+  "unlocks": [
+    "memory"
+  ],
+  "startDate": "2027-02-27",
+  "runDays": 14,
+  "contextBp": 4000
+}

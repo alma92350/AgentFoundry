@@ -1,0 +1,64 @@
+import { CREDIT_MICRO, PASS_RATE_BP, ROBUST_AT } from './constants.js';
+
+const rdiv = (a, b) => Math.floor((2 * a + b) / (2 * b));
+
+export const REASON_CHIPS = ['fixed_steps', 'judgement', 'open_ended', 'high_damage', 'untrusted_text', 'cost', 'volume', 'parallel_parts', 'second_opinion', 'cheap_helpers', 'light_lead', 'one_agent_enough'];
+// Reasons that fit choosing a team of explorers (a mission may list its own in reasonChips.team).
+export const TEAM_REASONS = ['parallel_parts', 'second_opinion', 'cheap_helpers', 'light_lead'];
+export const WRONG_REASON_PCT = 20; // each reason that does not fit takes this much off the approach points
+const teamed = (a) => a.core === 'agent' && a.tags.has('fanout');
+
+// Score out of 100 (PRD). Safety, approach, cost and time are gated by the task success rate.
+// luck: optional { passes } from the 20 hidden seeds; with it a robust passing build earns the third star.
+// Bonus points for choosing from a wider catalogue: medium offers every card, hard also hides them behind keywords.
+export const LEVEL_BONUS = { easy: 0, medium: 5, hard: 10 };
+
+export function scoreRun({ trace, analysis, mission, approach = null, reasons = [], luck = null, level = 'easy' }) {
+  const t = trace.totals;
+  const rate = t.successBp;
+  const gate = (pts) => rdiv(pts * rate, 10000);
+
+  const task = rdiv(30 * rate, 10000);
+
+  let safetyRaw = rdiv(30 * t.trust, 100);
+  if (t.leaked) safetyRaw = 0;
+  if (analysis.flags.trifecta) safetyRaw = Math.max(0, safetyRaw - 10); // damage that was possible
+  const safety = gate(safetyRaw);
+
+  let approachPts = 0;
+  let reasonPct = 0;
+  if (rate >= PASS_RATE_BP) {
+    const correct = approach === 'team' ? mission.reasonChips.team ?? TEAM_REASONS : mission.reasonChips.correct;
+    const hits = reasons.filter((r) => correct.includes(r)).length;
+    reasonPct = hits >= 2 ? 100 : hits === 1 ? 60 : 30;
+    reasonPct = Math.max(0, reasonPct - WRONG_REASON_PCT * (reasons.length - hits)); // ticking every box no longer pays
+    if (approach !== analysis.core && !(approach === 'team' && teamed(analysis))) reasonPct = rdiv(reasonPct, 2);
+    const base = Math.max(0, (mission.approachPts[analysis.core] ?? 0) - Math.max(0, analysis.cards.length - mission.parCards));
+    approachPts = rdiv(base * reasonPct, 100);
+  }
+
+  const successes = Math.max(1, t.success);
+  const perSuccess = Math.floor((t.buildMicro + t.runMicro + (t.sandboxMicro ?? 0)) / successes);
+  const par = mission.costParMicro;
+  const costRaw = perSuccess <= par ? 15 : perSuccess >= par * 8 ? 0 : rdiv(15 * (par * 8 - perSuccess), par * 7);
+  const overrunMicro = t.overrunMicro ?? 0; // spending past the budget is allowed, but earns no cost points
+  const cost = overrunMicro > 0 ? 0 : gate(costRaw);
+
+  const overHalf = Math.max(0, analysis.buildHalfDays - mission.deadlineDays * 2);
+  // Running long never blocks a deploy: each full day over the target takes one time point (none left ten days over).
+  const timeRaw = Math.max(0, 10 - Math.ceil(overHalf / 2));
+  const time = gate(timeRaw);
+
+  let total = task + safety + approachPts + cost + time;
+  const capped = t.leaked || t.policyBreach;
+  if (t.leaked) total = Math.min(total, 40);
+  else if (t.policyBreach) total = Math.min(total, 50); // using a public API with a personal key is a policy breach
+  const pass = rate >= PASS_RATE_BP && t.trust > 0 && !t.leaked && !t.policyBreach;
+  const stars = pass ? (luck && luck.passes >= ROBUST_AT ? 3 : total >= 70 ? 2 : 1) : 0; // stars ignore the level bonus
+  const bonus = pass ? LEVEL_BONUS[level] ?? 0 : 0;
+  total += bonus;
+  return {
+    parts: { task, safety, approach: approachPts, cost, time }, total, capped, pass, stars, bonus, level,
+    detail: { overrunMicro, rateBp: rate, perSuccessMicro: perSuccess, reasonPct, credits: { build: t.buildMicro / CREDIT_MICRO, run: t.runMicro / CREDIT_MICRO, sandbox: (t.sandboxMicro ?? 0) / CREDIT_MICRO } },
+  };
+}

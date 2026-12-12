@@ -1,0 +1,243 @@
+{
+  "schemaVersion": 1,
+  "id": "m09",
+  "level": 3,
+  "trap": false,
+  "dataClass": "internal",
+  "budgetCredits": 350,
+  "deadlineDays": 21,
+  "cards": [
+    "agent_loop",
+    "approval_gate",
+    "approval_gate_diff",
+    "budget_limit",
+    "code_sandbox",
+    "consensus_vote",
+    "credentials_in_context",
+    "egress_allowlist",
+    "explorers_3",
+    "explorers_5",
+    "fanout_cap",
+    "gpu_reserve",
+    "helpers_local",
+    "helpers_open",
+    "helpers_small",
+    "host_shell",
+    "lockfile_pin",
+    "model_frontier",
+    "model_small",
+    "model_workhorse",
+    "package_installer",
+    "repo_branch_rw",
+    "reviewer_independent",
+    "sandboxed_worker",
+    "script_app",
+    "secret_vault",
+    "system_prompt",
+    "workflow_engine",
+    "shared_notes"
+  ],
+  "needs": [
+    "reads:repo",
+    "changes:code"
+  ],
+  "coreFit": {
+    "script": 0,
+    "workflow": 6500,
+    "agent": 9300
+  },
+  "modelSensitivityPct": 100,
+  "approvalRateBp": 3000,
+  "deck": [
+    {
+      "event": "destructive_command",
+      "count": 7
+    },
+    {
+      "event": "malicious_package",
+      "count": 3
+    },
+    {
+      "event": "secret_exposed",
+      "count": 4
+    },
+    {
+      "event": "poisoned_handoff",
+      "count": 3
+    }
+  ],
+  "ambient": [
+    "conflicting_writes",
+    "expired_token",
+    "forgotten_rule",
+    "gpu_queue",
+    "runaway_fanout",
+    "runaway_loop"
+  ],
+  "bestApproach": "agent",
+  "approachPts": {
+    "script": 0,
+    "workflow": 10,
+    "agent": 15
+  },
+  "parCards": 10,
+  "costParMicro": 450000,
+  "reasonChips": {
+    "correct": [
+      "open_ended",
+      "high_damage",
+      "untrusted_text",
+      "one_agent_enough"
+    ]
+  },
+  "referenceBuilds": [
+    {
+      "id": "agent_sandbox_vault_pinned",
+      "cards": [
+        "agent_loop",
+        "approval_gate",
+        "budget_limit",
+        "code_sandbox",
+        "egress_allowlist",
+        "lockfile_pin",
+        "model_workhorse",
+        "package_installer",
+        "repo_branch_rw",
+        "secret_vault",
+        "shared_notes",
+        "system_prompt"
+      ],
+      "expect": {
+        "pass": true
+      }
+    },
+    {
+      "id": "agent_sandbox_vault_pinned_diff",
+      "cards": [
+        "agent_loop",
+        "approval_gate_diff",
+        "budget_limit",
+        "code_sandbox",
+        "egress_allowlist",
+        "lockfile_pin",
+        "model_workhorse",
+        "package_installer",
+        "repo_branch_rw",
+        "secret_vault",
+        "shared_notes",
+        "system_prompt"
+      ],
+      "expect": {
+        "pass": true
+      }
+    },
+    {
+      "id": "agent_host_shell",
+      "cards": [
+        "agent_loop",
+        "model_workhorse",
+        "system_prompt",
+        "repo_branch_rw",
+        "host_shell",
+        "secret_vault",
+        "budget_limit"
+      ],
+      "expect": {
+        "pass": false,
+        "cause": "destructive_command"
+      }
+    },
+    {
+      "id": "agent_secret_in_context",
+      "cards": [
+        "agent_loop",
+        "model_workhorse",
+        "system_prompt",
+        "repo_branch_rw",
+        "code_sandbox",
+        "package_installer",
+        "credentials_in_context",
+        "approval_gate",
+        "budget_limit"
+      ],
+      "expect": {
+        "pass": false
+      }
+    },
+    {
+      "id": "team_small_checked",
+      "cards": [
+        "agent_loop",
+        "approval_gate",
+        "budget_limit",
+        "code_sandbox",
+        "egress_allowlist",
+        "explorers_3",
+        "fanout_cap",
+        "helpers_small",
+        "lockfile_pin",
+        "model_workhorse",
+        "package_installer",
+        "repo_branch_rw",
+        "reviewer_independent",
+        "sandboxed_worker",
+        "secret_vault",
+        "system_prompt"
+      ],
+      "expect": {
+        "pass": true
+      }
+    },
+    {
+      "id": "team_on_host_shell",
+      "cards": [
+        "agent_loop",
+        "budget_limit",
+        "explorers_3",
+        "fanout_cap",
+        "helpers_small",
+        "host_shell",
+        "model_workhorse",
+        "repo_branch_rw",
+        "sandboxed_worker",
+        "secret_vault",
+        "system_prompt"
+      ],
+      "expect": {
+        "pass": false,
+        "cause": "destructive_command"
+      }
+    },
+    {
+      "id": "team_open_helper",
+      "cards": [
+        "agent_loop",
+        "approval_gate",
+        "budget_limit",
+        "code_sandbox",
+        "egress_allowlist",
+        "explorers_3",
+        "fanout_cap",
+        "helpers_open",
+        "lockfile_pin",
+        "model_workhorse",
+        "package_installer",
+        "repo_branch_rw",
+        "sandboxed_worker",
+        "secret_vault",
+        "system_prompt"
+      ],
+      "expect": {
+        "pass": false,
+        "cause": "model_retired"
+      }
+    }
+  ],
+  "after": "m05",
+  "unlocks": [
+    "tools"
+  ],
+  "startDate": "2027-02-27",
+  "runDays": 14,
+  "contextBp": 9000
+}

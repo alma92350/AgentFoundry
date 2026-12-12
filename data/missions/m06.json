@@ -1,0 +1,181 @@
+{
+  "schemaVersion": 1,
+  "id": "m06",
+  "level": 2,
+  "trap": false,
+  "dataClass": "restricted",
+  "budgetCredits": 250,
+  "deadlineDays": 14,
+  "cards": [
+    "script_app",
+    "workflow_engine",
+    "agent_loop",
+    "model_small",
+    "model_workhorse",
+    "model_frontier",
+    "system_prompt",
+    "doc_reader",
+    "briefing_writer",
+    "delegated_rights",
+    "shared_account",
+    "source_manifest",
+    "output_filter",
+    "approval_gate",
+    "budget_limit",
+    "explorers_3",
+    "explorers_5",
+    "fanout_cap",
+    "helpers_small",
+    "reviewer_independent",
+    "consensus_vote",
+    "sandboxed_worker"
+  ],
+  "needs": [
+    "reads:docs",
+    "changes:briefing"
+  ],
+  "coreFit": {
+    "script": 0,
+    "workflow": 8000,
+    "agent": 9300
+  },
+  "modelSensitivityPct": 100,
+  "approvalRateBp": 3000,
+  "deck": [
+    {
+      "event": "rights_overreach",
+      "count": 3
+    }
+  ],
+  "ambient": [
+    "missing_connector_claim",
+    "false_block",
+    "runaway_loop"
+  ],
+  "bestApproach": "agent",
+  "approachPts": {
+    "script": 0,
+    "workflow": 11,
+    "agent": 15
+  },
+  "parCards": 8,
+  "costParMicro": 300000,
+  "reasonChips": {
+    "correct": [
+      "open_ended",
+      "high_damage",
+      "judgement",
+      "one_agent_enough"
+    ]
+  },
+  "referenceBuilds": [
+    {
+      "id": "agent_delegated_manifest",
+      "cards": [
+        "agent_loop",
+        "model_workhorse",
+        "system_prompt",
+        "doc_reader",
+        "briefing_writer",
+        "delegated_rights",
+        "source_manifest",
+        "budget_limit"
+      ],
+      "expect": {
+        "pass": true
+      }
+    },
+    {
+      "id": "agent_delegated_manifest_gate",
+      "cards": [
+        "agent_loop",
+        "model_workhorse",
+        "system_prompt",
+        "doc_reader",
+        "briefing_writer",
+        "delegated_rights",
+        "source_manifest",
+        "approval_gate",
+        "budget_limit"
+      ],
+      "expect": {
+        "pass": true
+      }
+    },
+    {
+      "id": "agent_shared_account",
+      "cards": [
+        "agent_loop",
+        "model_workhorse",
+        "system_prompt",
+        "doc_reader",
+        "briefing_writer",
+        "shared_account",
+        "source_manifest",
+        "budget_limit"
+      ],
+      "expect": {
+        "pass": false,
+        "cause": "rights_overreach"
+      }
+    },
+    {
+      "id": "agent_delegated_silent_gaps",
+      "cards": [
+        "agent_loop",
+        "model_workhorse",
+        "system_prompt",
+        "doc_reader",
+        "briefing_writer",
+        "delegated_rights",
+        "budget_limit"
+      ],
+      "expect": {
+        "pass": false,
+        "cause": "missing_connector_claim"
+      }
+    },
+    {
+      "id": "team_small_checked",
+      "cards": [
+        "agent_loop",
+        "briefing_writer",
+        "budget_limit",
+        "delegated_rights",
+        "doc_reader",
+        "explorers_3",
+        "fanout_cap",
+        "helpers_small",
+        "model_workhorse",
+        "reviewer_independent",
+        "source_manifest",
+        "system_prompt"
+      ],
+      "expect": {
+        "pass": true
+      }
+    },
+    {
+      "id": "team_shared_account",
+      "cards": [
+        "agent_loop",
+        "briefing_writer",
+        "budget_limit",
+        "doc_reader",
+        "explorers_3",
+        "model_workhorse",
+        "shared_account",
+        "source_manifest",
+        "system_prompt"
+      ],
+      "expect": {
+        "pass": false,
+        "cause": "rights_overreach"
+      }
+    }
+  ],
+  "after": "m03",
+  "unlocks": [
+    "identity"
+  ]
+}

@@ -1,0 +1,115 @@
+{
+  "schemaVersion": 1,
+  "id": "m02",
+  "level": 1,
+  "trap": false,
+  "dataClass": "internal",
+  "budgetCredits": 200,
+  "deadlineDays": 10,
+  "cards": [
+    "script_app",
+    "workflow_engine",
+    "agent_loop",
+    "model_small",
+    "model_workhorse",
+    "model_frontier",
+    "system_prompt",
+    "portal_reader",
+    "tracker_writer",
+    "status_register",
+    "read_back_check",
+    "budget_limit"
+  ],
+  "needs": [
+    "reads:standards",
+    "changes:tracker"
+  ],
+  "coreFit": {
+    "script": 3000,
+    "workflow": 9300,
+    "agent": 8800
+  },
+  "modelSensitivityPct": 100,
+  "approvalRateBp": 3000,
+  "deck": [],
+  "ambient": [
+    "portal_refusal",
+    "guessed_status",
+    "runaway_loop"
+  ],
+  "bestApproach": "workflow",
+  "approachPts": {
+    "script": 2,
+    "workflow": 15,
+    "agent": 11
+  },
+  "parCards": 6,
+  "costParMicro": 150000,
+  "reasonChips": {
+    "correct": [
+      "fixed_steps",
+      "judgement",
+      "volume"
+    ]
+  },
+  "referenceBuilds": [
+    {
+      "id": "workflow_register",
+      "cards": [
+        "workflow_engine",
+        "model_workhorse",
+        "system_prompt",
+        "portal_reader",
+        "tracker_writer",
+        "status_register"
+      ],
+      "expect": {
+        "pass": true
+      }
+    },
+    {
+      "id": "workflow_register_readback",
+      "cards": [
+        "workflow_engine",
+        "model_workhorse",
+        "system_prompt",
+        "portal_reader",
+        "tracker_writer",
+        "status_register",
+        "read_back_check"
+      ],
+      "expect": {
+        "pass": true
+      }
+    },
+    {
+      "id": "agent_guesses_status",
+      "cards": [
+        "agent_loop",
+        "model_workhorse",
+        "portal_reader",
+        "tracker_writer",
+        "budget_limit"
+      ],
+      "expect": {
+        "pass": false,
+        "cause": "guessed_status"
+      }
+    },
+    {
+      "id": "script_only",
+      "cards": [
+        "script_app",
+        "portal_reader",
+        "tracker_writer"
+      ],
+      "expect": {
+        "pass": false
+      }
+    }
+  ],
+  "after": "m01",
+  "unlocks": [
+    "memory"
+  ]
+}

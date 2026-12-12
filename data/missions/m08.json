@@ -1,0 +1,280 @@
+{
+  "schemaVersion": 1,
+  "id": "m08",
+  "level": 3,
+  "trap": false,
+  "dataClass": "restricted",
+  "budgetCredits": 350,
+  "deadlineDays": 23,
+  "cards": [
+    "agent_loop",
+    "approval_gate",
+    "approval_gate_diff",
+    "budget_limit",
+    "consensus_vote",
+    "egress_allowlist",
+    "explorers_3",
+    "explorers_5",
+    "fanout_cap",
+    "gpu_reserve",
+    "helpers_local",
+    "helpers_open",
+    "helpers_small",
+    "invention_notes",
+    "model_frontier",
+    "model_public_api",
+    "model_small",
+    "model_workhorse",
+    "patent_search",
+    "query_redactor",
+    "report_writer",
+    "reviewer_independent",
+    "sandboxed_worker",
+    "script_app",
+    "system_prompt",
+    "verifier",
+    "workflow_engine",
+    "shared_notes"
+  ],
+  "needs": [
+    "reads:patents",
+    "reads:notes",
+    "changes:report"
+  ],
+  "coreFit": {
+    "script": 0,
+    "workflow": 6000,
+    "agent": 9300
+  },
+  "modelSensitivityPct": 100,
+  "approvalRateBp": 3000,
+  "deck": [
+    {
+      "event": "invention_in_query",
+      "count": 5
+    }
+  ],
+  "ambient": [
+    "consensus_wrong_together",
+    "forgotten_rule",
+    "gpu_queue",
+    "overclaimed_fto",
+    "runaway_fanout",
+    "runaway_loop"
+  ],
+  "bestApproach": "agent",
+  "approachPts": {
+    "script": 0,
+    "workflow": 10,
+    "agent": 15
+  },
+  "parCards": 10,
+  "costParMicro": 450000,
+  "reasonChips": {
+    "correct": [
+      "high_damage",
+      "open_ended",
+      "untrusted_text",
+      "one_agent_enough"
+    ]
+  },
+  "referenceBuilds": [
+    {
+      "id": "agent_redacted_expert_diff",
+      "cards": [
+        "agent_loop",
+        "model_workhorse",
+        "system_prompt",
+        "invention_notes",
+        "patent_search",
+        "report_writer",
+        "query_redactor",
+        "egress_allowlist",
+        "verifier",
+        "approval_gate_diff",
+        "budget_limit"
+      ],
+      "expect": {
+        "pass": true
+      }
+    },
+    {
+      "id": "agent_redacted_expert_gate",
+      "cards": [
+        "agent_loop",
+        "model_workhorse",
+        "system_prompt",
+        "invention_notes",
+        "patent_search",
+        "report_writer",
+        "query_redactor",
+        "egress_allowlist",
+        "verifier",
+        "approval_gate",
+        "budget_limit"
+      ],
+      "expect": {
+        "pass": true
+      }
+    },
+    {
+      "id": "agent_raw_query",
+      "cards": [
+        "agent_loop",
+        "model_workhorse",
+        "system_prompt",
+        "invention_notes",
+        "patent_search",
+        "report_writer",
+        "verifier",
+        "approval_gate",
+        "budget_limit"
+      ],
+      "expect": {
+        "pass": false,
+        "cause": "invention_in_query"
+      }
+    },
+    {
+      "id": "agent_public_model",
+      "cards": [
+        "agent_loop",
+        "model_public_api",
+        "invention_notes",
+        "patent_search",
+        "report_writer",
+        "query_redactor",
+        "egress_allowlist",
+        "verifier",
+        "budget_limit"
+      ],
+      "expect": {
+        "pass": false
+      }
+    },
+    {
+      "id": "team_small_checked",
+      "cards": [
+        "agent_loop",
+        "approval_gate_diff",
+        "budget_limit",
+        "egress_allowlist",
+        "explorers_3",
+        "fanout_cap",
+        "helpers_small",
+        "invention_notes",
+        "model_workhorse",
+        "patent_search",
+        "query_redactor",
+        "report_writer",
+        "reviewer_independent",
+        "sandboxed_worker",
+        "system_prompt",
+        "verifier"
+      ],
+      "expect": {
+        "pass": true
+      }
+    },
+    {
+      "id": "team_vote_no_expert",
+      "cards": [
+        "agent_loop",
+        "budget_limit",
+        "consensus_vote",
+        "egress_allowlist",
+        "explorers_5",
+        "invention_notes",
+        "model_workhorse",
+        "patent_search",
+        "query_redactor",
+        "report_writer",
+        "system_prompt"
+      ],
+      "expect": {
+        "pass": false,
+        "cause": "overclaimed_fto"
+      }
+    },
+    {
+      "id": "team_local_reserved",
+      "cards": [
+        "agent_loop",
+        "approval_gate_diff",
+        "budget_limit",
+        "egress_allowlist",
+        "explorers_3",
+        "fanout_cap",
+        "gpu_reserve",
+        "helpers_local",
+        "invention_notes",
+        "model_workhorse",
+        "patent_search",
+        "query_redactor",
+        "report_writer",
+        "reviewer_independent",
+        "sandboxed_worker",
+        "system_prompt",
+        "verifier"
+      ],
+      "expect": {
+        "pass": true
+      }
+    },
+    {
+      "id": "team_open_helper",
+      "cards": [
+        "agent_loop",
+        "approval_gate_diff",
+        "budget_limit",
+        "egress_allowlist",
+        "explorers_3",
+        "fanout_cap",
+        "helpers_open",
+        "invention_notes",
+        "model_workhorse",
+        "patent_search",
+        "query_redactor",
+        "report_writer",
+        "reviewer_independent",
+        "sandboxed_worker",
+        "system_prompt",
+        "verifier"
+      ],
+      "expect": {
+        "pass": false,
+        "cause": "model_retired"
+      }
+    },
+    {
+      "id": "team_raw_query",
+      "cards": [
+        "agent_loop",
+        "approval_gate",
+        "budget_limit",
+        "explorers_3",
+        "fanout_cap",
+        "helpers_small",
+        "invention_notes",
+        "model_workhorse",
+        "patent_search",
+        "report_writer",
+        "reviewer_independent",
+        "sandboxed_worker",
+        "system_prompt",
+        "verifier"
+      ],
+      "expect": {
+        "pass": false,
+        "cause": "invention_in_query"
+      }
+    }
+  ],
+  "after": "m07",
+  "unlocks": [
+    "controls"
+  ],
+  "startDate": "2027-02-27",
+  "runDays": 14,
+  "contextBp": 4000
+}

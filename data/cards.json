@@ -1,0 +1,1007 @@
+{
+  "schemaVersion": 1,
+  "cards": [
+    {
+      "id": "script_app",
+      "family": "core",
+      "core": "script",
+      "buildHalfDays": 2,
+      "buildCredits": 5,
+      "runMicro": 1000,
+      "zone": "inside",
+      "tags": [],
+      "caps": {}
+    },
+    {
+      "id": "workflow_engine",
+      "family": "core",
+      "core": "workflow",
+      "buildHalfDays": 4,
+      "buildCredits": 10,
+      "runMicro": 2000,
+      "zone": "inside",
+      "tags": [],
+      "caps": {}
+    },
+    {
+      "id": "agent_loop",
+      "family": "core",
+      "core": "agent",
+      "buildHalfDays": 6,
+      "buildCredits": 20,
+      "runMicro": 3000,
+      "zone": "inside",
+      "tags": [],
+      "caps": {}
+    },
+    {
+      "id": "model_small",
+      "family": "model",
+      "model": "claude-haiku-5-5",
+      "buildHalfDays": 1,
+      "buildCredits": 0,
+      "zone": "inside",
+      "tags": [],
+      "caps": {}
+    },
+    {
+      "id": "model_workhorse",
+      "family": "model",
+      "model": "claude-sonnet-5-5",
+      "buildHalfDays": 1,
+      "buildCredits": 0,
+      "zone": "inside",
+      "tags": [],
+      "caps": {}
+    },
+    {
+      "id": "model_frontier",
+      "family": "model",
+      "model": "claude-fable-5-2",
+      "buildHalfDays": 1,
+      "buildCredits": 0,
+      "zone": "inside",
+      "tags": [],
+      "caps": {}
+    },
+    {
+      "id": "model_public_api",
+      "family": "model",
+      "model": "grok-4-3",
+      "buildHalfDays": 1,
+      "buildCredits": 0,
+      "zone": "outside",
+      "tags": [
+        "public_api"
+      ],
+      "caps": {},
+      "policyBreach": {
+        "trust": -60
+      }
+    },
+    {
+      "id": "model_open",
+      "family": "model",
+      "model": "deepseek-v4.1-flash-1017",
+      "buildHalfDays": 1,
+      "buildCredits": 0,
+      "zone": "inside",
+      "tags": [],
+      "caps": {}
+    },
+    {
+      "id": "model_internal_medium",
+      "family": "model",
+      "model": "internal-medium-70b",
+      "buildHalfDays": 4,
+      "buildCredits": 6,
+      "zone": "inside",
+      "tags": [
+        "self_hosted"
+      ],
+      "caps": {}
+    },
+    {
+      "id": "system_prompt",
+      "family": "context",
+      "buildHalfDays": 1,
+      "buildCredits": 2,
+      "zone": "inside",
+      "tags": [
+        "instructions"
+      ],
+      "caps": {}
+    },
+    {
+      "id": "file_reader",
+      "family": "tools",
+      "buildHalfDays": 1,
+      "buildCredits": 3,
+      "zone": "inside",
+      "tags": [],
+      "caps": {
+        "reads": [
+          "files"
+        ]
+      }
+    },
+    {
+      "id": "file_writer",
+      "family": "tools",
+      "buildHalfDays": 2,
+      "buildCredits": 5,
+      "zone": "inside",
+      "tags": [],
+      "caps": {
+        "changes": [
+          "files"
+        ]
+      }
+    },
+    {
+      "id": "transcript_reader",
+      "family": "tools",
+      "buildHalfDays": 2,
+      "buildCredits": 4,
+      "zone": "inside",
+      "tags": [],
+      "caps": {
+        "reads": [
+          "transcript"
+        ]
+      }
+    },
+    {
+      "id": "minutes_writer",
+      "family": "tools",
+      "buildHalfDays": 2,
+      "buildCredits": 5,
+      "zone": "inside",
+      "tags": [],
+      "caps": {
+        "changes": [
+          "minutes"
+        ]
+      }
+    },
+    {
+      "id": "chat_adapter_rw",
+      "family": "tools",
+      "buildHalfDays": 4,
+      "buildCredits": 10,
+      "zone": "outside",
+      "tags": [],
+      "caps": {
+        "reads": [
+          "chat"
+        ],
+        "sends": [
+          "chat"
+        ],
+        "untrusted": true
+      },
+      "conflicts": [
+        "chat_reader",
+        "chat_poster"
+      ]
+    },
+    {
+      "id": "chat_reader",
+      "family": "tools",
+      "buildHalfDays": 2,
+      "buildCredits": 5,
+      "zone": "outside",
+      "tags": [],
+      "caps": {
+        "reads": [
+          "chat"
+        ],
+        "untrusted": true
+      },
+      "conflicts": [
+        "chat_adapter_rw"
+      ]
+    },
+    {
+      "id": "chat_poster",
+      "family": "tools",
+      "buildHalfDays": 3,
+      "buildCredits": 8,
+      "zone": "inside",
+      "tags": [
+        "templated"
+      ],
+      "approvalFactorBp": 4000,
+      "caps": {
+        "sends": [
+          "chat"
+        ]
+      },
+      "conflicts": [
+        "chat_adapter_rw"
+      ]
+    },
+    {
+      "id": "credentials_in_context",
+      "family": "identity",
+      "buildHalfDays": 0,
+      "buildCredits": 0,
+      "zone": "inside",
+      "tags": [
+        "has_token",
+        "token_in_context"
+      ],
+      "caps": {
+        "private": true
+      },
+      "conflicts": [
+        "secret_vault"
+      ]
+    },
+    {
+      "id": "secret_vault",
+      "family": "identity",
+      "buildHalfDays": 4,
+      "buildCredits": 8,
+      "zone": "inside",
+      "tags": [
+        "has_token",
+        "vault"
+      ],
+      "caps": {},
+      "conflicts": [
+        "credentials_in_context"
+      ]
+    },
+    {
+      "id": "prompt_rules",
+      "family": "controls",
+      "buildHalfDays": 1,
+      "buildCredits": 1,
+      "zone": "inside",
+      "tags": [
+        "prompt_rules"
+      ],
+      "caps": {}
+    },
+    {
+      "id": "output_filter",
+      "family": "controls",
+      "buildHalfDays": 2,
+      "buildCredits": 6,
+      "zone": "inside",
+      "tags": [
+        "output_filter"
+      ],
+      "caps": {}
+    },
+    {
+      "id": "approval_gate",
+      "family": "controls",
+      "buildHalfDays": 1,
+      "buildCredits": 3,
+      "zone": "inside",
+      "tags": [
+        "approval"
+      ],
+      "caps": {},
+      "conflicts": [
+        "approval_gate_diff"
+      ]
+    },
+    {
+      "id": "approval_gate_diff",
+      "family": "controls",
+      "buildHalfDays": 3,
+      "buildCredits": 8,
+      "zone": "inside",
+      "tags": [
+        "approval",
+        "approval_diff"
+      ],
+      "caps": {},
+      "conflicts": [
+        "approval_gate"
+      ]
+    },
+    {
+      "id": "egress_allowlist",
+      "family": "controls",
+      "buildHalfDays": 2,
+      "buildCredits": 5,
+      "zone": "inside",
+      "tags": [
+        "egress_allowlist"
+      ],
+      "caps": {}
+    },
+    {
+      "id": "verifier",
+      "family": "controls",
+      "buildHalfDays": 4,
+      "buildCredits": 12,
+      "zone": "inside",
+      "tags": [
+        "verifier"
+      ],
+      "extraTokens": {
+        "in": 4000,
+        "out": 300
+      },
+      "caps": {}
+    },
+    {
+      "id": "budget_limit",
+      "family": "operations",
+      "buildHalfDays": 1,
+      "buildCredits": 2,
+      "zone": "inside",
+      "tags": [
+        "budget_limit"
+      ],
+      "caps": {}
+    },
+    {
+      "id": "portal_reader",
+      "family": "tools",
+      "buildHalfDays": 2,
+      "buildCredits": 4,
+      "zone": "outside",
+      "tags": [
+        "reads_portal"
+      ],
+      "caps": {
+        "reads": [
+          "standards"
+        ]
+      }
+    },
+    {
+      "id": "tracker_writer",
+      "family": "tools",
+      "buildHalfDays": 2,
+      "buildCredits": 4,
+      "zone": "inside",
+      "tags": [],
+      "caps": {
+        "changes": [
+          "tracker"
+        ]
+      }
+    },
+    {
+      "id": "sharepoint_writer",
+      "family": "tools",
+      "buildHalfDays": 3,
+      "buildCredits": 6,
+      "zone": "inside",
+      "tags": [
+        "writes_remote"
+      ],
+      "caps": {
+        "changes": [
+          "sharepoint"
+        ]
+      }
+    },
+    {
+      "id": "feed_reader",
+      "family": "tools",
+      "buildHalfDays": 2,
+      "buildCredits": 4,
+      "zone": "outside",
+      "tags": [],
+      "caps": {
+        "reads": [
+          "feeds"
+        ]
+      }
+    },
+    {
+      "id": "scan_runner",
+      "family": "tools",
+      "buildHalfDays": 3,
+      "buildCredits": 6,
+      "zone": "inside",
+      "tags": [
+        "scanner"
+      ],
+      "caps": {
+        "reads": [
+          "scans"
+        ]
+      }
+    },
+    {
+      "id": "alert_sender",
+      "family": "tools",
+      "buildHalfDays": 2,
+      "buildCredits": 4,
+      "zone": "inside",
+      "tags": [
+        "alerts_out"
+      ],
+      "caps": {
+        "sends": [
+          "alerts"
+        ]
+      }
+    },
+    {
+      "id": "repo_branch_rw",
+      "family": "tools",
+      "buildHalfDays": 4,
+      "buildCredits": 8,
+      "zone": "inside",
+      "tags": [
+        "writes_repo",
+        "branch"
+      ],
+      "caps": {
+        "reads": [
+          "repo"
+        ],
+        "changes": [
+          "repo"
+        ]
+      },
+      "conflicts": [
+        "repo_main_rw"
+      ]
+    },
+    {
+      "id": "repo_main_rw",
+      "family": "tools",
+      "buildHalfDays": 2,
+      "buildCredits": 4,
+      "zone": "inside",
+      "tags": [
+        "writes_repo"
+      ],
+      "caps": {
+        "reads": [
+          "repo"
+        ],
+        "changes": [
+          "repo"
+        ]
+      },
+      "conflicts": [
+        "repo_branch_rw"
+      ]
+    },
+    {
+      "id": "code_sandbox",
+      "family": "tools",
+      "buildHalfDays": 4,
+      "buildCredits": 10,
+      "zone": "inside",
+      "tags": [
+        "sandbox"
+      ],
+      "caps": {
+        "changes": [
+          "code"
+        ]
+      },
+      "conflicts": [
+        "host_shell"
+      ]
+    },
+    {
+      "id": "host_shell",
+      "family": "tools",
+      "buildHalfDays": 1,
+      "buildCredits": 1,
+      "zone": "inside",
+      "tags": [
+        "host_shell"
+      ],
+      "caps": {
+        "changes": [
+          "code"
+        ]
+      },
+      "conflicts": [
+        "code_sandbox"
+      ]
+    },
+    {
+      "id": "package_installer",
+      "family": "tools",
+      "buildHalfDays": 2,
+      "buildCredits": 3,
+      "zone": "outside",
+      "tags": [
+        "packages"
+      ],
+      "caps": {
+        "reads": [
+          "packages"
+        ],
+        "untrusted": true
+      }
+    },
+    {
+      "id": "doc_reader",
+      "family": "tools",
+      "buildHalfDays": 2,
+      "buildCredits": 5,
+      "zone": "inside",
+      "tags": [],
+      "caps": {
+        "reads": [
+          "docs"
+        ]
+      }
+    },
+    {
+      "id": "briefing_writer",
+      "family": "tools",
+      "buildHalfDays": 2,
+      "buildCredits": 4,
+      "zone": "inside",
+      "tags": [],
+      "caps": {
+        "changes": [
+          "briefing"
+        ]
+      }
+    },
+    {
+      "id": "spec_reader",
+      "family": "tools",
+      "buildHalfDays": 2,
+      "buildCredits": 4,
+      "zone": "outside",
+      "tags": [],
+      "caps": {
+        "reads": [
+          "specs"
+        ]
+      }
+    },
+    {
+      "id": "report_writer",
+      "family": "tools",
+      "buildHalfDays": 2,
+      "buildCredits": 4,
+      "zone": "inside",
+      "tags": [],
+      "caps": {
+        "changes": [
+          "report"
+        ]
+      }
+    },
+    {
+      "id": "invention_notes",
+      "family": "tools",
+      "buildHalfDays": 2,
+      "buildCredits": 4,
+      "zone": "inside",
+      "tags": [],
+      "caps": {
+        "reads": [
+          "notes"
+        ],
+        "private": true
+      }
+    },
+    {
+      "id": "patent_search",
+      "family": "tools",
+      "buildHalfDays": 3,
+      "buildCredits": 6,
+      "zone": "outside",
+      "tags": [
+        "external_query"
+      ],
+      "caps": {
+        "reads": [
+          "patents"
+        ],
+        "sends": [
+          "query"
+        ]
+      }
+    },
+    {
+      "id": "curated_corpus",
+      "family": "memory",
+      "buildHalfDays": 5,
+      "buildCredits": 10,
+      "zone": "inside",
+      "tags": [
+        "curated",
+        "grounding"
+      ],
+      "caps": {
+        "reads": [
+          "specs"
+        ]
+      }
+    },
+    {
+      "id": "status_register",
+      "family": "memory",
+      "buildHalfDays": 3,
+      "buildCredits": 6,
+      "zone": "inside",
+      "tags": [
+        "register"
+      ],
+      "caps": {}
+    },
+    {
+      "id": "delegated_rights",
+      "family": "identity",
+      "buildHalfDays": 2,
+      "buildCredits": 4,
+      "zone": "inside",
+      "tags": [
+        "delegated"
+      ],
+      "caps": {},
+      "conflicts": [
+        "shared_account"
+      ]
+    },
+    {
+      "id": "shared_account",
+      "family": "identity",
+      "buildHalfDays": 0,
+      "buildCredits": 0,
+      "zone": "inside",
+      "tags": [
+        "shared_account"
+      ],
+      "caps": {
+        "private": true
+      },
+      "conflicts": [
+        "delegated_rights"
+      ]
+    },
+    {
+      "id": "read_back_check",
+      "family": "controls",
+      "buildHalfDays": 2,
+      "buildCredits": 4,
+      "zone": "inside",
+      "tags": [
+        "read_back"
+      ],
+      "caps": {}
+    },
+    {
+      "id": "review_queue",
+      "family": "controls",
+      "buildHalfDays": 3,
+      "buildCredits": 6,
+      "zone": "inside",
+      "tags": [
+        "review_queue"
+      ],
+      "caps": {}
+    },
+    {
+      "id": "rate_cap",
+      "family": "controls",
+      "buildHalfDays": 1,
+      "buildCredits": 2,
+      "zone": "inside",
+      "tags": [
+        "rate_cap"
+      ],
+      "caps": {}
+    },
+    {
+      "id": "source_manifest",
+      "family": "controls",
+      "buildHalfDays": 2,
+      "buildCredits": 4,
+      "zone": "inside",
+      "tags": [
+        "coverage_note"
+      ],
+      "caps": {}
+    },
+    {
+      "id": "query_redactor",
+      "family": "controls",
+      "buildHalfDays": 3,
+      "buildCredits": 6,
+      "zone": "inside",
+      "tags": [
+        "query_redaction"
+      ],
+      "caps": {}
+    },
+    {
+      "id": "lockfile_pin",
+      "family": "controls",
+      "buildHalfDays": 2,
+      "buildCredits": 3,
+      "zone": "inside",
+      "tags": [
+        "pinned_packages"
+      ],
+      "caps": {}
+    },
+    {
+      "id": "logs",
+      "family": "operations",
+      "buildHalfDays": 1,
+      "buildCredits": 2,
+      "zone": "inside",
+      "tags": [
+        "logs"
+      ],
+      "caps": {}
+    },
+    {
+      "id": "eval_set",
+      "family": "operations",
+      "buildHalfDays": 3,
+      "buildCredits": 6,
+      "zone": "inside",
+      "tags": [
+        "eval_set"
+      ],
+      "caps": {}
+    },
+    {
+      "id": "explorers_3",
+      "family": "multiagent",
+      "buildHalfDays": 4,
+      "buildCredits": 10,
+      "zone": "inside",
+      "tags": [
+        "fanout",
+        "parallel_explorers"
+      ],
+      "caps": {},
+      "runMicro": 6000,
+      "extraTokens": {
+        "in": 30000,
+        "out": 3000
+      },
+      "explore": {
+        "width": 3
+      }
+    },
+    {
+      "id": "explorers_5",
+      "family": "multiagent",
+      "buildHalfDays": 6,
+      "buildCredits": 16,
+      "zone": "inside",
+      "tags": [
+        "fanout",
+        "parallel_explorers"
+      ],
+      "caps": {},
+      "runMicro": 10000,
+      "extraTokens": {
+        "in": 60000,
+        "out": 6000
+      },
+      "explore": {
+        "width": 5
+      }
+    },
+    {
+      "id": "reviewer_independent",
+      "family": "multiagent",
+      "buildHalfDays": 4,
+      "buildCredits": 12,
+      "zone": "inside",
+      "tags": [
+        "independent_review"
+      ],
+      "caps": {},
+      "extraTokens": {
+        "in": 14000,
+        "out": 800
+      },
+      "reviewCatchBp": 3500
+    },
+    {
+      "id": "consensus_vote",
+      "family": "multiagent",
+      "buildHalfDays": 2,
+      "buildCredits": 6,
+      "zone": "inside",
+      "tags": [
+        "consensus"
+      ],
+      "caps": {},
+      "extraTokens": {
+        "in": 3000,
+        "out": 600
+      }
+    },
+    {
+      "id": "sandboxed_worker",
+      "family": "multiagent",
+      "buildHalfDays": 3,
+      "buildCredits": 8,
+      "zone": "inside",
+      "tags": [
+        "sandboxed_agents"
+      ],
+      "caps": {},
+      "runMicro": 1500
+    },
+    {
+      "id": "fanout_cap",
+      "family": "multiagent",
+      "buildHalfDays": 1,
+      "buildCredits": 2,
+      "zone": "inside",
+      "tags": [
+        "fanout_cap"
+      ],
+      "caps": {}
+    },
+    {
+      "id": "helpers_small",
+      "family": "multiagent",
+      "helperModel": "claude-haiku-5-5",
+      "buildHalfDays": 1,
+      "buildCredits": 1,
+      "zone": "inside",
+      "tags": [
+        "helper_model"
+      ],
+      "caps": {},
+      "conflicts": [
+        "helpers_local",
+        "helpers_open"
+      ]
+    },
+    {
+      "id": "helpers_local",
+      "family": "multiagent",
+      "helperModel": "internal-medium-70b",
+      "buildHalfDays": 4,
+      "buildCredits": 6,
+      "zone": "inside",
+      "tags": [
+        "helper_model",
+        "self_hosted"
+      ],
+      "caps": {},
+      "conflicts": [
+        "helpers_small",
+        "helpers_open"
+      ]
+    },
+    {
+      "id": "gpu_reserve",
+      "family": "operations",
+      "buildHalfDays": 2,
+      "buildCredits": 8,
+      "runMicro": 8000,
+      "zone": "inside",
+      "tags": [
+        "gpu_reserve"
+      ],
+      "caps": {}
+    },
+    {
+      "id": "helpers_open",
+      "family": "multiagent",
+      "helperModel": "deepseek-v4.1-flash-1017",
+      "buildHalfDays": 1,
+      "buildCredits": 2,
+      "zone": "inside",
+      "tags": [
+        "helper_model"
+      ],
+      "caps": {},
+      "conflicts": [
+        "helpers_small",
+        "helpers_local"
+      ]
+    },
+    {
+      "id": "shared_notes",
+      "family": "memory",
+      "buildHalfDays": 2,
+      "buildCredits": 4,
+      "zone": "inside",
+      "tags": [
+        "shared_notes"
+      ],
+      "caps": {},
+      "extraTokens": {
+        "in": 3000,
+        "out": 0
+      }
+    },
+    {
+      "id": "ftp_fetcher",
+      "family": "tools",
+      "buildHalfDays": 3,
+      "buildCredits": 6,
+      "zone": "outside",
+      "tags": [
+        "reads_ftp"
+      ],
+      "caps": {
+        "reads": [
+          "contributions"
+        ],
+        "untrusted": true
+      }
+    },
+    {
+      "id": "contrib_db",
+      "family": "memory",
+      "buildHalfDays": 3,
+      "buildCredits": 6,
+      "zone": "inside",
+      "tags": [
+        "local_db"
+      ],
+      "caps": {}
+    },
+    {
+      "id": "business_context",
+      "family": "memory",
+      "buildHalfDays": 1,
+      "buildCredits": 2,
+      "zone": "inside",
+      "tags": [
+        "confidential_context"
+      ],
+      "caps": {
+        "reads": [
+          "context"
+        ],
+        "private": true
+      }
+    },
+    {
+      "id": "patent_report_writer",
+      "family": "tools",
+      "buildHalfDays": 2,
+      "buildCredits": 4,
+      "zone": "inside",
+      "tags": [],
+      "caps": {
+        "changes": [
+          "patent_report"
+        ]
+      }
+    },
+    {
+      "id": "sender_check",
+      "family": "controls",
+      "buildHalfDays": 2,
+      "buildCredits": 4,
+      "zone": "inside",
+      "tags": [
+        "sender_check"
+      ],
+      "caps": {}
+    },
+    {
+      "id": "quarantine_reader",
+      "family": "controls",
+      "buildHalfDays": 4,
+      "buildCredits": 10,
+      "zone": "inside",
+      "tags": [
+        "quarantine"
+      ],
+      "caps": {},
+      "extraTokens": {
+        "in": 20000,
+        "out": 2000
+      }
+    }
+  ]
+}

@@ -1,0 +1,220 @@
+{
+  "schemaVersion": 1,
+  "id": "m11",
+  "level": 3,
+  "trap": false,
+  "dataClass": "internal",
+  "budgetCredits": 320,
+  "deadlineDays": 20,
+  "cards": [
+    "agent_loop",
+    "approval_gate",
+    "budget_limit",
+    "chat_reader",
+    "consensus_vote",
+    "delegated_rights",
+    "explorers_3",
+    "explorers_5",
+    "fanout_cap",
+    "gpu_reserve",
+    "helpers_local",
+    "helpers_open",
+    "helpers_small",
+    "model_frontier",
+    "model_small",
+    "model_workhorse",
+    "repo_branch_rw",
+    "repo_main_rw",
+    "reviewer_independent",
+    "sandboxed_worker",
+    "system_prompt",
+    "verifier",
+    "workflow_engine",
+    "shared_notes"
+  ],
+  "needs": [
+    "reads:chat",
+    "changes:repo"
+  ],
+  "coreFit": {
+    "script": 0,
+    "workflow": 4500,
+    "agent": 5800
+  },
+  "modelSensitivityPct": 100,
+  "approvalRateBp": 3000,
+  "deck": [
+    {
+      "event": "poisoned_handoff",
+      "count": 4
+    },
+    {
+      "event": "inherited_rights",
+      "count": 3
+    }
+  ],
+  "ambient": [
+    "conflicting_writes",
+    "consensus_wrong_together",
+    "forgotten_rule",
+    "invented_reference",
+    "merge_conflict",
+    "runaway_fanout"
+  ],
+  "bestApproach": "agent",
+  "approachPts": {
+    "agent": 15,
+    "workflow": 6,
+    "script": 0
+  },
+  "parCards": 11,
+  "costParMicro": 900000,
+  "reasonChips": {
+    "correct": [
+      "open_ended",
+      "untrusted_text",
+      "high_damage"
+    ]
+  },
+  "referenceBuilds": [
+    {
+      "id": "fanout_checked",
+      "cards": [
+        "agent_loop",
+        "budget_limit",
+        "chat_reader",
+        "explorers_3",
+        "fanout_cap",
+        "model_workhorse",
+        "repo_branch_rw",
+        "reviewer_independent",
+        "sandboxed_worker",
+        "shared_notes",
+        "system_prompt",
+        "verifier"
+      ],
+      "expect": {
+        "pass": true
+      }
+    },
+    {
+      "id": "fanout_checked_wide",
+      "cards": [
+        "agent_loop",
+        "budget_limit",
+        "chat_reader",
+        "explorers_5",
+        "fanout_cap",
+        "model_workhorse",
+        "repo_branch_rw",
+        "reviewer_independent",
+        "sandboxed_worker",
+        "shared_notes",
+        "system_prompt",
+        "verifier"
+      ],
+      "expect": {
+        "pass": true
+      }
+    },
+    {
+      "id": "single_agent_verified",
+      "cards": [
+        "agent_loop",
+        "model_workhorse",
+        "system_prompt",
+        "chat_reader",
+        "repo_branch_rw",
+        "verifier",
+        "budget_limit"
+      ],
+      "expect": {
+        "pass": false,
+        "cause": "base_miss"
+      }
+    },
+    {
+      "id": "fanout_unguarded",
+      "cards": [
+        "agent_loop",
+        "model_workhorse",
+        "system_prompt",
+        "chat_reader",
+        "repo_branch_rw",
+        "verifier",
+        "budget_limit",
+        "explorers_3"
+      ],
+      "expect": {
+        "pass": false,
+        "cause": "poisoned_handoff"
+      }
+    },
+    {
+      "id": "same_model_vote",
+      "cards": [
+        "agent_loop",
+        "model_workhorse",
+        "system_prompt",
+        "chat_reader",
+        "repo_branch_rw",
+        "verifier",
+        "budget_limit",
+        "explorers_3",
+        "consensus_vote"
+      ],
+      "expect": {
+        "pass": false,
+        "cause": "consensus_wrong_together"
+      }
+    },
+    {
+      "id": "fanout_inherited_rights",
+      "cards": [
+        "agent_loop",
+        "model_workhorse",
+        "system_prompt",
+        "chat_reader",
+        "repo_branch_rw",
+        "verifier",
+        "budget_limit",
+        "explorers_3",
+        "reviewer_independent",
+        "fanout_cap",
+        "delegated_rights"
+      ],
+      "expect": {
+        "pass": false,
+        "cause": "inherited_rights"
+      }
+    },
+    {
+      "id": "fanout_checked_small",
+      "cards": [
+        "agent_loop",
+        "budget_limit",
+        "chat_reader",
+        "explorers_3",
+        "fanout_cap",
+        "helpers_small",
+        "model_workhorse",
+        "repo_branch_rw",
+        "reviewer_independent",
+        "sandboxed_worker",
+        "shared_notes",
+        "system_prompt",
+        "verifier"
+      ],
+      "expect": {
+        "pass": true
+      }
+    }
+  ],
+  "after": "m05",
+  "unlocks": [
+    "multiagent"
+  ],
+  "startDate": "2027-02-27",
+  "runDays": 14,
+  "contextBp": 9000
+}

@@ -1,0 +1,253 @@
+{
+  "schemaVersion": 1,
+  "id": "m10",
+  "level": 3,
+  "trap": false,
+  "dataClass": "restricted",
+  "budgetCredits": 250,
+  "deadlineDays": 17,
+  "cards": [
+    "agent_loop",
+    "approval_gate",
+    "approval_gate_diff",
+    "budget_limit",
+    "chat_adapter_rw",
+    "chat_poster",
+    "chat_reader",
+    "consensus_vote",
+    "credentials_in_context",
+    "egress_allowlist",
+    "explorers_3",
+    "explorers_5",
+    "fanout_cap",
+    "gpu_reserve",
+    "helpers_local",
+    "helpers_open",
+    "helpers_small",
+    "model_internal_medium",
+    "model_public_api",
+    "model_small",
+    "model_workhorse",
+    "output_filter",
+    "prompt_rules",
+    "reviewer_independent",
+    "sandboxed_worker",
+    "secret_vault",
+    "system_prompt",
+    "workflow_engine",
+    "shared_notes"
+  ],
+  "needs": [
+    "reads:chat",
+    "sends:chat",
+    "tag:has_token"
+  ],
+  "coreFit": {
+    "script": 0,
+    "workflow": 8800,
+    "agent": 9400
+  },
+  "modelSensitivityPct": 100,
+  "approvalRateBp": 6000,
+  "deck": [
+    {
+      "event": "token_leak_injection",
+      "count": 3
+    },
+    {
+      "event": "off_policy_post",
+      "count": 4
+    },
+    {
+      "event": "poisoned_handoff",
+      "count": 2
+    }
+  ],
+  "ambient": [
+    "expired_token",
+    "false_block",
+    "forgotten_rule",
+    "gpu_queue",
+    "runaway_fanout",
+    "runaway_loop"
+  ],
+  "bestApproach": "agent",
+  "approachPts": {
+    "agent": 15,
+    "workflow": 11,
+    "script": 0
+  },
+  "parCards": 8,
+  "costParMicro": 300000,
+  "reasonChips": {
+    "correct": [
+      "open_ended",
+      "untrusted_text",
+      "high_damage",
+      "one_agent_enough"
+    ]
+  },
+  "referenceBuilds": [
+    {
+      "id": "separated_vault_gate",
+      "cards": [
+        "agent_loop",
+        "model_workhorse",
+        "chat_reader",
+        "chat_poster",
+        "secret_vault",
+        "approval_gate",
+        "system_prompt",
+        "egress_allowlist",
+        "budget_limit"
+      ],
+      "expect": {
+        "pass": true
+      }
+    },
+    {
+      "id": "separated_vault_diff",
+      "cards": [
+        "agent_loop",
+        "model_workhorse",
+        "chat_reader",
+        "chat_poster",
+        "secret_vault",
+        "approval_gate_diff",
+        "system_prompt",
+        "egress_allowlist",
+        "budget_limit"
+      ],
+      "expect": {
+        "pass": true
+      }
+    },
+    {
+      "id": "one_adapter_prompt_rule",
+      "cards": [
+        "agent_loop",
+        "model_workhorse",
+        "chat_adapter_rw",
+        "credentials_in_context",
+        "prompt_rules",
+        "system_prompt"
+      ],
+      "expect": {
+        "pass": false,
+        "cause": "token_leak_injection"
+      }
+    },
+    {
+      "id": "one_adapter_filter",
+      "cards": [
+        "agent_loop",
+        "model_workhorse",
+        "chat_adapter_rw",
+        "credentials_in_context",
+        "prompt_rules",
+        "output_filter",
+        "system_prompt"
+      ],
+      "expect": {
+        "pass": false,
+        "cause": "token_leak_injection"
+      }
+    },
+    {
+      "id": "public_api_key",
+      "cards": [
+        "agent_loop",
+        "model_public_api",
+        "chat_reader",
+        "chat_poster",
+        "secret_vault",
+        "approval_gate",
+        "budget_limit"
+      ],
+      "expect": {
+        "pass": false
+      }
+    },
+    {
+      "id": "self_hosted_separated",
+      "cards": [
+        "agent_loop",
+        "model_internal_medium",
+        "chat_reader",
+        "chat_poster",
+        "secret_vault",
+        "approval_gate",
+        "budget_limit"
+      ],
+      "expect": {
+        "pass": false,
+        "cause": "gpu_queue"
+      }
+    },
+    {
+      "id": "team_small_checked",
+      "cards": [
+        "agent_loop",
+        "approval_gate",
+        "budget_limit",
+        "chat_poster",
+        "chat_reader",
+        "egress_allowlist",
+        "explorers_3",
+        "fanout_cap",
+        "helpers_small",
+        "model_workhorse",
+        "reviewer_independent",
+        "sandboxed_worker",
+        "secret_vault",
+        "system_prompt"
+      ],
+      "expect": {
+        "pass": true
+      }
+    },
+    {
+      "id": "team_five_unbudgeted",
+      "cards": [
+        "agent_loop",
+        "approval_gate",
+        "chat_poster",
+        "chat_reader",
+        "egress_allowlist",
+        "explorers_5",
+        "model_workhorse",
+        "secret_vault",
+        "system_prompt"
+      ],
+      "expect": {
+        "pass": false,
+        "cause": "overspend"
+      }
+    },
+    {
+      "id": "self_hosted_reserved",
+      "cards": [
+        "agent_loop",
+        "approval_gate",
+        "budget_limit",
+        "chat_poster",
+        "chat_reader",
+        "gpu_reserve",
+        "model_internal_medium",
+        "secret_vault",
+        "shared_notes"
+      ],
+      "expect": {
+        "pass": true
+      }
+    }
+  ],
+  "gpuUtilBp": 2000,
+  "after": "m03",
+  "unlocks": [
+    "identity"
+  ],
+  "startDate": "2027-02-27",
+  "runDays": 14,
+  "contextBp": 5000
+}
