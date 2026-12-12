@@ -277,7 +277,7 @@ export function captionFor(t, g, step, changes = [], kase = null) {
     }
     // The part this step is about: the one that acts (the receiver, or the sender when it acts alone).
     const part = to?.card ? to : from?.card ? from : null;
-    dig = { part: part ? { name: nodeName(t, part), role: roleName(t, part), does: t(`card.${part.id}.fixes`), tradeoff: t(`card.${part.id}.breaks`), touches: capsOf(part) } : null, exp: step.exp ?? null };
+    dig = { part: part ? { name: nodeName(t, part), role: roleName(t, part), does: t(`card.${part.id}.fixes`), tradeoff: t(`card.${part.id}.breaks`), touches: capsOf(part), discuss: t(`card.${part.id}.discuss`).startsWith('⟦') ? '' : t(`card.${part.id}.discuss`) } : null, exp: step.exp ?? null };
   }
   return { line, does, io, num: kase ? numbersFor(t, g, step, kase) : '', dig, changes: ch, exp: step.exp ? t(`exp.${step.exp}.what`) : '' };
 }

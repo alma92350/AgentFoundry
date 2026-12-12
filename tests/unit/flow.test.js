@@ -141,11 +141,11 @@ test('stage and fact strings exist in English and French', () => {
 
 test('every step of every case says what goes in, what comes out and why, in plain words', async () => {
   const { captionFor } = await import('../../src/render/flow.js');
-  const t = (k, p = {}) => { assert.ok(en[k] !== undefined, `string ${k}`); return en[k].replace(/\{(\w+)\}/g, (_, n) => p[n] ?? ''); };
+  const t = (k, p = {}) => (en[k] === undefined ? `⟦${k}⟧` : en[k].replace(/\{(\w+)\}/g, (_, n) => p[n] ?? ''));
   for (const { graph: g, trace } of runs) {
     for (const c of trace.cases.slice(0, 12)) for (const stp of flowScript(g, c, data)) {
       const io = captionFor(t, g, stp, [], { c, task: 'Task' }).io;
-      for (const k of ['in', 'out', 'why']) assert.ok(io[k] && io[k].length < (k === 'why' ? 260 : 170) && !/\{/.test(io[k]), `${k}: ${io[k]}`);
+      for (const k of ['in', 'out', 'why']) assert.ok(io[k] && !io[k].includes('⟦') && io[k].length < (k === 'why' ? 260 : 170) && !/\{/.test(io[k]), `${k}: ${io[k]}`);
     }
   }
 });
@@ -188,7 +188,7 @@ test('step text names the real parts, resources and case, and a stopping control
   let blocked = 0; let reads = 0;
   for (const { graph: g, trace } of runs) {
     for (const c of trace.cases) for (const stp of flowScript(g, c, data)) {
-      const x = captionFor((k, p) => en[k]?.replace(/\{(\w+)\}/g, (_, n) => p?.[n] ?? '') ?? k, g, stp, [], { c, task: 'Task' });
+      const x = captionFor((k, p) => en[k]?.replace(/\{(\w+)\}/g, (_, n) => p?.[n] ?? '') ?? `⟦${k}⟧`, g, stp, [], { c, task: 'Task' });
       if (stp.say === 'blocked_at') { blocked++; if (stp.exp) assert.match(x.io.why, /Without it: /, 'a control says what it prevented'); assert.ok(x.dig.part, 'dig names the control'); }
       if (stp.say === 'request' && g.by[stp.to]?.card?.caps?.reads?.length) { reads++; assert.ok(x.io.in.includes(en[`res.${g.by[stp.to].card.caps.reads[0]}`]), 'the request names what is read'); }
     }
@@ -209,10 +209,10 @@ test('per-case numbers come from the same formulas as the simulation', async () 
       const nu = caseNumbers(a, c, c.i ? trace.cases[c.i - 1] : null, data, m);
       assert.equal(nu.trustAfter, c.trust);
       if (nu.event) { withEvent++; assert.equal(nu.event.finalBp, eventBp(data.eventsById[c.kind], a, odds.rel)); }
-      const t = (k, p) => en[k]?.replace(/\{(\w+)\}/g, (_, n) => p?.[n] ?? '') ?? `<<${k}>>`;
+      const t = (k, p) => en[k]?.replace(/\{(\w+)\}/g, (_, n) => p?.[n] ?? '') ?? `⟦${k}⟧`;
       for (const stp of flowScript(g, c, data)) {
         const x = captionFor(t, g, stp, [], { c, task: 'T', nums: nu, fmt: (v) => String(v) });
-        assert.ok(!/<<|NaN|undefined/.test(x.num), `numbers: ${x.num}`);
+        assert.ok(!/⟦|NaN|undefined/.test(x.num), `numbers: ${x.num}`);
         if (stp.say === 'fanout') { fan++; assert.ok(x.num.includes(`${Math.round(odds.teamBp / 10) / 10}%`)); }
         if (stp.say === 'blocked_at' && nu.event) assert.ok(x.num.includes('%'), 'a stopping step gives the event chance');
       }
@@ -232,4 +232,8 @@ test('sandboxed workers wrap every helper: its output passes through the sandbox
     if (pass >= 0 && back >= 0) assert.ok(pass < back, 'the sandbox is passed before the result reaches the core');
     assert.equal(S.filter((s) => s.say === 'check' && s.to === sb).length, 0, 'it is not checked again just before the write');
   }
+});
+
+test('the independent reviewer card carries a discussion prompt in both languages', () => {
+  assert.ok(en['card.reviewer_independent.discuss'] && fr['card.reviewer_independent.discuss'] && en['card.discuss'] && fr['card.discuss']);
 });

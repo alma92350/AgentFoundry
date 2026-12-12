@@ -203,6 +203,7 @@ try {
   // Mission 11: a team of parallel explorers, shown as a fan-out in the build X-ray.
   await page.waitForSelector('[data-fid="open-m11"]');
   await page.click('[data-fid="open-m11"]');
+  check((await page.locator('.citem:has([data-fid="card-reviewer_independent"]) .discuss').textContent()).includes('sandboxed workers'), 'the independent reviewer card carries a discussion prompt');
   for (const id of ['agent_loop', 'model_workhorse', 'system_prompt', 'chat_reader', 'repo_branch_rw', 'verifier', 'budget_limit', 'explorers_3', 'reviewer_independent', 'sandboxed_worker', 'fanout_cap']) await page.click(`[data-fid="card-${id}"]`);
   await page.check('[data-fid="approach-agent"]');
   await page.click('[data-fid="deploy"]');

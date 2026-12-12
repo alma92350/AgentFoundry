@@ -53,7 +53,7 @@ export function theatreScreen(app, route) {
     dig.hidden = !d;
     if (!d) { digBody.replaceChildren(); return; }
     const rows = [];
-    if (d.part) { rows.push(digRow('part', `${d.part.name} (${d.part.role})`), digRow('does', d.part.does), digRow('tradeoff', d.part.tradeoff)); if (d.part.touches) rows.push(digRow('touches', d.part.touches)); }
+    if (d.part) { rows.push(digRow('part', `${d.part.name} (${d.part.role})`), digRow('does', d.part.does), digRow('tradeoff', d.part.tradeoff)); if (d.part.touches) rows.push(digRow('touches', d.part.touches)); if (d.part.discuss) rows.push(digRow('talk', d.part.discuss)); }
     if (d.exp) for (const [k, key] of [['wrong', 'what'], ['why', 'why'], ['stop', 'stop'], ['cost', 'fix'], ['real', 'real'], ['talk', 'discuss']]) rows.push(digRow(k, t(`exp.${d.exp}.${key}`)));
     digBody.replaceChildren(...rows);
   };
