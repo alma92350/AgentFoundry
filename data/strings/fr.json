@@ -605,6 +605,7 @@
  "flow.num.att": ", attention du relecteur {n}/{max}",
  "flow.num.attempt": "Un essai réussit un cas ordinaire environ {p} % du temps ici (le travail convient à ce cœur à {fit} %, ajusté selon le modèle).",
  "flow.num.context_adj": "Charge du contexte {load} %",
+ "flow.num.context_cost": "Le contexte du chef est plein à {load} % et renvoyé à chaque tour, ce qui ajoute {more} % à ses jetons d’entrée.",
  "flow.num.end": "Ce cas a coûté {cost} crédits. Confiance {tb} → {ta}.",
  "flow.num.event": "« {event} » : chance qu’elle fasse des dégâts dans cet assemblage {final} %. Elle part de {base} % ; {list}.",
  "flow.num.fanout": "Un explorateur : {one} %. {n} explorateurs : {team} %, et non les {naive} % que donneraient des essais indépendants, car ils partagent des angles morts.",

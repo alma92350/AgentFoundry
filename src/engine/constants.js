@@ -24,3 +24,5 @@ export const LUCK_SEEDS = 20;
 export const ROBUST_AT = 16; // passes out of 20 hidden seeds
 export const FRAGILE_BELOW = 10;
 export const CONTEXT_LEAD_PCT = 35; // a lead that delegates to explorers carries only their summaries: this share of a single agent's context load
+// Every loop round re-sends the lead's context: at full load an agent sends this many more input tokens per case.
+export const CONTEXT_FULL_IN_TOKENS = 60000;

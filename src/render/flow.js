@@ -7,6 +7,7 @@
 // jumping work exactly like playing forward. launch(step) only flies the packet.
 import { s } from './svg.js';
 import { STAGES, SUB_STAGES, SITE, caseEvent } from '../engine/flow.js';
+import { TOKENS, CONTEXT_FULL_IN_TOKENS } from '../engine/constants.js';
 
 const GLYPH = { idle: '', working: '…', waiting: '…', ok: '✓', blocked: '◆', failed: '✕', hijacked: '!', compromised: '!', offline: '–', off: '–' };
 const SHORT = 20;
@@ -239,7 +240,11 @@ function numbersFor(t, g, step, kase) {
   };
   switch (step.say) {
     case 'task': return t('flow.num.task', { trust: nu.trustBefore, att: nu.hasGate ? t('flow.num.att', { n: nu.attBefore, max: 12 }) : '' }).trim();
-    case 'prompt': case 'rules': return t('flow.num.attempt', { p: pct(o.singleBp), fit: pct(o.fitBp) });
+    case 'prompt': case 'rules': {
+      const base = t('flow.num.attempt', { p: pct(o.singleBp), fit: pct(o.fitBp) });
+      // A fuller context window is re-sent every round, so the lead's input tokens (and cost) grow with it.
+      return g.contextBp && step.say === 'prompt' ? `${base} ${t('flow.num.context_cost', { load: pct(g.contextBp), more: Math.round((CONTEXT_FULL_IN_TOKENS * g.contextBp) / 100 / TOKENS.agent.in) })}` : base;
+    }
     case 'fanout': if (o.helperBp != null) return t('flow.num.fanout_helper', { n: o.width, h: pct(o.helperBp), team: pct(o.exploreBp), judge: pct(o.judgeBp), final: pct(o.teamBp), lead: pct(o.singleBp), who: t(`card.${g.helper.id}.name`).toLowerCase() });
       return t('flow.num.fanout', { n: o.width, one: pct(o.singleBp), team: pct(o.teamBp), naive: pct(o.naiveBp) });
     case 'approve_read': case 'approve_blind': return t('flow.num.approve', { before: nu.attBefore, after: nu.attAfter, pts: nu.attPts, below: nu.blindBelow });

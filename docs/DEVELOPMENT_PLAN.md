@@ -427,3 +427,7 @@ New mission field `contextBp` (how heavy the reading is for one agent's window) 
 ## Context bar in the X-ray
 
 `stepStates` now carries `ctx` ({ bp, lost } or null): the lead's context fills in proportion to what it takes in (task, reads, answers, results), up to the build's `contextBp` (35% of it with explorers), and `lost` turns true from the step marked `forgotten_rule`. The core draws a bar under its working memory with "Context N%" or "Rule lost". Only drawn where the mission has a context load. Test: `tests/unit/context.test.js`. Not done: the extra token cost of a long context.
+
+## Token cost of a long context
+
+The lead's input tokens per case grow by `CONTEXT_FULL_IN_TOKENS` (60,000, one agent's usual input) times its context load, because every loop round re-sends the context. A lead with explorers pays for 35% of that. The `shared_notes` card carries `extraTokens` (3,000 in) for re-reading the file. The prompt step in the X-ray says how much the context adds. Measured: per successful case in m08 a single agent costs 2.92 credits against 2.60 for the small-model team, in m09 3.22 against 2.83.

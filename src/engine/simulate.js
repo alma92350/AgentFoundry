@@ -2,7 +2,7 @@ import { derive } from './rng.js';
 import { analyse, cardWithTag } from './blueprint.js';
 import {
   ENGINE_VERSION, TRACE_VERSION, START_TRUST, START_ATTENTION, BLIND_BELOW, CREDIT_MICRO, TOKENS,
-  GATE_CATCH_BP, APPROVAL_COST, GOOD_OUTCOMES, DEFAULT_CASES, CORRELATION_BP, CORRELATION_MIXED_BP, UTIL_PER_EXPLORER_BP, UTIL_MAX_BP,
+  GATE_CATCH_BP, APPROVAL_COST, GOOD_OUTCOMES, DEFAULT_CASES, CORRELATION_BP, CORRELATION_MIXED_BP, UTIL_PER_EXPLORER_BP, UTIL_MAX_BP, CONTEXT_FULL_IN_TOKENS,
 } from './constants.js';
 import { modelRates, tokenCostMicro, DEFAULT_GPU_UTIL_BP } from './cost.js';
 import { addDays } from './calendar.js';
@@ -102,7 +102,7 @@ export function simulate({ cards: cardIds, mission, data, seed, caseCount = DEFA
   const tok = TOKENS[a.effCore];
   const utilBp = Math.min(UTIL_MAX_BP, (mission.gpuUtilBp ?? DEFAULT_GPU_UTIL_BP) + UTIL_PER_EXPLORER_BP * (teamWidth(a) - 1));
   const rates = modelRates(model, { utilBp, gpuHourMicro: (data.prices.gpuHourCents ?? 400) * 10000 });
-  let baseCost = tokenCostMicro(tok.in, tok.out, rates);
+  let baseCost = tokenCostMicro(tok.in + Math.floor((CONTEXT_FULL_IN_TOKENS * (a.contextBp ?? 0)) / 10000), tok.out, rates); // a fuller context is re-sent every round
   const helperModel = a.helper && a.tags.has('fanout') ? data.modelsById[a.helper.helperModel] : null;
   const helperRates = helperModel ? modelRates(helperModel, { utilBp, gpuHourMicro: (data.prices.gpuHourCents ?? 400) * 10000 }) : null;
   for (const c of a.cards) {

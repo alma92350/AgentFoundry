@@ -61,3 +61,14 @@ test('the context bar fills as the lead reads, ends at the build’s load, stays
   const m00 = data.missions.find((x) => x.id === 'm00'); const none = endOf(m00.referenceBuilds[0].cards, m00);
   assert.equal(none.st.at(-1).ctx, null, 'no bar where there is no context load');
 });
+
+test('a long context costs tokens: the lead’s input grows with its load, so a lead with explorers is cheaper per case than one agent', async () => {
+  const run = (cards, mission) => simulate({ cards, mission, data, seed: 'cost' }).totals;
+  const light = { ...m, contextBp: 0 };
+  assert.ok(run(single, m).runMicro > run(single, light).runMicro, 'the same agent costs more with a heavy context');
+  const heavy = { ...m, contextBp: 9000 };
+  const growth = (cards) => run(cards, heavy).runMicro - run(cards, light).runMicro;
+  assert.ok(growth(team) < growth(single), 'explorers keep the lead’s context, and so its tokens, down');
+  const notes = analyse([...single, 'shared_notes'], data, m).cards.find((c) => c.id === 'shared_notes');
+  assert.ok(notes.extraTokens.in > 0, 'the notes file costs a little to re-read');
+});
