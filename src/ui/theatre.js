@@ -1,6 +1,6 @@
 import { h } from './h.js';
 import { analyse } from '../engine/index.js';
-import { buildFlow, flowScript } from '../engine/flow.js';
+import { buildFlow, flowScript, stepStates, failStep } from '../engine/flow.js';
 import { flowView, captionFor, nodeName, roleName } from '../render/flow.js';
 import { fmtCredits } from '../i18n/index.js';
 import { MAX_DEPLOYS } from '../state/round.js';
@@ -24,7 +24,8 @@ export function theatreScreen(app, route) {
   const analysis = analyse(run.cards, data, mission);
   const reduceMotion = store.get().save.settings.reducedMotion ?? window.matchMedia('(prefers-reduced-motion: reduce)').matches;
   const autoPause = mission.level <= 2;
-  const st = { idx: 0, playing: true, speed: reduceMotion ? 4 : 1, incidentSeen: false, cur: null };
+  const st = { idx: 0, playing: true, speed: reduceMotion ? 4 : 1, incidentSeen: false };
+  let shown = null; // the case on the stage: { i, script, states, k, live, replay, pending, fail }
 
   const cells = cases.map((c, i) => h('button', { class: 'cell pending', type: 'button', 'data-i': i, 'aria-label': t('run.case_pending', { n: i + 1 }), onclick: () => inspect(i) }, '·'));
   const strip = h('div', { class: 'strip', role: 'group', 'aria-label': t('run.strip') }, cells);
@@ -50,17 +51,40 @@ export function theatreScreen(app, route) {
   const parts = h('details', { class: 'flowparts' }, h('summary', {}, t('flow.parts')),
     h('ul', {}, graph.nodes.filter((n) => n.id !== 'ghost').map((n) => h('li', {}, h('b', {}, nodeName(t, n)), ` (${roleName(t, n)}): ${t(`flow.does.${n.role}`)}`))));
 
-  function showScript(script) {
+  const timeline = h('div', { class: 'timeline', role: 'group', 'aria-label': t('flow.timeline') });
+  function showScript(script, fail) {
     stepList.replaceChildren(...script.map((stp, k) => h('li', { 'data-k': k }, captionFor(t, graph, stp).line)));
+    timeline.replaceChildren(...script.map((stp, k) => h('button', {
+      type: 'button', class: `tick${k === fail ? ' bad' : ''}`, 'data-k': k,
+      'aria-label': t(k === fail ? 'flow.tick_bad' : 'flow.tick', { n: k + 1, m: script.length }),
+      onclick: () => { pause(); goto(k + 1); },
+    }, k === fail ? '◆' : String(k + 1))));
   }
   function markStep(k) {
     for (const li of stepList.children) { if (Number(li.dataset.k) === k) li.setAttribute('aria-current', 'step'); else li.removeAttribute('aria-current'); }
+    for (const b of timeline.children) {
+      const j = Number(b.dataset.k);
+      b.classList.toggle('done', j < (shown?.k ?? 0)); b.classList.toggle('cur', j === k);
+      if (j === k) b.setAttribute('aria-current', 'step'); else b.removeAttribute('aria-current');
+    }
     stepList.children[k]?.scrollIntoView?.({ block: 'nearest' });
   }
   function showCaption(cap, n, m, i) {
     capTitle.textContent = `${t('flow.case_title', { n: i + 1 })} · ${t('flow.step_of', { n, m })}`;
     capLine.textContent = cap.line; capDoes.textContent = cap.does; capExp.textContent = cap.exp;
     capChg.textContent = cap.changes.join(' · ');
+  }
+  function showReady(sh) {
+    capTitle.textContent = `${t('flow.case_title', { n: sh.i + 1 })} · ${t('flow.ready_title', { m: sh.script.length })}`;
+    capLine.textContent = t('flow.ready'); capDoes.textContent = ''; capExp.textContent = ''; capChg.textContent = '';
+  }
+  const diff = (a, b) => Object.keys(b).filter((id) => a[id] !== b[id]).map((id) => ({ id, from: a[id], to: b[id] }));
+  // The caption for the step that has just landed (k is how many steps have landed).
+  function captionLanded(sh) {
+    if (!sh.k) { showReady(sh); markStep(-1); return; }
+    const j = sh.k - 1;
+    showCaption(captionFor(t, graph, sh.script[j], diff(sh.states[j].status, sh.states[sh.k].status)), sh.k, sh.script.length, sh.i);
+    markStep(j);
   }
 
   function applyCase(i) {
@@ -88,17 +112,38 @@ export function theatreScreen(app, route) {
     }
   }
 
+  let timer = null;
+  const build = (i) => { const script = flowScript(graph, cases[i], data); return { i, script, states: stepStates(graph, script), k: 0, live: false, replay: false, pending: false, fail: failStep(script) }; };
+  // Put a case on the stage at step 0 (nothing played yet).
+  function setShown(sh) {
+    clearTimeout(timer);
+    shown = sh;
+    showScript(sh.script, sh.fail);
+    view.render(sh.states[0]);
+    captionLanded(sh);
+    cells.forEach((c, i) => { if (i === sh.i) c.setAttribute('aria-current', 'true'); else c.removeAttribute('aria-current'); });
+    sync();
+  }
+  // Show the picture after k steps landed (step back, restart, jump).
+  function goto(k) {
+    if (!shown) return;
+    clearTimeout(timer); shown.pending = false;
+    shown.k = Math.max(0, Math.min(shown.script.length, k));
+    view.render(shown.states[shown.k]);
+    captionLanded(shown); sync();
+  }
+
   function inspect(i) {
     if (i >= st.idx) return;
     const c = cases[i];
     const parts = [`#${i + 1}`, t(`outcome.${c.outcome}`), c.kind !== 'normal' ? t(`event.${c.kind}.name`) : t('run.normal_case'), causeText(t, c.cause)];
     if (c.approval) parts.push(c.approval.blind ? t('run.approved_blind') : t('run.approved_read'));
     detail.textContent = parts.filter(Boolean).join(' · ');
-    // Replay this case through the build while playback is paused.
-    if (!st.playing && !(st.cur && !st.cur.preview)) { clearTimeout(timer); beginCase(i, true); }
+    // Replay this case: paused at its first step, ready to step through or play.
+    pause();
+    const sh = build(i); sh.replay = true; setShown(sh);
   }
 
-  let timer = null;
   function finish() {
     clearTimeout(timer); st.playing = false; sync();
     const tot = run.trace.totals;
@@ -112,93 +157,109 @@ export function theatreScreen(app, route) {
     endBar.querySelector('a')?.focus();
   }
   // ---- playback: one case at a time, one flow step at a time.
-  const msFor = (cur) => {
-    if (cur.manualMs) return cur.manualMs;
-    const c = cases[cur.i];
-    const full = cur.preview || cur.i === 0 || c.outcome !== 'ok' || c.kind !== 'normal';
-    return (full ? FULL : BRISK)[cur.preview && st.speed === 16 ? 4 : st.speed];
+  const msFor = (sh) => {
+    if (sh.manualMs) return sh.manualMs;
+    const c = cases[sh.i];
+    const full = sh.replay || sh.i === 0 || c.outcome !== 'ok' || c.kind !== 'normal';
+    return (full ? FULL : BRISK)[sh.replay && st.speed === 16 ? 4 : st.speed];
   };
-  function beginCase(i, preview = false, manualMs = 0) {
-    const script = flowScript(graph, cases[i], data);
-    st.cur = { i, script, k: 0, preview, chain: st.playing || preview, manualMs, pending: null };
-    view.reset(); showScript(script);
-    runStep();
+  function beginLive(i, manualMs = 0) {
+    const sh = build(i); sh.live = true; sh.manualMs = manualMs;
+    setShown(sh);
+    advance();
   }
-  function runStep() {
-    const cur = st.cur; if (!cur) return;
+  // Fly the next step's packet, then land it.
+  function advance() {
+    const sh = shown; if (!sh || sh.pending) return;
     clearTimeout(timer);
-    if (cur.k >= cur.script.length) return endCase();
-    const ms = msFor(cur);
-    if (ms === 0) { // fastest speed: jump to how this case ended
-      view.snap(cur.script);
-      const last = cur.script[cur.script.length - 1];
-      showCaption(captionFor(t, graph, last), cur.script.length, cur.script.length, cur.i);
-      cur.k = cur.script.length; return endCase();
-    }
-    const stp = cur.script[cur.k];
-    cur.pending = stp;
-    view.launch(stp, ms); markStep(cur.k);
-    showCaption(captionFor(t, graph, stp), cur.k + 1, cur.script.length, cur.i);
-    timer = setTimeout(() => landStep(ms), reduceMotion ? Math.min(ms, 120) : Math.round(ms * 0.75));
-  }
-  function landStep(ms) {
-    const cur = st.cur; if (!cur?.pending) return;
-    const stp = cur.pending; cur.pending = null;
-    const changes = view.arrive(stp);
-    capChg.textContent = captionFor(t, graph, stp, changes).changes.join(' · ');
-    cur.k++;
-    if (cur.chain) timer = setTimeout(runStep, Math.max(60, Math.round((ms || 200) * 0.25)));
-  }
-  function endCase() {
-    const cur = st.cur; st.cur = null; clearTimeout(timer);
-    if (cur.preview) { sync(); return; }
-    applyCase(cur.i); st.idx = cur.i + 1;
-    if (st.idx >= cases.length) return finish();
+    if (sh.k >= sh.script.length) return caseDone();
+    const ms = msFor(sh);
+    if (ms === 0) { goto(sh.script.length); return caseDone(); } // fastest speed: jump to how this case ended
+    const stp = sh.script[sh.k];
+    sh.pending = true;
+    view.launch(stp, ms); markStep(sh.k);
+    showCaption(captionFor(t, graph, stp), sh.k + 1, sh.script.length, sh.i);
     sync();
-    if (st.playing) timer = setTimeout(nextCase, GAP[st.speed]);
+    timer = setTimeout(() => land(ms), reduceMotion ? Math.min(ms, 120) : Math.round(ms * 0.75));
   }
-  function nextCase() { if (st.playing && !st.cur && st.idx < cases.length) beginCase(st.idx); }
-  function pause() { st.playing = false; if (st.cur) st.cur.chain = false; clearTimeout(st.cur?.pending ? undefined : timer); sync(); }
+  function land(ms) {
+    const sh = shown; if (!sh?.pending) return;
+    clearTimeout(timer); sh.pending = false; sh.k++;
+    view.render(sh.states[sh.k]); view.hidePacket();
+    captionLanded(sh);
+    if (sh.k >= sh.script.length) return caseDone();
+    sync();
+    if (st.playing) timer = setTimeout(advance, Math.max(60, Math.round((ms || 200) * 0.25)));
+  }
+  function caseDone() {
+    const sh = shown; clearTimeout(timer);
+    if (sh.live) {
+      sh.live = false; applyCase(sh.i); st.idx = sh.i + 1;
+      if (st.idx >= cases.length) return finish();
+      sync();
+      if (st.playing) timer = setTimeout(nextCase, GAP[st.speed]);
+    } else { if (sh.replay) st.playing = false; sync(); }
+  }
+  function nextCase() { if (st.playing && st.idx < cases.length && !(shown?.live)) beginLive(st.idx); }
+  function pause() { st.playing = false; clearTimeout(timer); if (shown?.pending) { timer = setTimeout(() => land(0), 200); } sync(); }
   function resume() {
-    if (st.idx >= cases.length) return;
-    st.playing = true; banner.hidden = true;
-    if (st.cur?.preview) { st.cur = null; view.reset(); }
-    if (st.cur) { st.cur.chain = true; st.cur.manualMs = 0; if (!st.cur.pending) { clearTimeout(timer); runStep(); } } else nextCase();
+    banner.hidden = true; st.playing = true;
+    if (st.idx >= cases.length && shown) shown.replay = true; // the run is over: Play replays the case on the stage
+    if (shown?.replay) { if (shown.k >= shown.script.length) goto(0); shown.manualMs = 0; advance(); sync(); return; }
+    if (shown?.live && !shown.pending && shown.k < shown.script.length) { shown.manualMs = 0; advance(); } else if (!shown?.live) nextCase();
     sync();
   }
+  function toRun() { // leave a replay and carry on with the live run
+    if (!shown?.replay) return;
+    st.playing = false; clearTimeout(timer);
+    shown = null; view.render(build(0).states[0]); showReadyRun(); cells.forEach((c) => c.removeAttribute('aria-current')); sync();
+  }
+  function showReadyRun() { capTitle.textContent = t('flow.title'); capLine.textContent = t('flow.run_ready'); capDoes.textContent = ''; capExp.textContent = ''; capChg.textContent = ''; stepList.replaceChildren(); timeline.replaceChildren(); }
   function stepOnce() {
     st.playing = false; clearTimeout(timer);
-    if (st.cur?.preview) { st.cur = null; view.reset(); }
-    if (st.cur?.pending) landStep(0); // finish the step that is flying
-    if (!st.cur) { if (st.idx >= cases.length) return; beginCase(st.idx, false, 450); st.cur.chain = false; sync(); return; }
-    st.cur.chain = false; st.cur.manualMs = 450;
-    runStep(); sync();
+    if (shown?.pending) { land(0); return; } // finish the step that is flying
+    if (shown && shown.k < shown.script.length) { shown.manualMs = 450; advance(); return; }
+    if (shown?.replay) return;
+    if (st.idx < cases.length) beginLive(st.idx, 450);
   }
+  function back() { pause(); if (shown?.pending) { clearTimeout(timer); shown.pending = false; } goto((shown?.k ?? 0) - 1); }
+  function restart() { pause(); goto(0); }
 
   const playBtn = h('button', { class: 'btn', 'data-fid': 'play', onclick: () => { if (st.playing) pause(); else resume(); } }, t('run.pause'));
-  const stepBtn = h('button', { class: 'btn', onclick: stepOnce }, t('run.step'));
+  const stepBtn = h('button', { class: 'btn', 'data-fid': 'step', onclick: stepOnce }, t('run.step'));
+  const backBtn = h('button', { class: 'btn', 'data-fid': 'back', onclick: back }, t('flow.back'));
+  const restartBtn = h('button', { class: 'btn', 'data-fid': 'restart', onclick: restart }, t('flow.restart'));
+  const failBtn = h('button', { class: 'btn', 'data-fid': 'fail', onclick: () => { pause(); goto((shown?.fail ?? -1) + 1); } }, t('flow.fail'));
+  const runBtn = h('button', { class: 'btn', 'data-fid': 'to-run', hidden: true, onclick: toRun }, t('flow.to_run'));
   const speedBtns = [1, 4, 16].map((v) => h('button', { class: 'btn speed', 'data-v': v, onclick: () => { st.speed = v; log.setAttribute('aria-live', v > 1 ? 'off' : 'polite'); sync(); } }, `${v}×`));
   const skipBtn = h('button', { class: 'btn', onclick: () => {
-    clearTimeout(timer); st.cur = null;
+    clearTimeout(timer);
     while (st.idx < cases.length) applyCase(st.idx++);
-    view.snap(flowScript(graph, cases[cases.length - 1], data));
+    const sh = build(cases.length - 1); setShown(sh); goto(sh.script.length);
     finish();
   } }, t('run.skip'));
   function sync() {
-    playBtn.textContent = st.playing ? t('run.pause') : t('run.play');
+    const sh = shown; const n = sh?.script.length ?? 0; const more = st.idx < cases.length;
+    const atEnd = !!sh && sh.k >= n && !sh.pending;
+    playBtn.textContent = st.playing ? t('run.pause') : (atEnd && (sh.replay || !more)) ? t('flow.replay') : t('run.play');
     playBtn.setAttribute('aria-pressed', String(!st.playing));
     for (const b of speedBtns) b.setAttribute('aria-pressed', String(Number(b.dataset.v) === st.speed));
-    const done = st.idx >= cases.length;
-    for (const b of [playBtn, stepBtn, skipBtn, ...speedBtns]) b.disabled = done;
+    playBtn.disabled = !sh && !more;
+    stepBtn.disabled = sh ? (atEnd ? (!!sh.replay || !more) : false) : !more;
+    backBtn.disabled = !sh || (sh.k === 0 && !sh.pending);
+    restartBtn.disabled = !sh || (sh.k === 0 && !sh.pending);
+    failBtn.disabled = !sh || sh.fail < 0;
+    skipBtn.disabled = !more;
+    runBtn.hidden = !(sh?.replay && more);
   }
 
   const root = h('section', { class: 'theatre' },
     h('h2', {}, t(`mission.${mission.id}.title`), ' – ', run.kind === 'demo' ? t('run.demo_title', { n: cases.length }) : t('run.title', { n: round.deploys })),
-    h('div', { class: 'controls' }, playBtn, stepBtn, speedBtns, skipBtn),
+    h('div', { class: 'controls' }, backBtn, playBtn, stepBtn, restartBtn, failBtn, speedBtns, skipBtn, runBtn),
     banner,
     h('div', { class: 'runlayout' },
       h('div', { class: 'flowbox', role: 'region', tabindex: 0, 'aria-label': t('flow.title') }, view.el),
-      h('div', { class: 'runside' }, caption,
+      h('div', { class: 'runside' }, caption, timeline,
         h('div', { class: 'gauges' },
           h('div', { class: 'gauge' }, h('span', {}, t('run.trust')), trustNum, h('div', { class: 'bar' }, trustBar)),
           analysis.tags.has('approval')

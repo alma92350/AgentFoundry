@@ -312,3 +312,14 @@ Not done:
 - **Run screen:** the caption box has a fixed height (scrolls inside if needed), so the gauges and legend below no longer jump between steps.
 - **Score bonus:** a passing build earns +5 at Medium and +10 at Hard, shown as its own line in the debrief (a score can exceed 100 with it). Stars ignore the bonus, and a failing build earns none. The level is stored with each run.
 - **Not done:** the level is one global setting rather than per mission, and the bonus is a flat amount, not tuned to how many extra cards a build actually needed.
+
+## Replay controls and the core made visible
+**Why.** After a run ended every playback control was disabled, and selecting a finished case started an auto-playing preview, so a player could not study a failure step by step. The core was also one box like the others, so "script, workflow, agent" looked the same.
+
+**As built.**
+- One persistent "case on the stage" in `src/ui/theatre.js`. The engine's pure `stepStates(graph, script)` returns one state per step (statuses, the core's stage and lap, working memory, each part's facts). The view only draws a state (`view.render`), so Step, **Back**, **Restart**, **Go to the failure**, timeline ticks and Play all use the same picture. Controls stay enabled after the run ends. Selecting a finished case loads it paused at step 0; "Back to the run" returns to the live run.
+- The core is a large central node (300×132) with the other parts plugged in around it (the work item moved to the top row; model and helper agents sit beside it). Inside: an **agent ring** (Observe, Think, Decide, Act, with a lap counter), or a **stage list** for a script (no model) and a workflow (with a model step), plus an exit line and a **working memory** panel (task, observed, plan, action, verdict, flagged for outside text, private data and wrong content).
+- Parts carry their own facts as a short line (reader: read data / outside text / wrong data; writer: wrote the target / wrote wrongly; approval: read then approved / approved without reading; the secret vault: token sealed; credentials in context: token in model context; model: answered / obeyed the attacker; helper agents).
+- Packets now start and end on a part's edge, so they stay visible around the large core. Strings are in English and French; unit tests cover every reference build and case; e2e and phone checks cover the replay controls.
+
+**Not done.** The ring does not draw child rings for a team's helper agents (they stay separate parts). Parts show one fact at a time, not a history. Keyboard shortcuts for stepping (arrow keys) are not added; the buttons and timeline are keyboard reachable.

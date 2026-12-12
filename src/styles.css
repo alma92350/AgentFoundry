@@ -179,7 +179,7 @@ textarea.code { width: 100%; min-height: 14rem; font: 13px/1.4 var(--mono); back
 
 /* Tier 2: touch. On coarse pointers every control is at least 44 px tall and apart from its neighbours. */
 @media (pointer: coarse) {
-  .btn, .cell, select, input[type="text"], input[type="number"], input[type="password"], summary { min-height: 44px; }
+  .btn, .cell, .tick, select, input[type="text"], input[type="number"], input[type="password"], summary { min-height: 44px; }
   .opt { min-height: 44px; padding: 6px 14px; }
   input[type="checkbox"], input[type="radio"] { width: 22px; height: 22px; }
   .top a { padding: 10px 4px; display: inline-block; }
@@ -248,3 +248,32 @@ details.fam > summary { cursor: pointer; font-size: 1rem; font-weight: 700; padd
 .famlist { padding-top: 4px; }
 details.fam input[type="search"] { font: inherit; min-width: 12rem; max-width: 100%; }
 .levelbox { margin-top: 12px; }
+
+/* The core's inner machine, its working memory, the parts' own facts and the step timeline. */
+.fring { fill: none; stroke: var(--rule); stroke-width: 2; stroke-dasharray: 3 4; }
+.fpill { fill: var(--surface); stroke: var(--muted); stroke-width: 1.5; }
+.fst.cur .fpill { fill: var(--inside); stroke: var(--ink); stroke-width: 3; }
+.fst.bad .fpill { fill: var(--tint-bad); stroke: var(--bad-ink); stroke-width: 3; }
+.fstage { font-size: 10px; fill: var(--ink); }
+.fst.cur .fstage { font-weight: 700; }
+.fst.done .fstage { fill: var(--muted); }
+.fst.bad .fstage { fill: var(--bad-ink); font-weight: 700; }
+.fstgbg { fill: none; }
+.fst.cur .fstgbg { fill: var(--inside); stroke: var(--ink); stroke-width: 1.5; }
+.fst.bad .fstgbg { fill: var(--tint-bad); stroke: var(--bad-ink); stroke-width: 1.5; }
+.fmark { font-size: 10px; fill: var(--ink); }
+.flap { font-size: 9px; fill: var(--muted); }
+.fexit { font-size: 10px; fill: var(--ink); }
+.fexit.bad { fill: var(--bad-ink); font-weight: 700; }
+.fmem { fill: var(--surface); stroke: var(--rule); stroke-width: 1.5; }
+.fmemt { font-size: 9px; fill: var(--muted); text-transform: uppercase; letter-spacing: .03em; }
+.fmeml { font-size: 10px; fill: var(--ink); }
+.fmeml.bad { fill: var(--bad-ink); font-weight: 700; }
+.ffact { font-size: 10px; fill: var(--muted); }
+.fnode.role-core .fstat { font-size: 11px; }
+.timeline { display: flex; flex-wrap: wrap; gap: 4px; margin: 6px 0; }
+.tick { font: inherit; font-size: .8rem; min-width: 28px; height: 28px; border: 2px solid var(--muted); border-radius: 6px; background: var(--surface); color: var(--ink); cursor: pointer; padding: 0 4px; }
+.tick.done { background: var(--tint-ok); border-color: var(--ink); }
+.tick.cur { border-color: var(--ink); outline: 3px solid var(--ink); outline-offset: 1px; font-weight: 700; }
+.tick.bad { border-color: var(--bad-ink); background: var(--tint-bad); font-weight: 700; }
+.strip .cell[aria-current="true"] { outline: 3px solid var(--ink); outline-offset: 1px; }

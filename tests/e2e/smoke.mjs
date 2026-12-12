@@ -56,10 +56,34 @@ try {
   await page.waitForSelector('.endbar:not([hidden])');
   const demoCells = await page.locator('.strip .cell:not(.pending)').count();
   check(demoCells === 10, `demo ran 10 cases (saw ${demoCells})`);
+  // Replay a finished case step by step: the run is over, the controls still work.
   await page.click('.strip .cell:nth-child(1)');
-  await page.waitForFunction(() => /Step 3 of/.test(document.querySelector('.flowcap h3').textContent), null, { timeout: 8000 });
-  check(true, 'selecting a finished case replays it through the build');
+  await page.waitForFunction(() => /steps/.test(document.querySelector('.flowcap h3').textContent), null, { timeout: 5000 });
+  check(await page.locator('[data-fid="back"]').isDisabled(), 'a replayed case starts paused at its first step (Back is disabled)');
+  check(!(await page.locator('[data-fid="step"]').isDisabled()) && !(await page.locator('[data-fid="play"]').isDisabled()), 'Step and Play work after the run has ended');
+  check(await page.locator('.fnode.role-core .fst').count() >= 4, 'the core draws its inner machine (stages or ring)');
+  const ticks = await page.locator('.timeline .tick').count();
+  check(ticks >= 5, `the timeline has one tick per step (saw ${ticks})`);
+  await page.click('[data-fid="step"]');
+  await page.waitForFunction(() => /Step 1 of/.test(document.querySelector('.flowcap h3').textContent) && document.querySelectorAll('.fnode.role-core .fst.cur').length === 1, null, { timeout: 5000 });
+  check(true, 'Step plays one step of the replayed case and the core shows its stage');
+  await page.click('[data-fid="step"]'); await page.waitForTimeout(700);
+  await page.click('[data-fid="back"]');
+  await page.waitForFunction(() => /Step 1 of/.test(document.querySelector('.flowcap h3').textContent), null, { timeout: 5000 });
+  check(true, 'Back goes to the previous step');
+  await page.click('.timeline .tick:nth-child(4)');
+  await page.waitForFunction(() => /Step 4 of/.test(document.querySelector('.flowcap h3').textContent), null, { timeout: 5000 });
+  check(true, 'a timeline tick jumps to that step');
   await axe('run theatre (replay of a case)');
+  await page.click('[data-fid="restart"]');
+  await page.waitForFunction(() => /steps/.test(document.querySelector('.flowcap h3').textContent), null, { timeout: 5000 });
+  check(true, 'Restart returns to the first step');
+  const bad = page.locator('.strip .cell:not(.out-ok):not(.pending)').first();
+  if (await bad.count()) {
+    await bad.click();
+    await page.click('[data-fid="fail"]');
+    check(await page.locator('.timeline .tick.bad.cur').count() === 1, 'Go to the failure lands on the marked step');
+  }
   await page.click('[data-fid="rebuild"]');
 
   // Step 2: build a plain script. Approach, reasons, cards; keyboard activation for one card.

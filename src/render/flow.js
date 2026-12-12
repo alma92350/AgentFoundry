@@ -1,6 +1,12 @@
 // Build X-ray renderer: draws the parts of the player's build, moves labelled packets between them and shows
-// each part's status. CSS-only styling (classes plus CSSOM transforms), so the strict CSP holds.
+// each part's status. The core is drawn large: its inner machine (a ring for an agent, a stage list for a script
+// or workflow) and its working memory are inside it, and the other parts plug in around it.
+// CSS-only styling (classes plus CSSOM transforms), so the strict CSP holds.
+//
+// The view is driven by states (see stepStates in the engine): render(state) draws one picture, so stepping back and
+// jumping work exactly like playing forward. launch(step) only flies the packet.
 import { s } from './svg.js';
+import { STAGES } from '../engine/flow.js';
 
 const GLYPH = { idle: '', working: '…', waiting: '…', ok: '✓', blocked: '◆', failed: '✕', hijacked: '!', compromised: '!', offline: '–', off: '–' };
 const SHORT = 20;
@@ -10,8 +16,15 @@ export function roleName(t, n) {
   if (n.role === 'reader' || n.role === 'writer') return t(`flow.role.${n.role}`);
   return t(`flow.role.${n.role === 'src' && n.outside ? 'src_out' : n.role === 'dst' && n.outside ? 'dst_out' : n.role}`);
 }
-const cut = (str) => (str.length > SHORT ? `${str.slice(0, SHORT - 1)}…` : str);
+const cut = (str, n = SHORT) => (str.length > n ? `${str.slice(0, n - 1)}…` : str);
 const centre = (n) => ({ x: n.x + n.w / 2, y: n.y + n.h / 2 });
+// Where the line from a node's centre towards another point leaves the node's box.
+function anchor(n, toward) {
+  const c = centre(n); const dx = toward.x - c.x; const dy = toward.y - c.y;
+  if (!dx && !dy) return c;
+  const k = Math.min(dx ? (n.w / 2) / Math.abs(dx) : Infinity, dy ? (n.h / 2) / Math.abs(dy) : Infinity);
+  return { x: c.x + dx * k, y: c.y + dy * k };
+}
 
 function packetShape(pk, hostile) {
   if (pk === 'untrusted' || hostile) return s('path', { d: 'M0,-10 L10,8 L-10,8 Z', class: 'pshape' });
@@ -19,6 +32,8 @@ function packetShape(pk, hostile) {
   if (pk === 'stop') return s('path', { d: 'M0,-10 L10,0 L0,10 L-10,0 Z', class: 'pshape' });
   return s('circle', { r: 9, class: 'pshape' });
 }
+
+const MEM_Y = 64; const MEM_STEP = 14;
 
 export function flowView({ t, graph, reduceMotion }) {
   const g = graph; const els = new Map(); const status = new Map();
@@ -28,21 +43,93 @@ export function flowView({ t, graph, reduceMotion }) {
   const packet = s('g', { class: 'pkt', visibility: 'hidden' });
   svg.append(edgeLayer, nodeLayer, packet);
   const nodeBy = g.by;
+  let coreUi = null;
 
   for (const [a, b] of g.edges) {
     const A = centre(nodeBy[a]); const B = centre(nodeBy[b]);
     edgeLayer.append(s('line', { x1: A.x, y1: A.y, x2: B.x, y2: B.y, class: 'fedge' }));
   }
+
+  // The core's inner machine and working memory.
+  function drawCore(n, grp) {
+    const type = n.card.core ?? 'script';
+    const stages = STAGES[type] ?? STAGES.script;
+    const stageName = (st) => t(`flow.stage.${type}_${st}`);
+    const items = new Map();
+    if (type === 'agent') {
+      const cx = n.x + 80; const cy = n.y + 78;
+      grp.append(s('ellipse', { cx, cy, rx: 58, ry: 29, class: 'fring' }));
+      const pos = { observe: [cx - 29, n.y + 40, 58], think: [n.x + 94, cy - 9, 58], decide: [cx - 29, n.y + 98, 58], act: [n.x + 8, cy - 9, 58] };
+      stages.forEach((st, i) => {
+        const [x, y, w] = pos[st];
+        const rect = s('rect', { x, y, width: w, height: 18, rx: 9, class: 'fpill' });
+        const text = s('text', { x: x + w / 2, y: y + 13, 'text-anchor': 'middle', class: 'fstage' }, `${i + 1} ${cut(stageName(st), 9)}`);
+        const g1 = s('g', { class: 'fst', 'data-stage': st }, rect, text);
+        grp.append(g1); items.set(st, { g: g1, text, label: `${i + 1} ` });
+      });
+      items.lap = s('text', { x: cx, y: cy + 3, 'text-anchor': 'middle', class: 'flap' }, '');
+      grp.append(items.lap);
+    } else {
+      stages.forEach((st, i) => {
+        const y = n.y + 46 + i * 15;
+        const bg = s('rect', { x: n.x + 6, y: y - 11, width: 146, height: 14, rx: 4, class: 'fstgbg' });
+        const mark = s('text', { x: n.x + 10, y, class: 'fmark' }, '·');
+        const text = s('text', { x: n.x + 24, y, class: 'fstage' }, cut(stageName(st), 22));
+        const g1 = s('g', { class: 'fst', 'data-stage': st }, bg, mark, text);
+        grp.append(g1); items.set(st, { g: g1, mark, text });
+      });
+    }
+    const exit = s('text', { x: n.x + 8, y: n.y + 126, class: 'fexit' }, '');
+    const memBox = s('rect', { x: n.x + 160, y: n.y + 38, width: 132, height: 86, rx: 6, class: 'fmem' });
+    const memTitle = s('text', { x: n.x + 166, y: n.y + 50, class: 'fmemt' }, t('flow.mem.title'));
+    const memLines = Array.from({ length: 5 }, (_, i) => s('text', { x: n.x + 166, y: n.y + MEM_Y + i * MEM_STEP, class: 'fmeml' }, ''));
+    grp.append(exit, memBox, memTitle, ...memLines);
+    return { type, stages, items, exit, memLines };
+  }
+
+  function updateCore(core, mem) {
+    const { type, stages, items } = coreUi;
+    const at = stages.indexOf(core.stage);
+    const ended = !!core.end;
+    stages.forEach((st, i) => {
+      const it = items.get(st);
+      const cur = i === at;
+      const done = ended ? (core.end === 'done' || i < at) : i < at;
+      const bad = cur && (core.end === 'failed' || core.end === 'blocked');
+      it.g.setAttribute('class', `fst${cur ? ' cur' : ''}${done && !cur ? ' done' : ''}${cur && core.end === 'done' ? ' done' : ''}${bad ? ' bad' : ''}${at < 0 && !ended ? '' : ''}`);
+      if (it.mark) it.mark.textContent = bad ? '✕' : (done && !cur) || (cur && core.end === 'done') ? '✓' : cur ? '▶' : '·';
+    });
+    if (items.lap) items.lap.textContent = core.lap ? t('flow.lap', { n: core.lap }) : '';
+    coreUi.exit.textContent = core.end ? `${t('flow.exit')}: ${t(`flow.end.${core.end}`)}` : core.stage ? t('flow.running') : '';
+    coreUi.exit.setAttribute('class', `fexit${core.end === 'failed' || core.end === 'blocked' ? ' bad' : ''}`);
+    coreUi.memLines.forEach((el, i) => {
+      const m = mem[i];
+      if (!m) { el.textContent = ''; el.setAttribute('class', 'fmeml'); return; }
+      const marks = `${m.pk === 'untrusted' || m.hostile ? ' ▲' : ''}${m.restricted ? ' ■' : ''}${m.wrong ? ' ✕' : ''}`;
+      el.textContent = cut(`${t(`flow.mem.${m.key}`)}: ${t(`flow.pk.${m.pk}`)}${marks}`, 25);
+      el.setAttribute('class', `fmeml${m.wrong ? ' bad' : ''}`);
+    });
+    void type;
+  }
+
   for (const n of g.nodes) {
     const name = nodeName(t, n);
+    const isCore = n === g.core;
     const rect = s('rect', { x: n.x, y: n.y, width: n.w, height: n.h, rx: 8, class: 'fbox' });
-    const role = s('text', { x: n.x + 8, y: n.y + 13, class: 'frole' }, roleName(t, n));
+    const roleText = isCore ? `${roleName(t, n)} · ${t(`flow.coretype.${n.card.core ?? 'script'}`)}` : roleName(t, n);
+    const role = s('text', { x: n.x + 8, y: n.y + 13, class: 'frole' }, roleText);
     const label = s('text', { x: n.x + 8, y: n.y + 29, class: 'fname' }, cut(name));
-    const stat = s('text', { x: n.x + 8, y: n.y + 43, class: 'fstat' }, '');
+    const stat = isCore
+      ? s('text', { x: n.x + n.w - 8, y: n.y + 29, 'text-anchor': 'end', class: 'fstat' }, '')
+      : s('text', { x: n.x + 8, y: n.y + 43, class: 'fstat' }, '');
+    const fact = isCore ? null : s('text', { x: n.x + 8, y: n.y + 54, class: 'ffact' }, '');
     const glyph = s('text', { x: n.x + n.w - 8, y: n.y + 15, 'text-anchor': 'end', class: 'fglyph' }, '');
-    const grp = s('g', { class: `fnode role-${n.role}${n.outside ? ' outside' : ''}${n.hidden ? ' hidden' : ''} st-idle`, 'data-node': n.id }, s('title', {}, name), rect, role, label, stat, glyph);
+    const title = s('title', {}, name);
+    const grp = s('g', { class: `fnode role-${n.role}${n.outside ? ' outside' : ''}${n.hidden ? ' hidden' : ''} st-idle`, 'data-node': n.id }, title, rect, role, label, stat, glyph);
+    if (fact) grp.append(fact);
     nodeLayer.append(grp);
-    els.set(n.id, { grp, stat, glyph, label });
+    if (isCore) coreUi = drawCore(n, grp);
+    els.set(n.id, { grp, stat, glyph, label, fact, title, name });
     status.set(n.id, 'idle');
   }
 
@@ -50,33 +137,44 @@ export function flowView({ t, graph, reduceMotion }) {
     const e = els.get(id); if (!e) return;
     status.set(id, st);
     e.grp.setAttribute('class', e.grp.getAttribute('class').replace(/ st-\w+/, '') + ` st-${st}`);
-    e.stat.textContent = st === 'idle' ? '' : t(`flow.status.${st}`);
     e.glyph.textContent = GLYPH[st] ?? '';
   }
-  function apply(map) {
-    const changes = [];
-    for (const [k, v] of Object.entries(map)) {
-      for (const id of (k === '*' ? [...els.keys()] : [k])) { const was = status.get(id); if (was !== v) { changes.push({ id, from: was, to: v }); setOne(id, v); } }
+  function setStat(id, st, factKey) {
+    const e = els.get(id); if (!e) return;
+    const text = st === 'idle' ? '' : t(`flow.status.${st}`);
+    e.stat.textContent = text;
+    if (e.fact) {
+      const f = factKey ? t(`flow.fact.${factKey}`) : '';
+      e.fact.textContent = cut(f, 26);
+      e.title.textContent = f ? `${e.name}: ${text}${text ? ' · ' : ''}${f}` : e.name;
     }
+  }
+
+  // Draw one state. Idempotent. Returns the status changes since the last picture (for the caption).
+  function render(state) {
+    packet.setAttribute('visibility', 'hidden');
+    const changes = [];
+    const gh = els.get('ghost');
+    if (gh) {
+      if (state.ghost) { gh.label.textContent = cut(t(`flow.node.${state.ghost}`)); gh.grp.classList.remove('hidden'); } else gh.grp.classList.add('hidden');
+    }
+    for (const id of els.keys()) {
+      const st = state.status[id] ?? 'idle';
+      const was = status.get(id);
+      if (was !== st) changes.push({ id, from: was, to: st });
+      setOne(id, st); setStat(id, st, state.facts[id]);
+    }
+    updateCore(state.core, state.mem);
     return changes;
   }
-  function reset() {
-    packet.setAttribute('visibility', 'hidden'); packet.replaceChildren();
-    for (const id of els.keys()) setOne(id, 'idle');
-    els.get('ghost')?.grp.classList.add('hidden');
-  }
-  function showGhost(step) {
-    const e = els.get('ghost'); if (!e) return;
-    e.label.textContent = cut(t(`flow.node.${step.ghost}`));
-    e.grp.classList.remove('hidden');
-  }
   function launch(step, ms) {
-    if (step.ghost) showGhost(step);
+    if (step.ghost) {
+      const gh = els.get('ghost');
+      if (gh) { gh.label.textContent = cut(t(`flow.node.${step.ghost}`)); gh.grp.classList.remove('hidden'); }
+    }
     const from = nodeBy[step.from]; const to = nodeBy[step.to];
-    // The sender starts working (unless it is already in a settled state this case).
-    if (status.get(step.from) === 'idle') setOne(step.from, 'working');
     if (step.from === step.to) { packet.setAttribute('visibility', 'hidden'); return; }
-    const A = centre(from); const B = centre(to);
+    const A = anchor(from, centre(to)); const B = anchor(to, centre(from));
     packet.replaceChildren();
     const shape = packetShape(step.pk, step.hostile);
     const cls = `pkt pk-${step.pk}${step.wrong ? ' wrong' : ''}${step.hostile ? ' hostile' : ''}`;
@@ -93,19 +191,8 @@ export function flowView({ t, graph, reduceMotion }) {
     packet.style.transitionDuration = `${Math.round(ms * 0.75)}ms`;
     packet.style.transform = `translate(${B.x}px, ${B.y}px)`;
   }
-  // The step lands: statuses change. Returns the changes for the caption.
-  function arrive(step) {
-    if (step.ghost) showGhost(step);
-    const changes = apply(step.set);
-    if (step.from !== step.to && !step.set[step.to] && status.get(step.to) === 'idle') { setOne(step.to, 'working'); changes.push({ id: step.to, from: 'idle', to: 'working' }); }
-    return changes;
-  }
-  function snap(script) { // fast playback: jump to the end state
-    reset();
-    for (const st of script) { if (st.ghost) showGhost(st); apply(st.set); }
-  }
   function hidePacket() { packet.setAttribute('visibility', 'hidden'); }
-  return { el: svg, reset, launch, arrive, snap, hidePacket, status };
+  return { el: svg, render, launch, hidePacket, status };
 }
 
 // What the caption panel says about one step. Returns plain strings (the UI sets them as text).

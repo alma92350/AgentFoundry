@@ -1,7 +1,7 @@
 // Shared validator (runs in Node for CI, and in the browser for the future mission editor).
 // Implements the subset of JSON Schema 2020-12 that data/schemas/ uses:
 // type, enum, required, properties, additionalProperties:false, items, minItems, minimum, maximum, pattern.
-import { STATUSES, PAYLOADS, SAYS, ROLES } from '../engine/flow.js';
+import { STATUSES, PAYLOADS, SAYS, ROLES, STAGE_IDS, FACTS, ENDS } from '../engine/flow.js';
 export function validateSchema(schema, value, path = '$') {
   const errs = [];
   const err = (m) => errs.push(`${path}: ${m}`);
@@ -59,6 +59,11 @@ export const DYNAMIC_KEYS = {
   'flow.say': SAYS,
   'flow.does': ROLES,
   'flow.role': [...ROLES.filter((r) => r !== 'ghost'), 'src_out', 'dst_out', 'ghost'],
+  'flow.stage': STAGE_IDS,
+  'flow.fact': FACTS,
+  'flow.end': ENDS,
+  'flow.mem': ['title', 'task', 'obs', 'plan', 'act', 'verdict'],
+  'flow.coretype': ['script', 'workflow', 'agent'],
   'flow.node': ['task', 'src_in', 'src_ext', 'dst', 'ext_out', 'ghost_missing', 'ghost_attack'],
 };
 
