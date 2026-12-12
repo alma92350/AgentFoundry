@@ -355,3 +355,15 @@ Every point raised during the X-ray review is guarded by a unit test, so it runs
 | Sandbox applies to explorers only | sandboxed workers lower three events… |
 | Reviewer intervention and its odds | the independent reviewer retries misses… |
 | French strings | every X-ray string… exists in French |
+
+### Learner walkthrough fixes
+
+A read of every mission's step text as a learner found and fixed:
+- A random event that strikes an ordinary-looking case now shows where the damage happens (about one case in ten).
+- "Chance of getting through" read backwards: it is the chance the event does damage.
+- A private-details leak at a search query was announced a second time at the write.
+- A shared-account document leak was drawn as a hijack by hostile text; it is now a wrong answer.
+- A rule in the instructions now stops the case after the model was asked, not before.
+- A plain wrong answer says which share of ordinary attempts it fell into; a read-back after it says it cannot help; a coverage note lists gaps instead of "reading back".
+- Grammar with plural part names ("the feeds come back", "Sandboxed workers limits").
+- Still open: French explanations (about 240 strings) fall back to English.

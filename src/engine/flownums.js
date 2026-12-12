@@ -2,12 +2,13 @@
 // control lowers the chance of the case's event, and what the case did to trust, reviewer attention and credits.
 // Pure; uses the same formulas as the simulation (successOdds, eventBp), so the numbers shown are the numbers used.
 import { eventBp, successOdds } from './simulate.js';
+import { caseEvent } from './flow.js';
 import { START_TRUST, START_ATTENTION, BLIND_BELOW } from './constants.js';
 
 export function caseNumbers(a, c, prev, data, mission) {
   const odds = successOdds(a, mission, data);
   const naiveBp = odds.width > 1 ? 10000 - Math.round(((10000 - odds.singleBp) / 10000) ** odds.width * 10000) : odds.singleBp;
-  const ev = c.kind !== 'normal' ? data.eventsById[c.kind] : null;
+  const ev = caseEvent(c) ? data.eventsById[caseEvent(c)] : null;
   let event = null;
   if (ev) {
     const applied = (ev.reducers ?? []).filter((r) => a.tags.has(r.tag)).map((r) => ({ tag: r.tag, bp: r.bp, card: a.cards.find((x) => (x.tags ?? []).includes(r.tag))?.id ?? null }));

@@ -210,7 +210,7 @@ test('per-case numbers come from the same formulas as the simulation', async () 
     for (const c of trace.cases.slice(0, 15)) {
       const nu = caseNumbers(a, c, c.i ? trace.cases[c.i - 1] : null, data, m);
       assert.equal(nu.trustAfter, c.trust);
-      if (nu.event) { withEvent++; assert.equal(nu.event.finalBp, eventBp(data.eventsById[c.kind], a, odds.rel)); }
+      if (nu.event) { withEvent++; assert.equal(nu.event.finalBp, eventBp(data.eventsById[c.kind !== 'normal' ? c.kind : c.cause.event], a, odds.rel)); }
       const t = (k, p) => en[k]?.replace(/\{(\w+)\}/g, (_, n) => p?.[n] ?? '') ?? `⟦${k}⟧`;
       for (const stp of flowScript(g, c, data)) {
         const x = captionFor(t, g, stp, [], { c, task: 'T', nums: nu, fmt: (v) => String(v) });
