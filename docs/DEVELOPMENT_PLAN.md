@@ -411,3 +411,7 @@ Five deploys per round (was two). A build over the credit budget is a warning, n
 ## Level 2 learner walkthrough (m04 to m06)
 
 Fixes: damage at the write now shows its chance (the write step used to have no numbers); a damage that fell in a chance the controls had lowered says "This case fell in that N%" (on the damage step and on the control that did not stop it); a wrong answer that is only carried out at the write (read, think, team, query sites) is marked once, not again at the write. Test: last test in `tests/unit/xray-regressions.test.js`.
+
+## Level 1 learner walkthrough (m01 to m03)
+
+Fixes: a read-back that misses a silent write failure says it missed it (it used to say the mistake was in the plan); a damage that fell in a chance the controls had lowered no longer says "nothing limited it"; a portal refusal ends the case at the read (new `refused` step) instead of carrying on to a write; the model's strength is listed among what moved a chance ("Small model +9"). Test: last test in `tests/unit/xray-regressions.test.js`.

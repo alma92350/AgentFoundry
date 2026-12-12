@@ -178,7 +178,7 @@ test('a wrong plan is explained by its odds, and a read-back after it admits it 
   eachStep((r, c, s) => {
     const x = captionFor(t, r.g, s, [], cap(r, c));
     if (s.say === 'wrong_out' && c.cause?.rule === 'base_miss') { miss++; assert.match(x.num, /where an ordinary attempt goes wrong/); }
-    if (s.say === 'verify' && s.wrong && !tagOf(r.g, s.to, 'coverage_note')) { late++; assert.equal(x.io.out, en['flow.late.verify']); }
+    if (s.say === 'verify' && s.wrong && !tagOf(r.g, s.to, 'coverage_note')) { late++; assert.ok([en['flow.late.verify'], en['flow.late.verify_miss']].includes(x.io.out)); }
   });
   assert.ok(miss > 5 && late > 0);
 });
@@ -385,3 +385,14 @@ test('level 2 walkthrough: damage at the write shows its chance, a damage that f
   assert.ok(apply > 0 && fell > 0);
 });
 const caseEventOf = (c) => (c.kind !== 'normal' ? c.kind : c.cause?.event ?? null);
+
+test('level 1 walkthrough: a read-back that misses a silent write failure says so, controls that lowered a chance are not denied, and a refusal ends the case', () => {
+  let miss = 0; let left = 0; let refused = 0;
+  eachStep((r, c, s, i, S) => {
+    const x = captionFor(t, r.g, s, [], cap(r, c));
+    if (s.say === 'verify' && s.wrong && x.io.out === en['flow.late.verify_miss']) { miss++; assert.equal(SITE[caseEventOf(c)], 'write'); }
+    if (s.exp && /fell in what was left/.test(x.io.why)) { left++; assert.ok(!/^Nothing /.test(x.io.why)); }
+    if (s.say === 'refused') { refused++; assert.equal(S[i + 1].say, 'fail_end'); assert.equal(S.length, i + 2, 'nothing happens after a refusal'); }
+  });
+  assert.ok(miss > 0 && left > 0 && refused > 0);
+});
