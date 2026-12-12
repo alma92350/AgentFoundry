@@ -2,7 +2,7 @@
  "header": {
   "traceVersion": 1,
   "engineVersion": "0.1.0",
-  "dataHash": "082db896",
+  "dataHash": "4c2c0091",
   "seed": "golden-1",
   "missionId": "m09",
   "cards": [
@@ -81,8 +81,12 @@
   {
    "i": 4,
    "kind": "normal",
-   "outcome": "ok",
-   "cause": null,
+   "outcome": "caught",
+   "cause": {
+    "rule": "held",
+    "event": "forgotten_rule",
+    "module": "approval_gate"
+   },
    "approval": {
     "pts": 1,
     "blind": false
@@ -708,8 +712,8 @@
   "ended": null,
   "outcomes": {
    "blocked": 12,
-   "ok": 10,
-   "caught": 1,
+   "ok": 9,
+   "caught": 2,
    "fail": 27
   },
   "sandboxMicro": 0,

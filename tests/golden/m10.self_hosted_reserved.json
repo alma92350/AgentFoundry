@@ -2,7 +2,7 @@
  "header": {
   "traceVersion": 1,
   "engineVersion": "0.1.0",
-  "dataHash": "082db896",
+  "dataHash": "4c2c0091",
   "seed": "golden-1",
   "missionId": "m10",
   "cards": [
@@ -13,7 +13,8 @@
    "chat_reader",
    "gpu_reserve",
    "model_internal_medium",
-   "secret_vault"
+   "secret_vault",
+   "shared_notes"
   ],
   "caseCount": 50,
   "preEvents": []
@@ -591,7 +592,7 @@
   "trust": 70,
   "attention": 6,
   "runMicro": 3512950,
-  "buildMicro": 6000000,
+  "buildMicro": 6400000,
   "leaked": false,
   "policyBreach": false,
   "ended": null,

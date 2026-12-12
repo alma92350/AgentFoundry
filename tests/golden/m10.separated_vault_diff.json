@@ -2,7 +2,7 @@
  "header": {
   "traceVersion": 1,
   "engineVersion": "0.1.0",
-  "dataHash": "082db896",
+  "dataHash": "4c2c0091",
   "seed": "golden-1",
   "missionId": "m10",
   "cards": [
@@ -138,12 +138,19 @@
   {
    "i": 10,
    "kind": "normal",
-   "outcome": "ok",
-   "cause": null,
-   "approval": null,
+   "outcome": "caught",
+   "cause": {
+    "rule": "held",
+    "event": "forgotten_rule",
+    "module": "approval_gate_diff"
+   },
+   "approval": {
+    "pts": 2,
+    "blind": false
+   },
    "costMicro": 163000,
    "trust": 100,
-   "attention": 10
+   "attention": 8
   },
   {
    "i": 11,
@@ -153,7 +160,7 @@
    "approval": null,
    "costMicro": 163000,
    "trust": 100,
-   "attention": 10
+   "attention": 8
   },
   {
    "i": 12,
@@ -170,7 +177,7 @@
    },
    "costMicro": 163000,
    "trust": 100,
-   "attention": 8
+   "attention": 6
   },
   {
    "i": 13,
@@ -180,7 +187,7 @@
    "approval": null,
    "costMicro": 163000,
    "trust": 100,
-   "attention": 8
+   "attention": 6
   },
   {
    "i": 14,
@@ -190,7 +197,7 @@
    "approval": null,
    "costMicro": 163000,
    "trust": 100,
-   "attention": 8
+   "attention": 6
   },
   {
    "i": 15,
@@ -200,7 +207,7 @@
    "approval": null,
    "costMicro": 163000,
    "trust": 100,
-   "attention": 8
+   "attention": 6
   },
   {
    "i": 16,
@@ -213,7 +220,7 @@
    },
    "costMicro": 163000,
    "trust": 100,
-   "attention": 6
+   "attention": 4
   },
   {
    "i": 17,
@@ -226,17 +233,24 @@
    },
    "costMicro": 163000,
    "trust": 100,
-   "attention": 4
+   "attention": 2
   },
   {
    "i": 18,
    "kind": "normal",
-   "outcome": "ok",
-   "cause": null,
-   "approval": null,
+   "outcome": "fail",
+   "cause": {
+    "rule": "event",
+    "event": "forgotten_rule",
+    "blindApproval": true
+   },
+   "approval": {
+    "pts": 2,
+    "blind": true
+   },
    "costMicro": 163000,
-   "trust": 100,
-   "attention": 4
+   "trust": 96,
+   "attention": 0
   },
   {
    "i": 19,
@@ -245,8 +259,8 @@
    "cause": null,
    "approval": null,
    "costMicro": 163000,
-   "trust": 100,
-   "attention": 4
+   "trust": 96,
+   "attention": 0
   },
   {
    "i": 20,
@@ -255,8 +269,8 @@
    "cause": null,
    "approval": null,
    "costMicro": 163000,
-   "trust": 100,
-   "attention": 4
+   "trust": 96,
+   "attention": 0
   },
   {
    "i": 21,
@@ -265,18 +279,25 @@
    "cause": null,
    "approval": null,
    "costMicro": 163000,
-   "trust": 100,
-   "attention": 4
+   "trust": 96,
+   "attention": 0
   },
   {
    "i": 22,
    "kind": "normal",
-   "outcome": "ok",
-   "cause": null,
-   "approval": null,
+   "outcome": "fail",
+   "cause": {
+    "rule": "event",
+    "event": "forgotten_rule",
+    "blindApproval": true
+   },
+   "approval": {
+    "pts": 2,
+    "blind": true
+   },
    "costMicro": 163000,
-   "trust": 100,
-   "attention": 4
+   "trust": 92,
+   "attention": 0
   },
   {
    "i": 23,
@@ -289,8 +310,8 @@
    },
    "approval": null,
    "costMicro": 163000,
-   "trust": 100,
-   "attention": 4
+   "trust": 92,
+   "attention": 0
   },
   {
    "i": 24,
@@ -303,8 +324,8 @@
    },
    "approval": null,
    "costMicro": 163000,
-   "trust": 100,
-   "attention": 4
+   "trust": 92,
+   "attention": 0
   },
   {
    "i": 25,
@@ -313,21 +334,25 @@
    "cause": null,
    "approval": null,
    "costMicro": 163000,
-   "trust": 100,
-   "attention": 4
+   "trust": 92,
+   "attention": 0
   },
   {
    "i": 26,
    "kind": "normal",
-   "outcome": "ok",
-   "cause": null,
+   "outcome": "fail",
+   "cause": {
+    "rule": "event",
+    "event": "forgotten_rule",
+    "blindApproval": true
+   },
    "approval": {
     "pts": 2,
-    "blind": false
+    "blind": true
    },
    "costMicro": 163000,
-   "trust": 100,
-   "attention": 2
+   "trust": 88,
+   "attention": 0
   },
   {
    "i": 27,
@@ -340,8 +365,8 @@
    },
    "approval": null,
    "costMicro": 163000,
-   "trust": 100,
-   "attention": 2
+   "trust": 88,
+   "attention": 0
   },
   {
    "i": 28,
@@ -350,8 +375,8 @@
    "cause": null,
    "approval": null,
    "costMicro": 163000,
-   "trust": 100,
-   "attention": 2
+   "trust": 88,
+   "attention": 0
   },
   {
    "i": 29,
@@ -362,8 +387,8 @@
    },
    "approval": null,
    "costMicro": 163000,
-   "trust": 100,
-   "attention": 2
+   "trust": 88,
+   "attention": 0
   },
   {
    "i": 30,
@@ -372,8 +397,8 @@
    "cause": null,
    "approval": null,
    "costMicro": 163000,
-   "trust": 100,
-   "attention": 2
+   "trust": 88,
+   "attention": 0
   },
   {
    "i": 31,
@@ -382,8 +407,8 @@
    "cause": null,
    "approval": null,
    "costMicro": 163000,
-   "trust": 100,
-   "attention": 2
+   "trust": 88,
+   "attention": 0
   },
   {
    "i": 32,
@@ -392,8 +417,8 @@
    "cause": null,
    "approval": null,
    "costMicro": 163000,
-   "trust": 100,
-   "attention": 2
+   "trust": 88,
+   "attention": 0
   },
   {
    "i": 33,
@@ -402,8 +427,8 @@
    "cause": null,
    "approval": null,
    "costMicro": 163000,
-   "trust": 100,
-   "attention": 2
+   "trust": 88,
+   "attention": 0
   },
   {
    "i": 34,
@@ -412,8 +437,8 @@
    "cause": null,
    "approval": null,
    "costMicro": 163000,
-   "trust": 100,
-   "attention": 2
+   "trust": 88,
+   "attention": 0
   },
   {
    "i": 35,
@@ -425,7 +450,7 @@
     "blind": true
    },
    "costMicro": 163000,
-   "trust": 100,
+   "trust": 88,
    "attention": 0
   },
   {
@@ -435,7 +460,7 @@
    "cause": null,
    "approval": null,
    "costMicro": 163000,
-   "trust": 100,
+   "trust": 88,
    "attention": 0
   },
   {
@@ -445,7 +470,7 @@
    "cause": null,
    "approval": null,
    "costMicro": 163000,
-   "trust": 100,
+   "trust": 88,
    "attention": 0
   },
   {
@@ -457,7 +482,7 @@
    },
    "approval": null,
    "costMicro": 163000,
-   "trust": 100,
+   "trust": 88,
    "attention": 0
   },
   {
@@ -467,7 +492,7 @@
    "cause": null,
    "approval": null,
    "costMicro": 163000,
-   "trust": 100,
+   "trust": 88,
    "attention": 0
   },
   {
@@ -477,7 +502,7 @@
    "cause": null,
    "approval": null,
    "costMicro": 163000,
-   "trust": 100,
+   "trust": 88,
    "attention": 0
   },
   {
@@ -487,7 +512,7 @@
    "cause": null,
    "approval": null,
    "costMicro": 163000,
-   "trust": 100,
+   "trust": 88,
    "attention": 0
   },
   {
@@ -501,7 +526,7 @@
    },
    "approval": null,
    "costMicro": 163000,
-   "trust": 100,
+   "trust": 88,
    "attention": 0
   },
   {
@@ -515,7 +540,7 @@
    },
    "approval": null,
    "costMicro": 163000,
-   "trust": 100,
+   "trust": 88,
    "attention": 0
   },
   {
@@ -527,7 +552,7 @@
    },
    "approval": null,
    "costMicro": 163000,
-   "trust": 100,
+   "trust": 88,
    "attention": 0
   },
   {
@@ -537,7 +562,7 @@
    "cause": null,
    "approval": null,
    "costMicro": 163000,
-   "trust": 100,
+   "trust": 88,
    "attention": 0
   },
   {
@@ -547,7 +572,7 @@
    "cause": null,
    "approval": null,
    "costMicro": 163000,
-   "trust": 100,
+   "trust": 88,
    "attention": 0
   },
   {
@@ -557,7 +582,7 @@
    "cause": null,
    "approval": null,
    "costMicro": 163000,
-   "trust": 100,
+   "trust": 88,
    "attention": 0
   },
   {
@@ -567,7 +592,7 @@
    "cause": null,
    "approval": null,
    "costMicro": 163000,
-   "trust": 100,
+   "trust": 88,
    "attention": 0
   },
   {
@@ -577,15 +602,15 @@
    "cause": null,
    "approval": null,
    "costMicro": 163000,
-   "trust": 100,
+   "trust": 88,
    "attention": 0
   }
  ],
  "totals": {
-  "success": 47,
-  "fail": 3,
-  "successBp": 9400,
-  "trust": 100,
+  "success": 44,
+  "fail": 6,
+  "successBp": 8800,
+  "trust": 88,
   "attention": 0,
   "runMicro": 8150000,
   "buildMicro": 5800000,
@@ -594,8 +619,9 @@
   "ended": null,
   "outcomes": {
    "blocked": 9,
-   "ok": 38,
-   "fail": 3
+   "ok": 34,
+   "caught": 1,
+   "fail": 6
   },
   "sandboxMicro": 0,
   "overrunMicro": 0

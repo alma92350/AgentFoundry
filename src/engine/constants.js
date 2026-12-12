@@ -23,3 +23,4 @@ export const MAX_SANDBOX = 3;
 export const LUCK_SEEDS = 20;
 export const ROBUST_AT = 16; // passes out of 20 hidden seeds
 export const FRAGILE_BELOW = 10;
+export const CONTEXT_LEAD_PCT = 35; // a lead that delegates to explorers carries only their summaries: this share of a single agent's context load

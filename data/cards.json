@@ -905,6 +905,17 @@
         "helpers_small",
         "helpers_local"
       ]
+    },
+    {
+      "id": "shared_notes",
+      "family": "memory",
+      "buildHalfDays": 2,
+      "buildCredits": 4,
+      "zone": "inside",
+      "tags": [
+        "shared_notes"
+      ],
+      "caps": {}
     }
   ]
 }

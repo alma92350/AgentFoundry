@@ -846,6 +846,29 @@
         "fail": true,
         "trust": -5
       }
+    },
+    {
+      "id": "forgotten_rule",
+      "family": "fault",
+      "mode": "ambient",
+      "requires": {
+        "core": [
+          "agent"
+        ]
+      },
+      "baseBp": 2500,
+      "pressure": true,
+      "reducers": [
+        {
+          "tag": "shared_notes",
+          "bp": -2500
+        }
+      ],
+      "gated": true,
+      "effect": {
+        "fail": true,
+        "trust": -4
+      }
     }
   ]
 }

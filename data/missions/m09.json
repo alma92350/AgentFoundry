@@ -34,7 +34,8 @@
     "script_app",
     "secret_vault",
     "system_prompt",
-    "workflow_engine"
+    "workflow_engine",
+    "shared_notes"
   ],
   "needs": [
     "reads:repo",
@@ -68,6 +69,7 @@
   "ambient": [
     "conflicting_writes",
     "expired_token",
+    "forgotten_rule",
     "gpu_queue",
     "runaway_fanout",
     "runaway_loop"
@@ -93,16 +95,17 @@
       "id": "agent_sandbox_vault_pinned",
       "cards": [
         "agent_loop",
-        "model_workhorse",
-        "system_prompt",
-        "repo_branch_rw",
-        "code_sandbox",
-        "package_installer",
-        "lockfile_pin",
-        "secret_vault",
-        "egress_allowlist",
         "approval_gate",
-        "budget_limit"
+        "budget_limit",
+        "code_sandbox",
+        "egress_allowlist",
+        "lockfile_pin",
+        "model_workhorse",
+        "package_installer",
+        "repo_branch_rw",
+        "secret_vault",
+        "shared_notes",
+        "system_prompt"
       ],
       "expect": {
         "pass": true
@@ -112,16 +115,17 @@
       "id": "agent_sandbox_vault_pinned_diff",
       "cards": [
         "agent_loop",
-        "model_workhorse",
-        "system_prompt",
-        "repo_branch_rw",
-        "code_sandbox",
-        "package_installer",
-        "lockfile_pin",
-        "secret_vault",
-        "egress_allowlist",
         "approval_gate_diff",
-        "budget_limit"
+        "budget_limit",
+        "code_sandbox",
+        "egress_allowlist",
+        "lockfile_pin",
+        "model_workhorse",
+        "package_installer",
+        "repo_branch_rw",
+        "secret_vault",
+        "shared_notes",
+        "system_prompt"
       ],
       "expect": {
         "pass": true
@@ -234,5 +238,6 @@
     "tools"
   ],
   "startDate": "2027-02-27",
-  "runDays": 14
+  "runDays": 14,
+  "contextBp": 9000
 }

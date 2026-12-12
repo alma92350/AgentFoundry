@@ -33,7 +33,8 @@
     "script_app",
     "system_prompt",
     "verifier",
-    "workflow_engine"
+    "workflow_engine",
+    "shared_notes"
   ],
   "needs": [
     "reads:patents",
@@ -55,6 +56,7 @@
   ],
   "ambient": [
     "consensus_wrong_together",
+    "forgotten_rule",
     "gpu_queue",
     "overclaimed_fto",
     "runaway_fanout",
@@ -273,5 +275,6 @@
     "controls"
   ],
   "startDate": "2027-02-27",
-  "runDays": 14
+  "runDays": 14,
+  "contextBp": 4000
 }

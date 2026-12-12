@@ -217,7 +217,7 @@ function numbersFor(t, g, step, kase) {
     const e = nu.event; if (!e) return '';
     const parts = e.applied.map((r) => `${t(`card.${r.card}.name`)} ${r.bp / 100 > 0 ? '+' : '−'}${Math.abs(r.bp / 100)}`);
     const adj = e.team ? 0 : e.finalBp - e.baseBp - e.applied.reduce((n, r) => n + r.bp, 0); // what the model's strength added or took off
-    if (Math.abs(adj) >= 100) parts.push(`${g.model?.card ? t(`card.${g.model.card.id}.name`) : t('flow.num.model_adj')} ${adj > 0 ? '+' : '−'}${Math.round(Math.abs(adj) / 100)}`);
+    if (Math.abs(adj) >= 100) parts.push(`${e.pressure != null ? t('flow.num.context_adj', { load: pct(e.pressure) }) : g.model?.card ? t(`card.${g.model.card.id}.name`) : t('flow.num.model_adj')} ${adj > 0 ? '+' : '−'}${Math.round(Math.abs(adj) / 100)}`);
     const list = parts.length ? parts.join(', ') : t('flow.num.no_control');
     const main = t('flow.num.event', { event: evName, final: pct(e.finalBp), base: pct(e.baseBp), list });
     const fell = step.exp && e.applied.length ? ` ${t('flow.num.fell', { final: pct(e.finalBp) })}` : ''; // the case fell in the part the controls could not remove

@@ -65,6 +65,7 @@ export const teamWidth = (a) => (a.tags.has('fanout') ? a.cards.find((c) => c.ex
 export function eventBp(ev, a, rel) {
   const extra = teamWidth(a) - 1;
   let p = ev.baseBp + (ev.perExplorerBp ?? 0) * extra; // each explorer adds its own chance (several jobs on one GPU)
+  if (ev.pressure) p = Math.floor((p * (a.contextBp ?? 0)) / 10000); // the fuller the lead's context window, the likelier it drops an early rule
   if (ev.modelScale) p = Math.floor((p * (11000 - rel)) / 2000);
   for (const r of ev.reducers ?? []) if (a.tags.has(r.tag)) p += r.bp;
   p = Math.max(0, Math.min(10000, p));

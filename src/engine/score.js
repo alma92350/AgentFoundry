@@ -2,9 +2,9 @@ import { CREDIT_MICRO, PASS_RATE_BP, ROBUST_AT } from './constants.js';
 
 const rdiv = (a, b) => Math.floor((2 * a + b) / (2 * b));
 
-export const REASON_CHIPS = ['fixed_steps', 'judgement', 'open_ended', 'high_damage', 'untrusted_text', 'cost', 'volume', 'parallel_parts', 'second_opinion', 'cheap_helpers', 'one_agent_enough'];
+export const REASON_CHIPS = ['fixed_steps', 'judgement', 'open_ended', 'high_damage', 'untrusted_text', 'cost', 'volume', 'parallel_parts', 'second_opinion', 'cheap_helpers', 'light_lead', 'one_agent_enough'];
 // Reasons that fit choosing a team of explorers (a mission may list its own in reasonChips.team).
-export const TEAM_REASONS = ['parallel_parts', 'second_opinion', 'cheap_helpers'];
+export const TEAM_REASONS = ['parallel_parts', 'second_opinion', 'cheap_helpers', 'light_lead'];
 export const WRONG_REASON_PCT = 20; // each reason that does not fit takes this much off the approach points
 const teamed = (a) => a.core === 'agent' && a.tags.has('fanout');
 

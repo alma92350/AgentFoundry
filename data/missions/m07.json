@@ -30,7 +30,8 @@
     "spec_reader",
     "system_prompt",
     "verifier",
-    "workflow_engine"
+    "workflow_engine",
+    "shared_notes"
   ],
   "needs": [
     "reads:specs",
@@ -47,6 +48,7 @@
   "ambient": [
     "blocked_source",
     "consensus_wrong_together",
+    "forgotten_rule",
     "gap_invention",
     "gpu_queue",
     "runaway_fanout",
@@ -74,13 +76,14 @@
       "id": "agent_curated_verified",
       "cards": [
         "agent_loop",
-        "model_workhorse",
-        "system_prompt",
+        "budget_limit",
         "curated_corpus",
+        "model_workhorse",
         "report_writer",
-        "verifier",
+        "shared_notes",
         "source_manifest",
-        "budget_limit"
+        "system_prompt",
+        "verifier"
       ],
       "expect": {
         "pass": true
@@ -90,14 +93,15 @@
       "id": "agent_curated_verified_eval",
       "cards": [
         "agent_loop",
-        "model_workhorse",
-        "system_prompt",
+        "budget_limit",
         "curated_corpus",
-        "report_writer",
-        "verifier",
-        "source_manifest",
         "eval_set",
-        "budget_limit"
+        "model_workhorse",
+        "report_writer",
+        "shared_notes",
+        "source_manifest",
+        "system_prompt",
+        "verifier"
       ],
       "expect": {
         "pass": true
@@ -198,5 +202,6 @@
     "memory"
   ],
   "startDate": "2027-02-27",
-  "runDays": 14
+  "runDays": 14,
+  "contextBp": 4000
 }
