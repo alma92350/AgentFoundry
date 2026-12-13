@@ -68,10 +68,11 @@ test('session codes round-trip and reject typing mistakes', () => {
 });
 
 // ---- red versus blue
-test('red sees only the panel; a card needs a visible path', () => {
+test('red sees only the panel and the kind of system; a card needs a visible path', () => {
   const a = analyse(win.cards, data, m05);
   const panel = panelOf(a);
-  assert.deepEqual(Object.keys(panel).sort(), ['changes', 'flags', 'reads', 'sends']);
+  assert.deepEqual(Object.keys(panel).sort(), ['changes', 'core', 'flags', 'reads', 'sends']);
+  assert.equal(panel.core, a.core);
   const hand = drawHand(data, 'seed-x');
   assert.ok(hand.length <= HAND_SIZE && hand.length > 0);
   assert.deepEqual(hand, drawHand(data, 'seed-x'));

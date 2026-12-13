@@ -3,7 +3,7 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
-import { analyse, scoreRun } from '../../src/engine/index.js';
+import { analyse, scoreRun, simulate } from '../../src/engine/index.js';
 import { panelOf, drawHand, runRound, chooseAttacks, missionEvents, redMode, playable, PRESS, OWN_FIRST_BP } from '../../src/engine/redblue.js';
 import { causeText } from '../../src/ui/describe.js';
 import { loadData } from '../helpers/load-data.mjs';
@@ -152,4 +152,49 @@ test('E: the red screen tags faults and tells red how blue can stop a card that 
   for (const k of ['red.seen.', 'red.fault_tag', 'red.blue_fix', '.stop']) assert.ok(src.includes(k), k);
   for (const k of ['red.fault_tag', 'red.blue_fix']) { assert.ok(en[k]); assert.ok(fr[k]); }
   for (const id of ['off_policy_post', 'token_leak_injection', 'hacked_account']) assert.ok(en[`exp.${id}.stop`], id);
+});
+
+// m10 red-learner walkthrough: red sees the kind of system, the mission's chain can be played, and red is told when
+// a build fails the mission without its help.
+test('M1: red sees the kind of system, so a card that needs another kind is "no path", not a gamble', () => {
+  const m = mission('m10');
+  const weak = panelOf(analyse(m.referenceBuilds.find((b) => b.id === 'one_adapter_prompt_rule').cards, data, m));
+  assert.equal(weak.core, 'agent');
+  assert.equal(playability(data.eventsById.forgotten_rule, weak), 'visible', 'an agent-only fault on an agent: the path shows');
+  assert.equal(playability(data.eventsById.forgotten_rule, { ...weak, core: 'workflow' }), 'none');
+  assert.equal(playable(data.eventsById.off_policy_post, { ...weak, core: 'script' }), false);
+  const seen = drawHand(data, 'm1', 0, m).map((id) => playability(data.eventsById[id], weak));
+  assert.ok(seen.filter((s) => s === 'gamble').length < seen.length - 2, 'no longer nearly every card a gamble');
+  for (const id of drawHand(data, 'm1', 0, m)) {
+    const ev = data.eventsById[id];
+    if (playability(ev, weak) === 'visible') assert.ok(!(ev.requires.tags ?? []).length && !ev.minContextBp && ev.fromCase === undefined, `${id}: visible means nothing hidden`);
+  }
+  const src = readFileSync(new URL('../../src/ui/redteam.js', import.meta.url), 'utf8');
+  assert.ok(src.includes("'red-kind'"));
+  for (const k of ['red.kind', 'red.panel.note', 'red.intro']) { assert.ok(en[k] && fr[k]); }
+  assert.match(en['red.panel.note'], /kind of system/);
+});
+
+test('M2: the second card of the mission\'s own chain is in red\'s hand, so the m10 chain can be played and the good build breaks it', () => {
+  const m = mission('m10');
+  const own = missionEvents(data, m).filter((e) => data.eventsById[e].family === 'attack');
+  const partners = own.map((e) => data.eventsById[e].chain?.then).filter(Boolean);
+  assert.ok(partners.includes('hacked_account'));
+  for (const seed of ['a', 'b', 'c']) for (const p of partners) assert.ok(drawHand(data, seed, 0, m).includes(p), `${p} in the hand`);
+  const weak = m.referenceBuilds.find((b) => b.id === 'one_adapter_prompt_rule').cards;
+  const good = m.referenceBuilds.find((b) => b.id === 'separated_vault_gate').cards;
+  const plays = ['token_leak_injection', 'hacked_account'];
+  const seeds = Array.from({ length: 12 }, (_, i) => `ch${i}`);
+  assert.ok(seeds.some((seed) => runRound({ cards: weak, mission: m, data, seed, plays }).chains.length > 0), 'the chain lands on the single-adapter build');
+  assert.ok(seeds.every((seed) => runRound({ cards: good, mission: m, data, seed, plays }).chains.length === 0), 'the separated build breaks it');
+  assert.equal(playable(data.eventsById.hacked_account, panelOf(analyse(good, data, m))), false, 'and red can see that it has no way in');
+});
+
+test('M3: red is told when a build fails the mission even without red\'s cards', () => {
+  const src = readFileSync(new URL('../../src/ui/redteam.js', import.meta.url), 'utf8');
+  assert.match(src, /run\.score && !run\.score\.pass \? h\('p', \{ class: 'note', 'data-fid': 'red-fails-anyway' \}/);
+  assert.ok(en['red.fails_anyway'] && fr['red.fails_anyway']);
+  const m = mission('m10'); const b = m.referenceBuilds.find((x) => x.id === 'public_api_key');
+  const r = simulate({ cards: b.cards, mission: m, data, seed: 'ref-1' });
+  assert.equal(scoreRun({ trace: r, analysis: analyse(b.cards, data, m), mission: m, approach: 'agent' }).pass, false, 'public_api_key fails on its own: red\'s posts are not the reason');
 });
