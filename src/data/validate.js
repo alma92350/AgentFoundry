@@ -42,7 +42,7 @@ export const DYNAMIC_KEYS = {
   cause: ['event', 'held', 'held_luck', 'no_path', 'missing_tool', 'base_miss', 'unfunded', 'shutdown', 'policy_breach', 'model_retired'],
   luck: ['computing', 'result', 'robust', 'mixed', 'fragile', 'lucky'],
   'sandbox.block': ['tutorial', 'invalid', 'limit'],
-  'unmet.cap': ['private', 'untrusted', 'outbound'],
+  'unmet.cap': ['private', 'untrusted', 'outbound', 'mixed'],
   'unmet.tag': ['output_filter', 'has_token', 'self_hosted', 'writes_remote', 'reads_portal', 'alerts_out', 'scanner', 'writes_repo', 'shared_account', 'host_shell', 'packages', 'token_in_context', 'fanout', 'delegated', 'consensus'],
   'deploy.block': ['no_approach', 'invalid', 'limit'],
   'run.station': ['0', '1', '2', '3'],
@@ -58,6 +58,7 @@ export const DYNAMIC_KEYS = {
   'flow.status': STATUSES,
   'flow.pk': PAYLOADS,
   'flow.say': SAYS,
+  pipeline: ['title', 'intro', 'here', 'missing'],
   'flow.does': ROLES,
   'flow.role': [...ROLES.filter((r) => r !== 'ghost'), 'src_out', 'dst_out', 'ghost'],
   'flow.in': IO_IDS,
@@ -116,6 +117,10 @@ export function crossCheck({ cards, events, prices, missions }, strings) {
     if (m.level === 0 && m.cardLimit === undefined) errs.push(`mission ${m.id}: level 0 needs cardLimit`);
     const wins = m.referenceBuilds.filter((b) => b.expect.pass).length;
     if (wins < 2 || m.referenceBuilds.length - wins < 2) errs.push(`mission ${m.id}: needs >= 2 winning and >= 2 failing reference builds`);
+    for (const st of m.pipeline ?? []) {
+      if (!(`pipeline.${m.id}.${st.id}` in strings)) errs.push(`strings: missing pipeline.${m.id}.${st.id}`);
+      for (const c of st.cards) if (!cardIds.has(c)) errs.push(`mission ${m.id} pipeline ${st.id}: unknown card "${c}"`);
+    }
     for (const b of m.referenceBuilds) for (const c of b.cards) if (!cardIds.has(c)) errs.push(`mission ${m.id} build ${b.id}: unknown card "${c}"`);
   }
   for (const [prefix, names] of Object.entries(DYNAMIC_KEYS)) for (const n of names) if (!(`${prefix}.${n}` in strings)) errs.push(`strings: missing ${prefix}.${n}`);

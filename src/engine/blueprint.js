@@ -46,7 +46,9 @@ export function analyse(cardIds, data, mission = null, extraHalfDays = 0) {
   }
   const caps = { reads: [], changes: [], sends: [] };
   for (const s of [...capSet].sort()) { const [k, v] = s.split(':'); caps[k].push(v); }
-  const flags = { private: priv, untrusted, outbound, trifecta: priv && untrusted && outbound };
+  // A confidential lane puts the private data in its own agent, away from the one that reads outside text: they no longer meet.
+  const mixed = priv && !tags.has('lane');
+  const flags = { private: priv, untrusted, outbound, mixed, trifecta: mixed && untrusted && outbound };
 
   const buildHalfDays = cards.reduce((n, c) => n + c.buildHalfDays, 0) + extraHalfDays;
   const buildCredits = cards.reduce((n, c) => n + c.buildCredits, 0);

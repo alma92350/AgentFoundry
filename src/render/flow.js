@@ -7,7 +7,7 @@
 // jumping work exactly like playing forward. launch(step) only flies the packet.
 import { s } from './svg.js';
 import { STAGES, SUB_STAGES, SITE, caseEvent } from '../engine/flow.js';
-import { TOKENS, CONTEXT_FULL_IN_TOKENS } from '../engine/constants.js';
+import { TOKENS, CONTEXT_FULL_IN_TOKENS, QUERY_CACHE_SAVES_PCT } from '../engine/constants.js';
 
 const GLYPH = { idle: '', working: '…', waiting: '…', ok: '✓', blocked: '◆', failed: '✕', hijacked: '!', compromised: '!', offline: '–', off: '–' };
 const SHORT = 20;
@@ -235,7 +235,7 @@ function numbersFor(t, g, step, kase) {
     const main = t('flow.num.event', { event: evName, final: pct(e.finalBp), base: pct(e.baseBp), list });
     const fell = step.exp && e.applied.length && e.finalBp > 0 && ['fail', 'leak', 'attack_success'].includes(kase.c?.outcome) ? ` ${t('flow.num.fell', { final: pct(e.finalBp) })}` : ''; // the case fell in the part the controls could not remove
     if (!e.team) return main + fell;
-    const tm = e.team.pct ? t('flow.num.team_pct', { n: e.team.n, mult: String((100 + e.team.pct * (e.team.n - 1)) / 100) }) : t('flow.num.team_bp', { n: e.team.n, pts: pct(e.team.bp * (e.team.n - 1)) });
+    const tm = e.team.split ? t('flow.num.team_split', { n: e.team.n, pts: pct(e.team.split * (e.team.n - 1)) }) : e.team.pct ? t('flow.num.team_pct', { n: e.team.n, mult: String((100 + e.team.pct * (e.team.n - 1)) / 100) }) : t('flow.num.team_bp', { n: e.team.n, pts: pct(e.team.bp * (e.team.n - 1)) });
     return `${main} ${tm}${fell}`;
   };
   switch (step.say) {
@@ -259,6 +259,12 @@ function numbersFor(t, g, step, kase) {
       if (!step.firstAct || !nu.event) return '';
       const quiet = g.guards.filter((x) => !x.card.reviewCatchBp && !x.card.tags.includes('consensus') && !nu.event.applied.some((r) => x.card.tags.includes(r.tag)));
       return quiet.length ? t('flow.num.guards_quiet', { event: evName, list: quiet.map((x) => nodeName(t, x)).join(', ') }) : '';
+    }
+    case 'query': {
+      if (!nu.queryMicro || !kase.fmt) return '';
+      const cached = g.nodes.some((x) => x.card?.tags?.includes('query_cache'));
+      const total = Math.floor((nu.queryMicro * o.width * (cached ? 100 - QUERY_CACHE_SAVES_PCT : 100)) / 100);
+      return t(cached ? 'flow.num.query_cost_cache' : 'flow.num.query_cost', { each: kase.fmt(nu.queryMicro), n: o.width, total: kase.fmt(total) });
     }
     case 'no_way': return nu.event ? t('flow.num.no_path', { event: evName, final: pct(nu.event.finalBp) }) : '';
     case 'done': case 'fail_end': return t('flow.num.end', { cost: kase.fmt ? kase.fmt(nu.costMicro) : String(nu.costMicro), tb: nu.trustBefore, ta: nu.trustAfter });

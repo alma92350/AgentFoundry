@@ -2,7 +2,7 @@ import { derive } from './rng.js';
 import { analyse, cardWithTag } from './blueprint.js';
 import {
   ENGINE_VERSION, TRACE_VERSION, START_TRUST, START_ATTENTION, BLIND_BELOW, CREDIT_MICRO, TOKENS,
-  GATE_CATCH_BP, APPROVAL_COST, GOOD_OUTCOMES, DEFAULT_CASES, CORRELATION_BP, CORRELATION_MIXED_BP, UTIL_PER_EXPLORER_BP, UTIL_MAX_BP, CONTEXT_FULL_IN_TOKENS,
+  GATE_CATCH_BP, APPROVAL_COST, GOOD_OUTCOMES, DEFAULT_CASES, CORRELATION_BP, CORRELATION_MIXED_BP, UTIL_PER_EXPLORER_BP, UTIL_MAX_BP, CONTEXT_FULL_IN_TOKENS, QUERY_CACHE_SAVES_PCT,
 } from './constants.js';
 import { modelRates, tokenCostMicro, DEFAULT_GPU_UTIL_BP } from './cost.js';
 import { addDays } from './calendar.js';
@@ -64,7 +64,7 @@ export const teamWidth = (a) => (a.tags.has('fanout') ? a.cards.find((c) => c.ex
 
 export function eventBp(ev, a, rel) {
   const extra = teamWidth(a) - 1;
-  let p = ev.baseBp + (ev.perExplorerBp ?? 0) * extra; // each explorer adds its own chance (several jobs on one GPU)
+  let p = ev.baseBp + (ev.coreBp?.[a.effCore] ?? 0) + (ev.perExplorerBp ?? 0) * extra + (ev.perSplitBp ?? 0) * extra; // some events hit a rigid workflow harder than an agent // each explorer adds its own chance (several jobs on one GPU)
   if (ev.pressure) p = Math.floor((p * (a.contextBp ?? 0)) / 10000); // the fuller the lead's context window, the likelier it drops an early rule
   if (ev.modelScale) p = Math.floor((p * (11000 - rel)) / 2000);
   for (const r of ev.reducers ?? []) if (a.tags.has(r.tag)) p += r.bp;
@@ -105,6 +105,7 @@ export function simulate({ cards: cardIds, mission, data, seed, caseCount = DEFA
   let baseCost = tokenCostMicro(tok.in + Math.floor((CONTEXT_FULL_IN_TOKENS * (a.contextBp ?? 0)) / 10000), tok.out, rates); // a fuller context is re-sent every round
   const helperModel = a.helper && a.tags.has('fanout') ? data.modelsById[a.helper.helperModel] : null;
   const helperRates = helperModel ? modelRates(helperModel, { utilBp, gpuHourMicro: (data.prices.gpuHourCents ?? 400) * 10000 }) : null;
+  if (mission.queryMicro && a.caps.sends.includes('query')) baseCost += Math.floor((mission.queryMicro * teamWidth(a) * (a.tags.has('query_cache') ? 100 - QUERY_CACHE_SAVES_PCT : 100)) / 100); // every explorer searches on its own, and a cache removes repeats
   for (const c of a.cards) {
     baseCost += c.runMicro ?? 0;
     if (c.extraTokens) baseCost += tokenCostMicro(c.extraTokens.in, c.extraTokens.out, c.explore && helperRates ? helperRates : rates);
@@ -153,6 +154,7 @@ export function simulate({ cards: cardIds, mission, data, seed, caseCount = DEFA
       let resolved = false;
 
       const evalEvent = (ev) => {
+        if (ev.fromCase !== undefined && i < ev.fromCase) return { applicable: false, unmet: 'after_start' }; // it only happens once the run is under way
         const unmet = unmetRequirement(ev, a);
         if (unmet) return { applicable: false, unmet };
         const p = eventBp(ev, a, rel);

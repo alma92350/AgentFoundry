@@ -1,6 +1,6 @@
 # Agent Foundry – PRD for an agentic AI serious game
 
-Dec 12, 2026 · Author: almaatla · Version 1.5 (reviewed by game design, art direction and sound design; see `docs/reviews/` and the change log at the end)
+Dec 12, 2026 · Author: almaatla · Version 1.6 (reviewed by game design, art direction and sound design; see `docs/reviews/` and the change log at the end)
 
 ## Purpose and goals
 
@@ -558,3 +558,4 @@ Build a thin slice first and test it on two or three colleagues before adding co
 | 1.3 | 12 Dec 2026 | Brought up to date with what was built after v1.2: twelve missions; teams of agents with explorers, fan-out cap, independent reviewer, consensus vote, helper models (small, local, hosted open) and GPU effects; the lead's context window and the shared notes file; the Build X-ray with per-step input, output and reason, per-case numbers and dig-in; choice levels and bonus; the team approach and reason scoring; five deploys, over-budget runs and softer time points. |
 | 1.4 | 12 Dec 2026 | Mission 12 added (level 4): a pre-meeting report on 200 to 300 uploaded standards contributions, with a patent opportunity analysis over confidential business context. New cards: contribution fetcher, local contribution database (lightens the lead's context), confidential business context, patent report writer, sender check, quarantined reader. New events: injected contribution, confidential context in a search, confidential context in the report, unreadable file, superseded version. |
 | 1.5 | 13 Dec 2026 | Mission 12 refined: a fake account and a hacked account are separate hostile contributions (the sender check stops only the first); the quarantined reader is drawn where it reads; the patent report has its own confidential store; the board tags level 4 as expert; the X-ray lists controls that do not apply once. The extensions to this use case are planned in `docs/ROADMAP_M12.md`. |
+| 1.6 | 13 Dec 2026 | The six m12 extensions are built: the template changes mid-run, a claim pinned on the wrong company, red-team and instructor play follows the mission's own events, a real-pipeline section in the use-case export, patent search cost per explorer with a query cache, and a confidential lane that separates private data from outside text. New optional event fields `fromCase`, `coreBp`, `perSplitBp`, mission fields `pipeline` and `queryMicro`, capability flag `mixed`. |

@@ -2,6 +2,7 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
+import * as redblue from '../../src/engine/redblue.js';
 import { loadData } from '../helpers/load-data.mjs';
 
 const doc = readFileSync(new URL('../../docs/ROADMAP_M12.md', import.meta.url), 'utf8');
@@ -18,11 +19,23 @@ test('roadmap: six extensions, each with story, engine change, data, tests, risk
   assert.match(doc, /## Order and dependencies/);
 });
 
-test('roadmap: what it builds on exists today, and what it adds does not yet', () => {
+// What each extension adds. An extension's heading says "(built)" exactly when what it adds exists.
+const ADDS = {
+  1: () => !!data.eventsById.template_changed,
+  2: () => !!data.eventsById.claim_to_wrong_company,
+  3: () => !!data.cardsById.confidential_lane,
+  4: () => !!data.cardsById.query_cache,
+  5: () => typeof redblue.missionEvents === 'function',
+  6: () => (JSON.parse(readFileSync(new URL('../../data/strings/en.json', import.meta.url), 'utf8'))['pipeline.title'] ?? '') !== '',
+};
+test('roadmap: what it builds on exists today, and each heading says "(built)" exactly when its extension exists', () => {
   for (const c of ['verifier', 'shared_notes', 'eval_set', 'patent_search']) assert.ok(data.cardsById[c], c);
-  for (const e of ['false_attribution']) assert.ok(data.eventsById[e], e);
-  for (const c of ['confidential_lane', 'query_cache']) assert.ok(!data.cardsById[c], `${c} is planned, not built`);
-  for (const e of ['template_changed', 'claim_to_wrong_company']) assert.ok(!data.eventsById[e], `${e} is planned, not built`);
+  assert.ok(data.eventsById.false_attribution);
+  const parts = doc.split(/^## E(\d)\. /m).slice(1);
+  for (let i = 0; i < parts.length; i += 2) {
+    const n = Number(parts[i]); const heading = parts[i + 1].split('\n')[0];
+    assert.equal(/\(built\)/.test(heading), ADDS[n](), `E${n} is ${ADDS[n]() ? '' : 'not '}built and its heading must say so`);
+  }
 });
 
 test('roadmap: public and generic (no internal names, no keys)', () => {

@@ -1004,6 +1004,32 @@
         "in": 20000,
         "out": 2000
       }
+    },
+    {
+      "id": "query_cache",
+      "family": "memory",
+      "buildHalfDays": 2,
+      "buildCredits": 4,
+      "zone": "inside",
+      "tags": [
+        "query_cache"
+      ],
+      "caps": {}
+    },
+    {
+      "id": "confidential_lane",
+      "family": "identity",
+      "buildHalfDays": 8,
+      "buildCredits": 20,
+      "zone": "inside",
+      "tags": [
+        "lane"
+      ],
+      "caps": {},
+      "extraTokens": {
+        "in": 30000,
+        "out": 3000
+      }
     }
   ]
 }

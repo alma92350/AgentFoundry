@@ -466,3 +466,27 @@ A writer tagged `confidential_output` (the patent report writer) writes to its o
 ## Roadmap for the m12 extensions
 
 Six planned extensions (template changes mid-run, claim misattribution, a confidential lane, patent search cost and risk, red-team play for m12, a real-pipeline export) are written up in `docs/ROADMAP_M12.md`, each sized as one pull request with its tests. Structure test: `tests/unit/roadmap.test.js`.
+
+## E1: the template changes mid-run (m12)
+
+New event `template_changed` (ambient, from case 20 on). Two new optional event fields: `fromCase` (the event never applies before that case) and `coreBp` (extra base chance by kind of core: +28 points for a workflow). The shared notes file (−15) and the evaluation set (−8) cut it, so an agent with the notes file is not hit. The X-ray starts the chance at the core's own number. Tests: `tests/unit/extensions.test.js`.
+
+## E2: a claim pinned on the wrong company (m12)
+
+New event `claim_to_wrong_company` replaces `false_attribution` in m12. New optional event field `perSplitBp`: each explorer that shares the reading adds to the chance, because hand-overs can lose who said what. The evidence verifier (−10) and the status register (−6) cut it. Tests: `tests/unit/extensions.test.js`; the roadmap test now checks each "(built)" heading against what exists.
+
+## E5: red-team and instructor play for a mission's own events
+
+The instructor's "plant an event" picker lists the mission's own events first (deck, then ambient) and says what each looks like in real life. The red hand (`drawHand(data, seed, extra, mission)`) always holds the attacks the mission is built around; with no mission it is unchanged. New helpers `missionEvents` and `eventsForPicker` in `src/engine/redblue.js`. Tests: `tests/unit/extensions.test.js` (picker order, hand, a planted hostile contribution against each build).
+
+## E6: "your real pipeline" export
+
+New optional mission field `pipeline` (stages with the cards that fill them) and `pipelineLines` in `src/export/usecase.js`: the use-case card maps the build onto the stages, and a stage with none of its cards is listed as missing with the cards that could fill it. Only m12 has a pipeline. The data check requires a string and valid cards for every stage. Tests: `tests/unit/extensions.test.js`.
+
+## E4: patent search as its own cost and risk (m12)
+
+New mission field `queryMicro` (m12: 0.2 credits per search): every explorer pays it on its own, so a team of three pays three times what one agent pays. New card `query_cache` removes half of the repeats (`QUERY_CACHE_SAVES_PCT`) but does not touch the leak chance, so a confidential query still needs the redactor. New reference build `team_cached_search` passes. The X-ray's search step says what the searches cost. Other missions are unchanged. Tests: `tests/unit/extensions.test.js`.
+
+## E3: a confidential lane (m12)
+
+New card `confidential_lane` (identity family, tag `lane`; a second agent costs 30,000 extra input tokens per case) and a capability flag `mixed` (private data and outside text in the same agent). The hostile-contribution events and `context_in_report` require `mixed`, so with a lane they find no way in; the trifecta warning needs `mixed` as well. The patent search still sends queries, so `context_in_query` still applies and still needs the redactor. New reference build `lane_split` passes with three controls fewer. Other missions are unchanged (`mixed` equals `private` there). Tests: `tests/unit/extensions.test.js`.
