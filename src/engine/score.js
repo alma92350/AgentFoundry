@@ -5,13 +5,18 @@ const rdiv = (a, b) => Math.floor((2 * a + b) / (2 * b));
 export const REASON_CHIPS = ['fixed_steps', 'judgement', 'open_ended', 'high_damage', 'untrusted_text', 'cost', 'volume', 'parallel_parts', 'second_opinion', 'cheap_helpers', 'light_lead', 'one_agent_enough'];
 // Reasons that fit choosing a team of explorers (a mission may list its own in reasonChips.team).
 export const TEAM_REASONS = ['parallel_parts', 'second_opinion', 'cheap_helpers', 'light_lead'];
+// The reasons that fit an approach. A team still meets the mission's own risks: its reasons are the team ones plus the
+// mission's, except that one agent is enough (which argues against the team).
+export const correctReasons = (mission, approach) => (approach === 'team'
+  ? [...new Set([...(mission.reasonChips.team ?? TEAM_REASONS), ...mission.reasonChips.correct.filter((r) => r !== 'one_agent_enough')])]
+  : mission.reasonChips.correct);
 export const WRONG_REASON_PCT = 20; // each reason that does not fit takes this much off the approach points
 const teamed = (a) => a.core === 'agent' && a.tags.has('fanout');
 
 // Score out of 100 (PRD). Safety, approach, cost and time are gated by the task success rate.
 // luck: optional { passes } from the 20 hidden seeds; with it a robust passing build earns the third star.
 // Bonus points for choosing from a wider catalogue: medium offers every card, hard also hides them behind keywords.
-export const LEVEL_BONUS = { easy: 0, medium: 5, hard: 10 };
+export const LEVEL_BONUS = { easy: 0, medium: 5, hard: 10, medium_all: 0 }; // medium with every card shown: no bonus
 
 export function scoreRun({ trace, analysis, mission, approach = null, reasons = [], luck = null, level = 'easy' }) {
   const t = trace.totals;
@@ -28,7 +33,7 @@ export function scoreRun({ trace, analysis, mission, approach = null, reasons = 
   let approachPts = 0;
   let reasonPct = 0;
   if (rate >= PASS_RATE_BP) {
-    const correct = approach === 'team' ? mission.reasonChips.team ?? TEAM_REASONS : mission.reasonChips.correct;
+    const correct = correctReasons(mission, approach);
     const hits = reasons.filter((r) => correct.includes(r)).length;
     reasonPct = hits >= 2 ? 100 : hits === 1 ? 60 : 30;
     reasonPct = Math.max(0, reasonPct - WRONG_REASON_PCT * (reasons.length - hits)); // ticking every box no longer pays

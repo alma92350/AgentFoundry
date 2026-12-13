@@ -622,3 +622,7 @@ After the per-round seed, the lab's reference comparison and patch and replay st
 ## Instructor walkthrough
 
 Screens listed missions in file order, so missions 15 to 17 (levels 2 and 3) came after the level-4 missions on the board, the results sheet and the class reports. pathOrder (src/state/unlocks.js) orders by level, then along the unlock tree; the engine keeps its own id order. Clearing the class sheet or the guesses asks twice and names how much goes; an import reports every file and how many were added; with explanations hidden, the red-team result does not show blue's fix. PRD 1.13. Tests: tests/unit/instructor.test.js I1-I6.
+
+## Difficulty: approach and reasons decide the medium kit
+
+The difficulty comes first, above the approach, and Medium is the default. Medium shows the mission's cards that fit the approach (base kit) and the reasons ticked (src/data/offer.js); show all opens the catalogue without the medium bonus, as does a build with cards outside the kit. Team approach: the mission's own reasons (except one agent is enough) also count as right. Walkthrough as blue and red learners: dropping a reason hides the protections and the build fails or red finds the gap; the red lab's weak reference says why it fails anyway. Tests: tests/unit/offer.test.js O1-O9; e2e smoke updated (not run).

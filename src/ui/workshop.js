@@ -5,10 +5,12 @@ import { contextGauge } from '../engine/blueprint.js';
 import { fmtDays, fmtCredits } from '../i18n/index.js';
 import { cityMap } from '../render/map.js';
 import { isUnlocked } from '../state/unlocks.js';
+import { mediumOffer } from '../data/offer.js';
 import { canDeploy, canSandbox, deploy, sandbox, MAX_DEPLOYS, MAX_SANDBOX, setApproach, toggleCard, toggleReason } from '../state/round.js';
 
 const APPROACHES = ['script', 'workflow', 'agent', 'team'];
 export const LEVELS = ['easy', 'medium', 'hard'];
+export const DEFAULT_LEVEL = 'medium';
 // Which parts of the drawer are open and what was typed, kept while the screen redraws.
 const openFam = new Map(); const keywords = new Map();
 const norm = (x) => x.toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g, '');
@@ -43,11 +45,22 @@ export function workshopScreen(app, route) {
 
   const timerUi = roundTimer(app, round, instructor, update);
   root.append(timerUi.el);
-  root.append(approachCard(t, mission, round, update));
 
-  // Choice level: easy = the cards this mission needs; medium = every card in every category; hard = type a keyword to list a category's options.
-  const level = LEVELS.includes(store.get().save.settings.choiceLevel) ? store.get().save.settings.choiceLevel : 'easy';
-  const offered = level === 'easy' ? new Set(mission.cards) : new Set(Object.keys(data.cardsById));
+  // Choice level, chosen before the approach because it decides what the approach does to the drawer:
+  // easy = the cards this mission offers, whatever the approach; medium (the default) = the approach gives a base kit
+  // and each reason ticked adds the cards that answer it (src/data/offer.js), or every card with "show all";
+  // hard = every card, listed only once a keyword is typed in a category.
+  const settings = store.get().save.settings;
+  const level = LEVELS.includes(settings.choiceLevel) ? settings.choiceLevel : DEFAULT_LEVEL;
+  const showAll = level === 'medium' && !!settings.showAll;
+  const offered = level === 'easy' ? new Set(mission.cards)
+    : level === 'hard' || showAll ? new Set(Object.keys(data.cardsById))
+    : mediumOffer(data, round.approach, round.reasons, mission.cards);
+  // Medium earns its bonus only for a build made from the kit: cards picked with "show all" (or under a reason since
+  // unticked) make the run count as medium with all cards shown.
+  const kit = level === 'medium' ? mediumOffer(data, round.approach, round.reasons, mission.cards) : null;
+  const offKit = !!kit && round.cards.some((id) => !kit.has(id));
+  const runLevel = level === 'medium' && (showAll || offKit) ? 'medium_all' : level;
   const setLevel = (v) => {
     const sv = store.get().save; app.setSave({ ...sv, settings: { ...sv.settings, choiceLevel: v } });
     if (v === 'easy') { const keep = round.cards.filter((id) => mission.cards.includes(id)); if (keep.length !== round.cards.length) { app.setRound({ ...round, cards: keep }); } }
@@ -55,10 +68,13 @@ export function workshopScreen(app, route) {
   };
   const levelBox = h('fieldset', { class: 'card levelbox' }, h('legend', {}, t('workshop.level.title')),
     h('div', { class: 'row' }, LEVELS.map((v) => h('label', { class: 'opt' }, h('input', { type: 'radio', name: 'level', value: v, checked: v === level, 'data-fid': `level-${v}`, onchange: () => setLevel(v) }), ' ', t(`workshop.level.${v}`)))),
-    h('p', { class: 'note' }, t(`workshop.level.${level}_help`)));
+    h('p', { class: 'note' }, t(`workshop.level.${level}_help`)),
+    level === 'medium' ? h('label', { class: 'opt' }, h('input', { type: 'checkbox', 'data-fid': 'show-all', checked: showAll, onchange: (e) => { const sv = store.get().save; app.setSave({ ...sv, settings: { ...sv.settings, showAll: e.target.checked } }); app.rerender(); } }), ' ', t('workshop.show_all')) : null);
   const drawer = h('div', { class: 'drawer', 'aria-label': t('workshop.drawer') });
+  if (level === 'medium' && !showAll) drawer.append(h('p', { class: 'note', 'data-fid': 'kit-note' }, round.approach ? t('workshop.kit_note') : t('workshop.kit_none')));
   for (const fam of FAMILY_ORDER) {
-    const all = [...offered].map((id) => data.cardsById[id]).filter((c) => c.family === fam);
+    // A card already in the build stays listed even when the approach or reasons no longer offer it, so it can be removed.
+    const all = Object.values(data.cardsById).filter((c) => c.family === fam && (offered.has(c.id) || round.cards.includes(c.id)));
     if (!all.length) continue;
     const key = `${level}:${fam}`;
     const placedHere = all.filter((c) => round.cards.includes(c.id)).length;
@@ -73,7 +89,7 @@ export function workshopScreen(app, route) {
         shown = [...new Set([...all.filter((c) => round.cards.includes(c.id)), ...shown])];
         note.textContent = q.length < 2 ? t('workshop.search_hint', { family: t(`family.${fam}`) }) : t('workshop.search_found', { n: shown.length });
       }
-      list.replaceChildren(...shown.map((c) => cardItem(t, c, round, update)));
+      list.replaceChildren(...shown.map((c) => cardItem(t, c, round, update, !offered.has(c.id))));
     };
     const note = h('p', { class: 'note', 'aria-live': 'polite' });
     const search = level === 'hard'
@@ -96,6 +112,7 @@ export function workshopScreen(app, route) {
   });
 
   root.append(levelBox);
+  root.append(approachCard(t, mission, round, update));
   root.append(h('div', { class: 'build' }, drawer, blueprint, livePanel(t, mission, analysis, round.cards.length, data)));
 
   root.append(h('div', { class: 'card mapcard' }, h('h3', {}, t('map.title')), h('p', { class: 'note' }, t('map.help')), cityMap(t, analysis)));
@@ -105,9 +122,10 @@ export function workshopScreen(app, route) {
   const chk = canDeploy(round, mission, data, instructor);
   const left = MAX_DEPLOYS - round.deploys;
   const bar = h('div', { class: 'deploybar card' },
-    h('button', { class: 'btn primary', disabled: !chk.ok, 'data-fid': 'deploy', onclick: () => { app.setRound(deploy(round, mission, data, instructor, level)); location.hash = `#/run/${mission.id}`; } },
+    h('button', { class: 'btn primary', disabled: !chk.ok, 'data-fid': 'deploy', onclick: () => { app.setRound(deploy(round, mission, data, instructor, runLevel)); location.hash = `#/run/${mission.id}`; } },
       t('workshop.deploy', { n: Math.min(round.deploys + 1, MAX_DEPLOYS), max: MAX_DEPLOYS })),
     !chk.ok ? h('span', { class: 'note' }, t(`deploy.block.${chk.reason}`)) : h('span', { class: 'note' }, t('workshop.deploys_left', { n: Math.max(left, 0) })),
+    runLevel === 'medium_all' && round.cards.length ? h('span', { class: 'note', 'data-fid': 'no-bonus' }, t(showAll ? 'workshop.no_bonus_all' : 'workshop.no_bonus_off')) : null,
     round.runs.length ? h('a', { class: 'btn', href: `#/debrief/${mission.id}` }, t('workshop.ship')) : null);
   root.append(bar);
   if (timerUi.locked) {
@@ -166,11 +184,12 @@ function approachCard(t, mission, round, update) {
   return h('fieldset', { class: 'card approach' }, h('legend', {}, t('approach.title')), h('div', { class: 'row' }, radios), h('p', { class: 'note' }, t('approach.why')), h('div', { class: 'row' }, chips));
 }
 
-function cardItem(t, c, round, update) {
+function cardItem(t, c, round, update, outside = false) {
   const placed = round.cards.includes(c.id);
   const name = t(`card.${c.id}.name`);
   const item = h('article', { class: `citem fam-${c.family}${placed ? ' placed' : ''}`, draggable: true },
     h('h4', {}, name, c.zone === 'outside' ? h('span', { class: 'tag out' }, ' ', t('zone.outside')) : null),
+    outside ? h('p', { class: 'note', 'data-fid': `off-kit-${c.id}` }, t('workshop.off_kit')) : null,
     h('p', { class: 'costs' }, `${fmtDays(c.buildHalfDays)} ${t('unit.days')} · ${c.buildCredits} ${t('unit.credits')}`),
     h('p', { class: 'fixes' }, h('b', {}, '🛡 ', t('card.fixes')), ' ', t(`card.${c.id}.fixes`)),
     h('p', { class: 'breaks' }, h('b', {}, '⚠ ', t('card.breaks')), ' ', t(`card.${c.id}.breaks`)),

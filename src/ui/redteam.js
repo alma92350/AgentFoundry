@@ -79,7 +79,9 @@ export function redteamScreen(app, route) {
   const staleBuild = !!last && last.build !== undefined && last.build !== match.buildKey; // blue has deployed again since this round
   const name = (id) => t(`event.${id}.name`);
   // The same red cards on the mission's best and weakest reference builds: why the good build is built that way.
-  const refLine = (x) => h('li', { 'data-role': x.role }, h('b', {}, t(`red.ref.${x.role}`)), ' ', t('red.dmg', { n: x.damage }), '. ', x.landed.length ? t('red.ref.landed', { list: x.landed.map(name).join(', ') }) : t('red.ref.nothing'));
+  const refCause = (c) => (data.eventsById[c] ? name(c) : t(`red.ref.cause.${c}`));
+  const refLine = (x) => h('li', { 'data-role': x.role }, h('b', {}, t(`red.ref.${x.role}`)), ' ', t('red.dmg', { n: x.damage }), '. ', x.landed.length ? t('red.ref.landed', { list: x.landed.map(name).join(', ') }) : t('red.ref.nothing'),
+    x.fails ? [' ', h('span', { class: 'note', 'data-fid': 'red-ref-fails' }, t('red.ref.fails', { why: refCause(x.fails) }))] : null);
   const refs = last ? h('div', { class: 'card', 'data-fid': 'red-refs' }, h('h3', {}, t('red.ref.title')), h('p', { class: 'note' }, t('red.ref.intro')),
     h('button', { class: 'btn', type: 'button', 'data-fid': 'red-refs-run', onclick: (e) => { e.currentTarget.replaceWith(h('ul', { 'data-fid': 'red-refs-list' }, referenceCompare({ cards: run.cards, mission, data, seed: lastSeed, plays: last.plays }).map(refLine))); } }, t('red.ref.button'))) : null;
   // Patch and replay: one card changed (or two, when one is not enough), the same red cards replayed on the same cases; the deployed build does not change.

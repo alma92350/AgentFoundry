@@ -93,6 +93,9 @@ try {
   await page.waitForSelector('.build', { timeout: 5000 }).catch(() => {});
   check(await page.locator('.build').count() === 1, 'full workshop appears after the demo');
   check(await page.locator('[data-fid="deploy"]').isDisabled(), 'deploy is disabled before an approach and a build exist');
+  check(await page.locator('[data-fid="level-medium"]:checked').count() === 1, 'medium is the default difficulty');
+  check(await page.evaluate(() => { const l = document.querySelector('.levelbox'); const a = document.querySelector('.approach'); return !!(l && a && (l.compareDocumentPosition(a) & Node.DOCUMENT_POSITION_FOLLOWING)); }), 'the difficulty comes before the approach');
+  check(await page.locator('[data-fid="kit-note"]').textContent().then((x) => x.includes('Choose an approach')), 'medium shows no cards before an approach is chosen');
   await page.check('[data-fid="approach-script"]');
   await page.check('[data-fid="chip-fixed_steps"]');
   await page.check('[data-fid="chip-cost"]');
@@ -132,6 +135,8 @@ try {
   check(await page.locator('[data-fid="locked-m10"]').count() === 1, 'a mission stays locked until its prerequisite is passed');
   check(await page.locator('[data-fid="open-m01"]').count() === 1, 'passing mission 0 unlocks mission 1');
   await page.click('[data-fid="open-m01"]');
+  await page.click('[data-fid="level-easy"]');
+  await page.waitForSelector('[data-fid="level-easy"]:checked');
   for (const id of ['workflow_engine', 'model_workhorse', 'system_prompt', 'transcript_reader', 'sharepoint_writer', 'read_back_check']) await page.click(`[data-fid="card-${id}"]`);
   await page.check('[data-fid="approach-workflow"]');
   check(await page.locator('.citymap').count() === 1, 'the city map is shown');
@@ -170,8 +175,19 @@ try {
   await page.click('[data-fid="level-medium"]');
   await page.waitForSelector('details.fam');
   for (const f of await page.locator('details.fam > summary').all()) { const d = f.locator('xpath=..'); if ((await d.getAttribute('open')) === null) await f.click(); }
+  check(await page.locator('.drawer .citem').count() === 0, 'medium lists no cards before an approach');
+  await page.check('[data-fid="approach-agent"]');
+  await page.waitForSelector('.drawer .citem');
+  const kitCards = await page.locator('.drawer .citem').count();
+  check(await page.locator('[data-fid="card-repo_branch_rw"]').count() === 0, 'without "a mistake does real damage" the branch-only access is hidden');
+  await page.check('[data-fid="chip-high_damage"]');
+  await page.waitForSelector('[data-fid="card-repo_branch_rw"]');
+  check(true, 'ticking a reason shows the cards that answer it');
+  await page.check('[data-fid="show-all"]');
+  for (const f of await page.locator('details.fam > summary').all()) { const d = f.locator('xpath=..'); if ((await d.getAttribute('open')) === null) await f.click(); }
   const mediumCards = await page.locator('.drawer .citem').count();
-  check(mediumCards > easyCards + 10, `medium offers every card in every category (${easyCards} -> ${mediumCards})`);
+  check(mediumCards > easyCards + 10 && mediumCards > kitCards, `show all offers every card in every category (${easyCards}, kit ${kitCards} -> ${mediumCards})`);
+  await page.uncheck('[data-fid="show-all"]');
   await axe('workshop (medium)');
   await page.click('[data-fid="level-hard"]');
   await page.waitForSelector('[data-fid="search-tools"]');
@@ -184,6 +200,7 @@ try {
   // A passing build at the hard level earns a bonus that the debrief shows.
   await page.click('[data-fid="level-medium"]');
   await page.waitForSelector('[data-fid="level-medium"]:checked');
+  for (const c of ['open_ended', 'high_damage', 'judgement']) await page.check(`[data-fid="chip-${c}"]`);
   for (const f of await page.locator('details.fam > summary').all()) { const d = f.locator('xpath=..'); if ((await d.getAttribute('open')) === null) await f.click(); }
   for (const id of ['agent_loop', 'model_workhorse', 'system_prompt', 'repo_branch_rw', 'verifier', 'approval_gate', 'budget_limit']) { const b = page.locator(`[data-fid="card-${id}"]`); if ((await b.getAttribute('aria-pressed')) !== 'true') await b.click(); }
   await page.check('[data-fid="approach-agent"]');
