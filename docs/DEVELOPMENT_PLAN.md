@@ -630,3 +630,7 @@ The difficulty comes first, above the approach, and Medium is the default. Mediu
 ## Fix: medium kit starts open
 
 The deploy job's browser smoke test failed after the medium change: medium still folded every category, as it did when it listed the whole catalogue, so the kit's cards were hidden from learners too. The kit now starts open and only show all starts folded. The smoke test counts the medium bonus row on the tutorial's debrief; the phone test picks an approach before adding a card, and its wide-screen scroll check uses easy for a long list. Test: O8 regression.
+
+## Fix: smoke test waits for the kit note
+
+The deploy smoke test waited for a category right after switching mission 5 to medium; medium lists none until an approach is chosen. It now waits for the kit note.

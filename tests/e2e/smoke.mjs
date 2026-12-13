@@ -174,8 +174,7 @@ try {
   check(await page.locator('details.fam[data-fam="tools"]').getAttribute('open') === null, 'a category can be collapsed');
   await page.locator('details.fam[data-fam="tools"] > summary').click();
   await page.click('[data-fid="level-medium"]');
-  await page.waitForSelector('details.fam');
-  for (const f of await page.locator('details.fam > summary').all()) { const d = f.locator('xpath=..'); if ((await d.getAttribute('open')) === null) await f.click(); }
+  await page.waitForSelector('[data-fid="kit-note"]'); // medium lists no category until an approach is chosen
   check(await page.locator('.drawer .citem').count() === 0, 'medium lists no cards before an approach');
   await page.check('[data-fid="approach-agent"]');
   await page.waitForSelector('.drawer .citem');
