@@ -11,12 +11,10 @@ export const BUDGET = { cards: 8, threats: 6 }; // what one mission may introduc
 // and each is a candidate for splitting. New missions get no entry here.
 // Older missions that still introduce more than the budget, each with the reason. A ceiling is exact: once a mission fits
 // the budget (or needs less), the check asks for its ceiling to go, so exceptions do not pile up. m04, m05, m06 and m10
-// were split into m15 (the team of helpers) and m16 (self-hosting) and need none.
+// were split into m15 (the team of helpers) and m16 (self-hosting); m08 and m09 lost their self-hosting extras to m16;
+// m12's collection faults moved to the bridge mission m17. Only the first mission keeps a ceiling.
 export const CEILING = {
   m00: { cards: 10, why: 'the first mission introduces the basic kit' },
-  m08: { cards: 10, why: 'patent search tools' },
-  m09: { cards: 11, threats: 8, why: 'code execution and secrets' },
-  m12: { threats: 9, why: 'expert capstone' },
 };
 // Concepts that need earlier ones first: the lowest level where each may first appear.
 export const GATES = { attack: 2, chain: 3, repair: 4 };

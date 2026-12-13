@@ -27,7 +27,7 @@ test('K2: the map says what each mission introduces and the room left', () => {
 
 test('K3: the check catches a mission that introduces too much, too early, or without showing it', () => {
   const d1 = clone(); const m14 = d1.missions.find((m) => m.id === 'm14');
-  m14.cards.push(...['contrib_db', 'ftp_fetcher', 'query_cache']); // three more new cards: over budget
+  m14.cards.push(...['business_context', 'quarantine_reader', 'sender_check']); // three more level-4 cards: over budget
   assert.ok(curriculumProblems(d1).some((e) => /^m14: introduces \d+ cards at once \(at most 8\)/.test(e)));
   const d2 = clone(); const m02 = d2.missions.find((m) => m.id === 'm02');
   m02.deck.push({ event: 'hacked_account', count: 1 });

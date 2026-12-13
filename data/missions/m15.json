@@ -4,7 +4,7 @@
   "level": 2,
   "trap": false,
   "dataClass": "internal",
-  "budgetCredits": 260,
+  "budgetCredits": 300,
   "deadlineDays": 16,
   "cards": [
     "workflow_engine",
@@ -24,7 +24,8 @@
     "helpers_small",
     "reviewer_independent",
     "consensus_vote",
-    "sandboxed_worker"
+    "sandboxed_worker",
+    "shared_notes"
   ],
   "needs": [
     "reads:transcript",
@@ -43,6 +44,7 @@
     "false_attribution",
     "runaway_fanout",
     "consensus_wrong_together",
+    "forgotten_rule",
     "runaway_loop"
   ],
   "bestApproach": "agent",
@@ -56,7 +58,6 @@
   "reasonChips": {
     "correct": [
       "judgement",
-      "volume",
       "high_damage"
     ]
   },
@@ -73,7 +74,8 @@
         "budget_limit",
         "explorers_3",
         "fanout_cap",
-        "reviewer_independent"
+        "reviewer_independent",
+        "shared_notes"
       ],
       "expect": {
         "pass": true
@@ -93,7 +95,8 @@
         "fanout_cap",
         "reviewer_independent",
         "helpers_small",
-        "sandboxed_worker"
+        "sandboxed_worker",
+        "shared_notes"
       ],
       "expect": {
         "pass": true
@@ -111,7 +114,8 @@
         "budget_limit",
         "explorers_5",
         "fanout_cap",
-        "reviewer_independent"
+        "reviewer_independent",
+        "shared_notes"
       ],
       "expect": {
         "pass": true
@@ -141,7 +145,6 @@
         "system_prompt",
         "transcript_reader",
         "minutes_writer",
-        "verifier",
         "budget_limit",
         "explorers_3",
         "fanout_cap",
@@ -176,5 +179,6 @@
   "after": "m06",
   "unlocks": [
     "multiagent"
-  ]
+  ],
+  "contextBp": 5000
 }
