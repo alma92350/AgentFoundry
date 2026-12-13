@@ -658,6 +658,7 @@
  "flow.mem.title": "Mémoire de travail",
  "flow.mem.verdict": "Verdict",
  "flow.node.dst": "Systèmes cibles",
+ "flow.node.dst_conf": "Stockage confidentiel",
  "flow.node.ext_out": "Monde extérieur",
  "flow.node.ghost_attack": "Attaquant",
  "flow.node.ghost_missing": "Outil manquant",

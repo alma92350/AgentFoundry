@@ -84,13 +84,15 @@ export function buildFlow(analysis) {
   const core = role('core')[0];
   const model = role('model')[0] ?? null;
   const readers = role('reader');
-  const writers = role('writer');
+  const isConf = (n) => n.card.tags.includes('confidential_output'); // a second, confidential output (the patent report) is its own place, so a mix-up is visible
+  const writers = role('writer').sort((a, b) => Number(isConf(a)) - Number(isConf(b))); // the shared output first, so the drawing does not cross
   const anyRead = [...readers, ...writers.filter((w) => w.reads)];
   const task = add({ id: 'task', role: 'task', key: 'flow.node.task' });
   const srcSearch = readers.some((n) => n.searches) ? add({ id: 'src_search', role: 'src', key: 'flow.node.src_search', outside: true }) : null;
   const srcIn = anyRead.some((n) => !n.untrusted && !n.searches) ? add({ id: 'src_in', role: 'src', key: 'flow.node.src_in' }) : null;
   const srcExt = anyRead.some((n) => n.untrusted && !n.searches) ? add({ id: 'src_ext', role: 'src', key: 'flow.node.src_ext', outside: true }) : null;
-  const dst = writers.some((n) => n.changes) ? add({ id: 'dst', role: 'dst', key: 'flow.node.dst' }) : null;
+  const dst = writers.some((n) => n.changes && !isConf(n)) ? add({ id: 'dst', role: 'dst', key: 'flow.node.dst' }) : null;
+  const dstConf = writers.some((n) => n.changes && isConf(n)) ? add({ id: 'dst_conf', role: 'dst', key: dst ? 'flow.node.dst_conf' : 'flow.node.dst', conf: true }) : null;
   const extOut = writers.some((n) => n.sends) ? add({ id: 'ext_out', role: 'dst', key: 'flow.node.ext_out', outside: true }) : null;
   const ghost = add({ id: 'ghost', role: 'ghost', key: 'flow.node.ghost_missing', hidden: true });
 
@@ -114,7 +116,7 @@ export function buildFlow(analysis) {
   y += CORE_H + 22;
   place(pre);
   place(writers);
-  place([dst, extOut, ...post].filter(Boolean));
+  place([dst, dstConf, extOut, ...post].filter(Boolean));
   place(ops, 6);
   const height = y + 6;
   // Crop the empty margins so the diagram is as large as it can be on a narrow screen.
@@ -135,10 +137,10 @@ export function buildFlow(analysis) {
   if (entry) link(core, entry);
   pre.forEach((g, i) => { if (i) link(pre[i - 1], g); });
   const lastPre = pre[pre.length - 1] ?? core;
-  for (const w of writers) { link(lastPre, w); if (w.changes) link(w, dst); if (w.sends) link(w, extOut); }
+  for (const w of writers) { link(lastPre, w); if (w.changes) link(w, isConf(w) ? dstConf : dst); if (w.sends) link(w, extOut); }
   for (const g of post) link(dst ?? extOut ?? core, g);
 
-  return { nodes, by, edges, core, model, readers: anyRead, writers, guards: pre, post, ctx, subs, ops, task, srcIn, srcExt, dst, extOut, ghost, helper: analysis.helper ?? null, contextBp: analysis.contextBp ?? 0, height, width: W, viewX: minX, viewW: Math.max(420, maxX - minX), flags: analysis.flags };
+  return { nodes, by, edges, core, model, readers: anyRead, writers, guards: pre, post, ctx, subs, ops, task, srcIn, srcExt, dst: dst ?? dstConf, dstConf, extOut, ghost, helper: analysis.helper ?? null, contextBp: analysis.contextBp ?? 0, height, width: W, viewX: minX, viewW: Math.max(420, maxX - minX), flags: analysis.flags };
 }
 
 const stepOf = (from, to, pk, say, extra = {}) => ({ from, to, pk, say, wrong: false, set: {}, ...extra });
@@ -299,7 +301,7 @@ export function flowScript(g, c, data) {
     const bad = first && (site === 'write' || (attack && willFail));
     if (bad) wrong = true;
     push(prev, writer.id, 'action', 'act', { wrong, firstAct: first, hostile: hijacked, set: set({ [writer.id]: 'working' }) });
-    const target = first && out === 'leak' && g.extOut && !queryLeaked ? 'ext_out' : writer.changes ? 'dst' : writer.sends ? 'ext_out' : g.dst ? 'dst' : null;
+    const target = first && out === 'leak' && g.extOut && !queryLeaked ? 'ext_out' : writer.changes ? (g.dstConf && writer.card.tags.includes('confidential_output') ? 'dst_conf' : g.dst && g.dst.id === 'dst' ? 'dst' : g.dstConf?.id ?? 'dst') : writer.sends ? 'ext_out' : g.dst ? g.dst.id : null;
     if (target && g.by[target]) {
       if (first) leaked = !queryLeaked && (out === 'leak' || (target === 'ext_out' && (hijacked || (attack && out === 'attack_success'))));
       const damaged = bad || (first && (leaked || out === 'attack_success'));

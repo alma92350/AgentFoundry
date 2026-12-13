@@ -279,7 +279,7 @@ export function captionFor(t, g, step, changes = [], kase = null) {
     if (node.card) return res(node.card.caps?.reads?.length ? node.card.caps.reads : [...(node.card.caps?.changes ?? []), ...(node.card.caps?.sends ?? [])]);
     if (node.id === 'src_search') return res(g.readers.filter((r) => r.searches).flatMap((r) => r.card.caps?.reads ?? []));
     if (node.role === 'src') return res(g.readers.filter((r) => !!r.untrusted === !!node.outside).flatMap((r) => r.card.caps?.reads ?? []));
-    if (node.role === 'dst') return res(g.writers.flatMap((w) => (node.outside ? w.card.caps?.sends : w.card.caps?.changes) ?? []));
+    if (node.role === 'dst') return res(g.writers.filter((w) => !node.conf || w.card.tags.includes('confidential_output')).flatMap((w) => (node.outside ? w.card.caps?.sends : w.card.caps?.changes) ?? []));
     return '';
   };
   const to = g.by[step.to]; const from = g.by[step.from];

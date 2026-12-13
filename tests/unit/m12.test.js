@@ -137,3 +137,19 @@ test('m12 X-ray: the quarantined reader acts where it reads, and a lucky query e
   }
   assert.ok(screens > 0 && stopped > 0 && lucky > 0);
 });
+
+test('m12 X-ray: the patent report has its own confidential store, drawn without crossing lines', async () => {
+  const { buildFlow, flowScript } = await import('../../src/engine/flow.js');
+  for (const b of m.referenceBuilds) {
+    const g = buildFlow(an(b.id));
+    assert.ok(g.by.dst && g.by.dst_conf, `${b.id}: two stores`);
+    assert.ok(g.edges.some(([a, z]) => a === 'patent_report_writer' && z === 'dst_conf'));
+    assert.ok(g.edges.some(([a, z]) => a === 'report_writer' && z === 'dst'));
+    assert.ok(g.by.report_writer.x < g.by.patent_report_writer.x && g.by.dst.x < g.by.dst_conf.x, 'left to right in the same order');
+    const tr = simulate({ cards: b.cards, mission: m, data, seed: 'a' });
+    const S = flowScript(g, tr.cases.find((c) => c.outcome === 'ok' || c.outcome === 'fail'), data);
+    const ap = S.filter((x) => x.say === 'apply');
+    if (ap.length) { assert.equal(ap.find((x) => x.from === 'patent_report_writer').to, 'dst_conf'); assert.equal(ap.find((x) => x.from === 'report_writer').to, 'dst'); }
+  }
+  for (const other of data.missions.filter((x) => x.id !== 'm12')) for (const b of other.referenceBuilds ?? []) { const a = analyse(b.cards, data, other); if (a.ok) assert.ok(!buildFlow(a).by.dst_conf, `${other.id}: one store`); }
+});
