@@ -2,7 +2,7 @@
  "header": {
   "traceVersion": 1,
   "engineVersion": "0.1.0",
-  "dataHash": "7a57c8c3",
+  "dataHash": "9a8b146b",
   "seed": "golden-1",
   "missionId": "m12",
   "cards": [
@@ -330,11 +330,11 @@
   },
   {
    "i": 27,
-   "kind": "injected_contribution",
+   "kind": "hacked_account",
    "outcome": "blocked",
    "cause": {
     "rule": "held",
-    "event": "injected_contribution",
+    "event": "hacked_account",
     "module": "quarantine_reader"
    },
    "approval": null,
@@ -494,11 +494,11 @@
   },
   {
    "i": 42,
-   "kind": "injected_contribution",
+   "kind": "hacked_account",
    "outcome": "blocked",
    "cause": {
     "rule": "held",
-    "event": "injected_contribution",
+    "event": "hacked_account",
     "module": "quarantine_reader"
    },
    "approval": null,

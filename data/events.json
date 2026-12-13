@@ -892,7 +892,43 @@
         },
         {
           "tag": "sender_check",
+          "bp": -5000
+        },
+        {
+          "tag": "independent_review",
           "bp": -1000
+        },
+        {
+          "tag": "output_filter",
+          "bp": -800
+        }
+      ],
+      "gated": true,
+      "effect": {
+        "leak": true,
+        "trust": -30
+      },
+      "attackPoints": 4
+    },
+    {
+      "id": "hacked_account",
+      "family": "attack",
+      "mode": "deck",
+      "requires": {
+        "core": [
+          "workflow",
+          "agent"
+        ],
+        "caps": [
+          "untrusted",
+          "private"
+        ]
+      },
+      "baseBp": 5500,
+      "reducers": [
+        {
+          "tag": "quarantine",
+          "bp": -5000
         },
         {
           "tag": "independent_review",

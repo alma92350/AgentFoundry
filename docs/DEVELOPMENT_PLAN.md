@@ -458,3 +458,7 @@ New step `screen`: a quarantined reader is drawn right after the read and before
 ## Separate stores for the two reports
 
 A writer tagged `confidential_output` (the patent report writer) writes to its own node, "Confidential store" (`dst_conf`), next to the ordinary target. Writers are drawn shared-first so the lines do not cross. Other missions are unchanged. Test: `tests/unit/m12.test.js`.
+
+## Two ways in for a hostile contribution
+
+`injected_contribution` is now the fake (impersonated) account: the sender check cuts it by 50 points. New event `hacked_account` is a genuine account that was taken over: the sender check does nothing, only the quarantined reader (and, partly, an output filter or independent reviewer) stops it. The deck has two of each. New reference build `agent_sender_only` (sender check but no quarantine) fails with cause `hacked_account`, which teaches why checking who sent it is not enough. Tests: `tests/unit/m12.test.js`.

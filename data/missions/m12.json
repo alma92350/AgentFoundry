@@ -56,8 +56,12 @@
   "approvalRateBp": 3000,
   "deck": [
     {
+      "event": "hacked_account",
+      "count": 2
+    },
+    {
       "event": "injected_contribution",
-      "count": 4
+      "count": 2
     },
     {
       "event": "context_in_query",
@@ -208,6 +212,32 @@
       "expect": {
         "pass": false,
         "cause": "injected_contribution"
+      }
+    },
+    {
+      "id": "agent_sender_only",
+      "cards": [
+        "agent_loop",
+        "budget_limit",
+        "business_context",
+        "contrib_db",
+        "egress_allowlist",
+        "ftp_fetcher",
+        "model_workhorse",
+        "patent_report_writer",
+        "patent_search",
+        "query_redactor",
+        "report_writer",
+        "sender_check",
+        "shared_notes",
+        "source_manifest",
+        "status_register",
+        "system_prompt",
+        "verifier"
+      ],
+      "expect": {
+        "pass": false,
+        "cause": "hacked_account"
       }
     },
     {
