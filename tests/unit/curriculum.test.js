@@ -50,3 +50,18 @@ test('K4: heavy missions are a ceiling, not a licence: new missions get the plai
   const pkg = JSON.parse(readFileSync(new URL('../../package.json', import.meta.url), 'utf8'));
   assert.match(pkg.scripts.check, /curriculum/);
 });
+
+test('K5: the curriculum tool prints only problems in CI and exits 0 when there are none; --map prints the whole path (regression: its output was hidden)', async () => {
+  const { spawnSync } = await import('node:child_process');
+  const root = new URL('../../', import.meta.url);
+  const plain = spawnSync(process.execPath, ['tools/curriculum.mjs'], { cwd: root, encoding: 'utf8' });
+  assert.equal(plain.status, 0, plain.stdout + plain.stderr);
+  assert.match(plain.stdout, /curriculum: 0 problem\(s\)/);
+  assert.doesNotMatch(plain.stdout, /new cards/, 'without --map, no map floods the CI log');
+  const map = spawnSync(process.execPath, ['tools/curriculum.mjs', '--map'], { cwd: root, encoding: 'utf8' });
+  assert.equal(map.status, 0);
+  assert.match(map.stdout, /m14 {2}level 4 {2}after m09/);
+  assert.match(map.stdout, /Budget per mission: 8 new cards, 6 new threats/);
+  const pkg = JSON.parse(readFileSync(new URL('package.json', root), 'utf8'));
+  assert.doesNotMatch(pkg.scripts.check, /curriculum[^&]*>\s*\/dev\/null/, 'the check does not throw the problems away');
+});

@@ -112,7 +112,7 @@ test('T7: the class report shows where players kept their tokens and what hit th
   assert.deepEqual(m09.choices.map((c) => [c.token, c.players, c.passed]).sort(), [['secret_vault', 1, 1], ['token_settings_file', 1, 0]]);
   assert.deepEqual(m09.choices.find((c) => c.token === 'token_settings_file').causes, [{ cause: 'repo_token_found', n: 1 }]);
   assert.ok(read('src/ui/results.js').includes('classTokenReport(app)'));
-  assert.ok(read('src/ui/debrief.js').includes('app.saveProgress(mission.id, { token })'));
+  assert.ok(read('src/ui/debrief.js').includes('app.saveProgress(mission.id, tk)'));
   both(['class.tokens.title', 'class.tokens.help', ...['mission', 'token', 'players', 'passed', 'causes'].map((k) => `class.tokens.col.${k}`)]);
 });
 

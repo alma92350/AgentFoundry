@@ -323,6 +323,7 @@
  "class.col.player": "Joueur",
  "class.col.stars": "Étoiles",
  "class.csv": "Télécharger la fiche de classe (CSV)",
+ "class.dup": "{name} figure déjà dans la feuille de classe : le même fichier a été ajouté deux fois.",
  "class.empty": "Aucun fichier de joueur ajouté.",
  "class.err.format": "Ce n'est pas un fichier de résultats Agent Foundry.",
  "class.err.size": "Ce fichier est trop gros.",

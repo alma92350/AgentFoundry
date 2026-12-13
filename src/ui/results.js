@@ -1,7 +1,7 @@
 import { h } from './h.js';
 import { resultsRows, resultsCsv } from '../state/results.js';
 import { downloadText } from '../export/usecase.js';
-import { decodeSheet, classRows, classAverage, classCsv, classCauses, classCausesCsv, classTokens, MAX_SHEET_BYTES, MAX_PLAYERS } from '../state/classsheet.js';
+import { decodeSheet, classRows, classAverage, classCsv, classCauses, classCausesCsv, classTokens, sameSheet, MAX_SHEET_BYTES, MAX_PLAYERS } from '../state/classsheet.js';
 
 export function resultsScreen(app) {
   const { t, data, store } = app;
@@ -37,7 +37,9 @@ function classSheet(app) {
       for (const r of rs) {
         if (!r.ok) { classMsg = t(`class.err.${r.reason}`); continue; }
         if (list.length >= MAX_PLAYERS) { classMsg = t('class.full'); break; }
-        list = [...list, { ...r.sheet, name: r.sheet.name || t('class.unnamed') }];
+        const sheet = { ...r.sheet, name: r.sheet.name || t('class.unnamed') };
+        if (list.some((x) => sameSheet(x, sheet))) { classMsg = t('class.dup', { name: sheet.name }); continue; }
+        list = [...list, sheet];
       }
       set(list);
     });

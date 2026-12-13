@@ -49,7 +49,7 @@ export function exportSave(state) {
 // Imported files are untrusted: size cap, parse, shape check. Never executed.
 export function importSave(text) {
   if (typeof text !== 'string' || text.length > MAX_IMPORT_BYTES) throw new Error('file too large');
-  const { app, ...rest } = JSON.parse(text);
+  const { app, ...rest } = JSON.parse(text.charCodeAt(0) === 0xfeff ? text.slice(1) : text); // some editors add a byte-order mark
   if (app !== 'agent-foundry') throw new Error('not an Agent Foundry save');
   const s = migrate(rest);
   if (!validShape(s)) throw new Error('invalid save');

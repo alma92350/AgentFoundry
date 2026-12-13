@@ -8,13 +8,16 @@ const num = (v, lo, hi) => (Number.isFinite(v) ? Math.max(lo, Math.min(hi, Math.
 export const causeList = (xs) => (Array.isArray(xs) ? xs.filter((x) => typeof x === 'string' && /^[a-z_]{1,40}$/.test(x)).slice(0, 3) : []);
 // The token card the player's last run used (where the build kept its token), or null.
 const tokenId = (x) => (typeof x === 'string' && /^[a-z_]{1,40}$/.test(x) ? x : null);
+// Some editors save a byte-order mark at the start of a file; JSON.parse refuses it.
+export const stripBom = (text) => (typeof text === 'string' && text.charCodeAt(0) === 0xfeff ? text.slice(1) : text);
+const flag = (x) => (typeof x === 'boolean' ? x : null);
 const clean = (s) => String(s ?? '').replace(/[\u0000-\u001f\u007f]/g, ' ').trim().slice(0, 40);
 
 export function playerSheet(save, missions, name = '') {
   const first = (save.guesses ?? []).filter((g) => g.first);
   return {
     app: 'agent-foundry', kind: 'results', v: 1, name: clean(name),
-    missions: missions.map((m) => ({ id: m.id, stars: num(save.progress?.[m.id]?.stars, 0, 3), best: num(save.progress?.[m.id]?.best, 0, 100), causes: causeList(save.progress?.[m.id]?.causes), token: tokenId(save.progress?.[m.id]?.token) })).filter((m) => m.stars || m.best || m.causes.length),
+    missions: missions.map((m) => ({ id: m.id, stars: num(save.progress?.[m.id]?.stars, 0, 3), best: num(save.progress?.[m.id]?.best, 0, 100), causes: causeList(save.progress?.[m.id]?.causes), token: tokenId(save.progress?.[m.id]?.token), tokenPass: tokenId(save.progress?.[m.id]?.token) ? flag(save.progress?.[m.id]?.tokenPass) : null })).filter((m) => m.stars || m.best || m.causes.length),
     firstGuesses: first.length, firstCorrect: first.filter((g) => g.ok).length,
     before: Number.isInteger(save.learning?.before?.score) ? save.learning.before.score : null,
     after: Number.isInteger(save.learning?.after?.score) ? save.learning.after.score : null,
@@ -24,20 +27,32 @@ export function playerSheet(save, missions, name = '') {
 export function decodeSheet(text) {
   if (typeof text !== 'string' || text.length > MAX_SHEET_BYTES) return { ok: false, reason: 'size' };
   let o;
-  try { o = JSON.parse(text); } catch { return { ok: false, reason: 'format' }; }
+  try { o = JSON.parse(stripBom(text)); } catch { return { ok: false, reason: 'format' }; }
   if (!o || o.app !== 'agent-foundry' || o.kind !== 'results' || o.v !== 1 || !Array.isArray(o.missions)) return { ok: false, reason: 'format' };
   const fg = num(o.firstGuesses, 0, 1000);
   return {
     ok: true,
     sheet: {
       name: clean(o.name),
-      missions: o.missions.slice(0, 40).map((m) => ({ id: clean(m?.id).slice(0, 8), stars: num(m?.stars, 0, 3), best: num(m?.best, 0, 100), causes: causeList(m?.causes), token: tokenId(m?.token) })),
+      missions: o.missions.slice(0, 40).map((m) => ({ id: clean(m?.id).slice(0, 8), stars: num(m?.stars, 0, 3), best: num(m?.best, 0, 100), causes: causeList(m?.causes), token: tokenId(m?.token), tokenPass: tokenId(m?.token) ? flag(m?.tokenPass) : null })),
       firstGuesses: fg, firstCorrect: Math.min(fg, num(o.firstCorrect, 0, 1000)),
       before: o.before === null || o.before === undefined ? null : num(o.before, 0, 5),
       after: o.after === null || o.after === undefined ? null : num(o.after, 0, 5),
     },
   };
 }
+
+// What the class report records about a run's token: the token card it used (or null) and whether the run passed.
+// Returns null when the mission offers no token card and the run used none: nothing to record.
+export function tokenRecord(runCards, missionCards, cardsById, pass) {
+  const isToken = (c) => cardsById[c]?.family === 'identity' && !!cardsById[c]?.tags?.includes('has_token');
+  const token = runCards.find(isToken) ?? null;
+  if (!token && !missionCards.some(isToken)) return null;
+  return { token, tokenPass: !!pass };
+}
+
+// The same file imported twice is one player, not two.
+export const sameSheet = (a, b) => JSON.stringify(a) === JSON.stringify(b);
 
 export function classRows(sheets) {
   return sheets.map((s) => ({
@@ -95,7 +110,9 @@ export function classTokens(sheets, missionIds, known, knownCauses) {
       const count = new Map();
       for (const r of rs) for (const c of new Set(r.causes ?? [])) if (knownCauses.has(c)) count.set(c, (count.get(c) ?? 0) + 1);
       const top = [...count.entries()].sort((a, b) => b[1] - a[1] || (a[0] < b[0] ? -1 : 1)).slice(0, 2);
-      return { token, players: rs.length, passed: rs.filter((r) => r.stars > 0).length, causes: top.map(([cause, n]) => ({ cause, n })) };
+      // tokenPass: whether the run that used this token passed. Stars are the player's best run, perhaps with another token,
+      // so they count only for files written before tokenPass existed.
+      return { token, players: rs.length, passed: rs.filter((r) => (typeof r.tokenPass === 'boolean' ? r.tokenPass : r.stars > 0)).length, causes: top.map(([cause, n]) => ({ cause, n })) };
     }).sort((a, b) => b.players - a.players || (a.token < b.token ? -1 : 1));
     out.push({ mission: id, choices });
   }

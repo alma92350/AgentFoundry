@@ -323,6 +323,7 @@
  "class.col.player": "Player",
  "class.col.stars": "Stars",
  "class.csv": "Download the class sheet (CSV)",
+ "class.dup": "{name} is already on the class sheet: the same file was added twice.",
  "class.empty": "No player files added yet.",
  "class.err.format": "That is not an Agent Foundry results file.",
  "class.err.size": "That file is too large.",
