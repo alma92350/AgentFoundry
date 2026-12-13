@@ -307,6 +307,10 @@
           }
         }
       }
+    },
+    "queryMicro": {
+      "type": "integer",
+      "minimum": 0
     }
   }
 }

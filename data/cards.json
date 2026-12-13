@@ -1004,6 +1004,17 @@
         "in": 20000,
         "out": 2000
       }
+    },
+    {
+      "id": "query_cache",
+      "family": "memory",
+      "buildHalfDays": 2,
+      "buildCredits": 4,
+      "zone": "inside",
+      "tags": [
+        "query_cache"
+      ],
+      "caps": {}
     }
   ]
 }

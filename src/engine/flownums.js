@@ -29,6 +29,6 @@ export function caseNumbers(a, c, prev, data, mission) {
     event,
     trustBefore: prev ? prev.trust : START_TRUST, trustAfter: c.trust,
     attBefore: prev ? prev.attention : START_ATTENTION, attAfter: c.attention, attPts: c.approval?.pts ?? 0, blind: !!c.approval?.blind, blindBelow: BLIND_BELOW,
-    hasGate: a.tags.has('approval'), costMicro: c.costMicro,
+    queryMicro: mission?.queryMicro ?? 0, hasGate: a.tags.has('approval'), costMicro: c.costMicro,
   };
 }

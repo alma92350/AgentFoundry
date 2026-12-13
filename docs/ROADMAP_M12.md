@@ -29,10 +29,10 @@ Author: almaatla. Status: planned, nothing here is built yet. Each extension is 
 - **Risk:** the warning logic is shared with m08 and m10; extend it, do not rewrite it.
 - **Size:** large. Needs a blueprint change and a flow placement for a second core.
 
-## E4. Patent search as its own risk and cost
+## E4. Patent search as its own risk and cost (built)
 
 - **Learner story:** each explorer sends its own searches, so five explorers are a budget question as well as a leak question.
-- **Engine change:** per-query cost on `patent_search` (`extraTokens` plus a new `perQueryMicro` field scaled by team width) and a new card `query_cache` that removes repeats; the existing `perExplorerPct` leak scaling stays.
+- **Engine change:** Built as a mission field `queryMicro` (cost of one search, 0.2 credits in m12) that every explorer pays on its own, and a new card `query_cache` that removes half of the repeats (`QUERY_CACHE_SAVES_PCT`). It is a mission field, not a card field, so other missions' costs do not change. The existing `perExplorerPct` leak scaling stays, and the cache does not touch it.
 - **Data and strings:** card, price row in `prices.json`, strings, one reference build `team_cached_search`.
 - **Tests:** cost grows with width and falls with the cache; the debrief shows search cost; leak chance unchanged by the cache.
 - **Risk:** prices are shown on the prices screen; add the new row to its test.

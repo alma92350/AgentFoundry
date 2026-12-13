@@ -5,7 +5,7 @@ import { readFileSync } from 'node:fs';
 import { analyse, simulate } from '../../src/engine/index.js';
 import { eventBp } from '../../src/engine/simulate.js';
 import { caseNumbers } from '../../src/engine/flownums.js';
-import { SITE } from '../../src/engine/flow.js';
+import { buildFlow, flowScript, SITE } from '../../src/engine/flow.js';
 import { loadData } from '../helpers/load-data.mjs';
 
 const read = (p) => JSON.parse(readFileSync(new URL(`../../${p}`, import.meta.url), 'utf8'));
@@ -129,4 +129,43 @@ test('E6: the section appears in the use-case card for m12 only, in both languag
   assert.ok(!usecaseMarkdown({ t: tt, mission: other, run: { ...run, cards: ref('agent_guarded_single').cards }, round: { seed: 'a' }, data }).includes(en['pipeline.title']));
   for (const k of ['pipeline.title', 'pipeline.intro', 'pipeline.here', 'pipeline.missing', ...m.pipeline.map((s) => `pipeline.m12.${s.id}`)]) assert.ok(en[k] && fr[k], k);
   assert.ok(!/synapse|\bA4I\b|\bCDI\b/i.test(md));
+});
+
+// ---- E4. Patent search as its own cost and risk
+import { QUERY_CACHE_SAVES_PCT } from '../../src/engine/constants.js';
+const runCost = (cards, seed = 'e4') => simulate({ cards, mission: m, data, seed }).cases[0].costMicro;
+
+test('E4: every explorer pays for its own searches, and the query cache removes half of the repeats', () => {
+  assert.ok(data.cardsById.query_cache && m.cards.includes('query_cache') && m.queryMicro > 0);
+  for (const k of ['name', 'fixes', 'breaks', 'discuss']) assert.ok(en[`card.query_cache.${k}`] && fr[`card.query_cache.${k}`], k);
+  const team = ref('team_specialised').cards; const cached = ref('team_cached_search').cards;
+  assert.ok(cached.includes('query_cache') && !team.includes('query_cache'));
+  const saved = runCost(team) - runCost(cached);
+  const perWidth = Math.floor((m.queryMicro * 3 * QUERY_CACHE_SAVES_PCT) / 100);
+  assert.ok(saved > 0, 'the cache saves money');
+  assert.equal(saved + (data.cardsById.query_cache.runMicro ?? 0), perWidth, 'it saves its share of the 3 explorers\' searches');
+  const one = runCost(ref('agent_guarded_single').cards) - runCost(ref('agent_guarded_single').cards.filter((c) => c !== 'patent_search'));
+  const three = runCost(team) - runCost(team.filter((c) => c !== 'patent_search'));
+  assert.ok(three > one, 'three explorers searching cost more than one agent searching');
+});
+
+test('E4: the cache does not make a confidential query safer', () => {
+  const ev = data.eventsById.context_in_query;
+  assert.equal(eventBp(ev, an('team_cached_search'), 9000), eventBp(ev, an('team_specialised'), 9000));
+  const noRedactor = analyse(ref('team_cached_search').cards.filter((c) => c !== 'query_redactor'), data, m);
+  assert.ok(eventBp(ev, noRedactor, 9000) >= 7000, 'still leaks without the redactor, cache or not');
+  assert.match(en['card.query_cache.breaks'], /confidential query still goes out/);
+});
+
+test('E4: the X-ray says what a search costs a team, and other missions pay nothing extra', () => {
+  const b = ref('team_cached_search'); const a = an(b.id); const g = buildFlow(a);
+  const tr = simulate({ cards: b.cards, mission: m, data, seed: 'a' });
+  const c = tr.cases.find((x) => x.outcome === 'ok'); const S = flowScript(g, c, data);
+  const q = S.find((x) => x.say === 'query');
+  const nums = caseNumbers(a, c, null, data, m);
+  assert.equal(nums.queryMicro, m.queryMicro);
+  assert.ok(en['flow.num.query_cost'] && en['flow.num.query_cost_cache'] && fr['flow.num.query_cost_cache'] && q);
+  for (const other of data.missions.filter((x) => x.id !== 'm12')) assert.equal(other.queryMicro ?? 0, 0, other.id);
+  const cases = (cards) => simulate({ cards, mission: m, data, seed: 'q' }).totals.runMicro;
+  assert.ok(cases(ref('team_cached_search').cards) < cases(ref('team_specialised').cards));
 });

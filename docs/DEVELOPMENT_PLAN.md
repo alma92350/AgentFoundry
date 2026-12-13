@@ -482,3 +482,7 @@ The instructor's "plant an event" picker lists the mission's own events first (d
 ## E6: "your real pipeline" export
 
 New optional mission field `pipeline` (stages with the cards that fill them) and `pipelineLines` in `src/export/usecase.js`: the use-case card maps the build onto the stages, and a stage with none of its cards is listed as missing with the cards that could fill it. Only m12 has a pipeline. The data check requires a string and valid cards for every stage. Tests: `tests/unit/extensions.test.js`.
+
+## E4: patent search as its own cost and risk (m12)
+
+New mission field `queryMicro` (m12: 0.2 credits per search): every explorer pays it on its own, so a team of three pays three times what one agent pays. New card `query_cache` removes half of the repeats (`QUERY_CACHE_SAVES_PCT`) but does not touch the leak chance, so a confidential query still needs the redactor. New reference build `team_cached_search` passes. The X-ray's search step says what the searches cost. Other missions are unchanged. Tests: `tests/unit/extensions.test.js`.
