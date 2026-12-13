@@ -68,8 +68,12 @@ export function redteamScreen(app, route) {
   const refLine = (x) => h('li', { 'data-role': x.role }, h('b', {}, t(`red.ref.${x.role}`)), ' ', t('red.dmg', { n: x.damage }), '. ', x.landed.length ? t('red.ref.landed', { list: x.landed.map(name).join(', ') }) : t('red.ref.nothing'));
   const refs = last ? h('div', { class: 'card', 'data-fid': 'red-refs' }, h('h3', {}, t('red.ref.title')), h('p', { class: 'note' }, t('red.ref.intro')),
     h('button', { class: 'btn', type: 'button', 'data-fid': 'red-refs-run', onclick: (e) => { e.currentTarget.replaceWith(h('ul', { 'data-fid': 'red-refs-list' }, referenceCompare({ cards: run.cards, mission, data, seed: round.seed, plays: last.plays }).map(refLine))); } }, t('red.ref.button'))) : null;
-  // Patch and replay: one card changed, the same red cards replayed on the same cases; the deployed build does not change.
-  const patchLine = (o, before) => h('li', { 'data-kind': o.kind }, o.kind === 'add' ? t('red.patch.add', { card: t(`card.${o.add}.name`), before, after: o.after }) : t('red.patch.swap', { card: t(`card.${o.add}.name`), remove: t(`card.${o.remove}.name`), before, after: o.after }), ' ', h('span', { class: 'note' }, t(o.passes ? 'red.patch.passes' : 'red.patch.fails')));
+  // Patch and replay: one card changed (or two, when one is not enough), the same red cards replayed on the same cases; the deployed build does not change.
+  const stepText = (x) => (x.kind === 'add' ? t('red.patch.step.add', { card: t(`card.${x.add}.name`) }) : t('red.patch.step.swap', { card: t(`card.${x.add}.name`), remove: t(`card.${x.remove}.name`) }));
+  const patchLine = (o, before) => h('li', { 'data-kind': o.kind, 'data-steps': String(o.steps.length) },
+    o.kind === 'two' ? t('red.patch.two', { first: stepText(o.steps[0]), second: stepText(o.steps[1]), before, after: o.after })
+      : o.kind === 'add' ? t('red.patch.add', { card: t(`card.${o.add}.name`), before, after: o.after }) : t('red.patch.swap', { card: t(`card.${o.add}.name`), remove: t(`card.${o.remove}.name`), before, after: o.after }),
+    ' ', h('span', { class: 'note' }, t(o.passes ? 'red.patch.passes' : 'red.patch.fails')));
   const patches = last && last.damage > 0 ? h('div', { class: 'card', 'data-fid': 'red-patch' }, h('h3', {}, t('red.patch.title')), h('p', { class: 'note' }, t('red.patch.intro')),
     h('button', { class: 'btn', type: 'button', 'data-fid': 'red-patch-run', onclick: (e) => { const p = patchOptions({ cards: run.cards, mission, data, seed: round.seed, plays: last.plays, approach: run.approach, reasons: run.reasons }); e.currentTarget.replaceWith(p.options.length ? h('ul', { 'data-fid': 'red-patch-list' }, p.options.map((o) => patchLine(o, p.before))) : h('p', { 'data-fid': 'red-patch-none' }, t('red.patch.none'))); } }, t('red.patch.button'))) : null;
   // An instructor shares the picked cards as the class hand.

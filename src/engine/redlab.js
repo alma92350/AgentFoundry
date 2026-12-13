@@ -1,7 +1,7 @@
 // Red-team lab: what a blue team learns from red. Pure and deterministic, like the rest of the engine.
 // - residualRisk: even the best build has risk; the red cards that still land on it, and how often.
 // - referenceCompare: the same red cards against the mission's best and weakest reference builds.
-// - patchOptions: one-card patches blue could make, each replayed against the same red cards.
+// - patchOptions: one- and two-card patches blue could make, each replayed against the same red cards.
 // - handCode / parseHand: an instructor's fixed red hand, shared as a link so every table faces the same attacks.
 import { analyse } from './blueprint.js';
 import { panelOf, drawHand, playable, runRound } from './redblue.js';
@@ -45,31 +45,70 @@ export function referenceCompare({ cards, mission, data, seed, plays }) {
   return [one('yours', null, cards), best && one('best', best.id, best.cards), weak && one('weak', weak.id, weak.cards)].filter(Boolean);
 }
 
-// One-card patches: add one offered card (or swap one card for another of the same family), replay the same red
-// plays on the same seed, keep the ones that cut red's damage without leaving a need unmet. Patches that also pass the
-// mission come first, then the lowest damage; ties go to the cheaper change (an add).
+// Patches: add one offered card, or swap one card for another of the same family; replay the same red plays on the
+// same seed and keep the ones that cut red's damage without leaving a need unmet. When no single change makes the build
+// pass, pairs of changes are tried too (some fixes take two cards, such as splitting one adapter into a reader and a
+// poster) and a pair is kept only if it does better than every single change. Patches that also pass the mission come
+// first, then the lowest damage, then the smaller change.
+export const PAIR_TRIES = 2500; // a bound on the pair search, so the button stays quick on missions with many cards
+
+const changesFor = (cards, mission, data) => {
+  const out = [];
+  for (const c of mission.cards) {
+    if (cards.includes(c)) continue;
+    out.push({ kind: 'add', add: c });
+    const fam = data.cardsById[c].family;
+    for (const old of cards) if (data.cardsById[old].family === fam) out.push({ kind: 'swap', add: c, remove: old });
+  }
+  return out;
+};
+const applyChange = (cards, ch) => (ch.kind === 'add' ? [...cards, ch.add] : cards.map((x) => (x === ch.remove ? ch.add : x)));
+const buildKey = (cards) => [...cards].sort().join('|');
+const stepKey = (ch) => `${ch.kind}:${ch.add}:${ch.remove ?? ''}`;
+
 export function patchOptions({ cards, mission, data, seed, plays, approach = null, reasons = [], limit = 3 }) {
   const before = runRound({ cards, mission, data, seed, plays }).damage;
   if (!before) return { before, options: [] };
-  const options = [];
   const missing = (a) => a.warnings.filter((w) => w.code === 'missing_need').length;
   const start = missing(analyse(cards, data, mission));
-  const tryBuild = (next, change) => {
+  const memo = new Map();
+  const evaluate = (next) => {
+    const k = buildKey(next);
+    if (memo.has(k)) return memo.get(k);
+    let res = null;
     const a = analyse(next, data, mission);
-    if (!a.ok || missing(a) > start) return; // a patch may not drop something the mission needs (that only hides the damage)
-    const after = runRound({ cards: next, mission, data, seed, plays }).damage;
-    if (after >= before) return;
-    // Does the patched build also pass the mission on a normal run? A patch that cuts damage but fails the job is half a lesson.
-    const passes = scoreRun({ trace: simulate({ cards: next, mission, data, seed }), analysis: a, mission, approach, reasons }).pass;
-    options.push({ ...change, cards: next, after, passes });
+    if (a.ok && missing(a) <= start) { // a patch may not drop something the mission needs (that only hides the damage)
+      const after = runRound({ cards: next, mission, data, seed, plays }).damage;
+      // Does the patched build also pass the mission on a normal run? A patch that cuts damage but fails the job is half a lesson.
+      if (after < before) res = { after, passes: scoreRun({ trace: simulate({ cards: next, mission, data, seed }), analysis: a, mission, approach, reasons }).pass };
+    }
+    memo.set(k, res);
+    return res;
   };
-  for (const c of mission.cards) {
-    if (cards.includes(c)) continue;
-    tryBuild([...cards, c], { kind: 'add', add: c });
-    const fam = data.cardsById[c].family;
-    for (const old of cards) if (data.cardsById[old].family === fam) tryBuild(cards.map((x) => (x === old ? c : x)), { kind: 'swap', add: c, remove: old });
+  const options = [];
+  for (const ch of changesFor(cards, mission, data)) {
+    const next = applyChange(cards, ch); const r = evaluate(next);
+    if (r) options.push({ ...ch, steps: [ch], cards: next, ...r });
   }
-  options.sort((a, b) => Number(b.passes) - Number(a.passes) || a.after - b.after || (a.kind === b.kind ? 0 : a.kind === 'add' ? -1 : 1) || (a.add < b.add ? -1 : 1) || ((a.remove ?? '') < (b.remove ?? '') ? -1 : 1));
+  if (!options.some((o) => o.passes)) {
+    const bestSingle = Math.min(before, ...options.map((o) => o.after));
+    const seen = new Set(); let tries = 0;
+    outer: for (const ch1 of changesFor(cards, mission, data)) {
+      const mid = applyChange(cards, ch1);
+      for (const ch2 of changesFor(mid, mission, data)) {
+        if (ch2.remove === ch1.add) continue; // undoing or replacing the first change is a single change
+        const next = applyChange(mid, ch2); const k = buildKey(next);
+        if (seen.has(k) || memo.has(k)) continue;
+        seen.add(k);
+        if (++tries > PAIR_TRIES) break outer;
+        const r = evaluate(next);
+        if (r && (r.passes || r.after < bestSingle)) options.push({ kind: 'two', steps: [ch1, ch2], cards: next, ...r });
+      }
+    }
+  }
+  const order = (o) => o.steps.map(stepKey).join(' ');
+  options.sort((a, b) => Number(b.passes) - Number(a.passes) || a.after - b.after || a.steps.length - b.steps.length
+    || (a.kind === b.kind ? 0 : a.kind === 'add' ? -1 : 1) || (order(a) < order(b) ? -1 : order(a) > order(b) ? 1 : 0));
   return { before, options: options.slice(0, limit) };
 }
 
