@@ -1,6 +1,7 @@
 import { h } from './h.js';
 import { decodeBuild, encodeBuild, buildOf, evaluateBuild, diffCards } from '../export/share.js';
 import { downloadText } from '../export/usecase.js';
+import { pathOrder } from '../state/unlocks.js';
 
 const MAX_TEAM = 12;
 
@@ -26,7 +27,7 @@ export function teamScreen(app) {
     rd.readAsText(f);
   } });
 
-  const mine = data.missions.map((m) => rounds[m.id]).filter((r) => r?.lastRun?.kind === 'main');
+  const mine = pathOrder(data.missions).map((m) => rounds[m.id]).filter((r) => r?.lastRun?.kind === 'main');
   const shareBox = h('div', {});
   const share = (round) => {
     const b = buildOf({ round, run: round.lastRun, name: t('team.mine', { mission: t(`mission.${round.missionId}.title`) }), mutators: app.mutators() });

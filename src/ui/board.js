@@ -1,12 +1,12 @@
 import { h } from './h.js';
 import { sessionPanel } from './session.js';
-import { isUnlocked, badgesFor } from '../state/unlocks.js';
+import { isUnlocked, badgesFor, pathOrder } from '../state/unlocks.js';
 
 export function boardScreen(app) {
   const { t, data, store } = app;
   const progress = store.get().save.progress;
   const instructor = !!store.get().save.settings.instructor;
-  const posters = data.missions.map((m) => {
+  const posters = pathOrder(data.missions).map((m) => { // the learning path, not file order
     const stars = progress[m.id]?.stars ?? 0;
     const open = isUnlocked(m, progress, instructor);
     const badges = badgesFor(progress[m.id]);
