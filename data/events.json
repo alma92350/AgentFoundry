@@ -1254,6 +1254,33 @@
         "leak": true,
         "trust": -30
       }
+    },
+    {
+      "id": "phone_home",
+      "family": "attack",
+      "mode": "deck",
+      "requires": {
+        "tags": [
+          "packages"
+        ]
+      },
+      "baseBp": 7000,
+      "reducers": [
+        {
+          "tag": "egress_allowlist",
+          "bp": -6500
+        },
+        {
+          "tag": "sandbox",
+          "bp": -1000
+        }
+      ],
+      "gated": false,
+      "effect": {
+        "leak": true,
+        "trust": -30
+      },
+      "attackPoints": 3
     }
   ]
 }

@@ -634,3 +634,7 @@ The deploy job's browser smoke test failed after the medium change: medium still
 ## Fix: smoke test waits for the kit note
 
 The deploy smoke test waited for a category right after switching mission 5 to medium; medium lists none until an approach is chosen. It now waits for the kit note.
+
+## Egress allow-list matters in m09 and m14
+
+New attack phone_home (data sent home): a dependency's install script sends what it can read to an outside server; ungated (no approver sees an install step), a sandbox cuts it a little, the egress allow-list stops it. In the decks of m09 and m14 (3 cases each). Without the allow-list their passing builds fail (0-1 of 21); with it they pass (20-21 of 21). m09's expired-token fault moved to m14 to keep m09 at 6 new threats. Golden traces rebaselined; flow site added. PRD 1.15. Tests: tests/unit/egress.test.js E1-E5.

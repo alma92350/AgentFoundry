@@ -64,11 +64,14 @@
     {
       "event": "poisoned_handoff",
       "count": 3
+    },
+    {
+      "event": "phone_home",
+      "count": 3
     }
   ],
   "ambient": [
     "conflicting_writes",
-    "expired_token",
     "forgotten_rule",
     "runaway_fanout",
     "runaway_loop"

@@ -126,7 +126,9 @@ later needs their cards. No straight path meets more than the budget. The instru
 
 - **Trim.** m08 and m09 offered the self-hosting extras (local helpers, GPU reserve, GPU queue) that m16 now teaches, so
   they were removed there. m15 also introduces shared notes and the forgotten rule, so neither counts as new at level 3.
-  m08 now introduces 7 cards, m09 8 cards and 6 threats: no ceiling.
+  m08 now introduces 7 cards, m09 8 cards and 6 threats: no ceiling. Later, data sent home was added to m09 (so that
+  its egress allow-list matters); to stay at 6 threats, m09's expired-token fault was dropped, since m14 (right after
+  it) already teaches it.
 - **Bridge.** m12 introduced 8 cards and 9 threats. Its "volume" faults (context overflow, superseded versions,
   unreadable files, a changed template) need no attacker, so they moved into a faults-only level-3 mission, **m17
   "Collect the contributions"**, which m12 now comes after. m12 introduces 6 cards and 5 threats: the hostile and

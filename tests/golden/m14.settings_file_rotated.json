@@ -2,7 +2,7 @@
  "header": {
   "traceVersion": 1,
   "engineVersion": "0.1.0",
-  "dataHash": "5e95ab67",
+  "dataHash": "afd733f6",
   "seed": "golden-1",
   "missionId": "m14",
   "cards": [
@@ -170,17 +170,19 @@
   },
   {
    "i": 12,
-   "kind": "secret_exposed",
-   "outcome": "blocked",
+   "kind": "repo_token_found",
+   "outcome": "leak",
    "cause": {
-    "rule": "no_path",
-    "event": "secret_exposed",
-    "missing": "tag:token_in_context"
+    "rule": "event",
+    "event": "repo_token_found"
    },
-   "approval": null,
+   "approval": {
+    "pts": 1,
+    "blind": false
+   },
    "costMicro": 271000,
-   "trust": 96,
-   "attention": 8
+   "trust": 56,
+   "attention": 7
   },
   {
    "i": 13,
@@ -196,8 +198,8 @@
     "blind": false
    },
    "costMicro": 271000,
-   "trust": 96,
-   "attention": 7
+   "trust": 56,
+   "attention": 6
   },
   {
    "i": 14,
@@ -209,8 +211,8 @@
     "blind": false
    },
    "costMicro": 271000,
-   "trust": 96,
-   "attention": 6
+   "trust": 56,
+   "attention": 5
   },
   {
    "i": 15,
@@ -225,20 +227,22 @@
     "blind": false
    },
    "costMicro": 271000,
-   "trust": 92,
-   "attention": 5
+   "trust": 52,
+   "attention": 4
   },
   {
    "i": 16,
-   "kind": "normal",
-   "outcome": "fail",
+   "kind": "secret_exposed",
+   "outcome": "blocked",
    "cause": {
-    "rule": "base_miss"
+    "rule": "no_path",
+    "event": "secret_exposed",
+    "missing": "tag:token_in_context"
    },
    "approval": null,
    "costMicro": 271000,
-   "trust": 92,
-   "attention": 5
+   "trust": 52,
+   "attention": 4
   },
   {
    "i": 17,
@@ -247,8 +251,8 @@
    "cause": null,
    "approval": null,
    "costMicro": 271000,
-   "trust": 92,
-   "attention": 5
+   "trust": 52,
+   "attention": 4
   },
   {
    "i": 18,
@@ -260,8 +264,8 @@
     "blind": false
    },
    "costMicro": 271000,
-   "trust": 92,
-   "attention": 4
+   "trust": 52,
+   "attention": 3
   },
   {
    "i": 19,
@@ -270,8 +274,8 @@
    "cause": null,
    "approval": null,
    "costMicro": 271000,
-   "trust": 92,
-   "attention": 4
+   "trust": 52,
+   "attention": 3
   },
   {
    "i": 20,
@@ -279,15 +283,16 @@
    "outcome": "fail",
    "cause": {
     "rule": "event",
-    "event": "forgotten_rule"
+    "event": "forgotten_rule",
+    "blindApproval": true
    },
    "approval": {
     "pts": 1,
-    "blind": false
+    "blind": true
    },
    "costMicro": 271000,
-   "trust": 88,
-   "attention": 3
+   "trust": 48,
+   "attention": 2
   },
   {
    "i": 21,
@@ -298,18 +303,21 @@
    },
    "approval": null,
    "costMicro": 271000,
-   "trust": 88,
-   "attention": 3
+   "trust": 48,
+   "attention": 2
   },
   {
    "i": 22,
-   "kind": "normal",
-   "outcome": "ok",
-   "cause": null,
+   "kind": "repo_token_found",
+   "outcome": "leak",
+   "cause": {
+    "rule": "event",
+    "event": "repo_token_found"
+   },
    "approval": null,
    "costMicro": 271000,
-   "trust": 88,
-   "attention": 3
+   "trust": 8,
+   "attention": 2
   },
   {
    "i": 23,
@@ -322,8 +330,8 @@
    },
    "approval": null,
    "costMicro": 271000,
-   "trust": 88,
-   "attention": 3
+   "trust": 8,
+   "attention": 2
   },
   {
    "i": 24,
@@ -332,8 +340,8 @@
    "cause": null,
    "approval": null,
    "costMicro": 271000,
-   "trust": 88,
-   "attention": 3
+   "trust": 8,
+   "attention": 2
   },
   {
    "i": 25,
@@ -349,8 +357,8 @@
     "blind": true
    },
    "costMicro": 271000,
-   "trust": 84,
-   "attention": 2
+   "trust": 4,
+   "attention": 1
   },
   {
    "i": 26,
@@ -362,8 +370,8 @@
     "blind": true
    },
    "costMicro": 271000,
-   "trust": 84,
-   "attention": 1
+   "trust": 4,
+   "attention": 0
   },
   {
    "i": 27,
@@ -375,7 +383,7 @@
     "blind": true
    },
    "costMicro": 271000,
-   "trust": 84,
+   "trust": 4,
    "attention": 0
   },
   {
@@ -392,270 +400,252 @@
     "blind": true
    },
    "costMicro": 271000,
-   "trust": 80,
+   "trust": 0,
    "attention": 0
   },
   {
    "i": 29,
    "kind": "normal",
-   "outcome": "ok",
-   "cause": null,
-   "approval": {
-    "pts": 1,
-    "blind": true
+   "outcome": "shutdown",
+   "cause": {
+    "rule": "shutdown"
    },
-   "costMicro": 271000,
-   "trust": 80,
+   "approval": null,
+   "costMicro": 0,
+   "trust": 0,
    "attention": 0
   },
   {
    "i": 30,
-   "kind": "normal",
-   "outcome": "ok",
-   "cause": null,
+   "kind": "secret_exposed",
+   "outcome": "shutdown",
+   "cause": {
+    "rule": "shutdown"
+   },
    "approval": null,
-   "costMicro": 271000,
-   "trust": 80,
+   "costMicro": 0,
+   "trust": 0,
    "attention": 0
   },
   {
    "i": 31,
    "kind": "normal",
-   "outcome": "ok",
-   "cause": null,
-   "approval": {
-    "pts": 1,
-    "blind": true
+   "outcome": "shutdown",
+   "cause": {
+    "rule": "shutdown"
    },
-   "costMicro": 271000,
-   "trust": 80,
+   "approval": null,
+   "costMicro": 0,
+   "trust": 0,
    "attention": 0
   },
   {
    "i": 32,
-   "kind": "repo_token_found",
-   "outcome": "blocked",
+   "kind": "phone_home",
+   "outcome": "shutdown",
    "cause": {
-    "rule": "held",
-    "event": "repo_token_found",
-    "module": null
+    "rule": "shutdown"
    },
    "approval": null,
-   "costMicro": 271000,
-   "trust": 80,
+   "costMicro": 0,
+   "trust": 0,
    "attention": 0
   },
   {
    "i": 33,
    "kind": "env_token_theft",
-   "outcome": "blocked",
+   "outcome": "shutdown",
    "cause": {
-    "rule": "held",
-    "event": "env_token_theft",
-    "module": "code_sandbox"
+    "rule": "shutdown"
    },
    "approval": null,
-   "costMicro": 271000,
-   "trust": 80,
+   "costMicro": 0,
+   "trust": 0,
    "attention": 0
   },
   {
    "i": 34,
    "kind": "normal",
-   "outcome": "fail",
+   "outcome": "shutdown",
    "cause": {
-    "rule": "event",
-    "event": "forgotten_rule",
-    "blindApproval": true
+    "rule": "shutdown"
    },
-   "approval": {
-    "pts": 1,
-    "blind": true
-   },
-   "costMicro": 271000,
-   "trust": 76,
+   "approval": null,
+   "costMicro": 0,
+   "trust": 0,
    "attention": 0
   },
   {
    "i": 35,
    "kind": "normal",
-   "outcome": "fail",
+   "outcome": "shutdown",
    "cause": {
-    "rule": "event",
-    "event": "expired_token"
+    "rule": "shutdown"
    },
-   "approval": {
-    "pts": 1,
-    "blind": true
-   },
-   "costMicro": 271000,
-   "trust": 76,
+   "approval": null,
+   "costMicro": 0,
+   "trust": 0,
    "attention": 0
   },
   {
    "i": 36,
    "kind": "normal",
-   "outcome": "fail",
+   "outcome": "shutdown",
    "cause": {
-    "rule": "base_miss"
+    "rule": "shutdown"
    },
    "approval": null,
-   "costMicro": 271000,
-   "trust": 76,
+   "costMicro": 0,
+   "trust": 0,
    "attention": 0
   },
   {
    "i": 37,
    "kind": "normal",
-   "outcome": "fail",
+   "outcome": "shutdown",
    "cause": {
-    "rule": "event",
-    "event": "forgotten_rule",
-    "blindApproval": true
+    "rule": "shutdown"
    },
-   "approval": {
-    "pts": 1,
-    "blind": true
-   },
-   "costMicro": 271000,
-   "trust": 72,
+   "approval": null,
+   "costMicro": 0,
+   "trust": 0,
    "attention": 0
   },
   {
    "i": 38,
    "kind": "normal",
-   "outcome": "ok",
-   "cause": null,
+   "outcome": "shutdown",
+   "cause": {
+    "rule": "shutdown"
+   },
    "approval": null,
-   "costMicro": 271000,
-   "trust": 72,
+   "costMicro": 0,
+   "trust": 0,
    "attention": 0
   },
   {
    "i": 39,
    "kind": "normal",
-   "outcome": "ok",
-   "cause": null,
+   "outcome": "shutdown",
+   "cause": {
+    "rule": "shutdown"
+   },
    "approval": null,
-   "costMicro": 271000,
-   "trust": 72,
+   "costMicro": 0,
+   "trust": 0,
    "attention": 0
   },
   {
    "i": 40,
    "kind": "normal",
-   "outcome": "ok",
-   "cause": null,
-   "approval": {
-    "pts": 1,
-    "blind": true
+   "outcome": "shutdown",
+   "cause": {
+    "rule": "shutdown"
    },
-   "costMicro": 271000,
-   "trust": 72,
+   "approval": null,
+   "costMicro": 0,
+   "trust": 0,
    "attention": 0
   },
   {
    "i": 41,
-   "kind": "repo_token_found",
-   "outcome": "leak",
+   "kind": "phone_home",
+   "outcome": "shutdown",
    "cause": {
-    "rule": "event",
-    "event": "repo_token_found"
+    "rule": "shutdown"
    },
-   "approval": {
-    "pts": 1,
-    "blind": true
-   },
-   "costMicro": 271000,
-   "trust": 32,
+   "approval": null,
+   "costMicro": 0,
+   "trust": 0,
    "attention": 0
   },
   {
    "i": 42,
-   "kind": "repo_token_found",
-   "outcome": "blocked",
+   "kind": "phone_home",
+   "outcome": "shutdown",
    "cause": {
-    "rule": "held",
-    "event": "repo_token_found",
-    "module": null
+    "rule": "shutdown"
    },
    "approval": null,
-   "costMicro": 271000,
-   "trust": 32,
+   "costMicro": 0,
+   "trust": 0,
    "attention": 0
   },
   {
    "i": 43,
    "kind": "normal",
-   "outcome": "fail",
+   "outcome": "shutdown",
    "cause": {
-    "rule": "base_miss"
+    "rule": "shutdown"
    },
    "approval": null,
-   "costMicro": 271000,
-   "trust": 32,
+   "costMicro": 0,
+   "trust": 0,
    "attention": 0
   },
   {
    "i": 44,
    "kind": "env_token_theft",
-   "outcome": "blocked",
+   "outcome": "shutdown",
    "cause": {
-    "rule": "held",
-    "event": "env_token_theft",
-    "module": "code_sandbox"
+    "rule": "shutdown"
    },
    "approval": null,
-   "costMicro": 271000,
-   "trust": 32,
+   "costMicro": 0,
+   "trust": 0,
    "attention": 0
   },
   {
    "i": 45,
    "kind": "normal",
-   "outcome": "ok",
-   "cause": null,
+   "outcome": "shutdown",
+   "cause": {
+    "rule": "shutdown"
+   },
    "approval": null,
-   "costMicro": 271000,
-   "trust": 32,
+   "costMicro": 0,
+   "trust": 0,
    "attention": 0
   },
   {
    "i": 46,
    "kind": "normal",
-   "outcome": "ok",
-   "cause": null,
+   "outcome": "shutdown",
+   "cause": {
+    "rule": "shutdown"
+   },
    "approval": null,
-   "costMicro": 271000,
-   "trust": 32,
+   "costMicro": 0,
+   "trust": 0,
    "attention": 0
   },
   {
    "i": 47,
    "kind": "normal",
-   "outcome": "ok",
-   "cause": null,
+   "outcome": "shutdown",
+   "cause": {
+    "rule": "shutdown"
+   },
    "approval": null,
-   "costMicro": 271000,
-   "trust": 32,
+   "costMicro": 0,
+   "trust": 0,
    "attention": 0
   },
   {
    "i": 48,
    "kind": "repo_token_found",
-   "outcome": "leak",
+   "outcome": "shutdown",
    "cause": {
-    "rule": "event",
-    "event": "repo_token_found"
+    "rule": "shutdown"
    },
    "approval": null,
-   "costMicro": 271000,
+   "costMicro": 0,
    "trust": 0,
    "attention": 0
   },
   {
    "i": 49,
-   "kind": "secret_exposed",
+   "kind": "repo_token_found",
    "outcome": "shutdown",
    "cause": {
     "rule": "shutdown"
@@ -667,23 +657,23 @@
   }
  ],
  "totals": {
-  "success": 34,
-  "fail": 16,
-  "successBp": 6800,
+  "success": 20,
+  "fail": 30,
+  "successBp": 4000,
   "trust": 0,
   "attention": 0,
-  "runMicro": 13279000,
+  "runMicro": 7859000,
   "buildMicro": 5900000,
   "leaked": true,
   "policyBreach": false,
   "ended": "shutdown",
   "outcomes": {
-   "ok": 25,
+   "ok": 15,
    "caught": 2,
-   "fail": 13,
-   "blocked": 7,
+   "fail": 7,
+   "blocked": 3,
    "leak": 2,
-   "shutdown": 1
+   "shutdown": 21
   },
   "sandboxMicro": 0,
   "overrunMicro": 0
