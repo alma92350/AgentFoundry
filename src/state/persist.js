@@ -56,6 +56,23 @@ export function importSave(text) {
   return s;
 }
 
+// A backup the learner restores: importSave's checks, then any part an older or partial file lacks comes from a fresh save,
+// so the game never meets a missing list. Custom missions are checked again at the next start, like any stored save.
+export const BACKUP_FILE = 'agent-foundry-save.json';
+export function restoreSave(text) {
+  const s = importSave(text);
+  const f = freshSave();
+  const list = (x, d) => (Array.isArray(x) ? x : d);
+  return { ...f, ...s, settings: { ...f.settings, ...s.settings }, custom: list(s.custom, f.custom), team: list(s.team, f.team), classSheet: list(s.classSheet, f.classSheet), learning: s.learning && typeof s.learning === 'object' ? s.learning : f.learning };
+}
+
+// What a backup holds, shown before it replaces the progress on this device.
+export function backupSummary(save) {
+  const ps = Object.values(save.progress ?? {}).filter((p) => p && typeof p === 'object');
+  const st = ps.map((p) => (Number.isInteger(p.stars) ? Math.max(0, Math.min(3, p.stars)) : 0));
+  return { passed: st.filter((n) => n > 0).length, stars: st.reduce((a, b) => a + b, 0), custom: Array.isArray(save.custom) ? save.custom.length : 0 };
+}
+
 // The round in progress (seed, mutators, rounds and their runs) survives a reload. It is cached data:
 // a bad or oversized value is ignored, and a full disk never breaks the game.
 const SESSION_KEY = NAMESPACE + 'session';
