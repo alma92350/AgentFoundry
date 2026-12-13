@@ -916,6 +916,7 @@
  "flow.num.guard": "Against “{event}”: lowers the chance of damage by {pts} points, to {final}% with everything in this build.",
  "flow.num.guard_hit": "This case fell in that {final}%: the control lowered the chance but did not remove it.",
  "flow.num.guard_none": "No effect on “{event}”: it is not what this control watches.",
+ "flow.num.guards_quiet": "Controls on the way that do not watch “{event}”: {list}.",
  "flow.num.miss": "This case fell in the {miss}% where an ordinary attempt goes wrong.",
  "flow.num.model_adj": "The model",
  "flow.num.no_control": "nothing in this build lowers it",

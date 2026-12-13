@@ -446,3 +446,7 @@ New level 4 mission after m11: a pre-meeting report on 200 to 300 zipped contrib
 ## m12 full learner walkthrough (every case of every reference build)
 
 Fixes, which apply to every mission: a case that did no damage (stopped, held, or lucky) no longer says it "fell in" a chance, and nothing falls in a 0% chance; when the controls push a chance below zero, the clamp is no longer shown as the model's adjustment (`adjBp` in `caseNumbers` holds what the context load and the model add before the controls); with helpers, the agent loop is shown as "Lead agent"; a shutdown says trust fell to zero; an event can give a step its own line (`flow.say.<step>.<event>`), used for the two leaks into the shared report and for the two kinds of reading gap; a write names the report it changes. Test: last test in `tests/unit/xray-regressions.test.js`.
+
+## Quieter X-ray: one line for controls that do not apply
+
+A control that does not watch the case's event no longer prints "No effect on …" on its own step. The first write step lists them once ("Controls on the way that do not watch …"). Controls that did lower the chance, reviewers and the vote keep their own numbers. Test: `tests/unit/xray-regressions.test.js`.

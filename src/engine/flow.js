@@ -294,7 +294,7 @@ export function flowScript(g, c, data) {
     const first = wi === 0;
     const bad = first && (site === 'write' || (attack && willFail));
     if (bad) wrong = true;
-    push(prev, writer.id, 'action', 'act', { wrong, hostile: hijacked, set: set({ [writer.id]: 'working' }) });
+    push(prev, writer.id, 'action', 'act', { wrong, firstAct: first, hostile: hijacked, set: set({ [writer.id]: 'working' }) });
     const target = first && out === 'leak' && g.extOut && !queryLeaked ? 'ext_out' : writer.changes ? 'dst' : writer.sends ? 'ext_out' : g.dst ? 'dst' : null;
     if (target && g.by[target]) {
       if (first) leaked = !queryLeaked && (out === 'leak' || (target === 'ext_out' && (hijacked || (attack && out === 'attack_success'))));
