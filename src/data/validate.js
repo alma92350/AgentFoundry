@@ -43,7 +43,7 @@ export const DYNAMIC_KEYS = {
   luck: ['computing', 'result', 'robust', 'mixed', 'fragile', 'lucky'],
   'sandbox.block': ['tutorial', 'invalid', 'limit'],
   'unmet.cap': ['private', 'untrusted', 'outbound', 'mixed'],
-  'unmet.tag': ['output_filter', 'has_token', 'self_hosted', 'writes_remote', 'reads_portal', 'alerts_out', 'scanner', 'writes_repo', 'shared_account', 'host_shell', 'packages', 'token_in_context', 'fanout', 'delegated', 'consensus', 'runs_as', 'posts_public', 'token_in_repo', 'token_in_env', 'static_token'],
+  'unmet.tag': ['output_filter', 'has_token', 'self_hosted', 'writes_remote', 'reads_portal', 'alerts_out', 'scanner', 'writes_repo', 'shared_account', 'host_shell', 'packages', 'token_in_context', 'fanout', 'delegated', 'consensus', 'runs_as', 'posts_public', 'token_in_repo', 'token_in_env', 'static_token', 'token_readable'],
   'deploy.block': ['no_approach', 'invalid', 'limit'],
   'run.station': ['0', '1', '2', '3'],
   nav: ['board', 'workshop', 'run', 'debrief', 'replay', 'prices', 'results', 'redteam', 'team', 'editor', 'live', 'learn', 'about', 'notfound'],
@@ -70,6 +70,9 @@ export const DYNAMIC_KEYS = {
   'flow.mem': ['title', 'task', 'obs', 'plan', 'act', 'verdict'],
   'flow.coretype': ['script', 'workflow', 'agent'],
   'red.seen': ['visible', 'gamble', 'none'],
+  'drill.action': ['revoke', 'rotate_all', 'check_logs', 'purge_history', 'delete_only', 'wait', 'same_place'],
+  'debrief.tool': ['impact', 'models', 'risk', 'drill'],
+  'class.tokens.col': ['mission', 'token', 'players', 'passed', 'causes'],
   'debrief.impact': ['needed', 'helps', 'hurts', 'none', 'limit', 'swap'],
   'flow.node': ['task', 'src_in', 'src_ext', 'dst', 'ext_out', 'ghost_missing', 'ghost_attack', 'src_search'],
 };

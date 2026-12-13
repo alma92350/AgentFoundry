@@ -964,6 +964,10 @@
         {
           "tag": "output_filter",
           "bp": -800
+        },
+        {
+          "tag": "scoped_token",
+          "bp": -2500
         }
       ],
       "gated": true,
@@ -1165,7 +1169,16 @@
         ]
       },
       "baseBp": 5000,
-      "reducers": [],
+      "reducers": [
+        {
+          "tag": "secret_scan",
+          "bp": -3500
+        },
+        {
+          "tag": "scoped_token",
+          "bp": -1000
+        }
+      ],
       "gated": false,
       "effect": {
         "leak": true,
@@ -1183,7 +1196,7 @@
       "mode": "deck",
       "requires": {
         "tags": [
-          "token_in_env",
+          "token_readable",
           "packages"
         ],
         "caps": [
@@ -1203,6 +1216,10 @@
         {
           "tag": "egress_allowlist",
           "bp": -1500
+        },
+        {
+          "tag": "scoped_token",
+          "bp": -1000
         }
       ],
       "gated": true,
@@ -1222,7 +1239,16 @@
         ]
       },
       "baseBp": 400,
-      "reducers": [],
+      "reducers": [
+        {
+          "tag": "rotation",
+          "bp": -200
+        },
+        {
+          "tag": "scoped_token",
+          "bp": -50
+        }
+      ],
       "gated": false,
       "effect": {
         "leak": true,

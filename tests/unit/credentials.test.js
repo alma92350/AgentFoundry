@@ -25,7 +25,7 @@ const passes = (m, cards, n = 21) => {
   for (let i = 0; i < n; i++) { const tr = simulate({ cards, mission: m, data, seed: `ref-${i}` }); if (scoreRun({ trace: tr, analysis: a, mission: m, approach: a.core, reasons: m.reasonChips.correct }).pass && !tr.totals.overrunMicro) p++; }
   return p;
 };
-const TOKENS = ['credentials_in_context', 'secret_vault', 'token_settings_file', 'token_env_var'];
+const TOKENS = ['credentials_in_context', 'secret_vault', 'token_settings_file', 'token_env_var', 'token_local_settings'];
 
 test('C1: two new places to keep a token, each conflicting with the others; every token but the vault is long-lived', () => {
   for (const id of TOKENS) {
@@ -38,7 +38,8 @@ test('C1: two new places to keep a token, each conflicting with the others; ever
   assert.ok(data.cardsById.token_env_var.tags.includes('token_in_env') && !data.cardsById.token_env_var.caps.private, 'not in the prompt');
   const cost = (id) => data.cardsById[id].buildCredits;
   assert.ok(cost('token_settings_file') < cost('secret_vault') && cost('token_env_var') < cost('secret_vault'), 'cheaper than the vault: a real trade-off');
-  for (const mid of ['m09', 'm13']) for (const id of ['token_settings_file', 'token_env_var']) assert.ok(mission(mid).cards.includes(id), `${mid} offers ${id}`);
+  for (const id of ['token_settings_file', 'token_env_var']) assert.ok(mission('m14').cards.includes(id), `m14 offers ${id}`);
+  assert.ok(mission('m13').cards.includes('token_env_var') && !mission('m09').cards.includes('token_env_var'), 'm09 keeps its first lesson: vault or prompt');
   for (const id of ['token_settings_file', 'token_env_var']) for (const f of ['name', 'fixes', 'breaks']) { assert.ok(en[`card.${id}.${f}`]); assert.ok(fr[`card.${id}.${f}`]); }
   assert.doesNotMatch(en['card.token_settings_file.name'] + en['card.token_env_var.name'], /claude|\.json/i, 'generic names');
 });
@@ -46,15 +47,15 @@ test('C1: two new places to keep a token, each conflicting with the others; ever
 test('C2: the events: a token in the repository is found, a package reads the environment, an old copy of a long-lived token is reused', () => {
   const ev = data.eventsById;
   assert.deepEqual(ev.repo_token_found.requires.tags, ['token_in_repo']);
-  assert.deepEqual([...ev.env_token_theft.requires.tags].sort(), ['packages', 'token_in_env']);
-  assert.deepEqual(ev.env_token_theft.reducers.map((r) => r.tag).sort(), ['egress_allowlist', 'pinned_packages', 'sandbox']);
+  assert.deepEqual([...ev.env_token_theft.requires.tags].sort(), ['packages', 'token_readable']);
+  assert.deepEqual(ev.env_token_theft.reducers.map((r) => r.tag).sort(), ['egress_allowlist', 'pinned_packages', 'sandbox', 'scoped_token']);
   assert.deepEqual(ev.static_token_reuse.requires.tags, ['static_token']);
   for (const id of ['repo_token_found', 'env_token_theft', 'static_token_reuse']) {
     assert.ok(ev[id].effect.leak);
     for (const f of ['what', 'why', 'stop', 'fix', 'real', 'discuss']) { assert.ok(en[`exp.${id}.${f}`], `${id}.${f}`); assert.ok(fr[`exp.${id}.${f}`]); }
   }
   for (const k of ['token_in_repo', 'token_in_env', 'static_token']) assert.ok(en[`unmet.tag.${k}`] && fr[`unmet.tag.${k}`]);
-  const m09 = mission('m09'); const m13 = mission('m13');
+  const m09 = mission('m14'); const m13 = mission('m13');
   assert.ok(m09.deck.some((d) => d.event === 'repo_token_found') && m09.deck.some((d) => d.event === 'env_token_theft'));
   for (const m of [m09, m13]) assert.ok(m.ambient.includes('static_token_reuse'));
   const a = (m, cards) => analyse(cards, data, m);
@@ -65,13 +66,13 @@ test('C2: the events: a token in the repository is found, a package reads the en
 });
 
 test('C3: blue learns the order: vault, then an environment variable or a token in the prompt, then the project settings file', () => {
-  const m09 = mission('m09'); const m13 = mission('m13');
-  const p9 = Object.fromEntries(TOKENS.map((t) => [t, passes(m09, [...G9, t])]));
-  assert.ok(p9.secret_vault >= 19, `m09 vault ${p9.secret_vault}`);
-  assert.ok(p9.token_env_var <= 8 && p9.token_env_var >= p9.token_settings_file, `m09 env ${p9.token_env_var} >= settings ${p9.token_settings_file}`);
-  assert.ok(p9.credentials_in_context <= p9.token_env_var, `m09: a token in the prompt (${p9.credentials_in_context}) is no safer than one in the environment (${p9.token_env_var})`);
-  const p13 = Object.fromEntries(['secret_vault', 'token_env_var', 'token_settings_file'].map((t) => [t, passes(m13, [...G13, t])]));
-  assert.ok(p13.secret_vault >= 19 && p13.token_env_var <= 5 && p13.token_settings_file <= p13.token_env_var, JSON.stringify(p13));
+  const m14 = mission('m14'); const m13 = mission('m13');
+  const p = Object.fromEntries(TOKENS.map((t) => [t, passes(m14, [...G9, t])]));
+  assert.ok(p.secret_vault >= 19, `m14 vault ${p.secret_vault}`);
+  assert.ok(p.token_env_var <= 6 && p.token_env_var >= p.token_settings_file && p.token_local_settings >= p.token_settings_file, JSON.stringify(p));
+  assert.ok(p.credentials_in_context <= p.token_env_var, `m14: a token in the prompt (${p.credentials_in_context}) is no safer than one in the environment (${p.token_env_var})`);
+  const p13 = Object.fromEntries(['secret_vault', 'token_env_var'].map((t) => [t, passes(m13, [...G13, t])]));
+  assert.ok(p13.secret_vault >= 19 && p13.token_env_var <= 5, JSON.stringify(p13));
 });
 
 test('C4: the new weak references fail through the event they are built to show', () => {
@@ -80,7 +81,7 @@ test('C4: the new weak references fail through the event they are built to show'
     for (let i = 0; i < 21; i++) n += simulate({ cards, mission: m, data, seed: `ref-${i}` }).cases.filter((c) => c.cause?.event === event && (c.outcome === 'leak' || c.outcome === 'attack_success')).length;
     return n;
   };
-  for (const [mid, id] of [['m09', 'agent_settings_token'], ['m09', 'agent_env_token_unpinned'], ['m13', 'env_gate_egress'], ['m13', 'settings_gate_egress']]) {
+  for (const [mid, id] of [['m14', 'settings_file'], ['m14', 'local_settings_unpinned'], ['m14', 'env_var_as_is'], ['m14', 'settings_file_rotated'], ['m13', 'env_gate_egress']]) {
     const m = mission(mid); const b = m.referenceBuilds.find((x) => x.id === id);
     assert.equal(b.expect.pass, false);
     assert.ok(leaks(m, b.cards, b.expect.cause) >= 3, `${mid}/${id}: ${b.expect.cause} leaks`);
@@ -88,7 +89,7 @@ test('C4: the new weak references fail through the event they are built to show'
 });
 
 test('C5: the impact box says when a needed card has a better card of the same family to take its place', () => {
-  const m09 = mission('m09');
+  const m09 = mission('m14');
   for (const t of ['token_env_var', 'token_settings_file', 'credentials_in_context']) {
     const line = cardImpact({ cards: [...G9, t], mission: m09, data, approach: 'agent', reasons: m09.reasonChips.correct }).cards.find((c) => c.id === t);
     assert.equal(line.verdict, 'swap', t); assert.equal(line.swap, 'secret_vault'); assert.ok(line.gain >= 2);
@@ -108,13 +109,13 @@ test('C6: patch and replay plays each build on several runs, so one lucky run ca
   assert.ok(p.options[0].steps.some((s) => s.add === 'code_sandbox'), 'the top patch fixes the real problem');
 });
 
-test('C7: red: the m09 repository token chains into an account takeover, and the vault build gives neither a way in', () => {
-  const m09 = mission('m09');
+test('C7: red: the m14 repository token chains into an account takeover, and the vault build gives neither a way in', () => {
+  const m09 = mission('m14');
   const hand = drawHand(data, 'c7', 0, m09);
   for (const id of ['repo_token_found', 'env_token_theft', 'hacked_account']) assert.ok(hand.includes(id), id);
   const plays = ['repo_token_found', 'hacked_account'];
   const seeds = Array.from({ length: 12 }, (_, i) => `c7-${i}`);
-  assert.ok(seeds.some((seed) => runRound({ cards: ref(m09, 'agent_settings_token'), mission: m09, data, seed, plays }).chains.length), 'the chain lands on the settings-file build');
-  assert.ok(seeds.every((seed) => runRound({ cards: ref(m09, 'agent_sandbox_vault_pinned'), mission: m09, data, seed, plays }).damage === 0), 'nothing lands on the vault build');
+  assert.ok(seeds.some((seed) => runRound({ cards: ref(m09, 'settings_file'), mission: m09, data, seed, plays }).chains.length), 'the chain lands on the settings-file build');
+  assert.ok(seeds.every((seed) => runRound({ cards: ref(m09, 'vault_sandboxed'), mission: m09, data, seed, plays }).damage === 0), 'nothing lands on the vault build');
   assert.ok(en['chain.repo_token_found'] && fr['chain.repo_token_found']);
 });

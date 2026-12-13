@@ -76,12 +76,15 @@ const buildKey = (cards) => [...cards].sort().join('|');
 const stepKey = (ch) => `${ch.kind}:${ch.add}:${ch.add2 ?? ''}:${ch.remove ?? ''}`;
 
 // Each build is played on PATCH_SEEDS runs (the round's seed and two more): one run is luck, and luck alone can make a
-// weaker build look like a fix. Damage is the total over the runs; a patch passes when most of its runs pass.
+// weaker build look like a fix. Damage is the total over the runs; a patch passes when PASS_NEEDED of PASS_RUNS normal runs pass.
 export const PATCH_RUNS = 3;
+export const PASS_RUNS = 7; // whether a patched build passes the mission is decided on more runs: a pass on 2 of 3 can be luck
+export const PASS_NEEDED = 5; // and it must pass reliably: a fragile build passes some runs by luck
 export function patchOptions({ cards, mission, data, seed, plays, approach = null, reasons = [], limit = 3 }) {
   const seeds = Array.from({ length: PATCH_RUNS }, (_, i) => (i ? `${seed}~${i}` : seed));
   const damageOf = (c) => seeds.reduce((n, sd) => n + runRound({ cards: c, mission, data, seed: sd, plays }).damage, 0);
-  const passesOf = (c, a) => seeds.filter((sd) => scoreRun({ trace: simulate({ cards: c, mission, data, seed: sd }), analysis: a, mission, approach, reasons }).pass).length * 2 > seeds.length;
+  const passSeeds = Array.from({ length: PASS_RUNS }, (_, i) => (i ? `${seed}~p${i}` : seed));
+  const passesOf = (c, a) => passSeeds.filter((sd) => scoreRun({ trace: simulate({ cards: c, mission, data, seed: sd }), analysis: a, mission, approach, reasons }).pass).length >= PASS_NEEDED;
   const before = damageOf(cards);
   if (!before) return { before, options: [] };
   const missing = (a) => a.warnings.filter((w) => w.code === 'missing_need').length;

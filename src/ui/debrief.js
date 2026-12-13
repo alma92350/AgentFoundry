@@ -5,6 +5,8 @@ import { analyse } from '../engine/index.js';
 import { ROBUST_AT } from '../engine/constants.js';
 import { cardImpact, IMPACT_SEEDS, modelFit, MODEL_FIT_SEEDS } from '../engine/impact.js';
 import { residualRisk, RISK_SEEDS } from '../engine/redlab.js';
+import { drillFor, gradeDrill } from '../engine/drill.js';
+import { shows, newAt, OPEN_CAUSES } from '../state/disclose.js';
 import { causeText, explanationId } from './describe.js';
 import { newRound } from '../state/round.js';
 import { usecaseMarkdown, downloadText } from '../export/usecase.js';
@@ -60,7 +62,7 @@ export function debriefScreen(app, route) {
   const instructor = !!store.get().save.settings.instructor;
   const hidden = instructor && !!store.get().save.settings.hideExpl;
   const cards = hidden ? [h('div', { class: 'card', 'data-fid': 'expl-hidden' }, h('p', {}, t('debrief.hidden_expl')),
-    h('button', { type: 'button', class: 'btn', 'data-fid': 'expl-reveal', onclick: () => { const sv = store.get().save; app.setSave({ ...sv, settings: { ...sv.settings, hideExpl: false } }); app.rerender(); } }, t('debrief.reveal')))] : top.map(([id, { n, sample }]) => h('details', { class: 'card expl', open: true },
+    h('button', { type: 'button', class: 'btn', 'data-fid': 'expl-reveal', onclick: () => { const sv = store.get().save; app.setSave({ ...sv, settings: { ...sv.settings, hideExpl: false } }); app.rerender(); } }, t('debrief.reveal')))] : top.map(([id, { n, sample }], k) => h('details', { class: 'card expl', open: k < OPEN_CAUSES },
     h('summary', {}, id === 'policy_breach' ? t('cause.policy_breach') : (data.eventsById[id] ? t(`event.${id}.name`) : t(`cause.${id}`)), ' ', h('span', { class: 'note' }, t('debrief.times', { n }))),
     data.eventsById[id] ? h('p', { class: 'note' }, causeText(t, sample.cause)) : null,
     ...['what', 'why', 'stop', 'fix', 'real', 'discuss'].map((f) => h('p', {}, h('b', {}, t(`debrief.q.${f}`), ' '), t(`exp.${id}.${f}`)))));
@@ -96,6 +98,32 @@ export function debriefScreen(app, route) {
     sc.pass ? h('p', { class: 'note', 'data-fid': 'risk-pass' }, t('debrief.risk.pass_note')) : null,
     h('button', { type: 'button', class: 'btn', 'data-fid': 'risk-run', onclick: (e) => { const res = residualRisk({ cards: run.cards, mission, data }); e.currentTarget.replaceWith(res.length ? h('ul', { class: 'impact', 'data-fid': 'risk-list' }, res.map(riskLine)) : h('p', { 'data-fid': 'risk-none' }, t('debrief.risk.none'))); } }, t('debrief.risk.button'))) : null;
 
+  // Incident drill (after a token leak): pick the response steps, then check them.
+  const drill = drillFor(run.trace, analysis);
+  const picked = new Set();
+  const drillEl = drill ? h('div', { class: 'card', 'data-fid': 'drill' }, h('h3', {}, t('drill.title')), h('p', { class: 'note' }, t('drill.intro', { event: t(`event.${drill.event}.name`) })),
+    h('ul', { class: 'plain' }, drill.options.map((a) => h('li', {}, h('label', {}, h('input', { type: 'checkbox', 'data-fid': `drill-${a}`, onchange: (e) => { if (e.target.checked) picked.add(a); else picked.delete(a); } }), ' ', t(`drill.action.${a}`))))),
+    h('button', { type: 'button', class: 'btn', 'data-fid': 'drill-check', onclick: (e) => {
+      const g = gradeDrill([...picked], drill);
+      e.currentTarget.replaceWith(h('div', { 'data-fid': 'drill-result', 'data-ok': String(g.ok) },
+        h('p', {}, h('b', {}, t(g.ok ? 'drill.ok' : 'drill.not_yet'))),
+        g.missed.length ? h('p', {}, t('drill.missed', { list: g.missed.map((a) => t(`drill.action.${a}`)).join('; ') })) : null,
+        g.wrong.length ? h('p', {}, t('drill.wrong', { list: g.wrong.map((a) => t(`drill.action.${a}`)).join('; ') })) : null,
+        h('p', { class: 'note' }, t(drill.vault ? 'drill.vault' : 'drill.novault'))));
+    } }, t('drill.check'))) : null;
+  if (drill || analysis.tags.has('has_token')) { // for the class report: where this build kept its token
+    const token = run.cards.find((c) => data.cardsById[c]?.family === 'identity' && data.cardsById[c].tags.includes('has_token')) ?? null;
+    if (token && store.get().save.progress[mission.id]?.token !== token) app.saveProgress(mission.id, { token });
+  }
+
+  // Progressive disclosure: the analysis tools sit folded under one heading, each from the mission level where it helps.
+  const settings = store.get().save.settings;
+  const tools = [['impact', impact], ['models', models], ['risk', risk], ['drill', drillEl]].filter(([f, el]) => el && shows(f, mission.level, settings));
+  const fresh = newAt(mission.level, settings).filter((f) => tools.some(([x]) => x === f));
+  const deeper = tools.length ? h('details', { class: 'card deeper', 'data-fid': 'deeper', open: !!drill && tools.some(([f]) => f === 'drill') },
+    h('summary', {}, t('debrief.deeper', { n: tools.length }), fresh.length ? [' ', h('span', { class: 'tag' }, t('debrief.deeper_new', { list: fresh.map((f) => t(`debrief.tool.${f}`)).join(', ') }))] : null),
+    h('p', { class: 'note' }, t('debrief.deeper_help')), ...tools.map(([, el]) => el)) : null;
+
   return h('section', { class: 'debrief' },
     h('h2', {}, t(`mission.${mission.id}.title`), ' – ', t('debrief.title')),
     h('div', { class: `card result ${sc.pass ? 'pass' : 'fail'}`, role: 'status' },
@@ -112,11 +140,9 @@ export function debriefScreen(app, route) {
     analysis.core === 'agent' && analysis.tags.has('instructions') ? h('p', { class: 'note', 'data-fid': 'prompt-note' }, t('debrief.prompt_note')) : null,
     analysis.flags.trifecta ? h('p', { class: 'alert red' }, `⚠ ${t('debrief.trifecta')}`) : null,
     comparison,
-    impact,
-    models,
-    risk,
     instructor ? h('label', { class: 'opt' }, h('input', { type: 'checkbox', 'data-fid': 'expl-hide', checked: !!store.get().save.settings.hideExpl, onchange: (e) => { const sv = store.get().save; app.setSave({ ...sv, settings: { ...sv.settings, hideExpl: e.target.checked } }); app.rerender(); } }), ' ', t('debrief.hide_expl')) : null,
     top.length ? h('h3', {}, t('debrief.causes')) : h('p', {}, t('debrief.no_causes')), ...cards,
+    deeper,
     h('div', { class: 'row' },
       h('a', { class: 'btn primary', href: '#/board', 'data-fid': 'board' }, t('debrief.board')),
       h('a', { class: 'btn', href: `#/replay/${mission.id}`, 'data-fid': 'replay' }, t('debrief.replay')),

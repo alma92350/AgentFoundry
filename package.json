@@ -14,11 +14,14 @@
     "e2e:live": "node tests/e2e/live.mjs",
     "live": "node server/start.mjs",
     "bench": "node tools/bench.mjs",
-    "check": "npm run lint && npm run validate && npm run denylist && npm test",
+    "check": "npm run lint && npm run validate && npm run curriculum && npm run denylist && npm test",
     "assemble": "node tools/assemble.mjs",
-    "serve": "node tools/serve.mjs"
+    "serve": "node tools/serve.mjs",
+    "curriculum": "node tools/curriculum.mjs"
   },
-  "engines": { "node": ">=20" },
+  "engines": {
+    "node": ">=20"
+  },
   "devDependencies": {
     "@axe-core/playwright": "^4.10.0",
     "eslint": "^9.0.0",
