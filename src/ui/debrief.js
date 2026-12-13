@@ -78,7 +78,7 @@ export function debriefScreen(app, route) {
   const leanEl = lean ? h('p', { class: 'note', 'data-fid': 'lean' }, `🪶 ${t('debrief.lean', { par: mission.parCards })}`)
     : sc.pass ? h('p', { class: 'note', 'data-fid': 'lean-hint' }, t('debrief.lean_hint', { par: mission.parCards })) : null;
   // What each card did: take each one out in turn and run the same seeds again (on request, it runs the build many times).
-  const impactLine = (c) => h('li', { 'data-verdict': c.verdict }, h('b', {}, t(`card.${c.id}.name`)), ' – ', c.verdict === 'needed' && c.missing ? t('debrief.impact.needed_need', { need: t(`need.${c.missing}`) }) : t(`debrief.impact.${c.verdict}`, { delta: Math.abs(c.delta) }));
+  const impactLine = (c) => h('li', { 'data-verdict': c.verdict }, h('b', {}, t(`card.${c.id}.name`)), ' – ', c.verdict === 'swap' ? t('debrief.impact.swap', { card: t(`card.${c.swap}.name`), gain: c.gain, of: IMPACT_SEEDS }) : c.verdict === 'needed' && c.missing ? t('debrief.impact.needed_need', { need: t(`need.${c.missing}`) }) : t(`debrief.impact.${c.verdict}`, { delta: Math.abs(c.delta) }));
   const impact = h('div', { class: 'card', 'data-fid': 'impact' }, h('h3', {}, t('debrief.impact.title')), h('p', { class: 'note' }, t('debrief.impact.intro', { n: IMPACT_SEEDS })),
     h('button', { type: 'button', class: 'btn', 'data-fid': 'impact-run', onclick: (e) => { const res = cardImpact({ cards: run.cards, mission, data, approach: run.approach, reasons: run.reasons }); e.currentTarget.replaceWith(h('ul', { class: 'impact', 'data-fid': 'impact-list' }, res.cards.map(impactLine))); } }, t('debrief.impact.button')));
 

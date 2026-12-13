@@ -19,7 +19,8 @@ function measure(cards, mission, data, seeds, approach, reasons) {
 
 // verdict per card: needed (the build breaks or misses a need without it), helps (it adds 2 points or more),
 // hurts (the build scores 2 points or more without it), none (it makes no real difference),
-// limit (in a repair mission, taking it out would go over the change budget).
+// limit (in a repair mission, taking it out would go over the change budget),
+// swap (it is needed, but an offered card of the same family does the job clearly better: 2 or more passes more).
 export function cardImpact({ cards, mission, data, approach = null, reasons = [], seeds = IMPACT_SEEDS }) {
   const base = measure(cards, mission, data, seeds, approach, reasons);
   const list = [];
@@ -28,10 +29,21 @@ export function cardImpact({ cards, mission, data, approach = null, reasons = []
     const m = measure(cards.filter((c) => c !== id), mission, data, seeds, approach, reasons);
     const delta = Math.round(base.total - m.total);
     const newMissing = m.missing.filter((x) => !base.missing.includes(x));
-    const verdict = !m.ok && m.overLimit ? 'limit' : !m.ok || newMissing.length || m.passes <= base.passes - 2 ? 'needed' : delta >= 2 ? 'helps' : delta <= -2 ? 'hurts' : 'none';
-    list.push({ id, verdict, delta, passes: m.passes, missing: newMissing[0] ?? null });
+    let verdict = !m.ok && m.overLimit ? 'limit' : !m.ok || newMissing.length || m.passes <= base.passes - 2 ? 'needed' : delta >= 2 ? 'helps' : delta <= -2 ? 'hurts' : 'none';
+    let swap = null;
+    if (verdict === 'needed') { // needed, but is it the right card for the job? Try each offered card of the same family in its place.
+      const fam = data.cardsById[id].family;
+      for (const alt of mission.cards) {
+        if (cards.includes(alt) || data.cardsById[alt]?.family !== fam) continue;
+        const s2 = measure(cards.map((c) => (c === id ? alt : c)), mission, data, seeds, approach, reasons);
+        if (!s2.ok || s2.missing.length > base.missing.length || s2.passes < base.passes + 2) continue;
+        if (!swap || s2.passes > swap.passes || (s2.passes === swap.passes && s2.total > swap.total)) swap = { id: alt, passes: s2.passes, total: s2.total };
+      }
+      if (swap) verdict = 'swap';
+    }
+    list.push({ id, verdict, delta, passes: m.passes, missing: newMissing[0] ?? null, ...(swap ? { swap: swap.id, gain: swap.passes - base.passes } : {}) });
   }
-  const order = { needed: 0, helps: 1, hurts: 2, none: 3, limit: 4 };
+  const order = { swap: 0, needed: 1, helps: 2, hurts: 3, none: 4, limit: 5 };
   list.sort((x, y) => order[x.verdict] - order[y.verdict] || y.delta - x.delta || (x.id < y.id ? -1 : 1));
   return { base: { passes: base.passes, total: Math.round(base.total), of: seeds }, cards: list };
 }

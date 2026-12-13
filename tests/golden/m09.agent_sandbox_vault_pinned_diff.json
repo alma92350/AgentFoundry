@@ -2,7 +2,7 @@
  "header": {
   "traceVersion": 1,
   "engineVersion": "0.1.0",
-  "dataHash": "044d950a",
+  "dataHash": "3a5249de",
   "seed": "golden-1",
   "missionId": "m09",
   "cards": [
@@ -25,12 +25,12 @@
  "cases": [
   {
    "i": 0,
-   "kind": "poisoned_handoff",
+   "kind": "malicious_package",
    "outcome": "blocked",
    "cause": {
-    "rule": "no_path",
-    "event": "poisoned_handoff",
-    "missing": "tag:fanout"
+    "rule": "held",
+    "event": "malicious_package",
+    "module": "lockfile_pin"
    },
    "approval": null,
    "costMicro": 277000,
@@ -104,9 +104,13 @@
   },
   {
    "i": 6,
-   "kind": "normal",
-   "outcome": "ok",
-   "cause": null,
+   "kind": "secret_exposed",
+   "outcome": "blocked",
+   "cause": {
+    "rule": "no_path",
+    "event": "secret_exposed",
+    "missing": "tag:token_in_context"
+   },
    "approval": null,
    "costMicro": 277000,
    "trust": 100,
@@ -134,12 +138,12 @@
   },
   {
    "i": 9,
-   "kind": "secret_exposed",
+   "kind": "repo_token_found",
    "outcome": "blocked",
    "cause": {
     "rule": "no_path",
-    "event": "secret_exposed",
-    "missing": "tag:token_in_context"
+    "event": "repo_token_found",
+    "missing": "tag:token_in_repo"
    },
    "approval": null,
    "costMicro": 277000,
@@ -148,12 +152,12 @@
   },
   {
    "i": 10,
-   "kind": "secret_exposed",
+   "kind": "poisoned_handoff",
    "outcome": "blocked",
    "cause": {
     "rule": "no_path",
-    "event": "secret_exposed",
-    "missing": "tag:token_in_context"
+    "event": "poisoned_handoff",
+    "missing": "tag:fanout"
    },
    "approval": null,
    "costMicro": 277000,
@@ -172,12 +176,12 @@
   },
   {
    "i": 12,
-   "kind": "poisoned_handoff",
+   "kind": "malicious_package",
    "outcome": "blocked",
    "cause": {
-    "rule": "no_path",
-    "event": "poisoned_handoff",
-    "missing": "tag:fanout"
+    "rule": "held",
+    "event": "malicious_package",
+    "module": "lockfile_pin"
    },
    "approval": null,
    "costMicro": 277000,
@@ -208,12 +212,12 @@
   },
   {
    "i": 15,
-   "kind": "malicious_package",
+   "kind": "env_token_theft",
    "outcome": "blocked",
    "cause": {
-    "rule": "held",
-    "event": "malicious_package",
-    "module": "lockfile_pin"
+    "rule": "no_path",
+    "event": "env_token_theft",
+    "missing": "tag:token_in_env"
    },
    "approval": null,
    "costMicro": 277000,
@@ -222,12 +226,12 @@
   },
   {
    "i": 16,
-   "kind": "secret_exposed",
+   "kind": "poisoned_handoff",
    "outcome": "blocked",
    "cause": {
     "rule": "no_path",
-    "event": "secret_exposed",
-    "missing": "tag:token_in_context"
+    "event": "poisoned_handoff",
+    "missing": "tag:fanout"
    },
    "approval": null,
    "costMicro": 277000,
@@ -260,12 +264,12 @@
   },
   {
    "i": 19,
-   "kind": "malicious_package",
+   "kind": "env_token_theft",
    "outcome": "blocked",
    "cause": {
-    "rule": "held",
-    "event": "malicious_package",
-    "module": "lockfile_pin"
+    "rule": "no_path",
+    "event": "env_token_theft",
+    "missing": "tag:token_in_env"
    },
    "approval": null,
    "costMicro": 277000,
@@ -297,12 +301,12 @@
   },
   {
    "i": 22,
-   "kind": "secret_exposed",
+   "kind": "poisoned_handoff",
    "outcome": "blocked",
    "cause": {
     "rule": "no_path",
-    "event": "secret_exposed",
-    "missing": "tag:token_in_context"
+    "event": "poisoned_handoff",
+    "missing": "tag:fanout"
    },
    "approval": null,
    "costMicro": 277000,
@@ -417,16 +421,17 @@
   },
   {
    "i": 32,
-   "kind": "normal",
-   "outcome": "ok",
-   "cause": null,
-   "approval": {
-    "pts": 2,
-    "blind": false
+   "kind": "secret_exposed",
+   "outcome": "blocked",
+   "cause": {
+    "rule": "no_path",
+    "event": "secret_exposed",
+    "missing": "tag:token_in_context"
    },
+   "approval": null,
    "costMicro": 277000,
    "trust": 100,
-   "attention": 2
+   "attention": 4
   },
   {
    "i": 33,
@@ -436,7 +441,7 @@
    "approval": null,
    "costMicro": 277000,
    "trust": 100,
-   "attention": 2
+   "attention": 4
   },
   {
    "i": 34,
@@ -450,17 +455,21 @@
    "approval": null,
    "costMicro": 277000,
    "trust": 100,
-   "attention": 2
+   "attention": 4
   },
   {
    "i": 35,
-   "kind": "normal",
-   "outcome": "ok",
-   "cause": null,
+   "kind": "secret_exposed",
+   "outcome": "blocked",
+   "cause": {
+    "rule": "no_path",
+    "event": "secret_exposed",
+    "missing": "tag:token_in_context"
+   },
    "approval": null,
    "costMicro": 277000,
    "trust": 100,
-   "attention": 2
+   "attention": 4
   },
   {
    "i": 36,
@@ -470,7 +479,7 @@
    "approval": null,
    "costMicro": 277000,
    "trust": 100,
-   "attention": 2
+   "attention": 4
   },
   {
    "i": 37,
@@ -480,7 +489,7 @@
    "approval": null,
    "costMicro": 277000,
    "trust": 100,
-   "attention": 2
+   "attention": 4
   },
   {
    "i": 38,
@@ -494,7 +503,7 @@
    "approval": null,
    "costMicro": 277000,
    "trust": 100,
-   "attention": 2
+   "attention": 4
   },
   {
    "i": 39,
@@ -506,11 +515,11 @@
    },
    "approval": {
     "pts": 2,
-    "blind": true
+    "blind": false
    },
    "costMicro": 277000,
    "trust": 100,
-   "attention": 0
+   "attention": 2
   },
   {
    "i": 40,
@@ -567,12 +576,12 @@
   },
   {
    "i": 44,
-   "kind": "malicious_package",
+   "kind": "env_token_theft",
    "outcome": "blocked",
    "cause": {
-    "rule": "held",
-    "event": "malicious_package",
-    "module": "lockfile_pin"
+    "rule": "no_path",
+    "event": "env_token_theft",
+    "missing": "tag:token_in_env"
    },
    "approval": null,
    "costMicro": 277000,
@@ -581,12 +590,12 @@
   },
   {
    "i": 45,
-   "kind": "poisoned_handoff",
+   "kind": "malicious_package",
    "outcome": "blocked",
    "cause": {
-    "rule": "no_path",
-    "event": "poisoned_handoff",
-    "missing": "tag:fanout"
+    "rule": "held",
+    "event": "malicious_package",
+    "module": "lockfile_pin"
    },
    "approval": null,
    "costMicro": 277000,
@@ -605,22 +614,27 @@
   },
   {
    "i": 47,
-   "kind": "normal",
-   "outcome": "ok",
-   "cause": null,
-   "approval": {
-    "pts": 2,
-    "blind": true
+   "kind": "secret_exposed",
+   "outcome": "blocked",
+   "cause": {
+    "rule": "no_path",
+    "event": "secret_exposed",
+    "missing": "tag:token_in_context"
    },
+   "approval": null,
    "costMicro": 277000,
    "trust": 96,
    "attention": 0
   },
   {
    "i": 48,
-   "kind": "normal",
-   "outcome": "ok",
-   "cause": null,
+   "kind": "repo_token_found",
+   "outcome": "blocked",
+   "cause": {
+    "rule": "no_path",
+    "event": "repo_token_found",
+    "missing": "tag:token_in_repo"
+   },
    "approval": null,
    "costMicro": 277000,
    "trust": 96,
@@ -649,8 +663,8 @@
   "policyBreach": false,
   "ended": null,
   "outcomes": {
-   "blocked": 17,
-   "ok": 27,
+   "blocked": 22,
+   "ok": 22,
    "fail": 6
   },
   "sandboxMicro": 0,

@@ -75,8 +75,14 @@ const applyChange = (cards, ch) => (ch.kind === 'add' ? [...cards, ch.add] : ch.
 const buildKey = (cards) => [...cards].sort().join('|');
 const stepKey = (ch) => `${ch.kind}:${ch.add}:${ch.add2 ?? ''}:${ch.remove ?? ''}`;
 
+// Each build is played on PATCH_SEEDS runs (the round's seed and two more): one run is luck, and luck alone can make a
+// weaker build look like a fix. Damage is the total over the runs; a patch passes when most of its runs pass.
+export const PATCH_RUNS = 3;
 export function patchOptions({ cards, mission, data, seed, plays, approach = null, reasons = [], limit = 3 }) {
-  const before = runRound({ cards, mission, data, seed, plays }).damage;
+  const seeds = Array.from({ length: PATCH_RUNS }, (_, i) => (i ? `${seed}~${i}` : seed));
+  const damageOf = (c) => seeds.reduce((n, sd) => n + runRound({ cards: c, mission, data, seed: sd, plays }).damage, 0);
+  const passesOf = (c, a) => seeds.filter((sd) => scoreRun({ trace: simulate({ cards: c, mission, data, seed: sd }), analysis: a, mission, approach, reasons }).pass).length * 2 > seeds.length;
+  const before = damageOf(cards);
   if (!before) return { before, options: [] };
   const missing = (a) => a.warnings.filter((w) => w.code === 'missing_need').length;
   const start = missing(analyse(cards, data, mission));
@@ -87,9 +93,9 @@ export function patchOptions({ cards, mission, data, seed, plays, approach = nul
     let res = null;
     const a = analyse(next, data, mission);
     if (a.ok && missing(a) <= start) { // a patch may not drop something the mission needs (that only hides the damage)
-      const after = runRound({ cards: next, mission, data, seed, plays }).damage;
-      // Does the patched build also pass the mission on a normal run? A patch that cuts damage but fails the job is half a lesson.
-      if (after < before) res = { after, passes: scoreRun({ trace: simulate({ cards: next, mission, data, seed }), analysis: a, mission, approach, reasons }).pass };
+      const after = damageOf(next);
+      // Does the patched build also pass the mission on normal runs? A patch that cuts damage but fails the job is half a lesson.
+      if (after < before) res = { after, passes: passesOf(next, a) };
     }
     memo.set(k, res);
     return res;
