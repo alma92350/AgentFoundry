@@ -534,3 +534,7 @@ New engine module `src/engine/impact.js`: `cardImpact` takes each card (not the 
 ## X2: the lean build challenge
 
 A pass within budget with no more cards than the mission's par earns the new 'Lean build' badge, shown on the board. A passing build that is not lean gets a challenge line pointing at 'What each card did'. Pure helpers `isLean` and `withBadge` in `src/state/unlocks.js`. A test searches every mission from its smallest passing reference and checks that a lean passing build exists, so the badge is always within reach.
+
+## X4: the context window, visible in the workshop
+
+The X-ray already drew the lead's context bar, but only after a run. The workshop's live panel now has a gauge (a native meter, no inline style) with the lead's window load for agent builds in missions where it matters. It warns when the build overflows in this mission (m12 at 90%) and, where an early rule can be dropped, suggests a shared notes file. Pure helper `contextGauge` in `src/engine/blueprint.js`.

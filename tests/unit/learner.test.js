@@ -178,3 +178,20 @@ test('X2: a lean pass (within budget, at most par cards) earns a badge, and ever
   assert.ok(en['badge.lean'] && fr['badge.lean'] && en['debrief.lean_hint'] && fr['debrief.lean']);
   assert.match(readFileSync(new URL('../../src/ui/debrief.js', import.meta.url), 'utf8'), /withBadge\(.*'lean'\)/);
 });
+
+// ---- X4. The context window, visible in the workshop
+test('X4: the workshop gauge shows how full the lead window gets and warns when this mission overflows', async () => {
+  const { contextGauge } = await import('../../src/engine/blueprint.js');
+  const m = mission('m12'); const lane = ref('m12', 'lane_split');
+  const g = contextGauge(analyse(lane, data, m), m, data);
+  assert.deepEqual([g.loadBp, g.overflow, g.overflowAt], [5400, false, 9000]);
+  const noDb = contextGauge(analyse(lane.filter((c) => c !== 'contrib_db'), data, m), m, data);
+  assert.equal(noDb.overflow, true);
+  assert.equal(contextGauge(analyse(ref('m12', 'team_specialised').filter((c) => c !== 'contrib_db'), data, m), m, data).overflow, false, 'a light lead');
+  assert.equal(contextGauge(analyse(ref('m12', 'workflow_rigid'), data, m), m, data), null, 'no gauge without an agent');
+  assert.equal(contextGauge(analyse(ref('m01', 'workflow_read_back'), data, mission('m01')), mission('m01'), data), null, 'no gauge where the window does not matter');
+  const m8 = contextGauge(analyse(ref('m08', 'agent_redacted_expert_diff'), data, mission('m08')), mission('m08'), data);
+  assert.equal(m8.overflowAt, null); assert.equal(m8.pressure, true);
+  const src = readFileSync(new URL('../../src/ui/workshop.js', import.meta.url), 'utf8'); assert.match(src, /contextGauge\(a, mission, data\)/); assert.match(src, /ctx-overflow/);
+  for (const k of ['panel.ctx', 'panel.ctx_overflow', 'panel.ctx_pressure']) assert.ok(en[k] && fr[k], k);
+});

@@ -82,3 +82,12 @@ export function analyse(cardIds, data, mission = null, extraHalfDays = 0) {
 export function cardWithTag(analysis, tag) {
   return analysis.cards.find((c) => (c.tags ?? []).includes(tag)) ?? null;
 }
+
+// What the workshop shows about the lead's context window: how full it gets, and whether a mission fault overflows at that load.
+export function contextGauge(a, mission, data) {
+  if (!mission?.contextBp || a.core !== 'agent') return null;
+  const events = [...(mission.ambient ?? []), ...(mission.deck ?? []).map((d) => d.event)].map((id) => data.eventsById[id]).filter(Boolean);
+  const overflowAt = Math.min(Infinity, ...events.filter((e) => e.minContextBp).map((e) => e.minContextBp));
+  const pressure = events.some((e) => e.pressure);
+  return { loadBp: a.contextBp, overflow: a.contextBp >= overflowAt, overflowAt: Number.isFinite(overflowAt) ? overflowAt : null, pressure, notes: a.tags.has('shared_notes') };
+}
