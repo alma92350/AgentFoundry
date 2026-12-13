@@ -89,3 +89,18 @@ test('I6: every English string has a French one, and a missing one is a validati
   }
   assert.ok(!Object.entries(fr).some(([k, v]) => k.startsWith('exp.') && /travailleurs isolés|expurgateur/.test(v)));
 });
+
+// ---- I7. Stacking every control never beats a designed build
+test('I7: in every mission, the best reference build outscores the build with every offered control stacked on it', () => {
+  const avg = (m, cards) => { const a = analyse(cards, data, m); let t = 0; for (let s = 0; s < 9; s++) t += scoreRun({ trace: simulate({ cards, mission: m, data, seed: `k${s}` }), analysis: a, mission: m, approach: a.core, reasons: m.reasonChips.correct.slice(0, 2) }).total; return t / 9; };
+  for (const m of data.missions) {
+    const goods = m.referenceBuilds.filter((b) => b.expect.pass).map((b) => ({ b, s: avg(m, b.cards) })).sort((x, y) => y.s - x.s);
+    const best = goods[0]; const sink = [...best.b.cards];
+    for (const c of m.cards) { const f = data.cardsById[c].family; if (['core', 'model', 'identity'].includes(f) || sink.includes(c) || /^(explorers|helpers)_/.test(c)) continue; if (analyse([...sink, c], data, m).ok) sink.push(c); }
+    if (sink.length === best.b.cards.length) continue;
+    assert.ok(best.s > avg(m, sink), `${m.id}: ${best.b.id} ${best.s.toFixed(1)} beats the stacked build`);
+  }
+  assert.ok(mission('m04').referenceBuilds.some((b) => b.id === 'agent_queue_ratecap_eval'));
+  assert.ok(en['debrief.over_par'] && fr['debrief.over_par']);
+  assert.match(readFileSync(new URL('../../src/ui/debrief.js', import.meta.url), 'utf8'), /debrief\.over_par/);
+});

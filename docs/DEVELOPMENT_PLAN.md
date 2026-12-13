@@ -514,3 +514,7 @@ The reference build `team_five_unbudgeted` in m10 is meant to fail for overspend
 ## I6: the French game is French throughout
 
 All 240 incident explanations (what, why, fix, stop, real, discuss for 40 events) were missing in French, so a French learner read them in English. They are now translated, using the French card names (agents isolés, masqueur de requêtes, plafond de multiplication...). The locale check now reports every English key that has no French key, so the gap cannot come back.
+
+## I7: stacking every control never beats a designed build
+
+In m04 the build with every control stacked on (79) beat the best reference (74), because no reference had both the review queue and the rate cap. New reference `agent_queue_ratecap_eval` (81, 20/21) closes that. A test now checks every mission: the best reference outscores the stacked build. Doubling the over-par penalty was tried and rejected, because it pulled every intended team build down too. Instead the debrief now says how many cards are over the par and that each costs an approach point.

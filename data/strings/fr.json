@@ -330,6 +330,7 @@
  "debrief.hidden_expl": "Les explications sont masquées. Demandez au groupe ce qui s'est passé, puis révélez.",
  "debrief.hide_expl": "Masquer les explications jusqu'à la révélation (animateur)",
  "debrief.no_causes": "Rien n'a mal tourné dans cette exécution. Essayez une autre approche et comparez le coût.",
+ "debrief.over_par": "{n} carte(s) au-delà du par de {par} : chacune coûte un point d’approche. Empiler tous les contrôles n’est pas une conception.",
  "debrief.overrun": "Budget dépassé de {credits} crédits : pas de points de coût. Une limite de budget aurait arrêté l’exécution, avec le travail restant non fait.",
  "debrief.pass": "Réussi",
  "debrief.pass_over": "Réussi, mais hors budget (une étoile au plus)",

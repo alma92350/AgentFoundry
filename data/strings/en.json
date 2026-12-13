@@ -330,6 +330,7 @@
  "debrief.hidden_expl": "Explanations are hidden. Ask the group what they think happened, then reveal.",
  "debrief.hide_expl": "Hide explanations until revealed (instructor)",
  "debrief.no_causes": "Nothing went wrong in this run. Try another approach and compare the cost.",
+ "debrief.over_par": "{n} card(s) over the par of {par}: each one costs an approach point. Stacking every control is not a design.",
  "debrief.overrun": "Over budget by {credits} credits: no cost points. A budget limit would have stopped the run, with the remaining work left undone.",
  "debrief.pass": "Passed",
  "debrief.pass_over": "Passed, but over budget (one star at most)",
