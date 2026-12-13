@@ -3,7 +3,7 @@ import { h } from './h.js';
 import { fmtCredits } from '../i18n/index.js';
 import { analyse } from '../engine/index.js';
 import { ROBUST_AT } from '../engine/constants.js';
-import { cardImpact, IMPACT_SEEDS } from '../engine/impact.js';
+import { cardImpact, IMPACT_SEEDS, modelFit, MODEL_FIT_SEEDS } from '../engine/impact.js';
 import { causeText, explanationId } from './describe.js';
 import { newRound } from '../state/round.js';
 import { usecaseMarkdown, downloadText } from '../export/usecase.js';
@@ -80,6 +80,13 @@ export function debriefScreen(app, route) {
   const impact = h('div', { class: 'card', 'data-fid': 'impact' }, h('h3', {}, t('debrief.impact.title')), h('p', { class: 'note' }, t('debrief.impact.intro', { n: IMPACT_SEEDS })),
     h('button', { type: 'button', class: 'btn', 'data-fid': 'impact-run', onclick: (e) => { const res = cardImpact({ cards: run.cards, mission, data, approach: run.approach, reasons: run.reasons }); e.currentTarget.replaceWith(h('ul', { class: 'impact', 'data-fid': 'impact-list' }, res.cards.map(impactLine))); } }, t('debrief.impact.button')));
 
+  // Model choice (X6): the same build with each offered model, so a model that cannot do the job says so.
+  const causeName = (k) => (data.eventsById[k] ? t(`event.${k}.name`) : t(`cause.${k}`));
+  const fitLine = (f) => h('li', { 'data-model': f.id, class: f.current ? 'current' : null }, h('b', {}, t(`card.${f.id}.name`)), f.current ? ` (${t('debrief.models.yours')})` : '', ' – ',
+    t('debrief.models.line', { passes: f.passes, of: f.of, cost: fmtCredits(f.microPerCase) }), f.cause && f.passes < f.of ? ` ${t('debrief.models.cause', { cause: causeName(f.cause) })}` : '');
+  const models = analysis.model ? h('div', { class: 'card', 'data-fid': 'models' }, h('h3', {}, t('debrief.models.title')), h('p', { class: 'note' }, t('debrief.models.intro', { n: MODEL_FIT_SEEDS })),
+    h('button', { type: 'button', class: 'btn', 'data-fid': 'models-run', onclick: (e) => { e.currentTarget.replaceWith(h('ul', { class: 'impact', 'data-fid': 'models-list' }, modelFit({ cards: run.cards, mission, data, approach: run.approach, reasons: run.reasons }).map(fitLine))); } }, t('debrief.models.button'))) : null;
+
   return h('section', { class: 'debrief' },
     h('h2', {}, t(`mission.${mission.id}.title`), ' – ', t('debrief.title')),
     h('div', { class: `card result ${sc.pass ? 'pass' : 'fail'}`, role: 'status' },
@@ -97,6 +104,7 @@ export function debriefScreen(app, route) {
     analysis.flags.trifecta ? h('p', { class: 'alert red' }, `⚠ ${t('debrief.trifecta')}`) : null,
     comparison,
     impact,
+    models,
     instructor ? h('label', { class: 'opt' }, h('input', { type: 'checkbox', 'data-fid': 'expl-hide', checked: !!store.get().save.settings.hideExpl, onchange: (e) => { const sv = store.get().save; app.setSave({ ...sv, settings: { ...sv.settings, hideExpl: e.target.checked } }); app.rerender(); } }), ' ', t('debrief.hide_expl')) : null,
     top.length ? h('h3', {}, t('debrief.causes')) : h('p', {}, t('debrief.no_causes')), ...cards,
     h('div', { class: 'row' },

@@ -538,3 +538,7 @@ A pass within budget with no more cards than the mission's par earns the new 'Le
 ## X4: the context window, visible in the workshop
 
 The X-ray already drew the lead's context bar, but only after a run. The workshop's live panel now has a gauge (a native meter, no inline style) with the lead's window load for agent builds in missions where it matters. It warns when the build overflows in this mission (m12 at 90%) and, where an early rule can be dropped, suggests a shared notes file. Pure helper `contextGauge` in `src/engine/blueprint.js`.
+
+## X6: which model fits this build
+
+In m03 and m12 the small model quietly fails and nothing said why. New `modelFit` in `src/engine/impact.js` swaps only the model and runs 3 fixed seeds per offered model: passes, credits per case and the main problem (ordinary mistakes, a retired model, a policy breach, running out of credits). Best first, then cheapest. The debrief has a 'Which model fits this build' box, on request. It also shows when a cheaper model does just as well (in m10 the small model passes every seed at a fraction of the cost).

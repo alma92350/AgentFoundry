@@ -195,3 +195,20 @@ test('X4: the workshop gauge shows how full the lead window gets and warns when 
   const src = readFileSync(new URL('../../src/ui/workshop.js', import.meta.url), 'utf8'); assert.match(src, /contextGauge\(a, mission, data\)/); assert.match(src, /ctx-overflow/);
   for (const k of ['panel.ctx', 'panel.ctx_overflow', 'panel.ctx_pressure']) assert.ok(en[k] && fr[k], k);
 });
+
+// ---- X6. Which model fits this build
+test('X6: model fit swaps only the model and names why a model fails', async () => {
+  const { modelFit, MODEL_FIT_SEEDS } = await import('../../src/engine/impact.js');
+  const fit = (mid, bid) => Object.fromEntries(modelFit({ cards: ref(mid, bid), mission: mission(mid), data }).map((f) => [f.id.replace('model_', ''), f]));
+  const m12 = fit('m12', 'lane_split');
+  assert.equal(m12.workhorse.current, true); assert.equal(m12.workhorse.passes, MODEL_FIT_SEEDS);
+  assert.ok(m12.small.passes < MODEL_FIT_SEEDS && m12.small.cause === 'base_miss', 'the small model makes too many ordinary mistakes');
+  assert.ok(m12.small.microPerCase < m12.workhorse.microPerCase);
+  assert.equal(fit('m08', 'agent_redacted_expert_diff').public_api.cause, 'policy_breach');
+  assert.equal(fit('m03', 'workflow_verified').open.cause, 'model_retired');
+  const list = modelFit({ cards: ref('m10', 'separated_vault_gate'), mission: mission('m10'), data });
+  assert.ok(list.every((f, i) => i === 0 || list[i - 1].passes > f.passes || (list[i - 1].passes === f.passes && list[i - 1].microPerCase <= f.microPerCase)), 'best first, then cheapest');
+  assert.deepEqual(modelFit({ cards: ref('m00', 'script'), mission: mission('m00'), data }), [], 'no model, nothing to compare');
+  const src = readFileSync(new URL('../../src/ui/debrief.js', import.meta.url), 'utf8'); assert.match(src, /modelFit\(/); assert.match(src, /models-run/);
+  for (const k of ['title', 'intro', 'button', 'yours', 'line', 'cause']) assert.ok(en[`debrief.models.${k}`] && fr[`debrief.models.${k}`], k);
+});
