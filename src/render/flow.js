@@ -311,7 +311,7 @@ export function captionFor(t, g, step, changes = [], kase = null) {
   const ch = changes.filter((c) => c.id !== '*').slice(0, 4).map((c) => t('flow.change', { node: n(c.id), from: t(`flow.status.${c.from}`), to: t(`flow.status.${c.to}`) }));
   let io = { in: '', out: '', why: '' }; let dig = null;
   if (kase) {
-    const v = step.say === 'blocked_at' && step.was === 'screen' ? 'blocked_screen' : step.say === 'screen' && step.wrong ? 'screen_wrong' : step.say === 'blocked_at' && ['gate_call', 'cap_check'].includes(step.was) ? 'blocked_gate' : step.say === 'check' && step.wrong ? 'check_wrong' : ['fetch', 'return'].includes(step.say) && ['untrusted', 'restricted'].includes(step.pk) ? `${step.say}_${step.pk === 'restricted' ? 'private' : 'untrusted'}` : step.say;
+    const v = step.say === 'blocked_at' && step.was === 'screen' ? 'blocked_screen' : step.say === 'screen' && step.wrong ? 'screen_wrong' : step.say === 'blocked_at' && ['gate_call', 'cap_check'].includes(step.was) ? 'blocked_gate' : step.say === 'context' && from?.card?.tags?.includes('instructions') ? 'context_rules': step.say === 'check' && to?.role === 'ctx' ? (step.wrong ? 'check_rule_wrong' : 'check_rule') : step.say === 'check' && step.wrong ? 'check_wrong' : ['fetch', 'return'].includes(step.say) && ['untrusted', 'restricted'].includes(step.pk) ? `${step.say}_${step.pk === 'restricted' ? 'private' : 'untrusted'}` : step.say;
     io = { in: t(`flow.in.${v}`, p), out: t(`flow.out.${v}`, p), why: t(`flow.why.${v}`, p) };
     if (step.exp) {
       // A control that stops the case: say what it did, and what would have happened without it.

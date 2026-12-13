@@ -20,7 +20,7 @@ export const SAYS = ['task', 'request', 'fetch', 'return', 'context', 'prompt', 
   'check', 'approve_read', 'approve_blind', 'act', 'apply', 'verify', 'verdict', 'done', 'fail_end', 'stop', 'blocked_at', 'held_luck', 'tried', 'screen',
   'no_way', 'ghost_missing', 'model_off', 'unfunded', 'budget_stop', 'shutdown', 'hijack', 'leak', 'wrong_in', 'refused', 'wrong_out', 'runaway'];
 // Wording variants for steps whose text differs by what travels (outside text, private data).
-export const VARIANTS = ['blocked_gate', 'blocked_screen', 'screen_wrong', 'check_wrong', 'fetch_untrusted', 'fetch_private', 'return_untrusted', 'return_private'];
+export const VARIANTS = ['blocked_gate', 'blocked_screen', 'screen_wrong', 'check_wrong', 'check_rule', 'check_rule_wrong', 'context_rules', 'fetch_untrusted', 'fetch_private', 'return_untrusted', 'return_private'];
 export const IO_IDS = [...SAYS, ...VARIANTS];
 export const ROLES = ['task', 'core', 'model', 'sub', 'reader', 'writer', 'guard', 'ctx', 'ops', 'src', 'dst', 'ghost'];
 

@@ -518,3 +518,7 @@ All 240 incident explanations (what, why, fix, stop, real, discuss for 40 events
 ## I7: stacking every control never beats a designed build
 
 In m04 the build with every control stacked on (79) beat the best reference (74), because no reference had both the review queue and the rate cap. New reference `agent_queue_ratecap_eval` (81, 20/21) closes that. A test now checks every mission: the best reference outscores the stacked build. Doubling the over-par penalty was tried and rejected, because it pulled every intended team build down too. Instead the debrief now says how many cards are over the par and that each costs an approach point.
+
+## I8: instructions say what they are
+
+System instructions changed the score by 0 to 2 points almost everywhere, and nothing said why. In the X-ray, the step where the instructions reach the model now explains that they act only on the model's own answer: they lower the odds of a wrong step but lock nothing. A rule check by the instructions (should one ever stop a case) has its own wording too. An agent build with instructions gets a debrief note saying what does lock a step: fixed steps, narrow tools, a check, a vault.

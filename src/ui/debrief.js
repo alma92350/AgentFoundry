@@ -80,6 +80,7 @@ export function debriefScreen(app, route) {
       analysis.cards.length > mission.parCards ? h('p', { class: 'note', 'data-fid': 'over-par' }, t('debrief.over_par', { n: analysis.cards.length - mission.parCards, par: mission.parCards })) : null,
       sc.detail.overrunMicro > 0 ? h('p', { class: 'alert red' }, t('debrief.overrun', { credits: fmtCredits(sc.detail.overrunMicro) })) : null,
       luckEl),
+    analysis.core === 'agent' && analysis.tags.has('instructions') ? h('p', { class: 'note', 'data-fid': 'prompt-note' }, t('debrief.prompt_note')) : null,
     analysis.flags.trifecta ? h('p', { class: 'alert red' }, `⚠ ${t('debrief.trifecta')}`) : null,
     comparison,
     instructor ? h('label', { class: 'opt' }, h('input', { type: 'checkbox', 'data-fid': 'expl-hide', checked: !!store.get().save.settings.hideExpl, onchange: (e) => { const sv = store.get().save; app.setSave({ ...sv, settings: { ...sv.settings, hideExpl: e.target.checked } }); app.rerender(); } }), ' ', t('debrief.hide_expl')) : null,

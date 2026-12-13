@@ -104,3 +104,29 @@ test('I7: in every mission, the best reference build outscores the build with ev
   assert.ok(en['debrief.over_par'] && fr['debrief.over_par']);
   assert.match(readFileSync(new URL('../../src/ui/debrief.js', import.meta.url), 'utf8'), /debrief\.over_par/);
 });
+
+// ---- I8. Instructions say what they are: odds, not a lock
+test('I8: in the X-ray the instructions check the model answer and say they lock nothing; agent debriefs say so too', async () => {
+  const { buildFlow, flowScript, VARIANTS } = await import('../../src/engine/flow.js');
+  const { captionFor } = await import('../../src/render/flow.js');
+  const { caseNumbers } = await import('../../src/engine/flownums.js');
+  const t = (k, p = {}) => (en[k] === undefined ? `⟦${k}⟧` : en[k].replace(/\{(\w+)\}/g, (_, x) => p[x] ?? ''));
+  for (const v of ['check_rule', 'check_rule_wrong']) { assert.ok(VARIANTS.includes(v)); for (const f of ['in', 'out', 'why']) assert.ok(en[`flow.${f}.${v}`] && fr[`flow.${f}.${v}`], `${f}.${v}`); }
+  for (const v of ['context_rules']) { assert.ok(VARIANTS.includes(v)); for (const f of ['in', 'out', 'why']) assert.ok(en[`flow.${f}.${v}`] && fr[`flow.${f}.${v}`], `${f}.${v}`); }
+  const m = mission('m00'); const cards = ['agent_loop', 'model_workhorse', 'system_prompt', 'file_reader', 'file_writer'];
+  const a = analyse(cards, data, m); const g = buildFlow(a);
+  const tr = simulate({ cards, mission: m, data, seed: 'pr0' }); let seen = 0;
+  for (const c of tr.cases.slice(0, 6)) {
+    const S = flowScript(g, c, data); const st = S.find((x) => x.say === 'context' && x.from === 'system_prompt');
+    assert.ok(st, `case ${c.i}: the instructions are sent to the model`);
+    const x = captionFor(t, g, st, [], { c, task: 't', fmt: String, nums: caseNumbers(a, c, null, data, m) });
+    assert.match(x.io.why, /lock nothing/); assert.ok(x.io.why.length < 260); seen++;
+  }
+  // Other context (a memory, an identity) keeps its own text.
+  const m6 = mission('m06'); const b6 = ref('m06', 'agent_delegated_manifest').filter((c) => c !== 'system_prompt'); const a6 = analyse(b6, data, m6); const g6 = buildFlow(a6);
+  const c6 = simulate({ cards: b6, mission: m6, data, seed: 'pr0' }).cases[0];
+  for (const st of flowScript(g6, c6, data).filter((x) => x.say === 'context')) assert.doesNotMatch(captionFor(t, g6, st, [], { c: c6, task: 't', fmt: String, nums: caseNumbers(a6, c6, null, data, m6) }).io.why, /lock nothing/);
+  assert.ok(seen);
+  assert.match(readFileSync(new URL('../../src/ui/debrief.js', import.meta.url), 'utf8'), /debrief\.prompt_note/);
+  assert.ok(en['debrief.prompt_note'] && fr['debrief.prompt_note']);
+});
