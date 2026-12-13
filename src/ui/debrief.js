@@ -3,6 +3,7 @@ import { h } from './h.js';
 import { fmtCredits } from '../i18n/index.js';
 import { analyse } from '../engine/index.js';
 import { ROBUST_AT } from '../engine/constants.js';
+import { cardImpact, IMPACT_SEEDS } from '../engine/impact.js';
 import { causeText, explanationId } from './describe.js';
 import { newRound } from '../state/round.js';
 import { usecaseMarkdown, downloadText } from '../export/usecase.js';
@@ -69,6 +70,11 @@ export function debriefScreen(app, route) {
         h('tr', {}, h('th', { scope: 'row' }, t('debrief.cost_case')), h('td', {}, fmtCredits(Math.round(demo.trace.totals.runMicro / demo.trace.cases.length))), h('td', {}, fmtCredits(Math.round(tot.runMicro / run.trace.cases.length)))),
         h('tr', {}, h('th', { scope: 'row' }, t('debrief.score')), h('td', {}, String(demo.score.total)), h('td', {}, String(sc.total)))))) : null;
 
+  // What each card did: take each one out in turn and run the same seeds again (on request, it runs the build many times).
+  const impactLine = (c) => h('li', { 'data-verdict': c.verdict }, h('b', {}, t(`card.${c.id}.name`)), ' – ', c.verdict === 'needed' && c.missing ? t('debrief.impact.needed_need', { need: t(`need.${c.missing}`) }) : t(`debrief.impact.${c.verdict}`, { delta: Math.abs(c.delta) }));
+  const impact = h('div', { class: 'card', 'data-fid': 'impact' }, h('h3', {}, t('debrief.impact.title')), h('p', { class: 'note' }, t('debrief.impact.intro', { n: IMPACT_SEEDS })),
+    h('button', { type: 'button', class: 'btn', 'data-fid': 'impact-run', onclick: (e) => { const res = cardImpact({ cards: run.cards, mission, data, approach: run.approach, reasons: run.reasons }); e.currentTarget.replaceWith(h('ul', { class: 'impact', 'data-fid': 'impact-list' }, res.cards.map(impactLine))); } }, t('debrief.impact.button')));
+
   return h('section', { class: 'debrief' },
     h('h2', {}, t(`mission.${mission.id}.title`), ' – ', t('debrief.title')),
     h('div', { class: `card result ${sc.pass ? 'pass' : 'fail'}`, role: 'status' },
@@ -84,6 +90,7 @@ export function debriefScreen(app, route) {
     analysis.core === 'agent' && analysis.tags.has('instructions') ? h('p', { class: 'note', 'data-fid': 'prompt-note' }, t('debrief.prompt_note')) : null,
     analysis.flags.trifecta ? h('p', { class: 'alert red' }, `⚠ ${t('debrief.trifecta')}`) : null,
     comparison,
+    impact,
     instructor ? h('label', { class: 'opt' }, h('input', { type: 'checkbox', 'data-fid': 'expl-hide', checked: !!store.get().save.settings.hideExpl, onchange: (e) => { const sv = store.get().save; app.setSave({ ...sv, settings: { ...sv.settings, hideExpl: e.target.checked } }); app.rerender(); } }), ' ', t('debrief.hide_expl')) : null,
     top.length ? h('h3', {}, t('debrief.causes')) : h('p', {}, t('debrief.no_causes')), ...cards,
     h('div', { class: 'row' },

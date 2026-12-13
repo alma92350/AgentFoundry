@@ -69,6 +69,7 @@ export const DYNAMIC_KEYS = {
   'flow.end': ENDS,
   'flow.mem': ['title', 'task', 'obs', 'plan', 'act', 'verdict'],
   'flow.coretype': ['script', 'workflow', 'agent'],
+  'debrief.impact': ['needed', 'helps', 'hurts', 'none'],
   'flow.node': ['task', 'src_in', 'src_ext', 'dst', 'ext_out', 'ghost_missing', 'ghost_attack', 'src_search'],
 };
 

@@ -526,3 +526,7 @@ System instructions changed the score by 0 to 2 points almost everywhere, and no
 ## I4 follow-up
 
 When the 20 hidden seeds came back, the debrief raised any robust pass to three stars, including one that went over budget. The upgrade now skips an over-budget pass and uses the shared ROBUST_AT constant instead of a copied 16.
+
+## X1: what each card did
+
+New engine module `src/engine/impact.js`: `cardImpact` takes each card (not the core or the model) out of the build in turn, runs the same 7 fixed seeds again, and labels it needed (the build breaks, misses a need or passes less often without it), helps (2 points or more), hurts (2 points or more better without it) or none (a candidate to drop). The debrief has a 'What each card did' box; it runs on request (under 0.1 s for the largest m12 build). This is the card-by-card probe of the walkthrough, given to the learner.

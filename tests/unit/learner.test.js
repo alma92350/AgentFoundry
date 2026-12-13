@@ -135,3 +135,22 @@ test('I4: the debrief never raises an over-budget pass to three stars when the h
   const src = readFileSync(new URL('../../src/ui/debrief.js', import.meta.url), 'utf8');
   assert.match(src, /sc\.pass && !sc\.overBudget && lk\.passes >= ROBUST_AT \? 3/);
 });
+
+// ---- X1. What each card did
+test('X1: card impact names the needed cards and the ones that make no difference', async () => {
+  const { cardImpact, IMPACT_SEEDS } = await import('../../src/engine/impact.js');
+  const v = (mid, bid) => { const m = mission(mid); const r = cardImpact({ cards: ref(mid, bid), mission: m, data, reasons: m.reasonChips.correct.slice(0, 2) }); return { r, of: Object.fromEntries(r.cards.map((c) => [c.id, c])) }; };
+  const m06 = v('m06', 'agent_delegated_manifest');
+  assert.equal(m06.r.base.of, IMPACT_SEEDS); assert.equal(m06.r.base.passes, IMPACT_SEEDS);
+  assert.equal(m06.of.delegated_rights.verdict, 'needed'); assert.equal(m06.of.delegated_rights.missing, 'tag:runs_as');
+  assert.equal(m06.of.source_manifest.verdict, 'needed');
+  assert.ok(!('agent_loop' in m06.of) && !('model_workhorse' in m06.of), 'the core and the model are never taken out');
+  assert.equal(v('m01', 'workflow_read_back').of.system_prompt.verdict, 'none');
+  const m12 = v('m12', 'lane_split'); assert.equal(m12.of.contrib_db.verdict, 'needed'); assert.equal(m12.of.confidential_lane.verdict, 'needed');
+  assert.equal(v('m05', 'team_small_checked').of.helpers_small.verdict, 'hurts');
+  const order = ['needed', 'helps', 'hurts', 'none']; const vs = m12.r.cards.map((c) => order.indexOf(c.verdict));
+  assert.deepEqual(vs, [...vs].sort((a, b) => a - b), 'needed cards come first');
+  assert.deepEqual(cardImpact({ cards: ref('m12', 'lane_split'), mission: mission('m12'), data }), cardImpact({ cards: ref('m12', 'lane_split'), mission: mission('m12'), data }), 'deterministic');
+  const src = readFileSync(new URL('../../src/ui/debrief.js', import.meta.url), 'utf8'); assert.match(src, /cardImpact\(/); assert.match(src, /impact-run/);
+  for (const k of ['title', 'intro', 'button', 'needed', 'needed_need', 'helps', 'hurts', 'none']) assert.ok(en[`debrief.impact.${k}`] && fr[`debrief.impact.${k}`], k);
+});
