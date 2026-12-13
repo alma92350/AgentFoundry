@@ -71,7 +71,7 @@
    "cause": {
     "rule": "held",
     "event": "poisoned_handoff",
-    "module": "egress_allowlist"
+    "chanceBp": 5500
    },
    "approval": null,
    "costMicro": 374000,
@@ -311,7 +311,7 @@
    "cause": {
     "rule": "held",
     "event": "poisoned_handoff",
-    "module": "egress_allowlist"
+    "chanceBp": 5500
    },
    "approval": null,
    "costMicro": 374000,

@@ -30,7 +30,7 @@
    "cause": {
     "rule": "held",
     "event": "phone_home",
-    "module": null
+    "chanceBp": 7000
    },
    "approval": null,
    "costMicro": 212800,

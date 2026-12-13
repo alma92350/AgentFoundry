@@ -1,6 +1,6 @@
 # Agent Foundry – PRD for an agentic AI serious game
 
-Dec 13, 2026 · Author: almaatla · Version 1.15 (reviewed by game design, art direction and sound design; see `docs/reviews/` and the change log at the end)
+Dec 13, 2026 · Author: almaatla · Version 1.16 (reviewed by game design, art direction and sound design; see `docs/reviews/` and the change log at the end)
 
 ## Purpose and goals
 
@@ -205,6 +205,8 @@ The orange path takes data out and the red dashed path brings untrusted text in.
 ## Break and attack engine
 
 Outcomes come from written rules applied to the player's blueprint, not from a live model. The same build and seed give the same result, so an instructor can explain it and replay it.
+
+**Held or lucky.** When an attack rolls and does not land, a control gets the credit only if the build's controls cut the attack's chance at least in half. Otherwise the result says it missed by luck and gives the real odds ("it lands in about 60% of cases"), so nobody concludes that a control which barely mattered stopped it: filters and instructions only lower the odds, and a sandbox alone does not stop data sent home. The adaptive attacker presses a luck miss again, ranked on the odds it learned, and moves on from an attack a control held.
 
 | Event | Succeeds when the build has | Stopped or limited by | [OWASP agentic risk](https://www.techrepublic.com/article/news-owasp-ai-agent-risk-list/) |
 | --- | --- | --- | --- |
@@ -605,3 +607,4 @@ Build a thin slice first and test it on two or three colleagues before adding co
 | 1.13 | 13 Dec 2026 | Walkthrough as an instructor. The mission board, the results sheet, the class reports, and the replay, red-team and team lists follow the learning path (by level, then along the unlock tree), not file order: missions 15 to 17 no longer appear after the level-4 missions. Clearing the class sheet or the logged guesses asks a second time and says how much goes. Importing several player files reports every file (refused, duplicate, class full) and how many were added. With explanations hidden, the red-team result no longer shows how blue stops red. |
 | 1.14 | 13 Dec 2026 | Difficulty above the approach, Medium by default. Medium shows the mission's cards that fit the approach and the reasons ticked; "show all cards" opens the catalogue without the medium bonus, and so does a build with cards outside the kit. With the team approach, the mission's own risk reasons also count as right. From a walkthrough as blue and red learners: forgetting a reason hides the protections it calls for and the build fails or red finds the gap; the red lab's weak reference now says why it fails the mission anyway, so taking less red damage does not read as a better build. |
 | 1.15 | 13 Dec 2026 | The egress allow-list matters in missions 9 and 14: a new attack, data sent home (`phone_home`), has a dependency's install script send what it can read to an outside server. No approval gate sees it and a sandbox still reaches the internet; only the allow-list stops it. Without it, the passing builds of both missions fail (0 to 1 of 21 runs), so forgetting "it reads text from strangers" in medium now fails there too. To keep mission 9 within its budget of 6 new threats, its expired-token fault moved to mission 14, which already had it. |
+| 1.16 | 13 Dec 2026 | Walkthrough as blue and red learners after data sent home. A miss is credited to a control only when the build's controls cut the attack's chance at least in half; otherwise it is shown as luck, with the odds, so a sandbox no longer "stops" data sent home and an output filter or instructions alone no longer "stop" an injection. The adaptive attacker presses a luck miss again, ranked on the revealed odds (it gave up on m09's missing allow-list after one unlucky round). The check that red finds each mission's weak build now asks for 7 of 10 seeds instead of one chosen seed. |

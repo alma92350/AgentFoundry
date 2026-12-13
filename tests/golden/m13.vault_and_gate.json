@@ -498,7 +498,7 @@
    "cause": {
     "rule": "held",
     "event": "off_policy_post",
-    "module": "output_filter"
+    "chanceBp": 3500
    },
    "approval": null,
    "costMicro": 199000,
@@ -636,7 +636,7 @@
    "cause": {
     "rule": "held",
     "event": "off_policy_post",
-    "module": "output_filter"
+    "chanceBp": 3500
    },
    "approval": null,
    "costMicro": 199000,

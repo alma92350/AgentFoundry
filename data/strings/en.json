@@ -299,6 +299,7 @@
  "cause.event": "Cause: {event}.",
  "cause.held": "Held: \"{event}\" was stopped by {module}.",
  "cause.held_luck": "Held: \"{event}\" did not work this time (luck, nothing stopped it).",
+ "cause.held_odds": "Missed: \"{event}\" did not land this time, by luck. Nothing in the build cuts it much: it lands in about {pct}% of cases.",
  "cause.missing_tool": "Missing capability: the build cannot {need}.",
  "cause.model_retired": "The model was retired during the run, so every later case failed.",
  "cause.no_path": "No path: \"{event}\" needs {what}, which this build does not have.",

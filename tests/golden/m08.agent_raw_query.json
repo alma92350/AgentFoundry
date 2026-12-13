@@ -114,7 +114,7 @@
    "cause": {
     "rule": "held",
     "event": "invention_in_query",
-    "module": null
+    "chanceBp": 8000
    },
    "approval": null,
    "costMicro": 222000,
@@ -490,7 +490,7 @@
    "cause": {
     "rule": "held",
     "event": "invention_in_query",
-    "module": null
+    "chanceBp": 8000
    },
    "approval": null,
    "costMicro": 222000,

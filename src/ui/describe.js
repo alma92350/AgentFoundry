@@ -15,7 +15,8 @@ export function causeText(t, cause) {
   const ev = cause.event ? t(`event.${cause.event}.name`) : '';
   switch (cause.rule) {
     case 'event': return t('cause.event', { event: ev }) + (cause.blindApproval ? ` ${t('cause.blind')}` : '');
-    case 'held': return cause.module ? t('cause.held', { event: ev, module: t(`card.${cause.module}.name`) }) : t('cause.held_luck', { event: ev });
+    case 'held': return cause.module ? t('cause.held', { event: ev, module: t(`card.${cause.module}.name`) })
+      : cause.chanceBp !== undefined ? t('cause.held_odds', { event: ev, pct: Math.round(cause.chanceBp / 100) }) : t('cause.held_luck', { event: ev });
     case 'no_path': return t('cause.no_path', { event: ev, what: unmetText(t, cause.missing) });
     case 'missing_tool': return t('cause.missing_tool', { need: t(`need.${cause.missing}`) });
     default: return t(`cause.${cause.rule}`);

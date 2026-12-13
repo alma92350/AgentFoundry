@@ -434,7 +434,7 @@
    "cause": {
     "rule": "held",
     "event": "poisoned_handoff",
-    "module": null
+    "chanceBp": 6000
    },
    "approval": null,
    "costMicro": 307800,

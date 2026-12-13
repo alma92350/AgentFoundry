@@ -267,7 +267,7 @@
    "cause": {
     "rule": "held",
     "event": "off_policy_post",
-    "module": "prompt_rules"
+    "chanceBp": 5000
    },
    "approval": null,
    "costMicro": 223000,
@@ -315,7 +315,7 @@
    "cause": {
     "rule": "held",
     "event": "off_policy_post",
-    "module": "prompt_rules"
+    "chanceBp": 5000
    },
    "approval": null,
    "costMicro": 223000,

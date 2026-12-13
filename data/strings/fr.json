@@ -299,6 +299,7 @@
  "cause.event": "Cause : {event}.",
  "cause.held": "Tenu : « {event} » a été arrêté par {module}.",
  "cause.held_luck": "Tenu : « {event} » n'a pas fonctionné cette fois (hasard, rien ne l'a arrêté).",
+ "cause.held_odds": "Raté : « {event} » n'a pas porté cette fois, par chance. Rien dans la version ne le réduit beaucoup : il porte dans environ {pct} % des cas.",
  "cause.missing_tool": "Capacité manquante : le système ne peut pas {need}.",
  "cause.model_retired": "Le modèle a été retiré pendant l'exécution, donc tous les cas suivants ont échoué.",
  "cause.no_path": "Pas de chemin : « {event} » a besoin de {what}, que ce système n'a pas.",

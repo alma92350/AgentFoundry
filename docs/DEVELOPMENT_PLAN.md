@@ -638,3 +638,7 @@ The deploy smoke test waited for a category right after switching mission 5 to m
 ## Egress allow-list matters in m09 and m14
 
 New attack phone_home (data sent home): a dependency's install script sends what it can read to an outside server; ungated (no approver sees an install step), a sandbox cuts it a little, the egress allow-list stops it. In the decks of m09 and m14 (3 cases each). Without the allow-list their passing builds fail (0-1 of 21); with it they pass (20-21 of 21). m09's expired-token fault moved to m14 to keep m09 at 6 new threats. Golden traces rebaselined; flow site added. PRD 1.15. Tests: tests/unit/egress.test.js E1-E5.
+
+## Held or lucky (blue and red walkthrough)
+
+A miss was credited to the strongest control present however little it cut (a sandbox 'stopped' data sent home, a filter 'stopped' an injection). heldCause (simulate.js) credits a control only when the build's controls cut the chance at least in half; otherwise the cause carries chanceBp and reads 'missed by luck, lands in about N% of cases'. The adaptive attacker penalises a luck miss lightly (LUCK_MISS_BP) and ranks the retry on the revealed odds; it no longer gives up on m09's missing allow-list after one unlucky round. R4 now asks red to find each weak build on 7 of 10 seeds. Golden traces rebaselined. PRD 1.16. Tests: tests/unit/heldodds.test.js H1-H5.

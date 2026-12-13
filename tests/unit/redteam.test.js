@@ -79,7 +79,9 @@ test('R4: in every mission red damages the weak reference within three rounds, a
   const hand = (m) => new Set(drawHand(data, 'rt1', 0, m));
   for (const m of data.missions) {
     const weak = m.referenceBuilds.find((b) => !b.expect.pass && b.expect.cause && hand(m).has(b.expect.cause) && analyse(b.cards, data, m).ok);
-    if (weak) assert.ok(match(m, weak.cards).damage.some((d) => d > 0), `${m.id}: red damages ${weak.id}`);
+    // Red plays a game of chance: an everyday fault that hits one case in five can miss every press of a round. So red
+    // must find the weak build on most seeds, not on one chosen seed.
+    if (weak) { const found = Array.from({ length: 10 }, (_, i) => match(m, weak.cards, `rt${i + 1}`)).filter((x) => x.damage.some((d) => d > 0)).length; assert.ok(found >= 7, `${m.id}: red damages ${weak.id} on ${found} of 10 seeds`); }
     const good = m.referenceBuilds.filter((b) => b.expect.pass).map((b) => ({ b, r: match(m, b.cards) }));
     assert.ok(good.some((g) => g.r.pass), `${m.id}: a good build survives three adaptive rounds`);
   }
