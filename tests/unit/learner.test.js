@@ -212,3 +212,28 @@ test('X6: model fit swaps only the model and names why a model fails', async () 
   const src = readFileSync(new URL('../../src/ui/debrief.js', import.meta.url), 'utf8'); assert.match(src, /modelFit\(/); assert.match(src, /models-run/);
   for (const k of ['title', 'intro', 'button', 'yours', 'line', 'cause']) assert.ok(en[`debrief.models.${k}`] && fr[`debrief.models.${k}`], k);
 });
+
+// ---- X5. What stopped the class
+test('X5: player files carry the causes of the last run, safely, and the class report counts them per mission', async () => {
+  const { playerSheet, decodeSheet, classCauses, classCausesCsv, causeList } = await import('../../src/state/classsheet.js');
+  const save = { progress: { m06: { stars: 0, best: 40, causes: ['rights_overreach', 'base_miss'] }, m12: { stars: 2, best: 80, causes: ['base_miss'] } }, guesses: [] };
+  const sheet = playerSheet(save, data.missions, 'Ada');
+  assert.deepEqual(sheet.missions.find((m) => m.id === 'm06').causes, ['rights_overreach', 'base_miss']);
+  const back = decodeSheet(JSON.stringify(sheet)); assert.equal(back.ok, true);
+  assert.deepEqual(causeList(['ok_one', '<script>', 'x'.repeat(41), 7, 'a', 'b', 'c']), ['ok_one', 'a', 'b'], 'only short plain ids, three at most');
+  const hostile = decodeSheet(JSON.stringify({ ...sheet, missions: [{ id: 'm06', stars: 0, best: 1, causes: ['=cmd()', 'rights_overreach'] }] }));
+  assert.deepEqual(hostile.sheet.missions[0].causes, ['rights_overreach']);
+  const other = decodeSheet(JSON.stringify(playerSheet({ progress: { m06: { stars: 1, best: 75, causes: ['rights_overreach'] } } }, data.missions, 'Bo'))).sheet;
+  const known = new Set([...data.events.map((e) => e.id), 'base_miss']);
+  const rows = classCauses([back.sheet, other, { name: 'Cy', missions: [{ id: 'm06', stars: 0, best: 0, causes: ['made_up'] }] }], data.missions.map((m) => m.id), known);
+  const m06 = rows.find((r) => r.mission === 'm06');
+  assert.deepEqual([m06.players, m06.passed], [3, 1]);
+  assert.deepEqual(m06.causes, [{ cause: 'rights_overreach', n: 2 }, { cause: 'base_miss', n: 1 }], 'unknown causes are ignored; most common first');
+  assert.ok(!rows.some((r) => r.mission === 'm00'), 'missions nobody played are left out');
+  const csv = classCausesCsv(rows, (c) => (c === 'base_miss' ? '=Ordinary' : c));
+  assert.match(csv, /^mission,players,passed,causes\n/); assert.match(csv, /"m06","3","1","rights_overreach \(2\); =Ordinary \(1\)"/);
+  assert.match(classCausesCsv([{ mission: '=m', players: 1, passed: 0, causes: [] }]), /"'=m"/, 'formula injection is defused');
+  const dbg = readFileSync(new URL('../../src/ui/debrief.js', import.meta.url), 'utf8'); assert.match(dbg, /saveProgress\(mission\.id, \{ causes:/);
+  const res = readFileSync(new URL('../../src/ui/results.js', import.meta.url), 'utf8'); assert.match(res, /classCauses\(/);
+  for (const k of ['title', 'help', 'col.mission', 'col.players', 'col.passed', 'col.causes', 'csv']) assert.ok(en[`class.report.${k}`] && fr[`class.report.${k}`], k);
+});

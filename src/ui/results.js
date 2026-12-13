@@ -1,7 +1,7 @@
 import { h } from './h.js';
 import { resultsRows, resultsCsv } from '../state/results.js';
 import { downloadText } from '../export/usecase.js';
-import { decodeSheet, classRows, classAverage, classCsv, MAX_SHEET_BYTES, MAX_PLAYERS } from '../state/classsheet.js';
+import { decodeSheet, classRows, classAverage, classCsv, classCauses, classCausesCsv, MAX_SHEET_BYTES, MAX_PLAYERS } from '../state/classsheet.js';
 
 export function resultsScreen(app) {
   const { t, data, store } = app;
@@ -15,6 +15,7 @@ export function resultsScreen(app) {
       h('tbody', {}, played.map((r) => h('tr', {}, h('th', { scope: 'row' }, t(`mission.${r.mission}.title`)), h('td', {}, String(r.stars)), h('td', {}, String(r.best)), h('td', {}, r.badges || '–'),
         h('td', {}, `${r.firstCorrect}/${r.firstGuesses}`), h('td', {}, `${r.correct}/${r.guesses}`)))))) : h('p', {}, t('results.none')),
     classSheet(app),
+    classReport(app),
     h('div', { class: 'row' },
       h('button', { class: 'btn primary', 'data-fid': 'results-csv', disabled: !played.length, onclick: () => downloadText('results.csv', resultsCsv(played)) }, t('results.csv')),
       h('button', { class: 'btn', 'data-fid': 'results-clear', onclick: () => { app.setSave({ ...save, guesses: [] }); app.rerender(); } }, t('results.clear'))));
@@ -53,4 +54,20 @@ function classSheet(app) {
       : h('p', { 'data-fid': 'class-empty' }, t('class.empty')),
     h('p', {}, h('button', { class: 'btn', type: 'button', 'data-fid': 'class-csv', disabled: !rows.length, onclick: () => downloadText('class.csv', classCsv(rows)) }, t('class.csv')), ' ',
       h('button', { class: 'btn', type: 'button', 'data-fid': 'class-clear', disabled: !rows.length, onclick: () => set([]) }, t('class.clear'))));
+}
+
+// X5. What stopped the class: per mission, the causes most players met on their last run, to steer the discussion.
+function classReport(app) {
+  const { t, data, store } = app;
+  const sheets = store.get().save.classSheet ?? [];
+  const known = new Set([...data.events.map((e) => e.id), 'base_miss', 'missing_tool', 'model_retired', 'policy_breach', 'shutdown', 'unfunded']);
+  const name = (c) => (data.eventsById[c] ? t(`event.${c}.name`) : t(`cause.${c}`));
+  const rows = classCauses(sheets, data.missions.map((m) => m.id), known);
+  if (!rows.length) return null;
+  return h('div', { class: 'card', 'data-fid': 'class-report' }, h('h3', {}, t('class.report.title')), h('p', { class: 'note' }, t('class.report.help')),
+    h('table', { class: 'score' },
+      h('thead', {}, h('tr', {}, ['mission', 'players', 'passed', 'causes'].map((k) => h('th', { scope: 'col' }, t(`class.report.col.${k}`))))),
+      h('tbody', {}, rows.map((r) => h('tr', {}, h('th', { scope: 'row' }, t(`mission.${r.mission}.title`)), h('td', {}, String(r.players)), h('td', {}, String(r.passed)),
+        h('td', {}, r.causes.length ? r.causes.map((x) => `${name(x.cause)} (${x.n})`).join(' · ') : '–'))))),
+    h('p', {}, h('button', { class: 'btn', type: 'button', 'data-fid': 'class-report-csv', onclick: () => downloadText('class-causes.csv', classCausesCsv(rows, name)) }, t('class.report.csv'))));
 }

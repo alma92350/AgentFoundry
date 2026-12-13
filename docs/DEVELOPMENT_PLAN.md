@@ -542,3 +542,7 @@ The X-ray already drew the lead's context bar, but only after a run. The worksho
 ## X6: which model fits this build
 
 In m03 and m12 the small model quietly fails and nothing said why. New `modelFit` in `src/engine/impact.js` swaps only the model and runs 3 fixed seeds per offered model: passes, credits per case and the main problem (ordinary mistakes, a retired model, a policy breach, running out of credits). Best first, then cheapest. The debrief has a 'Which model fits this build' box, on request. It also shows when a cheaper model does just as well (in m10 the small model passes every seed at a fraction of the cost).
+
+## X5: what stopped the class
+
+The debrief now keeps the top causes of the last run of each mission (up to three event or rule ids). The player results file carries them, and decoding keeps only short plain ids. The instructor's results page gains 'What stopped the class': for each mission, how many players tried, how many passed, and the causes most of them met, most common first. Unknown ids are ignored. There is a CSV download with formula injection defused. Pure helpers `classCauses` and `classCausesCsv` in `src/state/classsheet.js`.

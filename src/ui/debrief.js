@@ -55,6 +55,7 @@ export function debriefScreen(app, route) {
   }
   if (run.trace.header.preEvents.length) counts.set('policy_breach', { n: 1, sample: { cause: { rule: 'policy_breach' } }, sev: SEVERITY.policy_breach });
   const top = [...counts.entries()].sort((a, b) => a[1].sev - b[1].sev || b[1].n - a[1].n || (a[0] < b[0] ? -1 : 1)).slice(0, 3);
+  if (JSON.stringify(prev?.causes ?? []) !== JSON.stringify(top.map(([id]) => id))) app.saveProgress(mission.id, { causes: top.map(([id]) => id) }); // for the class report: what stopped the last run
   const instructor = !!store.get().save.settings.instructor;
   const hidden = instructor && !!store.get().save.settings.hideExpl;
   const cards = hidden ? [h('div', { class: 'card', 'data-fid': 'expl-hidden' }, h('p', {}, t('debrief.hidden_expl')),
@@ -72,7 +73,7 @@ export function debriefScreen(app, route) {
         h('tr', {}, h('th', { scope: 'row' }, t('debrief.score')), h('td', {}, String(demo.score.total)), h('td', {}, String(sc.total)))))) : null;
 
   const lean = isLean(sc, analysis.cards.length, mission);
-  if (lean) app.saveProgress(mission.id, { badges: withBadge(store.get().save.progress[mission.id], 'lean') });
+  if (lean && !(prev?.badges ?? []).includes('lean')) app.saveProgress(mission.id, { badges: withBadge(store.get().save.progress[mission.id], 'lean') });
   const leanEl = lean ? h('p', { class: 'note', 'data-fid': 'lean' }, `🪶 ${t('debrief.lean', { par: mission.parCards })}`)
     : sc.pass ? h('p', { class: 'note', 'data-fid': 'lean-hint' }, t('debrief.lean_hint', { par: mission.parCards })) : null;
   // What each card did: take each one out in turn and run the same seeds again (on request, it runs the build many times).
