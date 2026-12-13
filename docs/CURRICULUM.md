@@ -16,7 +16,7 @@ The map lists, for each mission, the cards and threats it introduces, its budget
 | 0 | m00 | The three approaches (script, workflow, agent), models, files, a budget limit |
 | 1 | m01–m03 | Checks on what was written, approval gates, verifiers; everyday faults only |
 | 2 | m04–m06, m15 | Early warnings, branches, identities; the first attacks; a team of helpers (m15) |
-| 3 | m07–m11, m16 | Research, patents, code execution, chat, secrets in the vault, running a model on our own GPUs (m16); attack chains |
+| 3 | m07–m11, m16, m17 | Research, patents, code execution, chat, secrets in the vault, running a model on our own GPUs (m16), collecting a large set of documents (m17); attack chains |
 | 4 | m12–m14 | Expert work: confidential context, repairing a live build, where keys are kept |
 
 ## The rules the check enforces
@@ -25,7 +25,8 @@ The map lists, for each mission, the cards and threats it introduces, its budget
   of a lower level. A few older missions were already heavier when the check came in. Their current load is a
   ceiling (`CEILING` in `src/data/curriculum.js`): it may shrink, never grow, and each is a candidate for splitting.
   A ceiling is exact: once a mission fits the budget or needs less, the check asks for its ceiling to be removed or lowered.
-  m04, m05, m06 and m10 were split this way (see below), and the ceilings left are m00, m08, m09 and m12.
+  m04, m05, m06 and m10 were split this way (see below), m08 and m09 were trimmed, and m12 got a bridge (m17): only m00
+  keeps a ceiling.
 - **Gates.** Attacks appear from level 2, attack chains from level 3, and repair missions (a `startBuild`) from level 4.
 - **Prerequisites.** A mission comes `after` a mission of the same or a lower level, and the chain never loops.
 - **Show what you teach.** From m14 on, every card a mission introduces must appear in one of its reference builds.
@@ -108,16 +109,27 @@ m00 ─ m01 ─ m02
    └ m03 ─ m04, m05
          └ m06 ─ m15 ─ m10 ─ m13, m16
                      └ m11 ─ m09 ─ m14
-                           └ m07 ─ m08 ─ m12
+                           └ m07 ─ m08 ─ m17 ─ m12
 ```
 
 - **m06 before m15:** delegated rights and the output filter come before the team; m11's "a team inherits rights it
   should not have" builds on the first, and m10's "a filter is not enough" on the second.
 - **m15 before m10 and m11:** both offer team builds.
 - **m11 before m09 and m07:** a team working in a repository leads to code execution (m09) and to the research team (m07).
-- **m08 before m12:** the patent landscape (queries that leak invention details) comes before the patent report.
+- **m08 and m17 before m12:** the patent landscape (queries that leak invention details) and collecting the
+  contributions (a full window, superseded versions, unreadable files) come before the hostile, confidential report.
 
 m04 and m05 unlock nothing: they stay open after m03 as lessons of their own (early warnings, branches), and nothing
-later needs their cards. m12 is the one mission whose straight path meets one card more than the budget (the status
-register from m02); see the bridge mission note in the PRD's open questions. The instructor can unlock any mission.
+later needs their cards. No straight path meets more than the budget. The instructor can unlock any mission.
+
+## Example: trimming and a bridge (m08, m09 and m12)
+
+- **Trim.** m08 and m09 offered the self-hosting extras (local helpers, GPU reserve, GPU queue) that m16 now teaches, so
+  they were removed there. m15 also introduces shared notes and the forgotten rule, so neither counts as new at level 3.
+  m08 now introduces 7 cards, m09 8 cards and 6 threats: no ceiling.
+- **Bridge.** m12 introduced 8 cards and 9 threats. Its "volume" faults (context overflow, superseded versions,
+  unreadable files, a changed template) need no attacker, so they moved into a faults-only level-3 mission, **m17
+  "Collect the contributions"**, which m12 now comes after. m12 introduces 6 cards and 5 threats: the hostile and
+  confidential half. A bridge is the right tool when one mission carries two separable lessons and the first needs
+  nothing from the second.
 

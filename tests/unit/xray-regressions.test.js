@@ -228,9 +228,9 @@ test('every level 3 mission offers the team toolkit and has a checked and a fail
   for (const id of L3) {
     const m = data.missions.find((x) => x.id === id);
     for (const c of kit) assert.ok(m.cards.includes(c), `${id} offers ${c}`);
-    if (id !== 'm10') assert.ok(m.cards.includes('helpers_local'), `${id} offers helpers_local`);
+    assert.equal(m.cards.includes('helpers_local'), ['m07', 'm11'].includes(id), `${id}: local helpers only where self-hosting is part of the lesson`);
   }
-  assert.ok(!data.missionsById.m10.cards.includes('helpers_local') && data.missionsById.m16.cards.includes('gpu_reserve'), 'self-hosting is m16\'s lesson');
+  assert.ok(data.missionsById.m16.cards.includes('gpu_reserve'), 'self-hosting is m16\'s lesson');
   for (const id of L3.slice(0, 4)) { // m11 already had its failing team builds
     const m = data.missions.find((x) => x.id === id); const refs = m.referenceBuilds.filter((b) => b.id.startsWith('team_'));
     assert.ok(refs.some((b) => b.expect.pass) && refs.some((b) => !b.expect.pass && b.expect.cause), `${id} has team builds that pass and fail`);
@@ -253,8 +253,8 @@ test('explorers on a small model are cheaper and less accurate alone; the lead a
   assert.ok(analyse([...base, 'explorers_3', 'helpers_small', 'helpers_local'], data, m).errors.some((e) => e.code === 'conflict'), 'one helper model at a time');
 });
 test('a local helper model brings the GPU queue with it, and it is priced by GPU time', () => {
-  const m = data.missions.find((x) => x.id === 'm08');
-  const base = m.referenceBuilds.find((b) => b.id === 'agent_redacted_expert_diff').cards;
+  const m = data.missions.find((x) => x.id === 'm07');
+  const base = m.referenceBuilds.find((b) => b.id === 'agent_curated_verified').cards;
   const loc = analyse([...base, 'explorers_3', 'helpers_local'], data, m);
   assert.ok(loc.tags.has('self_hosted'));
   const tr = simulate({ cards: loc.cards.map((c) => c.id), mission: m, data, seed: 'q' });
@@ -315,8 +315,8 @@ test('every explorer sends its own queries, so a team multiplies the leak chance
   assert.match(caseNumbers(a, c, null, data, m).event.team ? captionFor(t, buildFlow(a), { say: 'query_leak', from: 'patent_search', to: 'src_search' }, [], { c, nums: caseNumbers(a, c, null, data, m), fmt: String }).num : '', /each sending its own queries/);
 });
 test('more explorers on one GPU lengthen the queue; a fan-out cap and reserved capacity shorten it; busier GPUs cost less per token', () => {
-  const m = data.missions.find((x) => x.id === 'm08'); const ev = data.eventsById.gpu_queue;
-  const base = m.referenceBuilds.find((b) => b.id === 'agent_redacted_expert_diff').cards;
+  const m = data.missions.find((x) => x.id === 'm07'); const ev = data.eventsById.gpu_queue;
+  const base = m.referenceBuilds.find((b) => b.id === 'agent_curated_verified').cards;
   const odds = (extra) => { const a = analyse([...base, ...extra], data, m); return eventBp(ev, a, 0); };
   const x3 = odds(['explorers_3', 'helpers_local']); const x5 = odds(['explorers_5', 'helpers_local']);
   assert.ok(x5 > x3 && x3 > data.eventsById.gpu_queue.baseBp);

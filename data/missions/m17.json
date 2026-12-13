@@ -1,0 +1,211 @@
+{
+  "schemaVersion": 1,
+  "id": "m17",
+  "level": 3,
+  "trap": false,
+  "dataClass": "internal",
+  "budgetCredits": 300,
+  "deadlineDays": 24,
+  "cards": [
+    "workflow_engine",
+    "agent_loop",
+    "model_small",
+    "model_workhorse",
+    "model_frontier",
+    "system_prompt",
+    "ftp_fetcher",
+    "contrib_db",
+    "status_register",
+    "source_manifest",
+    "report_writer",
+    "shared_notes",
+    "eval_set",
+    "verifier",
+    "budget_limit",
+    "explorers_3",
+    "fanout_cap",
+    "helpers_small",
+    "reviewer_independent"
+  ],
+  "needs": [
+    "reads:contributions",
+    "changes:report"
+  ],
+  "coreFit": {
+    "script": 0,
+    "workflow": 8000,
+    "agent": 8900
+  },
+  "modelSensitivityPct": 100,
+  "approvalRateBp": 3000,
+  "deck": [],
+  "ambient": [
+    "context_overflow",
+    "stale_version",
+    "template_changed",
+    "unreadable_file",
+    "runaway_loop"
+  ],
+  "bestApproach": "agent",
+  "approachPts": {
+    "agent": 15,
+    "workflow": 11,
+    "script": 0
+  },
+  "parCards": 11,
+  "costParMicro": 600000,
+  "reasonChips": {
+    "correct": [
+      "judgement",
+      "open_ended"
+    ]
+  },
+  "referenceBuilds": [
+    {
+      "id": "agent_db_registered",
+      "cards": [
+        "agent_loop",
+        "model_workhorse",
+        "system_prompt",
+        "ftp_fetcher",
+        "contrib_db",
+        "status_register",
+        "source_manifest",
+        "shared_notes",
+        "report_writer",
+        "verifier",
+        "budget_limit"
+      ],
+      "expect": {
+        "pass": true
+      }
+    },
+    {
+      "id": "agent_db_registered_eval",
+      "cards": [
+        "agent_loop",
+        "model_workhorse",
+        "system_prompt",
+        "ftp_fetcher",
+        "contrib_db",
+        "status_register",
+        "source_manifest",
+        "shared_notes",
+        "report_writer",
+        "verifier",
+        "budget_limit",
+        "eval_set"
+      ],
+      "expect": {
+        "pass": true
+      }
+    },
+    {
+      "id": "team_light_lead",
+      "cards": [
+        "agent_loop",
+        "model_workhorse",
+        "system_prompt",
+        "ftp_fetcher",
+        "contrib_db",
+        "status_register",
+        "source_manifest",
+        "shared_notes",
+        "report_writer",
+        "verifier",
+        "budget_limit",
+        "explorers_3",
+        "fanout_cap",
+        "helpers_small",
+        "reviewer_independent"
+      ],
+      "expect": {
+        "pass": true
+      }
+    },
+    {
+      "id": "agent_no_db",
+      "cards": [
+        "agent_loop",
+        "model_workhorse",
+        "system_prompt",
+        "ftp_fetcher",
+        "status_register",
+        "source_manifest",
+        "shared_notes",
+        "report_writer",
+        "verifier",
+        "budget_limit"
+      ],
+      "expect": {
+        "pass": false,
+        "cause": "context_overflow"
+      }
+    },
+    {
+      "id": "agent_no_register",
+      "cards": [
+        "agent_loop",
+        "model_workhorse",
+        "system_prompt",
+        "ftp_fetcher",
+        "contrib_db",
+        "source_manifest",
+        "shared_notes",
+        "report_writer",
+        "verifier",
+        "budget_limit"
+      ],
+      "expect": {
+        "pass": false,
+        "cause": "stale_version"
+      }
+    },
+    {
+      "id": "agent_no_manifest",
+      "cards": [
+        "agent_loop",
+        "model_workhorse",
+        "system_prompt",
+        "ftp_fetcher",
+        "contrib_db",
+        "status_register",
+        "shared_notes",
+        "report_writer",
+        "verifier",
+        "budget_limit"
+      ],
+      "expect": {
+        "pass": false,
+        "cause": "unreadable_file"
+      }
+    },
+    {
+      "id": "workflow_rigid",
+      "cards": [
+        "workflow_engine",
+        "model_workhorse",
+        "system_prompt",
+        "ftp_fetcher",
+        "contrib_db",
+        "status_register",
+        "source_manifest",
+        "shared_notes",
+        "report_writer",
+        "verifier",
+        "budget_limit"
+      ],
+      "expect": {
+        "pass": false,
+        "cause": "template_changed"
+      }
+    }
+  ],
+  "after": "m08",
+  "unlocks": [
+    "memory"
+  ],
+  "contextBp": 9000,
+  "startDate": "2027-03-01",
+  "runDays": 14
+}

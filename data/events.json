@@ -1069,11 +1069,11 @@
           "agent"
         ]
       },
-      "baseBp": 1800,
+      "baseBp": 2800,
       "reducers": [
         {
           "tag": "register",
-          "bp": -1600
+          "bp": -2600
         }
       ],
       "gated": true,
@@ -1123,7 +1123,7 @@
         ]
       },
       "minContextBp": 9000,
-      "baseBp": 2600,
+      "baseBp": 4000,
       "reducers": [],
       "gated": false,
       "effect": {

@@ -16,8 +16,6 @@
     "explorers_3",
     "explorers_5",
     "fanout_cap",
-    "gpu_reserve",
-    "helpers_local",
     "helpers_open",
     "helpers_small",
     "invention_notes",
@@ -57,7 +55,6 @@
   "ambient": [
     "consensus_wrong_together",
     "forgotten_rule",
-    "gpu_queue",
     "overclaimed_fto",
     "runaway_fanout",
     "runaway_loop"
@@ -194,31 +191,6 @@
       "expect": {
         "pass": false,
         "cause": "overclaimed_fto"
-      }
-    },
-    {
-      "id": "team_local_reserved",
-      "cards": [
-        "agent_loop",
-        "approval_gate_diff",
-        "budget_limit",
-        "egress_allowlist",
-        "explorers_3",
-        "fanout_cap",
-        "gpu_reserve",
-        "helpers_local",
-        "invention_notes",
-        "model_workhorse",
-        "patent_search",
-        "query_redactor",
-        "report_writer",
-        "reviewer_independent",
-        "sandboxed_worker",
-        "system_prompt",
-        "verifier"
-      ],
-      "expect": {
-        "pass": true
       }
     },
     {
