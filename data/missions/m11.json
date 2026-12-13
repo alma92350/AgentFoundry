@@ -210,7 +210,7 @@
       }
     }
   ],
-  "after": "m05",
+  "after": "m15",
   "unlocks": [
     "multiagent"
   ],

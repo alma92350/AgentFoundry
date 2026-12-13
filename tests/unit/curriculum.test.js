@@ -19,7 +19,7 @@ test('K2: the map says what each mission introduces and the room left', () => {
   for (let i = 1; i < map.length; i++) assert.ok(map[i - 1].level <= map[i].level, 'ordered by level');
   const m14 = map.find((r) => r.id === 'm14');
   assert.deepEqual([...m14.new.cards].sort(), ['commit_secret_scanner', 'token_env_var', 'token_local_settings', 'token_rotation', 'token_scoped', 'token_settings_file']);
-  assert.deepEqual(m14.path, ['m00', 'm03', 'm05', 'm09']);
+  assert.deepEqual(m14.path, ['m00', 'm03', 'm06', 'm15', 'm11', 'm09']);
   assert.ok(m14.room.cards >= 0 && m14.room.threats >= 0);
   const m09 = map.find((r) => r.id === 'm09');
   for (const c of ['token_env_var', 'token_settings_file', 'commit_secret_scanner']) assert.ok(!m09.new.cards.includes(c), `the token storage lesson moved out of m09: ${c}`);

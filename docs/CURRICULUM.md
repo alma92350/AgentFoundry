@@ -89,11 +89,35 @@ independent reviewer, consensus vote, sandboxed worker) beside their own lesson,
 m10 added a self-hosting side lesson (internal model, GPU reserve, local helpers, shared notes, GPU queue) to its chat
 lesson and introduced 13 cards and 7 threats; a learner coming straight from m03 met 21 new cards.
 
-- **m15 "Minutes for a busy week"** (level 2, after m03) now teaches the team: one agent cannot read twelve parallel
+- **m15 "Minutes for a busy week"** (level 2) now teaches the team: one agent cannot read twelve parallel
   sessions, an uncapped team overspends, and helpers that vote with one model agree on the same mistakes.
 - m04, m05 and m06 keep their own lesson without the team cards (6, 2 and 6 new cards).
 - **m16 "Chat on our own GPUs"** (level 3, after m10) teaches self-hosting: the data must stay on company servers
   (the mission needs `tag:self_hosted`), and the busy hours queue on shared GPUs without a reservation.
 - m10 keeps the chat lesson (8 new cards, 4 threats) and now comes after m15, so its team builds are no longer new;
-  the straight path to it meets 9 new cards instead of 21.
+  the straight path to it meets 8 new cards instead of 21 (with the unlock order below).
+
+## The unlock order
+
+Each mission unlocks after one other (`after`). The order was chosen so that the learner who follows it straight meets
+at most the budget of new cards in every mission, and so that each prerequisite teaches something the next mission
+builds on:
+
+```
+m00 ─ m01 ─ m02
+   └ m03 ─ m04, m05
+         └ m06 ─ m15 ─ m10 ─ m13, m16
+                     └ m11 ─ m09 ─ m14
+                           └ m07 ─ m08 ─ m12
+```
+
+- **m06 before m15:** delegated rights and the output filter come before the team; m11's "a team inherits rights it
+  should not have" builds on the first, and m10's "a filter is not enough" on the second.
+- **m15 before m10 and m11:** both offer team builds.
+- **m11 before m09 and m07:** a team working in a repository leads to code execution (m09) and to the research team (m07).
+- **m08 before m12:** the patent landscape (queries that leak invention details) comes before the patent report.
+
+m04 and m05 unlock nothing: they stay open after m03 as lessons of their own (early warnings, branches), and nothing
+later needs their cards. m12 is the one mission whose straight path meets one card more than the budget (the status
+register from m02); see the bridge mission note in the PRD's open questions. The instructor can unlock any mission.
 

@@ -173,7 +173,7 @@
   ],
   "startDate": "2027-03-01",
   "runDays": 14,
-  "after": "m03",
+  "after": "m06",
   "unlocks": [
     "multiagent"
   ]
