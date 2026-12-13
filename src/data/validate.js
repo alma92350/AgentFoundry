@@ -106,6 +106,11 @@ export function crossCheck({ cards, events, prices, missions }, strings) {
     if (!(`event.${e.id}.name` in strings)) errs.push(`strings: missing event.${e.id}.name`);
     for (const r of e.reducers ?? []) if (!tagsInUse.has(r.tag)) errs.push(`event ${e.id}: reducer tag "${r.tag}" is on no card`);
     for (const t of e.requires.tags ?? []) if (!tagsInUse.has(t)) errs.push(`event ${e.id}: required tag "${t}" is on no card`);
+    if (e.chain) { // a two-card attack chain: the first card opens the way for the second
+      const then = events.events.find((x) => x.id === e.chain.then);
+      if (e.family !== 'attack' || then?.family !== 'attack' || then.id === e.id) errs.push(`event ${e.id}: a chain links two different attacks`);
+      if (!(`chain.${e.id}` in strings)) errs.push(`strings: missing chain.${e.id}`);
+    }
   }
   for (const id of [...eventIds, ...GENERIC_EXPLANATIONS]) for (const f of EXPLANATION_FIELDS) {
     if (!(`exp.${id}.${f}` in strings)) errs.push(`strings: missing exp.${id}.${f}`);

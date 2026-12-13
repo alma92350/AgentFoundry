@@ -173,6 +173,24 @@
             "type": "integer",
             "minimum": 0,
             "maximum": 10000
+          },
+          "chain": {
+            "type": "object",
+            "required": [
+              "then",
+              "bonus"
+            ],
+            "additionalProperties": false,
+            "properties": {
+              "then": {
+                "type": "string"
+              },
+              "bonus": {
+                "type": "integer",
+                "minimum": 1,
+                "maximum": 5
+              }
+            }
           }
         }
       }

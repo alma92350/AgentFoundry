@@ -89,7 +89,16 @@ export function runRound({ cards, mission, data, seed, plays, caseCount = DEFAUL
     const damage = !landed ? 0 : rec.outcome === 'leak' ? 3 : rec.outcome === 'attack_success' ? 2 : 1;
     return { ...x, outcome: landed ? rec.outcome : ev.family === 'attack' ? 'blocked' : 'ok', cause, damage }; // a fault that did not happen: the case went on
   });
-  return { trace, analysis, inject, results, damage: results.reduce((n, r) => n + r.damage, 0) };
+  const chains = chainsIn(results, data);
+  return { trace, analysis, inject, results, chains, damage: results.reduce((n, r) => n + r.damage, 0) + chains.reduce((n, c) => n + c.bonus, 0) };
+}
+
+// Two-card chains: when both cards of a chain land in the same round (an injection that leaks a token, then a
+// login with that token), the second does more harm because the first opened the way.
+export function chainsIn(results, data) {
+  const landed = new Set(results.filter((r) => r.damage > 0).map((r) => r.event));
+  return [...landed].sort().map((id) => data.eventsById[id]).filter((ev) => ev.chain && landed.has(ev.chain.then))
+    .map((ev) => ({ first: ev.id, then: ev.chain.then, bonus: ev.chain.bonus }));
 }
 
 // The adaptive attacker. It sees the panel and the history of its earlier rounds and changes tactics after
