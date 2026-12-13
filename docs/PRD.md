@@ -1,6 +1,6 @@
 # Agent Foundry – PRD for an agentic AI serious game
 
-Dec 13, 2026 · Author: almaatla · Version 1.16 (reviewed by game design, art direction and sound design; see `docs/reviews/` and the change log at the end)
+Dec 13, 2026 · Author: almaatla · Version 1.17 (reviewed by game design, art direction and sound design; see `docs/reviews/` and the change log at the end)
 
 ## Purpose and goals
 
@@ -344,7 +344,9 @@ The instructor can stop any run and show why it broke or why it held, using the 
 
 - A use-case card per player: task, value expected, approach, level of autonomy, information and tools needed, data class, constraints, and the decision to use an agent or not, with the reason.
 - A team list of good practices, built from the fixes that worked.
-- A results sheet showing which concepts were misunderstood most often. Each player exports a small results file; the instructor imports the files and sees the class: stars, first guesses, the before and after learning test, what stopped the class mission by mission, and where players kept their tokens with how each choice went. The same file added twice counts once.
+- A results sheet showing which concepts were misunderstood most often. Each player exports a small results file; the instructor imports the files and sees the class: stars, first guesses, the before and after learning test, what stopped the class mission by mission, at which difficulty each mission's last run was built (so the instructor sees who let the reasons guide the build and who showed all cards), and where players kept their tokens with how each choice went. The same file added twice counts once.
+- For the instructor, each mission's brief has a folded answer key: the approach and the reasons that fit, which in Medium show the cards the winning builds need, and whether a team also works. It is folded so that a projected screen does not give it away.
+- The mission editor checks a new mission the way CI checks the built-in ones: its winners must win and its losers lose, a winning build may use only the mission's own cards, and in Medium the right approach and reasons must show every card of each winning build; a problem says which reason to add.
 - A save backup: any player can download everything the browser holds and restore it on the same or another device, after a confirmation that shows what the backup contains.
 
 ## Look, feel and screens
@@ -608,3 +610,4 @@ Build a thin slice first and test it on two or three colleagues before adding co
 | 1.14 | 13 Dec 2026 | Difficulty above the approach, Medium by default. Medium shows the mission's cards that fit the approach and the reasons ticked; "show all cards" opens the catalogue without the medium bonus, and so does a build with cards outside the kit. With the team approach, the mission's own risk reasons also count as right. From a walkthrough as blue and red learners: forgetting a reason hides the protections it calls for and the build fails or red finds the gap; the red lab's weak reference now says why it fails the mission anyway, so taking less red damage does not read as a better build. |
 | 1.15 | 13 Dec 2026 | The egress allow-list matters in missions 9 and 14: a new attack, data sent home (`phone_home`), has a dependency's install script send what it can read to an outside server. No approval gate sees it and a sandbox still reaches the internet; only the allow-list stops it. Without it, the passing builds of both missions fail (0 to 1 of 21 runs), so forgetting "it reads text from strangers" in medium now fails there too. To keep mission 9 within its budget of 6 new threats, its expired-token fault moved to mission 14, which already had it. |
 | 1.16 | 13 Dec 2026 | Walkthrough as blue and red learners after data sent home. A miss is credited to a control only when the build's controls cut the attack's chance at least in half; otherwise it is shown as luck, with the odds, so a sandbox no longer "stops" data sent home and an output filter or instructions alone no longer "stop" an injection. The adaptive attacker presses a luck miss again, ranked on the revealed odds (it gave up on m09's missing allow-list after one unlucky round). The check that red finds each mission's weak build now asks for 7 of 10 seeds instead of one chosen seed. |
+| 1.17 | 13 Dec 2026 | Second walkthrough as an instructor, with Medium as the default. The mission editor refuses a winning build that uses cards the mission does not offer, or that Medium hides with the right approach and reasons (and says which reason to add); every built-in mission passes the same check. Each brief has a folded answer key for the instructor. Player files record the difficulty of each mission's last run, and the class report counts them per mission. |

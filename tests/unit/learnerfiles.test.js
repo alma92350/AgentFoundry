@@ -16,7 +16,7 @@ const ids = data.missions.map((m) => m.id);
 
 function fullSave() {
   const s = freshSave();
-  for (const id of ids) s.progress[id] = { stars: 3, best: 100, causes: ['repo_token_found', 'env_token_theft', 'static_token_reuse'], token: 'token_local_settings', tokenPass: false, badges: ['lean'] };
+  for (const id of ids) s.progress[id] = { stars: 3, best: 100, causes: ['repo_token_found', 'env_token_theft', 'static_token_reuse'], token: 'token_local_settings', tokenPass: false, badges: ['lean'], level: 'medium' };
   s.guesses = Array.from({ length: 500 }, (_, i) => ({ first: true, ok: i % 2 === 0 }));
   s.learning = { before: { score: 2 }, after: { score: 5 } };
   return s;
@@ -31,7 +31,7 @@ test('F1: a results file for every mission exports, stays far under the size cap
   assert.ok(d.ok);
   const { app, kind, v, ...body } = sheet; // eslint-disable-line no-unused-vars
   assert.deepEqual(d.sheet, body);
-  assert.deepEqual(d.sheet.missions.find((m) => m.id === 'm14'), { id: 'm14', stars: 3, best: 100, causes: ['repo_token_found', 'env_token_theft', 'static_token_reuse'], token: 'token_local_settings', tokenPass: false });
+  assert.deepEqual(d.sheet.missions.find((m) => m.id === 'm14'), { id: 'm14', stars: 3, best: 100, causes: ['repo_token_found', 'env_token_theft', 'static_token_reuse'], token: 'token_local_settings', tokenPass: false, level: 'medium' });
 });
 
 test('F2: a byte-order mark or Windows line ends (a file opened and saved again in an editor) do not break an import', () => {
@@ -53,7 +53,7 @@ test('F4: a results file from before tokens existed still imports; the token rep
   const old = JSON.stringify({ app: 'agent-foundry', kind: 'results', v: 1, name: 'Old', missions: [{ id: 'm09', stars: 1, best: 50, causes: ['secret_exposed'] }], firstGuesses: 2, firstCorrect: 1, before: null, after: null });
   const d = decodeSheet(old);
   assert.ok(d.ok);
-  assert.deepEqual(d.sheet.missions[0], { id: 'm09', stars: 1, best: 50, causes: ['secret_exposed'], token: null, tokenPass: null });
+  assert.deepEqual(d.sheet.missions[0], { id: 'm09', stars: 1, best: 50, causes: ['secret_exposed'], token: null, tokenPass: null, level: null }); // a file from before difficulty was recorded
   const withToken = { ...d.sheet, missions: [{ ...d.sheet.missions[0], token: 'credentials_in_context' }] };
   assert.equal(classTokens([withToken], ['m09'], TOKENS, CAUSES)[0].choices[0].passed, 1, 'no tokenPass: stars decide');
 });
@@ -82,7 +82,7 @@ test('F6: every run that could hold a token records it, so a later run never lea
   assert.doesNotMatch(deb, /if \(token && /, 'the old write skipped runs without a token');
   // A results file never carries a pass flag for a missing token.
   const s = freshSave(); s.progress.m14 = { stars: 1, best: 40, token: null, tokenPass: false, causes: ['repo_token_found'] };
-  assert.deepEqual(playerSheet(s, data.missions).missions[0], { id: 'm14', stars: 1, best: 40, causes: ['repo_token_found'], token: null, tokenPass: null });
+  assert.deepEqual(playerSheet(s, data.missions).missions[0], { id: 'm14', stars: 1, best: 40, causes: ['repo_token_found'], token: null, tokenPass: null, level: null });
 });
 
 test('F7: the same file added twice is one player; two players who share a name stay two', () => {

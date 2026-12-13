@@ -642,3 +642,7 @@ New attack phone_home (data sent home): a dependency's install script sends what
 ## Held or lucky (blue and red walkthrough)
 
 A miss was credited to the strongest control present however little it cut (a sandbox 'stopped' data sent home, a filter 'stopped' an injection). heldCause (simulate.js) credits a control only when the build's controls cut the chance at least in half; otherwise the cause carries chanceBp and reads 'missed by luck, lands in about N% of cases'. The adaptive attacker penalises a luck miss lightly (LUCK_MISS_BP) and ranks the retry on the revealed odds; it no longer gives up on m09's missing allow-list after one unlucky round. R4 now asks red to find each weak build on 7 of 10 seeds. Golden traces rebaselined. PRD 1.16. Tests: tests/unit/heldodds.test.js H1-H5.
+
+## Instructor walkthrough 2
+
+With Medium as the default: the mission editor (src/state/custom.js) refuses a winning build with cards the mission does not offer, or hidden in Medium with the right approach and reasons, and says which reason to add; every built-in mission passes it. The brief has a folded answer key (answerKey in src/data/offer.js). Player files record the last run's difficulty (LEVEL_IDS) and the class report counts it per mission, with a note on what 'all cards shown' means. PRD 1.17. Tests: tests/unit/instructor2.test.js J1-J4; learner file tests updated for the level field.

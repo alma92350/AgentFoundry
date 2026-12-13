@@ -93,10 +93,13 @@ function classReport(app) {
   const name = (c) => (data.eventsById[c] ? t(`event.${c}.name`) : t(`cause.${c}`));
   const rows = classCauses(sheets, pathOrder(data.missions).map((m) => m.id), known);
   if (!rows.length) return null;
+  const levelName = (l) => t(`workshop.level.${l}`);
   return h('div', { class: 'card', 'data-fid': 'class-report' }, h('h3', {}, t('class.report.title')), h('p', { class: 'note' }, t('class.report.help')),
     h('table', { class: 'score' },
-      h('thead', {}, h('tr', {}, ['mission', 'players', 'passed', 'causes'].map((k) => h('th', { scope: 'col' }, t(`class.report.col.${k}`))))),
+      h('thead', {}, h('tr', {}, ['mission', 'players', 'passed', 'causes', 'levels'].map((k) => h('th', { scope: 'col' }, t(`class.report.col.${k}`))))),
       h('tbody', {}, rows.map((r) => h('tr', {}, h('th', { scope: 'row' }, t(`mission.${r.mission}.title`)), h('td', {}, String(r.players)), h('td', {}, String(r.passed)),
-        h('td', {}, r.causes.length ? r.causes.map((x) => `${name(x.cause)} (${x.n})`).join(' · ') : '–'))))),
-    h('p', {}, h('button', { class: 'btn', type: 'button', 'data-fid': 'class-report-csv', onclick: () => downloadText('class-causes.csv', classCausesCsv(rows, name)) }, t('class.report.csv'))));
+        h('td', {}, r.causes.length ? r.causes.map((x) => `${name(x.cause)} (${x.n})`).join(' · ') : '–'),
+        h('td', { 'data-fid': `class-levels-${r.mission}` }, r.levels.length ? r.levels.map((x) => `${levelName(x.level)} (${x.n})`).join(' · ') : '–'))))),
+    h('p', { class: 'note' }, t('class.report.levels_note')),
+    h('p', {}, h('button', { class: 'btn', type: 'button', 'data-fid': 'class-report-csv', onclick: () => downloadText('class-causes.csv', classCausesCsv(rows, name, levelName)) }, t('class.report.csv'))));
 }
