@@ -4,13 +4,15 @@ export const MAX_SHEET_BYTES = 32 * 1024;
 export const MAX_PLAYERS = 60;
 
 const num = (v, lo, hi) => (Number.isFinite(v) ? Math.max(lo, Math.min(hi, Math.round(v))) : 0);
+// What stopped the player's last run of a mission: up to three event or rule ids, nothing else.
+export const causeList = (xs) => (Array.isArray(xs) ? xs.filter((x) => typeof x === 'string' && /^[a-z_]{1,40}$/.test(x)).slice(0, 3) : []);
 const clean = (s) => String(s ?? '').replace(/[\u0000-\u001f\u007f]/g, ' ').trim().slice(0, 40);
 
 export function playerSheet(save, missions, name = '') {
   const first = (save.guesses ?? []).filter((g) => g.first);
   return {
     app: 'agent-foundry', kind: 'results', v: 1, name: clean(name),
-    missions: missions.map((m) => ({ id: m.id, stars: num(save.progress?.[m.id]?.stars, 0, 3), best: num(save.progress?.[m.id]?.best, 0, 100) })).filter((m) => m.stars || m.best),
+    missions: missions.map((m) => ({ id: m.id, stars: num(save.progress?.[m.id]?.stars, 0, 3), best: num(save.progress?.[m.id]?.best, 0, 100), causes: causeList(save.progress?.[m.id]?.causes) })).filter((m) => m.stars || m.best || m.causes.length),
     firstGuesses: first.length, firstCorrect: first.filter((g) => g.ok).length,
     before: Number.isInteger(save.learning?.before?.score) ? save.learning.before.score : null,
     after: Number.isInteger(save.learning?.after?.score) ? save.learning.after.score : null,
@@ -27,7 +29,7 @@ export function decodeSheet(text) {
     ok: true,
     sheet: {
       name: clean(o.name),
-      missions: o.missions.slice(0, 40).map((m) => ({ id: clean(m?.id).slice(0, 8), stars: num(m?.stars, 0, 3), best: num(m?.best, 0, 100) })),
+      missions: o.missions.slice(0, 40).map((m) => ({ id: clean(m?.id).slice(0, 8), stars: num(m?.stars, 0, 3), best: num(m?.best, 0, 100), causes: causeList(m?.causes) })),
       firstGuesses: fg, firstCorrect: Math.min(fg, num(o.firstCorrect, 0, 1000)),
       before: o.before === null || o.before === undefined ? null : num(o.before, 0, 5),
       after: o.after === null || o.after === undefined ? null : num(o.after, 0, 5),
@@ -55,4 +57,25 @@ const safe = (v) => { const s = String(v ?? ''); return /^[=+\-@\t\r]/.test(s) ?
 export function classCsv(rows) {
   const cols = ['name', 'stars', 'passed', 'first', 'before', 'after', 'gain'];
   return [cols.join(','), ...rows.map((r) => cols.map((c) => `"${safe(r[c]).replace(/"/g, '""')}"`).join(','))].join('\n') + '\n';
+}
+
+// X5. What stopped the class, mission by mission: how many players tried, how many passed, and the causes most of them met.
+// known: the cause ids the game can name (event ids and rules); anything else in a file is ignored.
+export function classCauses(sheets, missionIds, known) {
+  const out = [];
+  for (const id of missionIds) {
+    const rows = sheets.map((s) => s.missions.find((m) => m.id === id)).filter(Boolean);
+    if (!rows.length) continue;
+    const count = new Map();
+    for (const r of rows) for (const c of new Set(r.causes ?? [])) if (known.has(c)) count.set(c, (count.get(c) ?? 0) + 1);
+    const top = [...count.entries()].sort((a, b) => b[1] - a[1] || (a[0] < b[0] ? -1 : 1)).slice(0, 3);
+    out.push({ mission: id, players: rows.length, passed: rows.filter((r) => r.stars > 0).length, causes: top.map(([cause, n]) => ({ cause, n })) });
+  }
+  return out;
+}
+
+export function classCausesCsv(rows, name = (c) => c) {
+  const cols = ['mission', 'players', 'passed', 'causes'];
+  const val = (r, c) => (c === 'causes' ? r.causes.map((x) => `${name(x.cause)} (${x.n})`).join('; ') : r[c]);
+  return [cols.join(','), ...rows.map((r) => cols.map((c) => `"${safe(val(r, c)).replace(/"/g, '""')}"`).join(','))].join('\n') + '\n';
 }

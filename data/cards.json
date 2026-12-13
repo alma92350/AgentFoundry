@@ -640,7 +640,8 @@
       "buildCredits": 4,
       "zone": "inside",
       "tags": [
-        "delegated"
+        "delegated",
+        "runs_as"
       ],
       "caps": {},
       "conflicts": [
@@ -654,7 +655,8 @@
       "buildCredits": 0,
       "zone": "inside",
       "tags": [
-        "shared_account"
+        "shared_account",
+        "runs_as"
       ],
       "caps": {
         "private": true

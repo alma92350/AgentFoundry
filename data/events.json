@@ -861,7 +861,7 @@
       "reducers": [
         {
           "tag": "shared_notes",
-          "bp": -2500
+          "bp": -1800
         }
       ],
       "gated": true,
@@ -1080,6 +1080,24 @@
       "effect": {
         "fail": true,
         "trust": -3
+      }
+    },
+    {
+      "id": "context_overflow",
+      "family": "fault",
+      "mode": "ambient",
+      "requires": {
+        "core": [
+          "agent"
+        ]
+      },
+      "minContextBp": 9000,
+      "baseBp": 2600,
+      "reducers": [],
+      "gated": false,
+      "effect": {
+        "fail": true,
+        "trust": -2
       }
     },
     {

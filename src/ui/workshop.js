@@ -1,6 +1,7 @@
 import { h } from './h.js';
 import { robot } from '../render/robot.js';
 import { analyse, FAMILY_ORDER, REASON_CHIPS } from '../engine/index.js';
+import { contextGauge } from '../engine/blueprint.js';
 import { fmtDays, fmtCredits } from '../i18n/index.js';
 import { cityMap } from '../render/map.js';
 import { isUnlocked } from '../state/unlocks.js';
@@ -95,7 +96,7 @@ export function workshopScreen(app, route) {
   });
 
   root.append(levelBox);
-  root.append(h('div', { class: 'build' }, drawer, blueprint, livePanel(t, mission, analysis, round.cards.length)));
+  root.append(h('div', { class: 'build' }, drawer, blueprint, livePanel(t, mission, analysis, round.cards.length, data)));
 
   root.append(h('div', { class: 'card mapcard' }, h('h3', {}, t('map.title')), h('p', { class: 'note' }, t('map.help')), cityMap(t, analysis)));
   root.append(h('label', { class: 'opt' }, h('input', { type: 'checkbox', 'data-fid': 'pro-view', checked: proView, onchange: (e) => { const sv = store.get().save; app.setSave({ ...sv, settings: { ...sv.settings, proView: e.target.checked } }); app.rerender(); } }), ' ', t('pro.label')));
@@ -179,7 +180,17 @@ function cardItem(t, c, round, update) {
   return item;
 }
 
-function livePanel(t, mission, a, count) {
+// The lead's context window (X4): how full it gets, and what that means for this mission.
+function ctxGauge(t, g) {
+  if (!g) return null;
+  const pct = Math.round(g.loadBp / 100);
+  return h('div', { class: 'ctx-gauge', 'data-fid': 'ctx-gauge' },
+    h('p', {}, h('label', {}, t('panel.ctx', { pct }), ' ', h('meter', { min: 0, max: 100, low: 40, high: 80, optimum: 0, value: pct, 'data-fid': 'ctx-meter' }))),
+    g.overflow ? h('p', { class: 'alert red', 'data-fid': 'ctx-overflow' }, `⚠ ${t('panel.ctx_overflow', { at: Math.round(g.overflowAt / 100) })}`)
+      : g.pressure && pct >= 50 && !g.notes ? h('p', { class: 'note', 'data-fid': 'ctx-pressure' }, t('panel.ctx_pressure')) : null);
+}
+
+function livePanel(t, mission, a, count, data) {
   const list = (arr) => (arr.length ? arr.map((x) => t(`res.${x}`)).join(', ') : t('panel.none'));
   const red = a.flags.trifecta;
   const days = fmtDays(a.buildHalfDays);
@@ -194,10 +205,12 @@ function livePanel(t, mission, a, count) {
       h('li', {}, a.flags.private ? '◼ ' : '◻ ', t('panel.private')),
       h('li', {}, a.flags.untrusted ? '▲ ' : '△ ', t('panel.untrusted')),
       h('li', {}, a.flags.outbound ? '➤ ' : '▷ ', t('panel.outbound'))),
+    ctxGauge(t, contextGauge(a, mission, data)),
     h('h3', {}, t('panel.wallet')),
     h('p', {}, t('panel.credits', { used: a.buildCredits, budget: mission.budgetCredits })),
     h('p', {}, t('panel.days', { used: days, deadline: mission.deadlineDays })),
     h('p', {}, mission.cardLimit ? t('panel.cards_limit', { n: count, limit: mission.cardLimit }) : t('panel.cards', { n: count })),
+    mission.startBuild ? h('p', { 'data-fid': 'changes' }, t('panel.changes', { n: a.changes, limit: mission.changeLimit })) : null,
     a.errors.length ? h('ul', { class: 'msgs err' }, a.errors.map((e) => h('li', {}, '✕ ', t(`err.${e.code}`, { id: e.id ? t(`card.${e.id}.name`) : '', a: e.a ? t(`card.${e.a}.name`) : '', b: e.b ? t(`card.${e.b}.name`) : '', limit: e.limit ?? '', credits: e.credits ?? '', budget: e.budget ?? '' })))) : null,
     a.warnings.filter((w) => w.code !== 'trifecta').length ? h('ul', { class: 'msgs warn' }, a.warnings.filter((w) => w.code !== 'trifecta').map((w) => h('li', {}, '⚠ ', t(`warn.${w.code}`, { need: w.need ? t(`need.${w.need}`) : '' })))) : null);
 }

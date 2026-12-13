@@ -490,3 +490,67 @@ New mission field `queryMicro` (m12: 0.2 credits per search): every explorer pay
 ## E3: a confidential lane (m12)
 
 New card `confidential_lane` (identity family, tag `lane`; a second agent costs 30,000 extra input tokens per case) and a capability flag `mixed` (private data and outside text in the same agent). The hostile-contribution events and `context_in_report` require `mixed`, so with a lane they find no way in; the trifecta warning needs `mixed` as well. The patent search still sends queries, so `context_in_query` still applies and still needs the redactor. New reference build `lane_split` passes with three controls fewer. Other missions are unchanged (`mixed` equals `private` there). Tests: `tests/unit/extensions.test.js`.
+
+# Learner walkthrough round 2 (m00 to m12)
+
+A walkthrough of every mission as a learner, with every card dropped and added in turn on the best reference build over 21 seeds, found lessons that could be skipped and results that misled. Each item below is one commit with its tests in `tests/unit/learner.test.js`.
+
+## I1, I2: needs that were never enforced
+
+m06: leaving out the identity passed with the same score, so the lesson about reading with the reader's own rights could be skipped. `delegated_rights` and `shared_account` now carry the tag `runs_as` and m06 needs it. m09: the brief says the agent needs a deploy key and installs packages, but neither was needed, and without the installer the pin and the egress allowlist could go too. m09 now needs `tag:has_token` and `reads:packages`; the host-shell reference builds gained the installer so they still fail for the destructive command.
+
+## I3: the context window matters again
+
+The shared notes file took exactly the base chance off the forget-a-rule fault, so once it was in the window's load changed nothing and the local database in m12 could be dropped for free. The notes now take 18 points off (25 before), so a full window still drops a rule now and then. New event field `minContextBp`: the event only applies when the lead's window is at least that full. New m12 fault `context_overflow` (26 points, window 90% full or more): a single agent without the local database overflows and fails, while a team keeps its lead light and passes without it. That is the hint's lesson, now enforced.
+
+## I5: the m12 hint names the lane
+
+Since E3 the lane build is the best answer in m12 (83 points, no trifecta), but the hint still prescribed only the guarded single agent. The hint now leads with the lane, keeps the guarded agent as the fallback, and still says to redact the queries and to keep the reading in a local database or with helpers.
+
+## I4: one meaning of a pass
+
+The reference build `team_five_unbudgeted` in m10 is meant to fail for overspending, and the tests treat an overrun as not a clean pass, yet the game showed it as a pass with stars. The score now carries `overBudget`; such a run earns one star at most, and the debrief says 'Passed, but over budget'. Cost points were already zero.
+
+## I6: the French game is French throughout
+
+All 240 incident explanations (what, why, fix, stop, real, discuss for 40 events) were missing in French, so a French learner read them in English. They are now translated, using the French card names (agents isolés, masqueur de requêtes, plafond de multiplication...). The locale check now reports every English key that has no French key, so the gap cannot come back.
+
+## I7: stacking every control never beats a designed build
+
+In m04 the build with every control stacked on (79) beat the best reference (74), because no reference had both the review queue and the rate cap. New reference `agent_queue_ratecap_eval` (81, 20/21) closes that. A test now checks every mission: the best reference outscores the stacked build. Doubling the over-par penalty was tried and rejected, because it pulled every intended team build down too. Instead the debrief now says how many cards are over the par and that each costs an approach point.
+
+## I8: instructions say what they are
+
+System instructions changed the score by 0 to 2 points almost everywhere, and nothing said why. In the X-ray, the step where the instructions reach the model now explains that they act only on the model's own answer: they lower the odds of a wrong step but lock nothing. A rule check by the instructions (should one ever stop a case) has its own wording too. An agent build with instructions gets a debrief note saying what does lock a step: fixed steps, narrow tools, a check, a vault.
+
+## I4 follow-up
+
+When the 20 hidden seeds came back, the debrief raised any robust pass to three stars, including one that went over budget. The upgrade now skips an over-budget pass and uses the shared ROBUST_AT constant instead of a copied 16.
+
+## X1: what each card did
+
+New engine module `src/engine/impact.js`: `cardImpact` takes each card (not the core or the model) out of the build in turn, runs the same 7 fixed seeds again, and labels it needed (the build breaks, misses a need or passes less often without it), helps (2 points or more), hurts (2 points or more better without it) or none (a candidate to drop). The debrief has a 'What each card did' box; it runs on request (under 0.1 s for the largest m12 build). This is the card-by-card probe of the walkthrough, given to the learner.
+
+## X2: the lean build challenge
+
+A pass within budget with no more cards than the mission's par earns the new 'Lean build' badge, shown on the board. A passing build that is not lean gets a challenge line pointing at 'What each card did'. Pure helpers `isLean` and `withBadge` in `src/state/unlocks.js`. A test searches every mission from its smallest passing reference and checks that a lean passing build exists, so the badge is always within reach.
+
+## X4: the context window, visible in the workshop
+
+The X-ray already drew the lead's context bar, but only after a run. The workshop's live panel now has a gauge (a native meter, no inline style) with the lead's window load for agent builds in missions where it matters. It warns when the build overflows in this mission (m12 at 90%) and, where an early rule can be dropped, suggests a shared notes file. Pure helper `contextGauge` in `src/engine/blueprint.js`.
+
+## X6: which model fits this build
+
+In m03 and m12 the small model quietly fails and nothing said why. New `modelFit` in `src/engine/impact.js` swaps only the model and runs 3 fixed seeds per offered model: passes, credits per case and the main problem (ordinary mistakes, a retired model, a policy breach, running out of credits). Best first, then cheapest. The debrief has a 'Which model fits this build' box, on request. It also shows when a cheaper model does just as well (in m10 the small model passes every seed at a fraction of the cost).
+
+## X5: what stopped the class
+
+The debrief now keeps the top causes of the last run of each mission (up to three event or rule ids). The player results file carries them, and decoding keeps only short plain ids. The instructor's results page gains 'What stopped the class': for each mission, how many players tried, how many passed, and the causes most of them met, most common first. Unknown ids are ignored. There is a CSV download with formula injection defused. Pure helpers `classCauses` and `classCausesCsv` in `src/state/classsheet.js`.
+
+## X3: m13, incident retrospective (level 4)
+
+New level-4 mission after m10. The public chat assistant posted its own token. The workshop opens on the live build: one read-write chat adapter, the token in the context, a prompt rule and an output filter. The learner may make at most 4 changes (each card added or taken out counts as one), so a full rebuild is refused. New optional mission fields `startBuild` and `changeLimit`; new error `change_limit`; `analyse` reports `changes`; a repair pays build days and credits only for the cards it adds. The validator checks that the start cards are offered and that the two fields come together. The root-cause repairs (token into a vault, plus an approval gate, optionally an egress allowlist) pass 21/21. Splitting the adapter alone, or patching around the cause with a gate and an allowlist, fail with the token leak. Context load is 30% (short chat questions), so the right repair is robust across seeds. 'What each card did' marks a kept card that cannot come out without going over the budget. The deploy-time smoke test now expects 14 posters and 2 expert tags.
+
+## Learner walkthrough round 2: checks
+
+After all items: npm run check (validate 0 problems, every unit test passing), the X-ray audit over every reference build (69,810 steps, no problem), secrets scan 0 hits, denylist 0 hits, bench within budget. PRD 1.7 adds mission 13 to the mission table and a change-log row.

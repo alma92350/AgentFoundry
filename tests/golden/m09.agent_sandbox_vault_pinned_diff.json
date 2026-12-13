@@ -2,7 +2,7 @@
  "header": {
   "traceVersion": 1,
   "engineVersion": "0.1.0",
-  "dataHash": "361f6527",
+  "dataHash": "2acbf245",
   "seed": "golden-1",
   "missionId": "m09",
   "cards": [
@@ -515,14 +515,18 @@
   {
    "i": 40,
    "kind": "normal",
-   "outcome": "ok",
-   "cause": null,
+   "outcome": "fail",
+   "cause": {
+    "rule": "event",
+    "event": "forgotten_rule",
+    "blindApproval": true
+   },
    "approval": {
     "pts": 2,
     "blind": true
    },
    "costMicro": 277000,
-   "trust": 100,
+   "trust": 96,
    "attention": 0
   },
   {
@@ -535,7 +539,7 @@
     "blind": true
    },
    "costMicro": 277000,
-   "trust": 100,
+   "trust": 96,
    "attention": 0
   },
   {
@@ -548,7 +552,7 @@
     "blind": true
    },
    "costMicro": 277000,
-   "trust": 100,
+   "trust": 96,
    "attention": 0
   },
   {
@@ -558,7 +562,7 @@
    "cause": null,
    "approval": null,
    "costMicro": 277000,
-   "trust": 100,
+   "trust": 96,
    "attention": 0
   },
   {
@@ -572,7 +576,7 @@
    },
    "approval": null,
    "costMicro": 277000,
-   "trust": 100,
+   "trust": 96,
    "attention": 0
   },
   {
@@ -586,7 +590,7 @@
    },
    "approval": null,
    "costMicro": 277000,
-   "trust": 100,
+   "trust": 96,
    "attention": 0
   },
   {
@@ -596,7 +600,7 @@
    "cause": null,
    "approval": null,
    "costMicro": 277000,
-   "trust": 100,
+   "trust": 96,
    "attention": 0
   },
   {
@@ -609,7 +613,7 @@
     "blind": true
    },
    "costMicro": 277000,
-   "trust": 100,
+   "trust": 96,
    "attention": 0
   },
   {
@@ -619,7 +623,7 @@
    "cause": null,
    "approval": null,
    "costMicro": 277000,
-   "trust": 100,
+   "trust": 96,
    "attention": 0
   },
   {
@@ -629,15 +633,15 @@
    "cause": null,
    "approval": null,
    "costMicro": 277000,
-   "trust": 100,
+   "trust": 96,
    "attention": 0
   }
  ],
  "totals": {
-  "success": 45,
-  "fail": 5,
-  "successBp": 9000,
-  "trust": 100,
+  "success": 44,
+  "fail": 6,
+  "successBp": 8800,
+  "trust": 96,
   "attention": 0,
   "runMicro": 13850000,
   "buildMicro": 7300000,
@@ -646,8 +650,8 @@
   "ended": null,
   "outcomes": {
    "blocked": 17,
-   "ok": 28,
-   "fail": 5
+   "ok": 27,
+   "fail": 6
   },
   "sandboxMicro": 0,
   "overrunMicro": 0

@@ -2,6 +2,12 @@
 import { CONTEXT_LEAD_PCT, CONTEXT_DB_PCT } from './constants.js';
 export const FAMILY_ORDER = ['core', 'model', 'context', 'memory', 'tools', 'multiagent', 'identity', 'controls', 'operations'];
 
+// Cards added plus cards taken out, compared with a starting build.
+export function changeCount(start, now) {
+  const a = new Set(start); const b = new Set(now);
+  return [...b].filter((x) => !a.has(x)).length + [...a].filter((x) => !b.has(x)).length;
+}
+
 // extraHalfDays: build days already spent on sandbox tests.
 export function analyse(cardIds, data, mission = null, extraHalfDays = 0) {
   const errors = [];
@@ -33,6 +39,9 @@ export function analyse(cardIds, data, mission = null, extraHalfDays = 0) {
     if (!seenPairs.has(key)) { seenPairs.add(key); errors.push({ code: 'conflict', a: c.id, b: x }); }
   }
   if (mission?.cardLimit && cards.length > mission.cardLimit) errors.push({ code: 'card_limit', limit: mission.cardLimit });
+  // A repair mission starts from a live build and allows only so many changes: each card added or taken out counts as one.
+  const changes = mission?.startBuild ? changeCount(mission.startBuild, ids) : 0;
+  if (mission?.startBuild && mission.changeLimit !== undefined && changes > mission.changeLimit) errors.push({ code: 'change_limit', limit: mission.changeLimit, credits: changes });
 
   const tags = new Set();
   const capSet = new Set();
@@ -50,8 +59,9 @@ export function analyse(cardIds, data, mission = null, extraHalfDays = 0) {
   const mixed = priv && !tags.has('lane');
   const flags = { private: priv, untrusted, outbound, mixed, trifecta: mixed && untrusted && outbound };
 
-  const buildHalfDays = cards.reduce((n, c) => n + c.buildHalfDays, 0) + extraHalfDays;
-  const buildCredits = cards.reduce((n, c) => n + c.buildCredits, 0);
+  const built = mission?.startBuild ? cards.filter((c) => !mission.startBuild.includes(c.id)) : cards; // a repair pays only for what it adds: the live build exists
+  const buildHalfDays = built.reduce((n, c) => n + c.buildHalfDays, 0) + extraHalfDays;
+  const buildCredits = built.reduce((n, c) => n + c.buildCredits, 0);
   if (mission && buildCredits > mission.budgetCredits) warnings.push({ code: 'over_budget', credits: buildCredits, budget: mission.budgetCredits });
 
   const missing = [];
@@ -75,10 +85,19 @@ export function analyse(cardIds, data, mission = null, extraHalfDays = 0) {
   const effCore = core === 'workflow' && !models.length ? 'script' : core;
   return {
     ok: errors.length === 0, errors, warnings, cards, core, effCore, model: models[0] ?? null, helper,
-    tags, caps, capSet, flags, buildHalfDays, buildCredits, missing, contextBp,
+    tags, caps, capSet, flags, buildHalfDays, buildCredits, missing, contextBp, changes,
   };
 }
 
 export function cardWithTag(analysis, tag) {
   return analysis.cards.find((c) => (c.tags ?? []).includes(tag)) ?? null;
+}
+
+// What the workshop shows about the lead's context window: how full it gets, and whether a mission fault overflows at that load.
+export function contextGauge(a, mission, data) {
+  if (!mission?.contextBp || a.core !== 'agent') return null;
+  const events = [...(mission.ambient ?? []), ...(mission.deck ?? []).map((d) => d.event)].map((id) => data.eventsById[id]).filter(Boolean);
+  const overflowAt = Math.min(Infinity, ...events.filter((e) => e.minContextBp).map((e) => e.minContextBp));
+  const pressure = events.some((e) => e.pressure);
+  return { loadBp: a.contextBp, overflow: a.contextBp >= overflowAt, overflowAt: Number.isFinite(overflowAt) ? overflowAt : null, pressure, notes: a.tags.has('shared_notes') };
 }

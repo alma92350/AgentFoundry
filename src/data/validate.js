@@ -43,7 +43,7 @@ export const DYNAMIC_KEYS = {
   luck: ['computing', 'result', 'robust', 'mixed', 'fragile', 'lucky'],
   'sandbox.block': ['tutorial', 'invalid', 'limit'],
   'unmet.cap': ['private', 'untrusted', 'outbound', 'mixed'],
-  'unmet.tag': ['output_filter', 'has_token', 'self_hosted', 'writes_remote', 'reads_portal', 'alerts_out', 'scanner', 'writes_repo', 'shared_account', 'host_shell', 'packages', 'token_in_context', 'fanout', 'delegated', 'consensus'],
+  'unmet.tag': ['output_filter', 'has_token', 'self_hosted', 'writes_remote', 'reads_portal', 'alerts_out', 'scanner', 'writes_repo', 'shared_account', 'host_shell', 'packages', 'token_in_context', 'fanout', 'delegated', 'consensus', 'runs_as'],
   'deploy.block': ['no_approach', 'invalid', 'limit'],
   'run.station': ['0', '1', '2', '3'],
   nav: ['board', 'workshop', 'run', 'debrief', 'replay', 'prices', 'results', 'redteam', 'team', 'editor', 'live', 'learn', 'about', 'notfound'],
@@ -69,13 +69,15 @@ export const DYNAMIC_KEYS = {
   'flow.end': ENDS,
   'flow.mem': ['title', 'task', 'obs', 'plan', 'act', 'verdict'],
   'flow.coretype': ['script', 'workflow', 'agent'],
+  'debrief.impact': ['needed', 'helps', 'hurts', 'none', 'limit'],
   'flow.node': ['task', 'src_in', 'src_ext', 'dst', 'ext_out', 'ghost_missing', 'ghost_attack', 'src_search'],
 };
 
-// French strings: only known keys, same placeholders; missing keys fall back to English.
+// French strings: every English key, only known keys, same placeholders (a learner must never meet English text in the French game).
 export function checkLocale(en, fr, name = 'fr') {
   const errs = [];
   const ph = (s) => [...s.matchAll(/\{(\w+)\}/g)].map((m) => m[1]).sort().join(',');
+  for (const k of Object.keys(en)) if (!(k in fr)) errs.push(`${name}: missing key ${k}`);
   for (const [k, v] of Object.entries(fr)) {
     if (!(k in en)) errs.push(`${name}: unknown key ${k}`);
     else if (ph(v) !== ph(en[k])) errs.push(`${name}: placeholders of ${k} differ from English`);
@@ -115,6 +117,10 @@ export function crossCheck({ cards, events, prices, missions }, strings) {
     for (const c of m.reasonChips.correct) if (!(`chip.${c}` in strings)) errs.push(`strings: missing chip.${c}`);
     for (const c of m.tutorial?.suggestedCards ?? []) if (!m.cards.includes(c)) errs.push(`mission ${m.id}: suggested card "${c}" not offered`);
     if (m.level === 0 && m.cardLimit === undefined) errs.push(`mission ${m.id}: level 0 needs cardLimit`);
+    if (m.startBuild) {
+      if (m.changeLimit === undefined) errs.push(`mission ${m.id}: a startBuild needs a changeLimit`);
+      for (const c of m.startBuild) if (!m.cards.includes(c)) errs.push(`mission ${m.id}: startBuild card "${c}" is not offered`);
+    } else if (m.changeLimit !== undefined) errs.push(`mission ${m.id}: changeLimit without a startBuild`);
     const wins = m.referenceBuilds.filter((b) => b.expect.pass).length;
     if (wins < 2 || m.referenceBuilds.length - wins < 2) errs.push(`mission ${m.id}: needs >= 2 winning and >= 2 failing reference builds`);
     for (const st of m.pipeline ?? []) {

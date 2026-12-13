@@ -32,7 +32,8 @@
   ],
   "needs": [
     "reads:docs",
-    "changes:briefing"
+    "changes:briefing",
+    "tag:runs_as"
   ],
   "coreFit": {
     "script": 0,

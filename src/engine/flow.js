@@ -20,7 +20,7 @@ export const SAYS = ['task', 'request', 'fetch', 'return', 'context', 'prompt', 
   'check', 'approve_read', 'approve_blind', 'act', 'apply', 'verify', 'verdict', 'done', 'fail_end', 'stop', 'blocked_at', 'held_luck', 'tried', 'screen',
   'no_way', 'ghost_missing', 'model_off', 'unfunded', 'budget_stop', 'shutdown', 'hijack', 'leak', 'wrong_in', 'refused', 'wrong_out', 'runaway'];
 // Wording variants for steps whose text differs by what travels (outside text, private data).
-export const VARIANTS = ['blocked_gate', 'blocked_screen', 'screen_wrong', 'check_wrong', 'fetch_untrusted', 'fetch_private', 'return_untrusted', 'return_private'];
+export const VARIANTS = ['blocked_gate', 'blocked_screen', 'screen_wrong', 'check_wrong', 'check_rule', 'check_rule_wrong', 'context_rules', 'fetch_untrusted', 'fetch_private', 'return_untrusted', 'return_private'];
 export const IO_IDS = [...SAYS, ...VARIANTS];
 export const ROLES = ['task', 'core', 'model', 'sub', 'reader', 'writer', 'guard', 'ctx', 'ops', 'src', 'dst', 'ghost'];
 
@@ -41,7 +41,7 @@ export const SITE = {
   gpu_queue: 'think', invented_agreement: 'think', false_attribution: 'think', guessed_status: 'think', invented_reference: 'think', forgotten_rule: 'think', missing_connector_claim: 'think',
   gap_invention: 'think', overclaimed_fto: 'think', invention_in_query: 'query',
   runaway_loop: 'loop',
-  injected_contribution: 'attack', hacked_account: 'attack', template_changed: 'think', claim_to_wrong_company: 'think', context_in_query: 'query', context_in_report: 'write', unreadable_file: 'read', stale_version: 'read',
+  injected_contribution: 'attack', hacked_account: 'attack', template_changed: 'think', context_overflow: 'read', claim_to_wrong_company: 'think', context_in_query: 'query', context_in_report: 'write', unreadable_file: 'read', stale_version: 'read',
   silent_write_failure: 'write', merge_conflict: 'write', unreviewed_push: 'write', wrong_release: 'read',
   false_block: 'check',
   poisoned_handoff: 'attack', inherited_rights: 'attack', runaway_fanout: 'loop', conflicting_writes: 'write', consensus_wrong_together: 'team',

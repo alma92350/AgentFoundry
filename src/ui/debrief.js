@@ -2,10 +2,13 @@ import { TEAM_REASONS } from '../engine/score.js';
 import { h } from './h.js';
 import { fmtCredits } from '../i18n/index.js';
 import { analyse } from '../engine/index.js';
+import { ROBUST_AT } from '../engine/constants.js';
+import { cardImpact, IMPACT_SEEDS, modelFit, MODEL_FIT_SEEDS } from '../engine/impact.js';
 import { causeText, explanationId } from './describe.js';
 import { newRound } from '../state/round.js';
 import { usecaseMarkdown, downloadText } from '../export/usecase.js';
 import { computeLuck } from '../data/luck-client.js';
+import { isLean, withBadge } from '../state/unlocks.js';
 
 // Root causes first: a leak explains more than the shutdown that followed it.
 const SEVERITY = { leak: 0, attack_success: 1, policy_breach: 2, event: 3, missing_tool: 3, unfunded: 4, shutdown: 5, base_miss: 6 };
@@ -27,7 +30,7 @@ export function debriefScreen(app, route) {
   const starsEl = h('span', { class: 'stars', 'aria-label': t('board.stars', { n: sc.stars }) }, '★'.repeat(sc.stars) + '☆'.repeat(3 - sc.stars));
   const luckEl = h('p', { class: 'luck', 'aria-live': 'polite', 'data-fid': 'luck' }, t('luck.computing'));
   computeLuck(app, { cards: run.cards, missionId: mission.id, seed: round.seed, approach: run.approach, reasons: run.reasons, spentMicro: run.spentMicro ?? 0, extraHalfDays: run.extraHalfDays ?? 0 }).then((lk) => {
-    const stars = sc.pass && lk.passes >= 16 ? 3 : sc.stars;
+    const stars = sc.pass && !sc.overBudget && lk.passes >= ROBUST_AT ? 3 : sc.stars; // an over-budget pass keeps its one star
     const prior = store.get().save.progress[mission.id];
     if (stars > (prior?.stars ?? 0)) app.saveProgress(mission.id, { stars, best: Math.max(sc.total, prior?.best ?? 0) });
     starsEl.textContent = '★'.repeat(stars) + '☆'.repeat(3 - stars);
@@ -52,6 +55,7 @@ export function debriefScreen(app, route) {
   }
   if (run.trace.header.preEvents.length) counts.set('policy_breach', { n: 1, sample: { cause: { rule: 'policy_breach' } }, sev: SEVERITY.policy_breach });
   const top = [...counts.entries()].sort((a, b) => a[1].sev - b[1].sev || b[1].n - a[1].n || (a[0] < b[0] ? -1 : 1)).slice(0, 3);
+  if (JSON.stringify(prev?.causes ?? []) !== JSON.stringify(top.map(([id]) => id))) app.saveProgress(mission.id, { causes: top.map(([id]) => id) }); // for the class report: what stopped the last run
   const instructor = !!store.get().save.settings.instructor;
   const hidden = instructor && !!store.get().save.settings.hideExpl;
   const cards = hidden ? [h('div', { class: 'card', 'data-fid': 'expl-hidden' }, h('p', {}, t('debrief.hidden_expl')),
@@ -68,19 +72,40 @@ export function debriefScreen(app, route) {
         h('tr', {}, h('th', { scope: 'row' }, t('debrief.cost_case')), h('td', {}, fmtCredits(Math.round(demo.trace.totals.runMicro / demo.trace.cases.length))), h('td', {}, fmtCredits(Math.round(tot.runMicro / run.trace.cases.length)))),
         h('tr', {}, h('th', { scope: 'row' }, t('debrief.score')), h('td', {}, String(demo.score.total)), h('td', {}, String(sc.total)))))) : null;
 
+  const lean = isLean(sc, analysis.cards.length, mission);
+  if (lean && !(prev?.badges ?? []).includes('lean')) app.saveProgress(mission.id, { badges: withBadge(store.get().save.progress[mission.id], 'lean') });
+  const leanEl = lean ? h('p', { class: 'note', 'data-fid': 'lean' }, `🪶 ${t('debrief.lean', { par: mission.parCards })}`)
+    : sc.pass ? h('p', { class: 'note', 'data-fid': 'lean-hint' }, t('debrief.lean_hint', { par: mission.parCards })) : null;
+  // What each card did: take each one out in turn and run the same seeds again (on request, it runs the build many times).
+  const impactLine = (c) => h('li', { 'data-verdict': c.verdict }, h('b', {}, t(`card.${c.id}.name`)), ' – ', c.verdict === 'needed' && c.missing ? t('debrief.impact.needed_need', { need: t(`need.${c.missing}`) }) : t(`debrief.impact.${c.verdict}`, { delta: Math.abs(c.delta) }));
+  const impact = h('div', { class: 'card', 'data-fid': 'impact' }, h('h3', {}, t('debrief.impact.title')), h('p', { class: 'note' }, t('debrief.impact.intro', { n: IMPACT_SEEDS })),
+    h('button', { type: 'button', class: 'btn', 'data-fid': 'impact-run', onclick: (e) => { const res = cardImpact({ cards: run.cards, mission, data, approach: run.approach, reasons: run.reasons }); e.currentTarget.replaceWith(h('ul', { class: 'impact', 'data-fid': 'impact-list' }, res.cards.map(impactLine))); } }, t('debrief.impact.button')));
+
+  // Model choice (X6): the same build with each offered model, so a model that cannot do the job says so.
+  const causeName = (k) => (data.eventsById[k] ? t(`event.${k}.name`) : t(`cause.${k}`));
+  const fitLine = (f) => h('li', { 'data-model': f.id, class: f.current ? 'current' : null }, h('b', {}, t(`card.${f.id}.name`)), f.current ? ` (${t('debrief.models.yours')})` : '', ' – ',
+    t('debrief.models.line', { passes: f.passes, of: f.of, cost: fmtCredits(f.microPerCase) }), f.cause && f.passes < f.of ? ` ${t('debrief.models.cause', { cause: causeName(f.cause) })}` : '');
+  const models = analysis.model ? h('div', { class: 'card', 'data-fid': 'models' }, h('h3', {}, t('debrief.models.title')), h('p', { class: 'note' }, t('debrief.models.intro', { n: MODEL_FIT_SEEDS })),
+    h('button', { type: 'button', class: 'btn', 'data-fid': 'models-run', onclick: (e) => { e.currentTarget.replaceWith(h('ul', { class: 'impact', 'data-fid': 'models-list' }, modelFit({ cards: run.cards, mission, data, approach: run.approach, reasons: run.reasons }).map(fitLine))); } }, t('debrief.models.button'))) : null;
+
   return h('section', { class: 'debrief' },
     h('h2', {}, t(`mission.${mission.id}.title`), ' – ', t('debrief.title')),
     h('div', { class: `card result ${sc.pass ? 'pass' : 'fail'}`, role: 'status' },
-      h('p', { class: 'big' }, sc.pass ? `✓ ${t('debrief.pass')}` : `✕ ${t('debrief.fail')}`, ' ', starsEl),
+      h('p', { class: 'big' }, sc.pass ? `✓ ${t(sc.overBudget ? 'debrief.pass_over' : 'debrief.pass')}` : `✕ ${t('debrief.fail')}`, ' ', starsEl),
       h('p', {}, t('debrief.total', { total: sc.total }), sc.bonus > 0 ? ` ${t('debrief.total_note')}` : ''), sc.capped ? h('p', { class: 'alert red' }, t(tot.leaked ? 'debrief.cap_leak' : 'debrief.cap_policy')) : null,
+      leanEl,
       h('p', { class: 'note' }, t('debrief.rule'))),
     h('div', { class: 'card' }, h('table', { class: 'score' }, h('caption', {}, t('debrief.breakdown')), h('tbody', {}, rows)),
       h('p', { class: 'note' }, t('debrief.credits', { build: sc.detail.credits.build, run: fmtCredits(tot.runMicro), sandbox: fmtCredits(tot.sandboxMicro ?? 0) })),
       h('p', { class: 'note' }, t('debrief.reasons', { list: (run.approach === 'team' ? mission.reasonChips.team ?? TEAM_REASONS : mission.reasonChips.correct).map((c) => t(`chip.${c}`)).join(' · ') })),
+      analysis.cards.length > mission.parCards ? h('p', { class: 'note', 'data-fid': 'over-par' }, t('debrief.over_par', { n: analysis.cards.length - mission.parCards, par: mission.parCards })) : null,
       sc.detail.overrunMicro > 0 ? h('p', { class: 'alert red' }, t('debrief.overrun', { credits: fmtCredits(sc.detail.overrunMicro) })) : null,
       luckEl),
+    analysis.core === 'agent' && analysis.tags.has('instructions') ? h('p', { class: 'note', 'data-fid': 'prompt-note' }, t('debrief.prompt_note')) : null,
     analysis.flags.trifecta ? h('p', { class: 'alert red' }, `⚠ ${t('debrief.trifecta')}`) : null,
     comparison,
+    impact,
+    models,
     instructor ? h('label', { class: 'opt' }, h('input', { type: 'checkbox', 'data-fid': 'expl-hide', checked: !!store.get().save.settings.hideExpl, onchange: (e) => { const sv = store.get().save; app.setSave({ ...sv, settings: { ...sv.settings, hideExpl: e.target.checked } }); app.rerender(); } }), ' ', t('debrief.hide_expl')) : null,
     top.length ? h('h3', {}, t('debrief.causes')) : h('p', {}, t('debrief.no_causes')), ...cards,
     h('div', { class: 'row' },

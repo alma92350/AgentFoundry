@@ -6,7 +6,7 @@ export { MAX_SANDBOX };
 
 export function newRound(mission, seed) {
   return {
-    missionId: mission.id, seed, approach: null, reasons: [], cards: [], runs: [], deploys: 0,
+    missionId: mission.id, seed, approach: null, reasons: [], cards: [...(mission.startBuild ?? [])], runs: [], deploys: 0, // a repair mission starts from the live build
     tutorial: mission.tutorial ? { step: 'demo' } : null, demo: null, lastRun: null,
     sandboxes: [], sandboxMicro: 0, sandboxHalfDays: 0, sandboxError: null,
   };

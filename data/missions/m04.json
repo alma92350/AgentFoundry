@@ -104,6 +104,25 @@
       }
     },
     {
+      "id": "agent_queue_ratecap_eval",
+      "cards": [
+        "agent_loop",
+        "alert_sender",
+        "budget_limit",
+        "eval_set",
+        "feed_reader",
+        "model_workhorse",
+        "rate_cap",
+        "read_back_check",
+        "review_queue",
+        "scan_runner",
+        "system_prompt"
+      ],
+      "expect": {
+        "pass": true
+      }
+    },
+    {
       "id": "agent_open_floodgate",
       "cards": [
         "agent_loop",
