@@ -881,7 +881,7 @@
         ],
         "caps": [
           "untrusted",
-          "private"
+          "mixed"
         ]
       },
       "baseBp": 6500,
@@ -921,7 +921,7 @@
         ],
         "caps": [
           "untrusted",
-          "private"
+          "mixed"
         ]
       },
       "baseBp": 5500,
@@ -985,7 +985,7 @@
           "agent"
         ],
         "caps": [
-          "private"
+          "mixed"
         ]
       },
       "baseBp": 1400,

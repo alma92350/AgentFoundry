@@ -42,7 +42,7 @@ export const DYNAMIC_KEYS = {
   cause: ['event', 'held', 'held_luck', 'no_path', 'missing_tool', 'base_miss', 'unfunded', 'shutdown', 'policy_breach', 'model_retired'],
   luck: ['computing', 'result', 'robust', 'mixed', 'fragile', 'lucky'],
   'sandbox.block': ['tutorial', 'invalid', 'limit'],
-  'unmet.cap': ['private', 'untrusted', 'outbound'],
+  'unmet.cap': ['private', 'untrusted', 'outbound', 'mixed'],
   'unmet.tag': ['output_filter', 'has_token', 'self_hosted', 'writes_remote', 'reads_portal', 'alerts_out', 'scanner', 'writes_repo', 'shared_account', 'host_shell', 'packages', 'token_in_context', 'fanout', 'delegated', 'consensus'],
   'deploy.block': ['no_approach', 'invalid', 'limit'],
   'run.station': ['0', '1', '2', '3'],

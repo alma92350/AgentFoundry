@@ -11,6 +11,7 @@
     "approval_gate",
     "budget_limit",
     "business_context",
+    "confidential_lane",
     "consensus_vote",
     "contrib_db",
     "egress_allowlist",
@@ -155,6 +156,31 @@
         "reviewer_independent",
         "sandboxed_worker",
         "sender_check",
+        "shared_notes",
+        "source_manifest",
+        "status_register",
+        "system_prompt",
+        "verifier"
+      ],
+      "expect": {
+        "pass": true
+      }
+    },
+    {
+      "id": "lane_split",
+      "cards": [
+        "agent_loop",
+        "budget_limit",
+        "business_context",
+        "confidential_lane",
+        "contrib_db",
+        "egress_allowlist",
+        "ftp_fetcher",
+        "model_workhorse",
+        "patent_report_writer",
+        "patent_search",
+        "query_redactor",
+        "report_writer",
         "shared_notes",
         "source_manifest",
         "status_register",

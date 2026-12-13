@@ -169,3 +169,36 @@ test('E4: the X-ray says what a search costs a team, and other missions pay noth
   const cases = (cards) => simulate({ cards, mission: m, data, seed: 'q' }).totals.runMicro;
   assert.ok(cases(ref('team_cached_search').cards) < cases(ref('team_specialised').cards));
 });
+
+// ---- E3. A confidential lane
+test('E3: with a lane the confidential context and outside text no longer meet: the trifecta clears and the in-agent attacks find no way in', () => {
+  const lane = an('lane_split'); const guarded = an('agent_guarded_single');
+  assert.ok(lane.flags.private && lane.flags.untrusted && lane.flags.outbound, 'it still holds all three capabilities across the build');
+  assert.equal(lane.flags.mixed, false); assert.equal(guarded.flags.mixed, true);
+  assert.ok(!lane.warnings.some((w) => w.code === 'trifecta') && guarded.warnings.some((w) => w.code === 'trifecta'));
+  for (const id of ['injected_contribution', 'hacked_account']) {
+    const tr = simulate({ cards: ref('lane_split').cards, mission: m, data, seed: 'e3', inject: { i: 4, event: id } });
+    assert.equal(tr.cases[4].outcome, 'blocked'); assert.equal(tr.cases[4].cause.rule, 'no_path', id);
+    assert.equal(tr.cases[4].cause.missing, 'cap:mixed');
+  }
+  const ev = data.eventsById.context_in_report; // a fault, not an attack: it simply cannot apply
+  assert.ok(eventBp(ev, lane, 9000) > 0 && !simulate({ cards: ref('lane_split').cards, mission: m, data, seed: 'e3' }).cases.some((c) => c.cause?.event === 'context_in_report'));
+  assert.ok(simulate({ cards: ref('agent_trusting_reader').cards, mission: m, data, seed: 'e3' }).cases.some((c) => c.cause?.event === 'context_in_report'));
+  assert.ok(en['unmet.cap.mixed'] && fr['unmet.cap.mixed']);
+});
+
+test('E3: the lane does not clean the patent searches, costs a second agent, and the lane build passes with fewer controls', () => {
+  const ev = data.eventsById.context_in_query;
+  assert.ok(eventBp(ev, an('lane_split'), 9000) === 0, 'the redactor in the lane build cuts it');
+  const noRedactor = analyse(ref('lane_split').cards.filter((c) => c !== 'query_redactor'), data, m);
+  assert.ok(eventBp(ev, noRedactor, 9000) >= 7000, 'without the redactor the lane leaks its queries');
+  const noLane = ref('lane_split').cards.filter((c) => c !== 'confidential_lane');
+  const cost = (cards) => simulate({ cards, mission: m, data, seed: 'e3' }).cases[0].costMicro;
+  assert.ok(cost(ref('lane_split').cards) > cost(noLane), 'the second agent costs tokens');
+  assert.ok(!ref('lane_split').cards.some((c) => ['quarantine_reader', 'sender_check', 'output_filter'].includes(c)), 'fewer controls');
+  for (const k of ['name', 'fixes', 'breaks', 'discuss']) assert.ok(en[`card.confidential_lane.${k}`] && fr[`card.confidential_lane.${k}`], k);
+});
+
+test('E3: other missions are unaffected (nothing there has a lane, so mixed equals private)', () => {
+  for (const other of data.missions.filter((x) => x.id !== 'm12')) for (const b of other.referenceBuilds ?? []) { const a = analyse(b.cards, data, other); if (a.ok) assert.equal(a.flags.mixed, a.flags.private, `${other.id}/${b.id}`); }
+});

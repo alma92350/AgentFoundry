@@ -1,6 +1,6 @@
 # Roadmap: extensions to the pre-meeting report use case (m12)
 
-Author: almaatla. Status: planned, nothing here is built yet. Each extension is one pull request with its own tests. Order is by learning value per effort. All content stays synthetic and generic.
+Author: almaatla. Status: all six extensions are built (each heading below says so). Each extension is one pull request with its own tests. Order is by learning value per effort. All content stays synthetic and generic.
 
 ## E1. The template changes mid-run (built)
 
@@ -20,10 +20,10 @@ Author: almaatla. Status: planned, nothing here is built yet. Each extension is 
 - **Risk:** the verifier already has many roles; keep its text short (the explanation limit is 260 characters).
 - **Size:** small.
 
-## E3. A confidential lane
+## E3. A confidential lane (built)
 
 - **Learner story:** an isolated agent does only the patent analysis and never sees raw contributions, only the database summaries. Compare it with one agent that holds everything.
-- **Engine change:** new card `confidential_lane` (family `agents`, tag `lane`) that splits the capabilities: the contribution reader and the confidential context never share a core. The trifecta warning clears when no single core has all three capabilities.
+- **Engine change:** Built as a card `confidential_lane` (family identity, tag `lane`, 30,000 extra input tokens per case for the second agent) and a new capability flag `mixed` (confidential context and outside text in the same agent). The hostile-contribution events and `context_in_report` require `mixed`, so with a lane they find no way in; the trifecta warning needs `mixed`. The patent search still sends queries from the lane, so `context_in_query` still applies. The flow does not draw a second core: the lane shows as a card that explains the split.
 - **Data and strings:** card, strings, warning text change, new reference build `lane_split` that passes with fewer controls.
 - **Tests:** the warning appears for one core and disappears with the lane; `context_in_report` and `injected_contribution` odds drop with the lane; cost goes up by one core.
 - **Risk:** the warning logic is shared with m08 and m10; extend it, do not rewrite it.

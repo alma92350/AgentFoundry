@@ -486,3 +486,7 @@ New optional mission field `pipeline` (stages with the cards that fill them) and
 ## E4: patent search as its own cost and risk (m12)
 
 New mission field `queryMicro` (m12: 0.2 credits per search): every explorer pays it on its own, so a team of three pays three times what one agent pays. New card `query_cache` removes half of the repeats (`QUERY_CACHE_SAVES_PCT`) but does not touch the leak chance, so a confidential query still needs the redactor. New reference build `team_cached_search` passes. The X-ray's search step says what the searches cost. Other missions are unchanged. Tests: `tests/unit/extensions.test.js`.
+
+## E3: a confidential lane (m12)
+
+New card `confidential_lane` (identity family, tag `lane`; a second agent costs 30,000 extra input tokens per case) and a capability flag `mixed` (private data and outside text in the same agent). The hostile-contribution events and `context_in_report` require `mixed`, so with a lane they find no way in; the trifecta warning needs `mixed` as well. The patent search still sends queries, so `context_in_query` still applies and still needs the redactor. New reference build `lane_split` passes with three controls fewer. Other missions are unchanged (`mixed` equals `private` there). Tests: `tests/unit/extensions.test.js`.

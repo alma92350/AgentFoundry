@@ -1015,6 +1015,21 @@
         "query_cache"
       ],
       "caps": {}
+    },
+    {
+      "id": "confidential_lane",
+      "family": "identity",
+      "buildHalfDays": 8,
+      "buildCredits": 20,
+      "zone": "inside",
+      "tags": [
+        "lane"
+      ],
+      "caps": {},
+      "extraTokens": {
+        "in": 30000,
+        "out": 3000
+      }
     }
   ]
 }
