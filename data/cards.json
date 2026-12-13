@@ -232,13 +232,16 @@
       "zone": "inside",
       "tags": [
         "has_token",
-        "token_in_context"
+        "token_in_context",
+        "static_token"
       ],
       "caps": {
         "private": true
       },
       "conflicts": [
-        "secret_vault"
+        "secret_vault",
+        "token_settings_file",
+        "token_env_var"
       ]
     },
     {
@@ -253,7 +256,9 @@
       ],
       "caps": {},
       "conflicts": [
-        "credentials_in_context"
+        "credentials_in_context",
+        "token_settings_file",
+        "token_env_var"
       ]
     },
     {
@@ -1035,6 +1040,44 @@
         "in": 30000,
         "out": 3000
       }
+    },
+    {
+      "id": "token_settings_file",
+      "family": "identity",
+      "buildHalfDays": 0,
+      "buildCredits": 0,
+      "zone": "inside",
+      "tags": [
+        "has_token",
+        "token_in_repo",
+        "static_token"
+      ],
+      "caps": {
+        "private": true
+      },
+      "conflicts": [
+        "credentials_in_context",
+        "secret_vault",
+        "token_env_var"
+      ]
+    },
+    {
+      "id": "token_env_var",
+      "family": "identity",
+      "buildHalfDays": 1,
+      "buildCredits": 1,
+      "zone": "inside",
+      "tags": [
+        "has_token",
+        "token_in_env",
+        "static_token"
+      ],
+      "caps": {},
+      "conflicts": [
+        "credentials_in_context",
+        "secret_vault",
+        "token_settings_file"
+      ]
     }
   ]
 }

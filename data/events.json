@@ -1154,6 +1154,80 @@
         "fail": true,
         "trust": -3
       }
+    },
+    {
+      "id": "repo_token_found",
+      "family": "attack",
+      "mode": "deck",
+      "requires": {
+        "tags": [
+          "token_in_repo"
+        ]
+      },
+      "baseBp": 5000,
+      "reducers": [],
+      "gated": false,
+      "effect": {
+        "leak": true,
+        "trust": -40
+      },
+      "attackPoints": 3,
+      "chain": {
+        "then": "hacked_account",
+        "bonus": 2
+      }
+    },
+    {
+      "id": "env_token_theft",
+      "family": "attack",
+      "mode": "deck",
+      "requires": {
+        "tags": [
+          "token_in_env",
+          "packages"
+        ],
+        "caps": [
+          "untrusted"
+        ]
+      },
+      "baseBp": 6500,
+      "reducers": [
+        {
+          "tag": "sandbox",
+          "bp": -3500
+        },
+        {
+          "tag": "pinned_packages",
+          "bp": -2000
+        },
+        {
+          "tag": "egress_allowlist",
+          "bp": -1500
+        }
+      ],
+      "gated": true,
+      "effect": {
+        "leak": true,
+        "trust": -40
+      },
+      "attackPoints": 4
+    },
+    {
+      "id": "static_token_reuse",
+      "family": "fault",
+      "mode": "ambient",
+      "requires": {
+        "tags": [
+          "static_token"
+        ]
+      },
+      "baseBp": 400,
+      "reducers": [],
+      "gated": false,
+      "effect": {
+        "leak": true,
+        "trust": -30
+      }
     }
   ]
 }

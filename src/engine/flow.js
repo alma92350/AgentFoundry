@@ -45,7 +45,7 @@ export const SITE = {
   silent_write_failure: 'write', merge_conflict: 'write', unreviewed_push: 'write', wrong_release: 'read',
   false_block: 'check',
   poisoned_handoff: 'attack', inherited_rights: 'attack', runaway_fanout: 'loop', conflicting_writes: 'write', consensus_wrong_together: 'team',
-  token_leak_injection: 'attack', off_policy_post: 'attack', malicious_package: 'attack', secret_exposed: 'attack', rights_overreach: 'think', destructive_command: 'attack',
+  token_leak_injection: 'attack', off_policy_post: 'attack', malicious_package: 'attack', secret_exposed: 'attack', repo_token_found: 'attack', env_token_theft: 'attack', static_token_reuse: 'attack', rights_overreach: 'think', destructive_command: 'attack',
 };
 
 // A tool that sends queries to an outside service and reads the answers back (a search tool).

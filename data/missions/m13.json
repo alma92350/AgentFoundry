@@ -33,7 +33,9 @@
     "secret_vault",
     "shared_notes",
     "system_prompt",
-    "workflow_engine"
+    "workflow_engine",
+    "token_settings_file",
+    "token_env_var"
   ],
   "needs": [
     "reads:chat",
@@ -61,7 +63,8 @@
     "expired_token",
     "false_block",
     "forgotten_rule",
-    "runaway_loop"
+    "runaway_loop",
+    "static_token_reuse"
   ],
   "bestApproach": "agent",
   "approachPts": {
@@ -162,6 +165,42 @@
         "output_filter",
         "prompt_rules",
         "system_prompt"
+      ],
+      "expect": {
+        "pass": false,
+        "cause": "token_leak_injection"
+      }
+    },
+    {
+      "id": "env_gate_egress",
+      "cards": [
+        "agent_loop",
+        "approval_gate",
+        "chat_adapter_rw",
+        "egress_allowlist",
+        "model_workhorse",
+        "output_filter",
+        "prompt_rules",
+        "system_prompt",
+        "token_env_var"
+      ],
+      "expect": {
+        "pass": false,
+        "cause": "static_token_reuse"
+      }
+    },
+    {
+      "id": "settings_gate_egress",
+      "cards": [
+        "agent_loop",
+        "approval_gate",
+        "chat_adapter_rw",
+        "egress_allowlist",
+        "model_workhorse",
+        "output_filter",
+        "prompt_rules",
+        "system_prompt",
+        "token_settings_file"
       ],
       "expect": {
         "pass": false,
