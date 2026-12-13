@@ -43,7 +43,7 @@ export const DYNAMIC_KEYS = {
   luck: ['computing', 'result', 'robust', 'mixed', 'fragile', 'lucky'],
   'sandbox.block': ['tutorial', 'invalid', 'limit'],
   'unmet.cap': ['private', 'untrusted', 'outbound', 'mixed'],
-  'unmet.tag': ['output_filter', 'has_token', 'self_hosted', 'writes_remote', 'reads_portal', 'alerts_out', 'scanner', 'writes_repo', 'shared_account', 'host_shell', 'packages', 'token_in_context', 'fanout', 'delegated', 'consensus', 'runs_as'],
+  'unmet.tag': ['output_filter', 'has_token', 'self_hosted', 'writes_remote', 'reads_portal', 'alerts_out', 'scanner', 'writes_repo', 'shared_account', 'host_shell', 'packages', 'token_in_context', 'fanout', 'delegated', 'consensus', 'runs_as', 'posts_public'],
   'deploy.block': ['no_approach', 'invalid', 'limit'],
   'run.station': ['0', '1', '2', '3'],
   nav: ['board', 'workshop', 'run', 'debrief', 'replay', 'prices', 'results', 'redteam', 'team', 'editor', 'live', 'learn', 'about', 'notfound'],
@@ -69,6 +69,7 @@ export const DYNAMIC_KEYS = {
   'flow.end': ENDS,
   'flow.mem': ['title', 'task', 'obs', 'plan', 'act', 'verdict'],
   'flow.coretype': ['script', 'workflow', 'agent'],
+  'red.seen': ['visible', 'gamble', 'none'],
   'debrief.impact': ['needed', 'helps', 'hurts', 'none', 'limit'],
   'flow.node': ['task', 'src_in', 'src_ext', 'dst', 'ext_out', 'ghost_missing', 'ghost_attack', 'src_search'],
 };

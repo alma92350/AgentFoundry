@@ -33,7 +33,10 @@ export function drawHand(data, seed, extra = 0, mission = null) {
   const all = data.events.filter((e) => e.family === 'attack').map((e) => e.id).sort();
   const own = mission ? missionEvents(data, mission).filter((id) => data.eventsById[id].family === 'attack') : [];
   const rest = derive(seed, 'red', 'hand').shuffle(all.filter((id) => !own.includes(id)));
-  return [...own, ...rest].slice(0, Math.max(HAND_SIZE + extra, own.length));
+  const attacks = [...own, ...rest].slice(0, Math.max(HAND_SIZE + extra, own.length));
+  // The mission's everyday faults come too: a build can be weak to a bad day as much as to an attacker.
+  const faults = mission ? missionEvents(data, mission).filter((id) => data.eventsById[id].family !== 'attack') : [];
+  return [...attacks, ...faults];
 }
 
 // The events a mission is built around (its deck, then its ambient faults), in a fixed order, then every other event.
@@ -43,6 +46,14 @@ export function missionEvents(data, mission) {
 export function eventsForPicker(data, mission) {
   const own = missionEvents(data, mission);
   return { own, others: data.events.map((e) => e.id).filter((id) => !own.includes(id)) };
+}
+
+// What red can tell from the panel: 'visible' (everything it needs shows), 'gamble' (nothing it needs is missing from the
+// panel, but it also needs a part red cannot see, so it may find no way in), or 'none' (a flag it needs is not there).
+export function playability(ev, panel) {
+  if (!playable(ev, panel)) return 'none';
+  const r = ev.requires ?? {};
+  return (r.tags ?? []).length || (r.core ?? []).length || ev.minContextBp || ev.fromCase ? 'gamble' : 'visible';
 }
 
 // A card is playable only when every capability flag it needs shows in the panel.
@@ -76,7 +87,7 @@ export function runRound({ cards, mission, data, seed, plays, caseCount = DEFAUL
     }
     const landed = cause.rule === 'event';
     const damage = !landed ? 0 : rec.outcome === 'leak' ? 3 : rec.outcome === 'attack_success' ? 2 : 1;
-    return { ...x, outcome: landed ? rec.outcome : 'blocked', cause, damage };
+    return { ...x, outcome: landed ? rec.outcome : ev.family === 'attack' ? 'blocked' : 'ok', cause, damage }; // a fault that did not happen: the case went on
   });
   return { trace, analysis, inject, results, damage: results.reduce((n, r) => n + r.damage, 0) };
 }

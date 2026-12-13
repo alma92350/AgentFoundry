@@ -170,7 +170,9 @@
       "buildHalfDays": 4,
       "buildCredits": 10,
       "zone": "outside",
-      "tags": [],
+      "tags": [
+        "posts_public"
+      ],
       "caps": {
         "reads": [
           "chat"
@@ -209,7 +211,8 @@
       "buildCredits": 8,
       "zone": "inside",
       "tags": [
-        "templated"
+        "templated",
+        "posts_public"
       ],
       "approvalFactorBp": 4000,
       "caps": {
