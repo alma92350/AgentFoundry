@@ -80,7 +80,7 @@ test('luck: deterministic, 0..20, and separates robust from fragile builds', () 
   assert.equal(win.of, LUCK_SEEDS);
   assert.equal(win.tag, 'robust'); assert.ok(win.passes >= 16);
   assert.equal(lose.tag, 'fragile'); assert.ok(lose.passes < 10);
-  assert.notDeepEqual(L('m10', 'self_hosted_separated', 'A').passes === L('m10', 'self_hosted_separated', 'B').passes && 'same', 'never');
+  assert.notDeepEqual(L('m16', 'self_hosted_bare', 'A').passes === L('m16', 'self_hosted_bare', 'B').passes && 'same', 'never');
 });
 test('the third star needs a pass and a robust luck figure', () => {
   const m = M.m03; const b = m.referenceBuilds[0]; const a = analyse(b.cards, data, m);

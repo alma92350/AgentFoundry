@@ -853,7 +853,7 @@
           "consensus"
         ]
       },
-      "baseBp": 1500,
+      "baseBp": 2500,
       "reducers": [
         {
           "tag": "independent_review",

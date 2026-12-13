@@ -147,7 +147,9 @@ test('X1: card impact names the needed cards and the ones that make no differenc
   assert.ok(!('agent_loop' in m06.of) && !('model_workhorse' in m06.of), 'the core and the model are never taken out');
   assert.equal(v('m01', 'workflow_read_back').of.system_prompt.verdict, 'none');
   const m12 = v('m12', 'lane_split'); assert.equal(m12.of.contrib_db.verdict, 'needed'); assert.equal(m12.of.confidential_lane.verdict, 'needed');
-  assert.equal(v('m05', 'team_small_checked').of.helpers_small.verdict, 'hurts');
+  const m15 = v('m15', 'team_small_helpers'); // the team lesson now lives in m15
+  assert.equal(m15.of.explorers_3.verdict, 'needed', 'one agent cannot read the whole week');
+  assert.equal(m15.of.helpers_small.verdict, 'none', 'small helpers make the team cheaper, not more likely to pass');
   const order = ['needed', 'helps', 'hurts', 'none']; const vs = m12.r.cards.map((c) => order.indexOf(c.verdict));
   assert.deepEqual(vs, [...vs].sort((a, b) => a - b), 'needed cards come first');
   assert.deepEqual(cardImpact({ cards: ref('m12', 'lane_split'), mission: mission('m12'), data }), cardImpact({ cards: ref('m12', 'lane_split'), mission: mission('m12'), data }), 'deterministic');
