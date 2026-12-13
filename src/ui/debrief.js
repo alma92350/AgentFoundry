@@ -5,6 +5,7 @@ import { analyse } from '../engine/index.js';
 import { ROBUST_AT } from '../engine/constants.js';
 import { cardImpact, IMPACT_SEEDS, modelFit, MODEL_FIT_SEEDS } from '../engine/impact.js';
 import { residualRisk, RISK_SEEDS } from '../engine/redlab.js';
+import { tokenRecord } from '../state/classsheet.js';
 import { drillFor, gradeDrill } from '../engine/drill.js';
 import { shows, newAt, OPEN_CAUSES } from '../state/disclose.js';
 import { causeText, explanationId } from './describe.js';
@@ -111,10 +112,11 @@ export function debriefScreen(app, route) {
         g.wrong.length ? h('p', {}, t('drill.wrong', { list: g.wrong.map((a) => t(`drill.action.${a}`)).join('; ') })) : null,
         h('p', { class: 'note' }, t(drill.vault ? 'drill.vault' : 'drill.novault'))));
     } }, t('drill.check'))) : null;
-  if (drill || analysis.tags.has('has_token')) { // for the class report: where this build kept its token
-    const token = run.cards.find((c) => data.cardsById[c]?.family === 'identity' && data.cardsById[c].tags.includes('has_token')) ?? null;
-    if (token && store.get().save.progress[mission.id]?.token !== token) app.saveProgress(mission.id, { token });
-  }
+  // For the class report: where this run kept its token and whether this run passed. Every run that could hold a token
+  // writes it, a run without one included, so a later run never leaves an earlier token behind.
+  const tk = tokenRecord(run.cards, mission.cards, data.cardsById, sc.pass);
+  const pk = store.get().save.progress[mission.id];
+  if (tk && (pk?.token !== tk.token || pk?.tokenPass !== tk.tokenPass)) app.saveProgress(mission.id, tk);
 
   // Progressive disclosure: the analysis tools sit folded under one heading, each from the mission level where it helps.
   const settings = store.get().save.settings;
