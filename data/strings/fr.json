@@ -332,6 +332,7 @@
  "debrief.no_causes": "Rien n'a mal tourné dans cette exécution. Essayez une autre approche et comparez le coût.",
  "debrief.overrun": "Budget dépassé de {credits} crédits : pas de points de coût. Une limite de budget aurait arrêté l’exécution, avec le travail restant non fait.",
  "debrief.pass": "Réussi",
+ "debrief.pass_over": "Réussi, mais hors budget (une étoile au plus)",
  "debrief.q.discuss": "À discuter :",
  "debrief.q.fix": "Ce que coûte la correction :",
  "debrief.q.real": "Un cas réel :",

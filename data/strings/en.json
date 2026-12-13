@@ -332,6 +332,7 @@
  "debrief.no_causes": "Nothing went wrong in this run. Try another approach and compare the cost.",
  "debrief.overrun": "Over budget by {credits} credits: no cost points. A budget limit would have stopped the run, with the remaining work left undone.",
  "debrief.pass": "Passed",
+ "debrief.pass_over": "Passed, but over budget (one star at most)",
  "debrief.q.discuss": "To discuss:",
  "debrief.q.fix": "What the fix costs:",
  "debrief.q.real": "A real case:",

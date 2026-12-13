@@ -54,11 +54,12 @@ export function scoreRun({ trace, analysis, mission, approach = null, reasons = 
   if (t.leaked) total = Math.min(total, 40);
   else if (t.policyBreach) total = Math.min(total, 50); // using a public API with a personal key is a policy breach
   const pass = rate >= PASS_RATE_BP && t.trust > 0 && !t.leaked && !t.policyBreach;
-  const stars = pass ? (luck && luck.passes >= ROBUST_AT ? 3 : total >= 70 ? 2 : 1) : 0; // stars ignore the level bonus
+  const overBudget = pass && overrunMicro > 0; // it passed, but it spent past its budget: not a clean pass, one star at most
+  const stars = pass ? (overBudget ? 1 : luck && luck.passes >= ROBUST_AT ? 3 : total >= 70 ? 2 : 1) : 0; // stars ignore the level bonus
   const bonus = pass ? LEVEL_BONUS[level] ?? 0 : 0;
   total += bonus;
   return {
-    parts: { task, safety, approach: approachPts, cost, time }, total, capped, pass, stars, bonus, level,
+    parts: { task, safety, approach: approachPts, cost, time }, total, capped, pass, overBudget, stars, bonus, level,
     detail: { overrunMicro, rateBp: rate, perSuccessMicro: perSuccess, reasonPct, credits: { build: t.buildMicro / CREDIT_MICRO, run: t.runMicro / CREDIT_MICRO, sandbox: (t.sandboxMicro ?? 0) / CREDIT_MICRO } },
   };
 }

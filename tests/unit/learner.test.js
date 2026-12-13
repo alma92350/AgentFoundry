@@ -64,3 +64,15 @@ test('I5: the m12 hint leads with the confidential lane, and the lane build scor
   assert.equal(analyse(lane, data, m).flags.trifecta, false);
   for (const b of m.referenceBuilds) if (b.expect.pass && b.id !== 'lane_split') assert.ok(score(lane) > score(b.cards), `lane beats ${b.id}`);
 });
+
+// ---- I4. One meaning of a pass
+test('I4: a run that overspends its budget is marked as such and earns one star at most', () => {
+  const m = mission('m10'); const cards = ref('m10', 'team_five_unbudgeted'); const a = analyse(cards, data, m);
+  const r = scoreRun({ trace: simulate({ cards, mission: m, data, seed: 'ob0' }), analysis: a, mission: m, approach: a.core, reasons: m.reasonChips.correct.slice(0, 2), luck: { passes: 20 } });
+  assert.equal(r.pass, true); assert.equal(r.overBudget, true); assert.equal(r.stars, 1); assert.equal(r.parts.cost, 0);
+  const ok = ref('m10', 'team_small_checked'); const b = analyse(ok, data, m);
+  const r2 = scoreRun({ trace: simulate({ cards: ok, mission: m, data, seed: 'ob0' }), analysis: b, mission: m, approach: b.core, reasons: m.reasonChips.correct.slice(0, 2), luck: { passes: 20 } });
+  assert.equal(r2.overBudget, false); assert.equal(r2.stars, 3);
+  assert.ok(en['debrief.pass_over'] && fr['debrief.pass_over']);
+  assert.match(readFileSync(new URL('../../src/ui/debrief.js', import.meta.url), 'utf8'), /debrief\.pass_over/);
+});

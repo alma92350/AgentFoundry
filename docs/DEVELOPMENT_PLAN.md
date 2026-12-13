@@ -506,3 +506,7 @@ The shared notes file took exactly the base chance off the forget-a-rule fault, 
 ## I5: the m12 hint names the lane
 
 Since E3 the lane build is the best answer in m12 (83 points, no trifecta), but the hint still prescribed only the guarded single agent. The hint now leads with the lane, keeps the guarded agent as the fallback, and still says to redact the queries and to keep the reading in a local database or with helpers.
+
+## I4: one meaning of a pass
+
+The reference build `team_five_unbudgeted` in m10 is meant to fail for overspending, and the tests treat an overrun as not a clean pass, yet the game showed it as a pass with stars. The score now carries `overBudget`; such a run earns one star at most, and the debrief says 'Passed, but over budget'. Cost points were already zero.

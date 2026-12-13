@@ -71,7 +71,7 @@ export function debriefScreen(app, route) {
   return h('section', { class: 'debrief' },
     h('h2', {}, t(`mission.${mission.id}.title`), ' – ', t('debrief.title')),
     h('div', { class: `card result ${sc.pass ? 'pass' : 'fail'}`, role: 'status' },
-      h('p', { class: 'big' }, sc.pass ? `✓ ${t('debrief.pass')}` : `✕ ${t('debrief.fail')}`, ' ', starsEl),
+      h('p', { class: 'big' }, sc.pass ? `✓ ${t(sc.overBudget ? 'debrief.pass_over' : 'debrief.pass')}` : `✕ ${t('debrief.fail')}`, ' ', starsEl),
       h('p', {}, t('debrief.total', { total: sc.total }), sc.bonus > 0 ? ` ${t('debrief.total_note')}` : ''), sc.capped ? h('p', { class: 'alert red' }, t(tot.leaked ? 'debrief.cap_leak' : 'debrief.cap_policy')) : null,
       h('p', { class: 'note' }, t('debrief.rule'))),
     h('div', { class: 'card' }, h('table', { class: 'score' }, h('caption', {}, t('debrief.breakdown')), h('tbody', {}, rows)),
