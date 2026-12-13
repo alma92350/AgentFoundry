@@ -462,3 +462,7 @@ A writer tagged `confidential_output` (the patent report writer) writes to its o
 ## Two ways in for a hostile contribution
 
 `injected_contribution` is now the fake (impersonated) account: the sender check cuts it by 50 points. New event `hacked_account` is a genuine account that was taken over: the sender check does nothing, only the quarantined reader (and, partly, an output filter or independent reviewer) stops it. The deck has two of each. New reference build `agent_sender_only` (sender check but no quarantine) fails with cause `hacked_account`, which teaches why checking who sent it is not enough. Tests: `tests/unit/m12.test.js`.
+
+## Roadmap for the m12 extensions
+
+Six planned extensions (template changes mid-run, claim misattribution, a confidential lane, patent search cost and risk, red-team play for m12, a real-pipeline export) are written up in `docs/ROADMAP_M12.md`, each sized as one pull request with its tests. Structure test: `tests/unit/roadmap.test.js`.
