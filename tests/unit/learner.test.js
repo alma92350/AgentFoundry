@@ -76,3 +76,16 @@ test('I4: a run that overspends its budget is marked as such and earns one star 
   assert.ok(en['debrief.pass_over'] && fr['debrief.pass_over']);
   assert.match(readFileSync(new URL('../../src/ui/debrief.js', import.meta.url), 'utf8'), /debrief\.pass_over/);
 });
+
+// ---- I6. The French game is French throughout
+test('I6: every English string has a French one, and a missing one is a validation error', async () => {
+  const { checkLocale } = await import('../../src/data/validate.js');
+  assert.deepEqual(Object.keys(en).filter((k) => !(k in fr)), []);
+  assert.deepEqual(checkLocale({ a: 'x', b: 'y' }, { a: 'x' }), ['fr: missing key b']);
+  for (const id of data.events.map((e) => e.id)) for (const f of ['what', 'why', 'fix', 'stop', 'real', 'discuss']) assert.notEqual(fr[`exp.${id}.${f}`], en[`exp.${id}.${f}`], `exp.${id}.${f} is translated`);
+  // The explanations name controls as the French cards do.
+  for (const [card, word] of [['sandboxed_worker', 'agents isolés'], ['query_redactor', 'masqueur'], ['fanout_cap', 'plafond de multiplication']]) {
+    assert.match(fr[`card.${card}.name`].toLowerCase(), new RegExp(word.split(' ')[0]));
+  }
+  assert.ok(!Object.entries(fr).some(([k, v]) => k.startsWith('exp.') && /travailleurs isolés|expurgateur/.test(v)));
+});

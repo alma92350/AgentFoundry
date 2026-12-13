@@ -510,3 +510,7 @@ Since E3 the lane build is the best answer in m12 (83 points, no trifecta), but 
 ## I4: one meaning of a pass
 
 The reference build `team_five_unbudgeted` in m10 is meant to fail for overspending, and the tests treat an overrun as not a clean pass, yet the game showed it as a pass with stars. The score now carries `overBudget`; such a run earns one star at most, and the debrief says 'Passed, but over budget'. Cost points were already zero.
+
+## I6: the French game is French throughout
+
+All 240 incident explanations (what, why, fix, stop, real, discuss for 40 events) were missing in French, so a French learner read them in English. They are now translated, using the French card names (agents isolés, masqueur de requêtes, plafond de multiplication...). The locale check now reports every English key that has no French key, so the gap cannot come back.

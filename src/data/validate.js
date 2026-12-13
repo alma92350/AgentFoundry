@@ -72,10 +72,11 @@ export const DYNAMIC_KEYS = {
   'flow.node': ['task', 'src_in', 'src_ext', 'dst', 'ext_out', 'ghost_missing', 'ghost_attack', 'src_search'],
 };
 
-// French strings: only known keys, same placeholders; missing keys fall back to English.
+// French strings: every English key, only known keys, same placeholders (a learner must never meet English text in the French game).
 export function checkLocale(en, fr, name = 'fr') {
   const errs = [];
   const ph = (s) => [...s.matchAll(/\{(\w+)\}/g)].map((m) => m[1]).sort().join(',');
+  for (const k of Object.keys(en)) if (!(k in fr)) errs.push(`${name}: missing key ${k}`);
   for (const [k, v] of Object.entries(fr)) {
     if (!(k in en)) errs.push(`${name}: unknown key ${k}`);
     else if (ph(v) !== ph(en[k])) errs.push(`${name}: placeholders of ${k} differ from English`);

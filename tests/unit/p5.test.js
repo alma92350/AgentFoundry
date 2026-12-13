@@ -93,7 +93,7 @@ test('i18n: pseudo-locale is about 40% longer, keeps placeholders, stays readabl
 test('French: only known keys, same placeholders, and the whole game shell is translated', () => {
   assert.deepEqual(checkLocale(en, fr), []);
   assert.deepEqual(checkLocale({ a: 'x {n}' }, { a: 'y' }), ['fr: placeholders of a differ from English']);
-  assert.deepEqual(checkLocale({ a: 'x' }, { b: 'y' }), ['fr: unknown key b']);
+  assert.deepEqual(checkLocale({ a: 'x' }, { b: 'y' }), ['fr: missing key a', 'fr: unknown key b']);
   const shell = Object.keys(en).filter((k) => /^(about|approach|badge|board|brief|cause|chip|class|common|debrief|deploy|err|export|family|luck|map|nav|need|notfound|outcome|panel|prices|pro|replay|res|run|sandbox|score|settings|results|timer|tutorial|unit|unmet|warn|workshop|zone)\./.test(k));
   const missing = shell.filter((k) => !(k in fr));
   assert.deepEqual(missing, []);
