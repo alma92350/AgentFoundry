@@ -81,7 +81,8 @@ test('E5: the red hand always holds the attacks the mission is built around, and
   for (const seed of ['a', 'b', 'c']) {
     const hand = drawHand(data, seed, 0, m);
     for (const id of attacks) assert.ok(hand.includes(id), `${id} in the hand for ${seed}`);
-    assert.equal(hand.length, Math.max(HAND_SIZE, attacks.length)); assert.equal(new Set(hand).size, hand.length);
+    const faults = missionEvents(data, m).filter((id) => data.eventsById[id].family !== 'attack');
+    assert.equal(hand.length, Math.max(HAND_SIZE, attacks.length) + faults.length); assert.equal(new Set(hand).size, hand.length);
   }
   assert.deepEqual(drawHand(data, 'a'), drawHand(data, 'a', 0, null));
 });

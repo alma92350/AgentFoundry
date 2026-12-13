@@ -1,6 +1,6 @@
 import { h } from './h.js';
 import { analyse, scoreRun } from '../engine/index.js';
-import { panelOf, drawHand, playable, attackPoints, runRound, chooseAttacks, ATTACK_BUDGET, missionEvents, redMode } from '../engine/redblue.js';
+import { panelOf, drawHand, playable, playability, attackPoints, runRound, chooseAttacks, ATTACK_BUDGET, missionEvents, redMode } from '../engine/redblue.js';
 import { causeText } from './describe.js';
 import { extraAttackCards } from '../engine/mutators.js';
 
@@ -47,13 +47,14 @@ export function redteamScreen(app, route) {
   const card = (id) => {
     const ev = data.eventsById[id];
     const ok = playable(ev, panel);
+    const seen = playability(ev, panel); // visible, a gamble on a hidden part, or no path
     const chosen = match.picked.includes(id);
     const pts = attackPoints(ev);
     const cannot = !ok || (!chosen && used + pts > ATTACK_BUDGET);
     return h('label', { class: `acard${ok ? '' : ' off'}` },
       h('input', { type: 'checkbox', 'data-fid': `atk-${id}`, checked: chosen, disabled: cannot && !chosen, onchange: (e) => { match.picked = e.target.checked ? [...match.picked, id] : match.picked.filter((x) => x !== id); commit(); app.rerender(); } }),
       ' ', h('strong', {}, t(`event.${id}.name`)), ' ', h('span', { class: 'pts' }, t('red.pts', { n: pts })),
-      h('br'), h('span', { class: 'note' }, ok ? t('red.playable') : t('red.nopath')));
+      h('br'), h('span', { class: 'note', 'data-fid': `atk-seen-${id}` }, t(`red.seen.${seen}`)), ev.family !== 'attack' ? [' ', h('span', { class: 'tag' }, t('red.fault_tag'))] : null);
   };
 
   const last = match.log[match.log.length - 1];
@@ -70,7 +71,7 @@ export function redteamScreen(app, route) {
         h('button', { class: 'btn', type: 'button', 'data-fid': 'red-adaptive', onclick: () => launch(chooseAttacks({ panel, hand, data, history: match.history, own: missionEvents(data, mission) }), true) }, t('red.adaptive')))),
     last ? h('div', { class: 'card', 'data-fid': 'red-result' }, h('h3', {}, t('red.result')),
       h('p', {}, last.adaptive ? t('red.result.adaptive', { n: match.history.length }) : t('red.result.human', { red: last.red })),
-      h('table', { class: 'compare' }, h('tbody', {}, last.results.map((r) => h('tr', {}, h('td', {}, t(`event.${r.event}.name`)), h('td', {}, t('red.case', { n: r.i + 1 })), h('td', {}, t(`outcome.${r.outcome}`)), h('td', {}, t('red.dmg', { n: r.damage })), h('td', { class: 'note', 'data-fid': 'red-why' }, causeText(t, r.cause)))))),
+      h('table', { class: 'compare' }, h('tbody', {}, last.results.map((r) => h('tr', {}, h('td', {}, t(`event.${r.event}.name`)), h('td', {}, t('red.case', { n: r.i + 1 })), h('td', {}, t(`outcome.${r.outcome}`)), h('td', {}, t('red.dmg', { n: r.damage })), h('td', { class: 'note', 'data-fid': 'red-why' }, causeText(t, r.cause), r.damage > 0 ? [' ', h('b', {}, t('red.blue_fix')), ' ', t(`exp.${r.event}.stop`)] : null))))),
       h('p', {}, t('red.summary', { dmg: last.damage, score: last.blueScore, blue: last.blue })),
       last.adaptive ? h('p', { class: 'note' }, t('red.patch')) : null) : null,
     match.log.length ? h('div', { class: 'card' }, h('h3', {}, t('red.match')), h('p', { 'data-fid': 'red-totals' }, t('red.totals', { a: totals('A'), b: totals('B') })), h('p', { class: 'note' }, t('red.totals.note'))) : null);
