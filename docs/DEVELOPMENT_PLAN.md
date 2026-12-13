@@ -450,3 +450,7 @@ Fixes, which apply to every mission: a case that did no damage (stopped, held, o
 ## Quieter X-ray: one line for controls that do not apply
 
 A control that does not watch the case's event no longer prints "No effect on …" on its own step. The first write step lists them once ("Controls on the way that do not watch …"). Controls that did lower the chance, reviewers and the vote keep their own numbers. Test: `tests/unit/xray-regressions.test.js`.
+
+## Quarantine where it acts, and a lucky query ends at the search
+
+New step `screen`: a quarantined reader is drawn right after the read and before any agent works with the text (it used to appear as a check on the proposed action, before the write). A hostile contribution it stops ends there (`blocked_at` on the screen step, no hijack drawn); one it does not stop shows "It did not catch this one". A query that nothing cleaned but that did not leak this time now ends at the search (`held_luck` right after `query_out`), not after the whole report. Tests: last test in `tests/unit/m12.test.js`.

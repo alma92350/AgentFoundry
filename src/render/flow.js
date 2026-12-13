@@ -248,7 +248,7 @@ function numbersFor(t, g, step, kase) {
     case 'fanout': if (o.helperBp != null) return t('flow.num.fanout_helper', { n: o.width, h: pct(o.helperBp), team: pct(o.exploreBp), judge: pct(o.judgeBp), final: pct(o.teamBp), lead: pct(o.singleBp), who: t(`card.${g.helper.id}.name`).toLowerCase() });
       return t('flow.num.fanout', { n: o.width, one: pct(o.singleBp), team: pct(o.teamBp), naive: pct(o.naiveBp) });
     case 'approve_read': case 'approve_blind': return t('flow.num.approve', { before: nu.attBefore, after: nu.attAfter, pts: nu.attPts, below: nu.blindBelow });
-    case 'check': case 'cap_check': case 'gate_call': case 'sandbox_pass': {
+    case 'check': case 'cap_check': case 'gate_call': case 'sandbox_pass': case 'screen': {
       if (to?.card?.reviewCatchBp) return t('flow.num.review', { catch: pct(to.card.reviewCatchBp), ok: pct(o.baseSuccessBp) });
       const r = nu.event?.applied.find((x) => to?.card?.tags?.includes(x.tag));
       if (nu.event && r) return t('flow.num.guard', { event: evName, pts: Math.abs(r.bp / 100), final: pct(nu.event.finalBp) }) + (['fail', 'leak', 'attack_success'].includes(kase.c.outcome) && nu.event.finalBp > 0 && caseEvent(kase.c) === nu.event.id ? ` ${t('flow.num.guard_hit', { final: pct(nu.event.finalBp) })}` : '');
@@ -305,7 +305,7 @@ export function captionFor(t, g, step, changes = [], kase = null) {
   const ch = changes.filter((c) => c.id !== '*').slice(0, 4).map((c) => t('flow.change', { node: n(c.id), from: t(`flow.status.${c.from}`), to: t(`flow.status.${c.to}`) }));
   let io = { in: '', out: '', why: '' }; let dig = null;
   if (kase) {
-    const v = step.say === 'blocked_at' && ['gate_call', 'cap_check'].includes(step.was) ? 'blocked_gate' : step.say === 'check' && step.wrong ? 'check_wrong' : ['fetch', 'return'].includes(step.say) && ['untrusted', 'restricted'].includes(step.pk) ? `${step.say}_${step.pk === 'restricted' ? 'private' : 'untrusted'}` : step.say;
+    const v = step.say === 'blocked_at' && step.was === 'screen' ? 'blocked_screen' : step.say === 'screen' && step.wrong ? 'screen_wrong' : step.say === 'blocked_at' && ['gate_call', 'cap_check'].includes(step.was) ? 'blocked_gate' : step.say === 'check' && step.wrong ? 'check_wrong' : ['fetch', 'return'].includes(step.say) && ['untrusted', 'restricted'].includes(step.pk) ? `${step.say}_${step.pk === 'restricted' ? 'private' : 'untrusted'}` : step.say;
     io = { in: t(`flow.in.${v}`, p), out: t(`flow.out.${v}`, p), why: t(`flow.why.${v}`, p) };
     if (step.exp) {
       // A control that stops the case: say what it did, and what would have happened without it.
