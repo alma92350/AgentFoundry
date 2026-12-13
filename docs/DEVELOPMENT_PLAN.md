@@ -550,3 +550,7 @@ The debrief now keeps the top causes of the last run of each mission (up to thre
 ## X3: m13, incident retrospective (level 4)
 
 New level-4 mission after m10. The public chat assistant posted its own token. The workshop opens on the live build: one read-write chat adapter, the token in the context, a prompt rule and an output filter. The learner may make at most 4 changes (each card added or taken out counts as one), so a full rebuild is refused. New optional mission fields `startBuild` and `changeLimit`; new error `change_limit`; `analyse` reports `changes`; a repair pays build days and credits only for the cards it adds. The validator checks that the start cards are offered and that the two fields come together. The root-cause repairs (token into a vault, plus an approval gate, optionally an egress allowlist) pass 21/21. Splitting the adapter alone, or patching around the cause with a gate and an allowlist, fail with the token leak. Context load is 30% (short chat questions), so the right repair is robust across seeds. 'What each card did' marks a kept card that cannot come out without going over the budget. The deploy-time smoke test now expects 14 posters and 2 expert tags.
+
+## Learner walkthrough round 2: checks
+
+After all items: npm run check (validate 0 problems, every unit test passing), the X-ray audit over every reference build (69,810 steps, no problem), secrets scan 0 hits, denylist 0 hits, bench within budget. PRD 1.7 adds mission 13 to the mission table and a change-log row.
