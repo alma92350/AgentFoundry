@@ -154,3 +154,27 @@ test('X1: card impact names the needed cards and the ones that make no differenc
   const src = readFileSync(new URL('../../src/ui/debrief.js', import.meta.url), 'utf8'); assert.match(src, /cardImpact\(/); assert.match(src, /impact-run/);
   for (const k of ['title', 'intro', 'button', 'needed', 'needed_need', 'helps', 'hurts', 'none']) assert.ok(en[`debrief.impact.${k}`] && fr[`debrief.impact.${k}`], k);
 });
+
+// ---- X2. The lean build challenge
+test('X2: a lean pass (within budget, at most par cards) earns a badge, and every mission has one within reach', async () => {
+  const { isLean, withBadge, badgesFor } = await import('../../src/state/unlocks.js');
+  const m = mission('m06');
+  assert.equal(isLean({ pass: true, overBudget: false }, 8, m), true);
+  assert.equal(isLean({ pass: true, overBudget: false }, 9, m), false);
+  assert.equal(isLean({ pass: true, overBudget: true }, 8, m), false);
+  assert.equal(isLean({ pass: false }, 5, m), false);
+  assert.deepEqual(withBadge({ badges: ['analyst'] }, 'lean'), ['analyst', 'lean']);
+  assert.deepEqual(withBadge(undefined, 'lean'), ['lean']);
+  assert.deepEqual(badgesFor({ badges: ['lean', 'lean'], stars: 3 }), ['lean', 'robust']);
+  const N = 9; const ok = (mm, cards) => passes(mm.id, cards, N) >= 7;
+  for (const mm of data.missions) {
+    let cur = [...mm.referenceBuilds.filter((b) => b.expect.pass).sort((a, b) => a.cards.length - b.cards.length)[0].cards];
+    while (cur.length > mm.parCards) {
+      const next = cur.filter((c) => !['core', 'model'].includes(data.cardsById[c].family)).map((c) => cur.filter((x) => x !== c)).find((t) => analyse(t, data, mm).missing.length === 0 && ok(mm, t));
+      if (!next) break; cur = next;
+    }
+    assert.ok(cur.length <= mm.parCards && ok(mm, cur), `${mm.id}: a lean passing build exists (${cur.length} cards, par ${mm.parCards})`);
+  }
+  assert.ok(en['badge.lean'] && fr['badge.lean'] && en['debrief.lean_hint'] && fr['debrief.lean']);
+  assert.match(readFileSync(new URL('../../src/ui/debrief.js', import.meta.url), 'utf8'), /withBadge\(.*'lean'\)/);
+});

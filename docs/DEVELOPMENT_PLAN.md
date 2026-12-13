@@ -530,3 +530,7 @@ When the 20 hidden seeds came back, the debrief raised any robust pass to three 
 ## X1: what each card did
 
 New engine module `src/engine/impact.js`: `cardImpact` takes each card (not the core or the model) out of the build in turn, runs the same 7 fixed seeds again, and labels it needed (the build breaks, misses a need or passes less often without it), helps (2 points or more), hurts (2 points or more better without it) or none (a candidate to drop). The debrief has a 'What each card did' box; it runs on request (under 0.1 s for the largest m12 build). This is the card-by-card probe of the walkthrough, given to the learner.
+
+## X2: the lean build challenge
+
+A pass within budget with no more cards than the mission's par earns the new 'Lean build' badge, shown on the board. A passing build that is not lean gets a challenge line pointing at 'What each card did'. Pure helpers `isLean` and `withBadge` in `src/state/unlocks.js`. A test searches every mission from its smallest passing reference and checks that a lean passing build exists, so the badge is always within reach.

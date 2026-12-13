@@ -8,6 +8,7 @@ import { causeText, explanationId } from './describe.js';
 import { newRound } from '../state/round.js';
 import { usecaseMarkdown, downloadText } from '../export/usecase.js';
 import { computeLuck } from '../data/luck-client.js';
+import { isLean, withBadge } from '../state/unlocks.js';
 
 // Root causes first: a leak explains more than the shutdown that followed it.
 const SEVERITY = { leak: 0, attack_success: 1, policy_breach: 2, event: 3, missing_tool: 3, unfunded: 4, shutdown: 5, base_miss: 6 };
@@ -70,6 +71,10 @@ export function debriefScreen(app, route) {
         h('tr', {}, h('th', { scope: 'row' }, t('debrief.cost_case')), h('td', {}, fmtCredits(Math.round(demo.trace.totals.runMicro / demo.trace.cases.length))), h('td', {}, fmtCredits(Math.round(tot.runMicro / run.trace.cases.length)))),
         h('tr', {}, h('th', { scope: 'row' }, t('debrief.score')), h('td', {}, String(demo.score.total)), h('td', {}, String(sc.total)))))) : null;
 
+  const lean = isLean(sc, analysis.cards.length, mission);
+  if (lean) app.saveProgress(mission.id, { badges: withBadge(store.get().save.progress[mission.id], 'lean') });
+  const leanEl = lean ? h('p', { class: 'note', 'data-fid': 'lean' }, `🪶 ${t('debrief.lean', { par: mission.parCards })}`)
+    : sc.pass ? h('p', { class: 'note', 'data-fid': 'lean-hint' }, t('debrief.lean_hint', { par: mission.parCards })) : null;
   // What each card did: take each one out in turn and run the same seeds again (on request, it runs the build many times).
   const impactLine = (c) => h('li', { 'data-verdict': c.verdict }, h('b', {}, t(`card.${c.id}.name`)), ' – ', c.verdict === 'needed' && c.missing ? t('debrief.impact.needed_need', { need: t(`need.${c.missing}`) }) : t(`debrief.impact.${c.verdict}`, { delta: Math.abs(c.delta) }));
   const impact = h('div', { class: 'card', 'data-fid': 'impact' }, h('h3', {}, t('debrief.impact.title')), h('p', { class: 'note' }, t('debrief.impact.intro', { n: IMPACT_SEEDS })),
@@ -80,6 +85,7 @@ export function debriefScreen(app, route) {
     h('div', { class: `card result ${sc.pass ? 'pass' : 'fail'}`, role: 'status' },
       h('p', { class: 'big' }, sc.pass ? `✓ ${t(sc.overBudget ? 'debrief.pass_over' : 'debrief.pass')}` : `✕ ${t('debrief.fail')}`, ' ', starsEl),
       h('p', {}, t('debrief.total', { total: sc.total }), sc.bonus > 0 ? ` ${t('debrief.total_note')}` : ''), sc.capped ? h('p', { class: 'alert red' }, t(tot.leaked ? 'debrief.cap_leak' : 'debrief.cap_policy')) : null,
+      leanEl,
       h('p', { class: 'note' }, t('debrief.rule'))),
     h('div', { class: 'card' }, h('table', { class: 'score' }, h('caption', {}, t('debrief.breakdown')), h('tbody', {}, rows)),
       h('p', { class: 'note' }, t('debrief.credits', { build: sc.detail.credits.build, run: fmtCredits(tot.runMicro), sandbox: fmtCredits(tot.sandboxMicro ?? 0) })),
