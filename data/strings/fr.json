@@ -13,6 +13,7 @@
  "board.badges": "Badges : {list}",
  "board.budget": "Budget {credits} crédits",
  "board.deadline": "Délai {days} jours",
+ "board.expert": "EXPERT : un vrai projet, avec données confidentielles, texte externe et équipes",
  "board.intro": "Choisissez une mission. Chacune demande une construction, puis fait passer 50 cas simulés dans votre système. Tous les documents, courriels et systèmes du jeu sont synthétiques.",
  "board.level": "Niveau {level}",
  "board.locked": "Verrouillé : réussissez d'abord « {mission} ».",
