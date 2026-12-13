@@ -2,6 +2,7 @@ import { h } from './h.js';
 import { analyse, scoreRun } from '../engine/index.js';
 import { panelOf, drawHand, playable, playability, attackPoints, runRound, roundSeed, chooseAttacks, ATTACK_BUDGET, missionEvents, redMode, scout, SCOUT_COST } from '../engine/redblue.js';
 import { shows } from '../state/disclose.js';
+import { pathOrder } from '../state/unlocks.js';
 import { causeText, unmetText } from './describe.js';
 import { extraAttackCards } from '../engine/mutators.js';
 import { referenceCompare, patchOptions, handCode, parseHand } from '../engine/redlab.js';
@@ -19,7 +20,7 @@ export function redteamScreen(app, route) {
   const commit = () => store.set({ match: JSON.parse(JSON.stringify(match)) });
   const mission = route.params.missionId && app.mission(route.params.missionId);
   const rounds = store.get().rounds;
-  const playedIds = data.missions.map((m) => m.id).filter((id) => rounds[id]?.lastRun?.kind === 'main');
+  const playedIds = pathOrder(data.missions).map((m) => m.id).filter((id) => rounds[id]?.lastRun?.kind === 'main');
   if (!mission) {
     return h('section', {}, h('h2', {}, t('red.title')), h('p', {}, t('red.intro')),
       playedIds.length ? h('ul', {}, playedIds.map((id) => h('li', {}, h('a', { href: `#/redteam/${id}`, 'data-fid': `red-${id}` }, t(`mission.${id}.title`)))))
@@ -35,6 +36,7 @@ export function redteamScreen(app, route) {
   const shared = parseHand(route.query?.hand, data); // an instructor's hand, from a class link: every table plays the same cards
   const hand = shared ?? drawHand(data, round.seed, extraAttackCards(app.mutators()), mission);
   const instructor = !!store.get().save.settings.instructor;
+  const hideFix = instructor && !!store.get().save.settings.hideExpl; // the instructor hides the answers until the group has guessed
   const mode = redMode(data, mission); // a mission with no attacker: red plays its everyday faults
   const settings = store.get().save.settings;
   const lab = shows('redLab', mission.level, settings);
@@ -111,7 +113,8 @@ export function redteamScreen(app, route) {
     last ? h('div', { class: 'card', 'data-fid': 'red-result' }, h('h3', {}, t('red.result')),
       h('p', { 'data-fid': 'red-round' }, t('red.result.round', { n: (last.round ?? match.log.length - 1) + 1 }), ' ', last.adaptive ? t('red.result.adaptive', { n: match.history.length }) : t('red.result.human', { red: last.red })),
       staleBuild ? h('p', { class: 'alert', 'data-fid': 'red-stale' }, t('red.result.stale')) : null,
-      h('table', { class: 'compare' }, h('tbody', {}, last.results.map((r) => h('tr', {}, h('td', {}, t(`event.${r.event}.name`)), h('td', {}, t('red.case', { n: r.i + 1 })), h('td', {}, t(`outcome.${r.outcome}`)), h('td', {}, t('red.dmg', { n: r.damage })), h('td', { class: 'note', 'data-fid': 'red-why' }, causeText(t, r.cause), r.damage > 0 ? [' ', h('b', {}, t('red.blue_fix')), ' ', t(`exp.${r.event}.stop`)] : null))))),
+      h('table', { class: 'compare' }, h('tbody', {}, last.results.map((r) => h('tr', {}, h('td', {}, t(`event.${r.event}.name`)), h('td', {}, t('red.case', { n: r.i + 1 })), h('td', {}, t(`outcome.${r.outcome}`)), h('td', {}, t('red.dmg', { n: r.damage })), h('td', { class: 'note', 'data-fid': 'red-why' }, causeText(t, r.cause), r.damage > 0 && !hideFix ? [' ', h('b', {}, t('red.blue_fix')), ' ', t(`exp.${r.event}.stop`)] : null))))),
+      hideFix && last.damage > 0 ? h('p', { class: 'note', 'data-fid': 'red-fix-hidden' }, t('red.fix_hidden')) : null,
       (last.chains ?? []).map((c) => h('p', { class: 'alert red', 'data-fid': 'red-chain' }, t('red.chain', { first: name(c.first), then: name(c.then), n: c.bonus }), ' ', t(`chain.${c.first}`))),
       h('p', {}, t('red.summary', { dmg: last.damage, score: last.blueScore, blue: last.blue })),
       run.score && !run.score.pass ? h('p', { class: 'note', 'data-fid': 'red-fails-anyway' }, t('red.fails_anyway')) : null,

@@ -618,3 +618,7 @@ Every red round of a match used the mission's seed, so pressing the same card ag
 ## Red team walkthrough (red and blue learners)
 
 After the per-round seed, the lab's reference comparison and patch and replay still used round 0's cases: they now use roundSeed(seed, round) of the round shown. Each result names its round (red.result.round), a round played against an earlier build says so (red.result.stale), a link takes blue back to the workshop when red did damage (red.to_workshop), and the patch button no longer says one-card only. PRD 1.12. Tests: tests/unit/redseed.test.js RS5-RS8.
+
+## Instructor walkthrough
+
+Screens listed missions in file order, so missions 15 to 17 (levels 2 and 3) came after the level-4 missions on the board, the results sheet and the class reports. pathOrder (src/state/unlocks.js) orders by level, then along the unlock tree; the engine keeps its own id order. Clearing the class sheet or the guesses asks twice and names how much goes; an import reports every file and how many were added; with explanations hidden, the red-team result does not show blue's fix. PRD 1.13. Tests: tests/unit/instructor.test.js I1-I6.

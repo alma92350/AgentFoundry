@@ -1,13 +1,21 @@
 import { h } from './h.js';
 import { resultsRows, resultsCsv } from '../state/results.js';
 import { downloadText } from '../export/usecase.js';
+import { pathOrder } from '../state/unlocks.js';
 import { decodeSheet, classRows, classAverage, classCsv, classCauses, classCausesCsv, classTokens, sameSheet, MAX_SHEET_BYTES, MAX_PLAYERS } from '../state/classsheet.js';
+
+// A button that wipes data asks once more on the first click: one stray click mid-class must not lose everyone's files.
+export function twice(attrs, label, sure, act) {
+  let armed = false;
+  const b = h('button', { ...attrs, onclick: () => { if (!armed) { armed = true; b.textContent = sure; b.setAttribute('data-armed', 'true'); return; } act(); } }, label);
+  return b;
+}
 
 export function resultsScreen(app) {
   const { t, data, store } = app;
   const save = store.get().save;
   if (!save.settings.instructor) return h('section', {}, h('h2', {}, t('results.title')), h('p', {}, t('results.instructor_only')));
-  const rows = resultsRows(save, data.missions);
+  const rows = resultsRows(save, pathOrder(data.missions));
   const played = rows.filter((r) => r.stars || r.guesses || r.best);
   return h('section', { class: 'results' }, h('h2', {}, t('results.title')), h('p', { class: 'note' }, t('results.help')),
     played.length ? h('div', { class: 'card' }, h('table', { class: 'score' }, h('caption', {}, t('results.caption')),
@@ -19,7 +27,7 @@ export function resultsScreen(app) {
     classTokenReport(app),
     h('div', { class: 'row' },
       h('button', { class: 'btn primary', 'data-fid': 'results-csv', disabled: !played.length, onclick: () => downloadText('results.csv', resultsCsv(played)) }, t('results.csv')),
-      h('button', { class: 'btn', 'data-fid': 'results-clear', onclick: () => { app.setSave({ ...save, guesses: [] }); app.rerender(); } }, t('results.clear'))));
+      twice({ class: 'btn', type: 'button', 'data-fid': 'results-clear', disabled: !(save.guesses ?? []).length }, t('results.clear'), t('results.clear.sure', { n: (save.guesses ?? []).length }), () => { app.setSave({ ...store.get().save, guesses: [] }); app.rerender(); })));
 }
 
 let classMsg = ''; // survives the rebuild that follows an import
@@ -33,14 +41,16 @@ function classSheet(app) {
     const files = [...e.target.files];
     Promise.all(files.map((f) => (f.size > MAX_SHEET_BYTES ? Promise.resolve({ ok: false, reason: 'size' }) : f.text().then(decodeSheet)))).then((rs) => {
       let list = [...sheets];
-      classMsg = '';
-      for (const r of rs) {
-        if (!r.ok) { classMsg = t(`class.err.${r.reason}`); continue; }
-        if (list.length >= MAX_PLAYERS) { classMsg = t('class.full'); break; }
+      const notes = []; // every file gets its say: one bad file among thirty must not hide the others' fate
+      rs.forEach((r, k) => {
+        const file = files[k].name;
+        if (!r.ok) { notes.push(t('class.err.file', { file, why: t(`class.err.${r.reason}`) })); return; }
+        if (list.length >= MAX_PLAYERS) { notes.push(t('class.err.file', { file, why: t('class.full') })); return; }
         const sheet = { ...r.sheet, name: r.sheet.name || t('class.unnamed') };
-        if (list.some((x) => sameSheet(x, sheet))) { classMsg = t('class.dup', { name: sheet.name }); continue; }
+        if (list.some((x) => sameSheet(x, sheet))) { notes.push(t('class.dup', { name: sheet.name })); return; }
         list = [...list, sheet];
-      }
+      });
+      classMsg = [t('class.added', { n: list.length - sheets.length, total: list.length }), ...notes].join(' ');
       set(list);
     });
   } });
@@ -56,7 +66,7 @@ function classSheet(app) {
       h('tfoot', {}, h('tr', {}, h('th', { scope: 'row' }, t('class.avg')), h('td', {}, cell(avg.stars)), h('td', {}, cell(avg.passed)), h('td', {}, '–'), h('td', {}, cell(avg.before)), h('td', {}, cell(avg.after)), h('td', {}, cell(avg.gain)))))
       : h('p', { 'data-fid': 'class-empty' }, t('class.empty')),
     h('p', {}, h('button', { class: 'btn', type: 'button', 'data-fid': 'class-csv', disabled: !rows.length, onclick: () => downloadText('class.csv', classCsv(rows)) }, t('class.csv')), ' ',
-      h('button', { class: 'btn', type: 'button', 'data-fid': 'class-clear', disabled: !rows.length, onclick: () => set([]) }, t('class.clear'))));
+      twice({ class: 'btn', type: 'button', 'data-fid': 'class-clear', disabled: !rows.length }, t('class.clear'), t('class.clear.sure', { n: rows.length }), () => { classMsg = ''; set([]); })));
 }
 
 // Where the class kept its tokens: for each mission, each token card, how many used it, passed, and what hit them.
@@ -65,7 +75,7 @@ function classTokenReport(app) {
   const sheets = store.get().save.classSheet ?? [];
   const known = new Set(data.cards.filter((c) => c.family === 'identity' && c.tags.includes('has_token')).map((c) => c.id));
   const knownCauses = new Set([...data.events.map((e) => e.id), 'base_miss', 'missing_tool', 'model_retired', 'policy_breach', 'shutdown', 'unfunded']);
-  const rows = classTokens(sheets, data.missions.map((m) => m.id), known, knownCauses);
+  const rows = classTokens(sheets, pathOrder(data.missions).map((m) => m.id), known, knownCauses);
   if (!rows.length) return null;
   const name = (c) => (data.eventsById[c] ? t(`event.${c}.name`) : t(`cause.${c}`));
   return h('div', { class: 'card', 'data-fid': 'class-tokens' }, h('h3', {}, t('class.tokens.title')), h('p', { class: 'note' }, t('class.tokens.help')),
@@ -81,7 +91,7 @@ function classReport(app) {
   const sheets = store.get().save.classSheet ?? [];
   const known = new Set([...data.events.map((e) => e.id), 'base_miss', 'missing_tool', 'model_retired', 'policy_breach', 'shutdown', 'unfunded']);
   const name = (c) => (data.eventsById[c] ? t(`event.${c}.name`) : t(`cause.${c}`));
-  const rows = classCauses(sheets, data.missions.map((m) => m.id), known);
+  const rows = classCauses(sheets, pathOrder(data.missions).map((m) => m.id), known);
   if (!rows.length) return null;
   return h('div', { class: 'card', 'data-fid': 'class-report' }, h('h3', {}, t('class.report.title')), h('p', { class: 'note' }, t('class.report.help')),
     h('table', { class: 'score' },

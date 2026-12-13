@@ -4,6 +4,7 @@ import { analyse, pickFailures, truth, gradeGuess, compareRuns, STEPS, PICK_MISS
 import { causeText, explanationId } from './describe.js';
 import { logGuess, guessesFor } from '../state/guesses.js';
 import { rerunInjected } from '../state/round.js';
+import { pathOrder } from '../state/unlocks.js';
 import { eventsForPicker } from '../engine/redblue.js';
 
 const GLYPH = { ok: '✓', caught: '◆', blocked: '◆', fail: '✕', attack_success: '!', leak: '!', unfunded: '–', shutdown: '–' };
@@ -170,7 +171,7 @@ export function replayScreen(app, route) {
 function missionList(app) {
   const { t, data, store } = app;
   const rounds = store.get().rounds;
-  const played = data.missions.filter((m) => rounds[m.id]?.runs.length);
+  const played = pathOrder(data.missions).filter((m) => rounds[m.id]?.runs.length);
   return h('section', {}, h('h2', {}, t('replay.title')),
     played.length ? h('ul', {}, played.map((m) => h('li', {}, h('a', { href: `#/replay/${m.id}` }, t(`mission.${m.id}.title`))))) : h('p', {}, t('replay.body')),
     h('a', { class: 'btn', href: '#/board' }, t('debrief.board')));
