@@ -45,10 +45,10 @@ export function referenceCompare({ cards, mission, data, seed, plays }) {
   return [one('yours', null, cards), best && one('best', best.id, best.cards), weak && one('weak', weak.id, weak.cards)].filter(Boolean);
 }
 
-// Patches: add one offered card, or swap one card for another of the same family; replay the same red plays on the
-// same seed and keep the ones that cut red's damage without leaving a need unmet. When no single change makes the build
-// pass, pairs of changes are tried too (some fixes take two cards, such as splitting one adapter into a reader and a
-// poster) and a pair is kept only if it does better than every single change. Patches that also pass the mission come
+// Patches: add one offered card, swap one card for another of the same family, or split one card into two; replay the same red plays on the
+// same seed and keep the ones that cut red's damage without leaving a need unmet. Unless a single change both passes and
+// stops all damage, pairs of changes are tried too (some fixes take two, such as a vault for the token and a split
+// adapter) and a pair is kept only if it does better than every single change (than every passing one, if any pass). Patches that also pass the mission come
 // first, then the lowest damage, then the smaller change.
 export const PAIR_TRIES = 2500; // a bound on the pair search, so the button stays quick on missions with many cards
 
@@ -60,11 +60,20 @@ const changesFor = (cards, mission, data) => {
     const fam = data.cardsById[c].family;
     for (const old of cards) if (data.cardsById[old].family === fam) out.push({ kind: 'swap', add: c, remove: old });
   }
+  // A split: one card replaced by two offered cards that each do part of its job (both conflict with it), such as one
+  // chat adapter split into a read-only reader and a templated poster. It counts as one change.
+  for (const old of cards) {
+    const parts = mission.cards.filter((c) => !cards.includes(c) && (data.cardsById[c].conflicts ?? []).includes(old));
+    for (let i = 0; i < parts.length; i++) for (let j = i + 1; j < parts.length; j++) {
+      if ((data.cardsById[parts[i]].conflicts ?? []).includes(parts[j])) continue;
+      out.push({ kind: 'split', remove: old, add: parts[i], add2: parts[j] });
+    }
+  }
   return out;
 };
-const applyChange = (cards, ch) => (ch.kind === 'add' ? [...cards, ch.add] : cards.map((x) => (x === ch.remove ? ch.add : x)));
+const applyChange = (cards, ch) => (ch.kind === 'add' ? [...cards, ch.add] : ch.kind === 'split' ? [...cards.filter((x) => x !== ch.remove), ch.add, ch.add2] : cards.map((x) => (x === ch.remove ? ch.add : x)));
 const buildKey = (cards) => [...cards].sort().join('|');
-const stepKey = (ch) => `${ch.kind}:${ch.add}:${ch.remove ?? ''}`;
+const stepKey = (ch) => `${ch.kind}:${ch.add}:${ch.add2 ?? ''}:${ch.remove ?? ''}`;
 
 export function patchOptions({ cards, mission, data, seed, plays, approach = null, reasons = [], limit = 3 }) {
   const before = runRound({ cards, mission, data, seed, plays }).damage;
@@ -90,19 +99,22 @@ export function patchOptions({ cards, mission, data, seed, plays, approach = nul
     const next = applyChange(cards, ch); const r = evaluate(next);
     if (r) options.push({ ...ch, steps: [ch], cards: next, ...r });
   }
-  if (!options.some((o) => o.passes)) {
+  const passing = options.filter((o) => o.passes);
+  if (!passing.some((o) => o.after === 0)) { // no single change both passes and stops all of red's damage
     const bestSingle = Math.min(before, ...options.map((o) => o.after));
+    const bestPassing = passing.length ? Math.min(...passing.map((o) => o.after)) : Infinity;
+    const better = (r) => (passing.length ? r.passes && r.after < bestPassing : r.passes || r.after < bestSingle);
     const seen = new Set(); let tries = 0;
     outer: for (const ch1 of changesFor(cards, mission, data)) {
       const mid = applyChange(cards, ch1);
       for (const ch2 of changesFor(mid, mission, data)) {
-        if (ch2.remove === ch1.add) continue; // undoing or replacing the first change is a single change
+        if (ch2.remove === ch1.add || ch2.remove === ch1.add2) continue; // undoing or replacing the first change is a single change
         const next = applyChange(mid, ch2); const k = buildKey(next);
         if (seen.has(k) || memo.has(k)) continue;
         seen.add(k);
         if (++tries > PAIR_TRIES) break outer;
         const r = evaluate(next);
-        if (r && (r.passes || r.after < bestSingle)) options.push({ kind: 'two', steps: [ch1, ch2], cards: next, ...r });
+        if (r && better(r)) options.push({ kind: 'two', steps: [ch1, ch2], cards: next, ...r });
       }
     }
   }
