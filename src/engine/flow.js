@@ -17,10 +17,10 @@ export const CORE_H = 132;
 export const STATUSES = ['idle', 'working', 'waiting', 'ok', 'blocked', 'failed', 'hijacked', 'compromised', 'offline', 'off'];
 export const PAYLOADS = ['task', 'request', 'data', 'untrusted', 'restricted', 'prompt', 'context', 'answer', 'action', 'verify', 'stop'];
 export const SAYS = ['task', 'request', 'fetch', 'return', 'context', 'prompt', 'answer', 'rules', 'loop', 'loop_prompt', 'delegate', 'fanout', 'cap_check', 'gate_call', 'query', 'query_out', 'query_leak', 'inherit', 'sandbox_pass', 'handoff_sandbox', 'sub_work', 'handoff', 'sub_result',
-  'check', 'approve_read', 'approve_blind', 'act', 'apply', 'verify', 'verdict', 'done', 'fail_end', 'stop', 'blocked_at', 'held_luck', 'tried',
+  'check', 'approve_read', 'approve_blind', 'act', 'apply', 'verify', 'verdict', 'done', 'fail_end', 'stop', 'blocked_at', 'held_luck', 'tried', 'screen',
   'no_way', 'ghost_missing', 'model_off', 'unfunded', 'budget_stop', 'shutdown', 'hijack', 'leak', 'wrong_in', 'refused', 'wrong_out', 'runaway'];
 // Wording variants for steps whose text differs by what travels (outside text, private data).
-export const VARIANTS = ['blocked_gate', 'check_wrong', 'fetch_untrusted', 'fetch_private', 'return_untrusted', 'return_private'];
+export const VARIANTS = ['blocked_gate', 'blocked_screen', 'screen_wrong', 'check_wrong', 'fetch_untrusted', 'fetch_private', 'return_untrusted', 'return_private'];
 export const IO_IDS = [...SAYS, ...VARIANTS];
 export const ROLES = ['task', 'core', 'model', 'sub', 'reader', 'writer', 'guard', 'ctx', 'ops', 'src', 'dst', 'ghost'];
 
@@ -201,6 +201,7 @@ export function flowScript(g, c, data) {
   const handoffAttack = attack && (ev?.requires?.tags ?? []).includes('fanout'); // the poison travels through a helper, not the model
   const EARLY = ['query_redaction', 'rate_cap', 'sender_check'];
   const early = reader || searchNode ? g.guards.filter((x) => x.card.tags.some((tg) => EARLY.includes(tg))) : [];
+  const screened = new Set(); // controls drawn where they act on what was read, not again before the write
   const gated = new Set(); // controls already placed before the reading call
   const set = (o) => o;
   // A search tool: the agent builds a query, it leaves the building, and the answers come back.
@@ -229,6 +230,9 @@ export function flowScript(g, c, data) {
     const refused = bad && evId === 'portal_refusal'; // nothing comes back, so the case ends here
     push(reader.id, core, kind, refused ? 'refused' : bad ? 'wrong_in' : 'return', { wrong: bad, hostile, exp: bad ? K : undefined, set: set({ [reader.id]: bad ? 'failed' : 'ok', [core]: refused ? 'ok' : 'working' }) });
     if (refused) { push(core, core, 'task', 'fail_end', { exp: K, set: { [core]: 'failed' } }); return S; }
+    // A quarantined reader sits between what was read and every agent: the text becomes a fixed summary before anything works with it.
+    const quarantine = g.guards.find((x) => x.card.tags.includes('quarantine'));
+    if (quarantine && reader.untrusted) { screened.add(quarantine.id); push(core, quarantine.id, 'untrusted', 'screen', { wrong: hostile && !!attack, set: set({ [quarantine.id]: 'ok' }) }); }
   } else if (site === 'read') wrong = true;
 
   if (g.core.card.core === 'script') {
@@ -284,7 +288,7 @@ export function flowScript(g, c, data) {
   const approvalNode = (n) => n.card.tags.includes('approval');
   const guardSteps = [];
   let prev = core;
-  for (const gd of g.guards.filter((x) => !(x.card.tags.includes('fanout_cap') && g.subs.length) && !(x.card.tags.includes('sandboxed_agents') && g.subs.length) && !early.includes(x))) {
+  for (const gd of g.guards.filter((x) => !(x.card.tags.includes('fanout_cap') && g.subs.length) && !(x.card.tags.includes('sandboxed_agents') && g.subs.length) && !early.includes(x) && !screened.has(x.id))) {
     const say = approvalNode(gd) && c.approval ? (c.approval.blind ? 'approve_blind' : 'approve_read') : 'check';
     guardSteps.push(push(prev, gd.id, 'action', say, { wrong, set: set({ [gd.id]: 'ok' }) }));
     prev = gd.id;
@@ -334,6 +338,8 @@ export function flowScript(g, c, data) {
     }
   }
   if (cause?.rule === 'held' && !cause.module) {
+    const qo = site === 'query' ? S.findIndex((x) => x.say === 'query_out') : -1;
+    if (qo >= 0) S.length = qo + 1; // a query that nothing cleaned simply did not leak this time: the case ends where the leak would have been
     push(core, core, 'task', 'held_luck', { exp: K, set: { [core]: 'ok' } });
     return S;
   }
@@ -374,7 +380,7 @@ function stageFor(type, g, s) {
     case 'task': return agent ? 'observe' : 'input';
     case 'request': case 'return': case 'wrong_in': case 'refused': case 'sub_result': case 'handoff': case 'handoff_sandbox': case 'inherit': return script || type === 'workflow' ? 'fetch' : 'observe';
     case 'fanout': case 'delegate': case 'cap_check': case 'query': return agent ? 'act' : 'fetch';
-    case 'gate_call': return agent ? 'observe' : 'fetch';
+    case 'gate_call': case 'screen': return agent ? 'observe' : 'fetch';
     case 'context': case 'rules': return 'rules';
     case 'prompt': case 'loop_prompt': case 'runaway': return agent ? 'think' : 'model';
     case 'answer': case 'hijack': case 'wrong_out': return agent ? 'decide' : 'model';
@@ -403,7 +409,7 @@ function factFor(g, s) {
     case 'handoff': case 'inherit': if (from) out[from.id] = 'handed_bad'; break;
     case 'sandbox_pass': if (to) out[to.id] = 'sandboxed'; if (from) out[from.id] = s.wrong ? 'handed_bad' : 'result'; break;
     case 'answer': case 'wrong_out': case 'hijack': if (from) out[from.id] = s.say === 'hijack' ? 'hijacked' : s.wrong ? 'answered_bad' : 'answered'; break;
-    case 'check': case 'cap_check': case 'gate_call': if (to) out[to.id] = 'passed'; break;
+    case 'check': case 'cap_check': case 'gate_call': case 'screen': if (to) out[to.id] = 'passed'; break;
     case 'approve_read': if (to) out[to.id] = 'approved'; break;
     case 'approve_blind': if (to) out[to.id] = 'approved_blind'; break;
     case 'blocked_at': if (to) out[to.id] = 'stopped'; break;

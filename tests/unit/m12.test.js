@@ -102,3 +102,38 @@ test('board: the level 4 tag is translated and only level 4 missions get it', ()
   assert.ok(en['board.expert'] && fr['board.expert']);
   assert.deepEqual(data.missions.filter((x) => x.level >= 4).map((x) => x.id), ['m12']);
 });
+
+test('m12 X-ray: the quarantined reader acts where it reads, and a lucky query ends at the search', async () => {
+  const { buildFlow, flowScript } = await import('../../src/engine/flow.js');
+  const { captionFor } = await import('../../src/render/flow.js');
+  const t = (k, p = {}) => (en[k] === undefined ? `⟦${k}⟧` : en[k].replace(/\{(\w+)\}/g, (_, n) => p[n] ?? ''));
+  let screens = 0; let stopped = 0; let lucky = 0;
+  for (const b of m.referenceBuilds) {
+    const g = buildFlow(an(b.id)); const q = g.guards.find((x) => x.card.tags.includes('quarantine'));
+    for (let s = 0; s < 6; s++) {
+      const tr = simulate({ cards: b.cards, mission: m, data, seed: `w${s}` });
+      for (const c of tr.cases) {
+        const S = flowScript(g, c, data);
+        if (q) {
+          const sc = S.findIndex((x) => x.say === 'screen' || (x.say === 'blocked_at' && x.was === 'screen'));
+          if (S.some((x) => x.say === 'request' && x.to === 'ftp_fetcher') && !S.some((x) => ['no_way', 'shutdown'].includes(x.say))) {
+            assert.ok(sc >= 0, `${b.id}: the screen step is drawn`);
+            assert.ok(sc > S.findIndex((x) => x.say === 'return' || x.say === 'wrong_in'), 'after the read');
+            assert.ok(!S.some((x, i) => i !== sc && x.to === q.id && x.say === 'check'), 'not drawn again before the write');
+            assert.ok(!S.slice(0, sc).some((x) => ['prompt', 'context'].includes(x.say)), 'before any agent works with the text');
+            screens++;
+          }
+          if (c.cause?.module === 'quarantine_reader') {
+            stopped++; const end = S.find((x) => x.say === 'blocked_at');
+            assert.equal(end.was, 'screen'); assert.ok(!S.some((x) => ['hijack', 'prompt'].includes(x.say)), 'stopped before the model sees it');
+            assert.match(captionFor(t, g, end, [], { c, task: 'x' }).io.out, /before any agent reads it/);
+          }
+        }
+        if (c.cause?.rule === 'held' && !c.cause.module && c.cause.event === 'context_in_query') {
+          lucky++; assert.equal(S[S.length - 1].say, 'held_luck'); assert.equal(S[S.length - 2].say, 'query_out');
+        }
+      }
+    }
+  }
+  assert.ok(screens > 0 && stopped > 0 && lucky > 0);
+});
