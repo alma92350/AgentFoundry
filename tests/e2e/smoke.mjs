@@ -121,7 +121,8 @@ try {
   await page.click('[data-fid="debrief"]');
   check((await h2('Debrief')).includes('Debrief'), 'debrief opens');
   check((await page.textContent('.result')).includes('Passed'), 'the script build passes mission 0');
-  check(await page.locator('table.score:has(caption) tbody tr').count() === 5, 'score breakdown has five parts');
+  check(await page.locator('table.score:has(caption) tbody tr').count() === 6, 'score breakdown has five parts and the medium bonus');
+  check((await page.textContent('main')).includes('Level bonus (Medium)'), 'the tutorial, built at the default medium level, earns the medium bonus');
   check((await page.textContent('main')).includes('First try against your build'), 'debrief compares with the first try');
   await page.waitForSelector('[data-fid="luck"][data-passes]', { timeout: 10000 }).catch(() => {});
   const luckTxt = (await page.textContent('[data-fid="luck"]')) ?? '';
