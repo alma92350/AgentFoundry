@@ -21,7 +21,7 @@ function match(m, cards, seed = 'rt1') {
   const history = []; const damage = []; let pass = null; let results = [];
   for (let r = 0; r < 3; r++) {
     const plays = chooseAttacks({ panel, hand, data, history, own: missionEvents(data, m) });
-    const rr = runRound({ cards, mission: m, data, seed, plays });
+    const rr = runRound({ cards, mission: m, data, seed, plays, round: r });
     history.push({ results: rr.results }); damage.push(rr.damage); results = results.concat(rr.results);
     pass = scoreRun({ trace: rr.trace, analysis: rr.analysis, mission: m, approach: a.core, reasons: m.reasonChips.correct }).pass;
   }

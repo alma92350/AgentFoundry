@@ -80,7 +80,12 @@ export function playable(ev, panel) {
 export const spent = (ids, data) => ids.reduce((n, id) => n + attackPoints(data.eventsById[id]), 0);
 
 // Run blue's build with red's cards forced onto distinct cases (spread evenly, seeded start).
-export function runRound({ cards, mission, data, seed, plays, caseCount = DEFAULT_CASES }) {
+// Each round of a match draws its own cases: playing the same card again is a new try, not a replay of the last one.
+// Round 0 uses the mission's seed as it is; round n derives its seed from it, so a match can still be replayed exactly.
+export const roundSeed = (seed, round = 0) => (round > 0 ? `${seed}|red${round}` : seed);
+
+export function runRound({ cards, mission, data, seed: missionSeed, plays, caseCount = DEFAULT_CASES, round = 0 }) {
+  const seed = roundSeed(missionSeed, round);
   const analysis = analyse(cards, data, mission);
   // Each card is played on PRESS cases spread over the run: one roll would make a weak build look safe by luck.
   const list = plays.flatMap((event) => Array.from({ length: PRESS }, () => event));

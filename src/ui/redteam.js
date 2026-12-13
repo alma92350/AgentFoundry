@@ -46,9 +46,10 @@ export function redteamScreen(app, route) {
   const blueName = match.redIsA ? 'B' : 'A';
 
   const launch = (plays, adaptive) => {
-    const r = runRound({ cards: run.cards, mission, data, seed: round.seed, plays });
+    const n = match.log.length; // this match's round number: each round draws its own cases
+    const r = runRound({ cards: run.cards, mission, data, seed: round.seed, plays, round: n });
     const sc = scoreRun({ trace: r.trace, analysis: r.analysis, mission, approach: run.approach, reasons: run.reasons });
-    const entry = { red: redName, blue: blueName, adaptive, plays, results: r.results, chains: r.chains, damage: r.damage, blueScore: sc.total, pass: sc.pass };
+    const entry = { round: n, red: redName, blue: blueName, adaptive, plays, results: r.results, chains: r.chains, damage: r.damage, blueScore: sc.total, pass: sc.pass };
     match.log.push(entry);
     if (adaptive) match.history.push(entry);
     match.picked = []; match.scoutSpent = 0;
