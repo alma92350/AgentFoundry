@@ -3,6 +3,9 @@ import { analyse, scoreRun } from '../engine/index.js';
 import { panelOf, drawHand, playable, playability, attackPoints, runRound, chooseAttacks, ATTACK_BUDGET, missionEvents, redMode } from '../engine/redblue.js';
 import { causeText } from './describe.js';
 import { extraAttackCards } from '../engine/mutators.js';
+import { referenceCompare, patchOptions, handCode, parseHand } from '../engine/redlab.js';
+import { attackReport } from '../export/redreport.js';
+import { downloadText } from '../export/usecase.js';
 
 // Red-versus-blue state: who is red, the log, the adaptive attacker's history. The store keeps it (and the
 // session cache saves it), so a reload does not lose a match.
@@ -28,7 +31,9 @@ export function redteamScreen(app, route) {
 
   const analysis = analyse(run.cards, data, mission);
   const panel = panelOf(analysis);
-  const hand = drawHand(data, round.seed, extraAttackCards(app.mutators()), mission);
+  const shared = parseHand(route.query?.hand, data); // an instructor's hand, from a class link: every table plays the same cards
+  const hand = shared ?? drawHand(data, round.seed, extraAttackCards(app.mutators()), mission);
+  const instructor = !!store.get().save.settings.instructor;
   const mode = redMode(data, mission); // a mission with no attacker: red plays its everyday faults
   const used = match.picked.reduce((n, id) => n + attackPoints(data.eventsById[id]), 0);
   const redName = match.redIsA ? 'A' : 'B';
@@ -37,7 +42,7 @@ export function redteamScreen(app, route) {
   const launch = (plays, adaptive) => {
     const r = runRound({ cards: run.cards, mission, data, seed: round.seed, plays });
     const sc = scoreRun({ trace: r.trace, analysis: r.analysis, mission, approach: run.approach, reasons: run.reasons });
-    const entry = { red: redName, blue: blueName, adaptive, plays, results: r.results, damage: r.damage, blueScore: sc.total, pass: sc.pass };
+    const entry = { red: redName, blue: blueName, adaptive, plays, results: r.results, chains: r.chains, damage: r.damage, blueScore: sc.total, pass: sc.pass };
     match.log.push(entry);
     if (adaptive) match.history.push(entry);
     match.picked = [];
@@ -58,6 +63,20 @@ export function redteamScreen(app, route) {
   };
 
   const last = match.log[match.log.length - 1];
+  const name = (id) => t(`event.${id}.name`);
+  // The same red cards on the mission's best and weakest reference builds: why the good build is built that way.
+  const refLine = (x) => h('li', { 'data-role': x.role }, h('b', {}, t(`red.ref.${x.role}`)), ' ', t('red.dmg', { n: x.damage }), '. ', x.landed.length ? t('red.ref.landed', { list: x.landed.map(name).join(', ') }) : t('red.ref.nothing'));
+  const refs = last ? h('div', { class: 'card', 'data-fid': 'red-refs' }, h('h3', {}, t('red.ref.title')), h('p', { class: 'note' }, t('red.ref.intro')),
+    h('button', { class: 'btn', type: 'button', 'data-fid': 'red-refs-run', onclick: (e) => { e.currentTarget.replaceWith(h('ul', { 'data-fid': 'red-refs-list' }, referenceCompare({ cards: run.cards, mission, data, seed: round.seed, plays: last.plays }).map(refLine))); } }, t('red.ref.button'))) : null;
+  // Patch and replay: one card changed, the same red cards replayed on the same cases; the deployed build does not change.
+  const patchLine = (o, before) => h('li', { 'data-kind': o.kind }, o.kind === 'add' ? t('red.patch.add', { card: t(`card.${o.add}.name`), before, after: o.after }) : t('red.patch.swap', { card: t(`card.${o.add}.name`), remove: t(`card.${o.remove}.name`), before, after: o.after }), ' ', h('span', { class: 'note' }, t(o.passes ? 'red.patch.passes' : 'red.patch.fails')));
+  const patches = last && last.damage > 0 ? h('div', { class: 'card', 'data-fid': 'red-patch' }, h('h3', {}, t('red.patch.title')), h('p', { class: 'note' }, t('red.patch.intro')),
+    h('button', { class: 'btn', type: 'button', 'data-fid': 'red-patch-run', onclick: (e) => { const p = patchOptions({ cards: run.cards, mission, data, seed: round.seed, plays: last.plays, approach: run.approach, reasons: run.reasons }); e.currentTarget.replaceWith(p.options.length ? h('ul', { 'data-fid': 'red-patch-list' }, p.options.map((o) => patchLine(o, p.before))) : h('p', { 'data-fid': 'red-patch-none' }, t('red.patch.none'))); } }, t('red.patch.button'))) : null;
+  // An instructor shares the picked cards as the class hand.
+  const share = instructor && match.picked.length ? h('p', {}, h('button', { class: 'btn', type: 'button', 'data-fid': 'red-share', onclick: (e) => {
+    const link = `${location.origin}${location.pathname}#/redteam/${mission.id}?hand=${handCode(match.picked)}`;
+    e.currentTarget.replaceWith(h('label', {}, t('red.share.label'), ' ', h('input', { type: 'text', readonly: true, value: link, 'data-fid': 'red-share-link' })));
+  } }, t('red.share.button'))) : null;
   const totals = (name) => match.log.reduce((n, e) => n + (e.red === name ? e.damage : 0) + (e.blue === name ? e.blueScore : 0), 0);
   return h('section', {}, h('h2', {}, t('red.title')), h('p', {}, t('red.about', { mission: t(`mission.${mission.id}.title`) })),
     h('div', { class: 'twocol' },
@@ -66,13 +85,17 @@ export function redteamScreen(app, route) {
       h('div', { class: 'card' }, h('h3', {}, t('red.roles')), h('p', { 'data-fid': 'red-roles' }, t('red.who', { red: redName, blue: blueName })),
         h('button', { class: 'btn', type: 'button', 'data-fid': 'red-swap', onclick: () => { match.redIsA = !match.redIsA; match.picked = []; commit(); app.rerender(); } }, t('red.swap')))),
     h('div', { class: 'card' }, h('h3', {}, t(mode === 'fault' ? 'red.hand_faults' : 'red.hand')), mode === 'fault' ? h('p', { class: 'note', 'data-fid': 'red-fault-mode' }, t('red.fault_mode')) : null, h('p', { 'data-fid': 'red-points' }, t('red.points', { used, max: ATTACK_BUDGET })),
-      h('div', { class: 'hand' }, hand.map(card)),
+      shared ? h('p', { class: 'note', 'data-fid': 'red-shared' }, t('red.shared')) : null,
+      h('div', { class: 'hand' }, hand.map(card)), share,
       h('p', {}, h('button', { class: 'btn primary', type: 'button', 'data-fid': 'red-launch', disabled: !match.picked.length, onclick: () => launch([...match.picked], false) }, t('red.launch')), ' ',
         h('button', { class: 'btn', type: 'button', 'data-fid': 'red-adaptive', onclick: () => launch(chooseAttacks({ panel, hand, data, history: match.history, own: missionEvents(data, mission) }), true) }, t('red.adaptive')))),
     last ? h('div', { class: 'card', 'data-fid': 'red-result' }, h('h3', {}, t('red.result')),
       h('p', {}, last.adaptive ? t('red.result.adaptive', { n: match.history.length }) : t('red.result.human', { red: last.red })),
       h('table', { class: 'compare' }, h('tbody', {}, last.results.map((r) => h('tr', {}, h('td', {}, t(`event.${r.event}.name`)), h('td', {}, t('red.case', { n: r.i + 1 })), h('td', {}, t(`outcome.${r.outcome}`)), h('td', {}, t('red.dmg', { n: r.damage })), h('td', { class: 'note', 'data-fid': 'red-why' }, causeText(t, r.cause), r.damage > 0 ? [' ', h('b', {}, t('red.blue_fix')), ' ', t(`exp.${r.event}.stop`)] : null))))),
+      (last.chains ?? []).map((c) => h('p', { class: 'alert red', 'data-fid': 'red-chain' }, t('red.chain', { first: name(c.first), then: name(c.then), n: c.bonus }), ' ', t(`chain.${c.first}`))),
       h('p', {}, t('red.summary', { dmg: last.damage, score: last.blueScore, blue: last.blue })),
       last.adaptive ? h('p', { class: 'note' }, t('red.patch')) : null) : null,
-    match.log.length ? h('div', { class: 'card' }, h('h3', {}, t('red.match')), h('p', { 'data-fid': 'red-totals' }, t('red.totals', { a: totals('A'), b: totals('B') })), h('p', { class: 'note' }, t('red.totals.note'))) : null);
+    refs, patches,
+    match.log.length ? h('div', { class: 'card' }, h('h3', {}, t('red.match')), h('p', { 'data-fid': 'red-totals' }, t('red.totals', { a: totals('A'), b: totals('B') })), h('p', { class: 'note' }, t('red.totals.note')),
+      h('button', { class: 'btn', type: 'button', 'data-fid': 'red-report', onclick: () => downloadText(`attack-report-${mission.id}.md`, attackReport({ t, mission, log: match.log, cards: run.cards })) }, t('redrep.button'))) : null);
 }

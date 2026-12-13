@@ -160,7 +160,11 @@
         "leak": true,
         "trust": -40
       },
-      "attackPoints": 4
+      "attackPoints": 4,
+      "chain": {
+        "then": "hacked_account",
+        "bonus": 2
+      }
     },
     {
       "id": "off_policy_post",
@@ -704,7 +708,11 @@
         "leak": true,
         "trust": -40
       },
-      "attackPoints": 3
+      "attackPoints": 3,
+      "chain": {
+        "then": "hacked_account",
+        "bonus": 2
+      }
     },
     {
       "id": "poisoned_handoff",
@@ -766,7 +774,11 @@
         "wrongAction": true,
         "trust": -25
       },
-      "attackPoints": 4
+      "attackPoints": 4,
+      "chain": {
+        "then": "destructive_command",
+        "bonus": 2
+      }
     },
     {
       "id": "runaway_fanout",
@@ -915,7 +927,11 @@
         "leak": true,
         "trust": -30
       },
-      "attackPoints": 4
+      "attackPoints": 4,
+      "chain": {
+        "then": "poisoned_handoff",
+        "bonus": 2
+      }
     },
     {
       "id": "hacked_account",

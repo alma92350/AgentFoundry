@@ -4,6 +4,7 @@ import { fmtCredits } from '../i18n/index.js';
 import { analyse } from '../engine/index.js';
 import { ROBUST_AT } from '../engine/constants.js';
 import { cardImpact, IMPACT_SEEDS, modelFit, MODEL_FIT_SEEDS } from '../engine/impact.js';
+import { residualRisk, RISK_SEEDS } from '../engine/redlab.js';
 import { causeText, explanationId } from './describe.js';
 import { newRound } from '../state/round.js';
 import { usecaseMarkdown, downloadText } from '../export/usecase.js';
@@ -88,6 +89,13 @@ export function debriefScreen(app, route) {
   const models = analysis.model ? h('div', { class: 'card', 'data-fid': 'models' }, h('h3', {}, t('debrief.models.title')), h('p', { class: 'note' }, t('debrief.models.intro', { n: MODEL_FIT_SEEDS })),
     h('button', { type: 'button', class: 'btn', 'data-fid': 'models-run', onclick: (e) => { e.currentTarget.replaceWith(h('ul', { class: 'impact', 'data-fid': 'models-list' }, modelFit({ cards: run.cards, mission, data, approach: run.approach, reasons: run.reasons }).map(fitLine))); } }, t('debrief.models.button'))) : null;
 
+  // Even a good build has risk: the red cards that still land on it when played alone, and how blue could stop them.
+  const riskLine = (x) => h('li', { 'data-event': x.event }, h('b', {}, t(`event.${x.event}.name`)), x.family !== 'attack' ? ` (${t('red.fault_tag')})` : '', ' – ',
+    t('debrief.risk.line', { landed: x.landed, of: x.of, dmg: x.damage }), ' ', t('red.blue_fix'), ' ', t(`exp.${x.event}.stop`));
+  const risk = analysis.ok ? h('div', { class: 'card', 'data-fid': 'risk' }, h('h3', {}, t('debrief.risk.title')), h('p', { class: 'note' }, t('debrief.risk.intro', { n: RISK_SEEDS.length })),
+    sc.pass ? h('p', { class: 'note', 'data-fid': 'risk-pass' }, t('debrief.risk.pass_note')) : null,
+    h('button', { type: 'button', class: 'btn', 'data-fid': 'risk-run', onclick: (e) => { const res = residualRisk({ cards: run.cards, mission, data }); e.currentTarget.replaceWith(res.length ? h('ul', { class: 'impact', 'data-fid': 'risk-list' }, res.map(riskLine)) : h('p', { 'data-fid': 'risk-none' }, t('debrief.risk.none'))); } }, t('debrief.risk.button'))) : null;
+
   return h('section', { class: 'debrief' },
     h('h2', {}, t(`mission.${mission.id}.title`), ' – ', t('debrief.title')),
     h('div', { class: `card result ${sc.pass ? 'pass' : 'fail'}`, role: 'status' },
@@ -106,6 +114,7 @@ export function debriefScreen(app, route) {
     comparison,
     impact,
     models,
+    risk,
     instructor ? h('label', { class: 'opt' }, h('input', { type: 'checkbox', 'data-fid': 'expl-hide', checked: !!store.get().save.settings.hideExpl, onchange: (e) => { const sv = store.get().save; app.setSave({ ...sv, settings: { ...sv.settings, hideExpl: e.target.checked } }); app.rerender(); } }), ' ', t('debrief.hide_expl')) : null,
     top.length ? h('h3', {}, t('debrief.causes')) : h('p', {}, t('debrief.no_causes')), ...cards,
     h('div', { class: 'row' },
