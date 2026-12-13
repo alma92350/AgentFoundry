@@ -4,6 +4,7 @@ import { analyse, pickFailures, truth, gradeGuess, compareRuns, STEPS, PICK_MISS
 import { causeText, explanationId } from './describe.js';
 import { logGuess, guessesFor } from '../state/guesses.js';
 import { rerunInjected } from '../state/round.js';
+import { eventsForPicker } from '../engine/redblue.js';
 
 const GLYPH = { ok: '✓', caught: '◆', blocked: '◆', fail: '✕', attack_success: '!', leak: '!', unfunded: '–', shutdown: '–' };
 const SHAPE = { ok: 'circle', caught: 'diamond', blocked: 'diamond', fail: 'square', attack_success: 'triangle', leak: 'triangle', unfunded: 'dash', shutdown: 'dash' };
@@ -137,7 +138,12 @@ export function replayScreen(app, route) {
   }
 
   function instructorPanel(run) {
-    const evSel = h('select', { id: 'inj-event', 'data-fid': 'inject-event' }, data.events.map((e) => h('option', { value: e.id }, t(`event.${e.id}.name`))));
+    const pick = eventsForPicker(data, mission);
+    const opt = (id) => h('option', { value: id }, t(`event.${id}.name`));
+    const said = (id) => { const r = t(`exp.${id}.real`); return r.startsWith('⟦') ? '' : r; }; // what the event looks like in real life
+    const desc = h('p', { class: 'note', 'data-fid': 'inject-desc' });
+    const evSel = h('select', { id: 'inj-event', 'data-fid': 'inject-event', onchange: () => { desc.textContent = said(evSel.value); } },
+      h('optgroup', { label: t('replay.inject_own') }, pick.own.map(opt)), pick.others.length ? h('optgroup', { label: t('replay.inject_other') }, pick.others.map(opt)) : null);
     const caseIn = h('input', { id: 'inj-case', type: 'number', min: 1, max: run.trace.cases.length, value: 1, 'data-fid': 'inject-case' });
     const out = h('div', { 'aria-live': 'polite', class: 'inject-out', 'data-fid': 'inject-out' });
     if (ui.injected) {
@@ -146,6 +152,7 @@ export function replayScreen(app, route) {
       out.append(h('p', {}, h('b', {}, t('replay.inject_result', { n: ui.injected.injected.i + 1, event: t(`event.${ui.injected.injected.event}.name`) })), ' ', t(`outcome.${c.outcome}`), ' · ', causeText(t, c.cause)),
         h('p', { class: 'note' }, t('replay.inject_delta', { before: `${cmp.a.success}/${cmp.a.n}`, after: `${cmp.b.success}/${cmp.b.n}`, changed: cmp.changed.length })));
     }
+    desc.textContent = said(evSel.value);
     return h('div', { class: 'card instructor' }, h('h3', {}, t('replay.instructor')),
       h('p', { class: 'note' }, t('replay.inject_help')),
       h('div', { class: 'row' }, h('label', { for: 'inj-event' }, t('replay.inject_event')), ' ', evSel, ' ', h('label', { for: 'inj-case' }, t('replay.inject_case')), ' ', caseIn, ' ',
@@ -153,7 +160,7 @@ export function replayScreen(app, route) {
           const i = Math.min(run.trace.cases.length, Math.max(1, Math.floor(Number(caseIn.value) || 1))) - 1;
           ui.injected = rerunInjected(round, run, mission, data, { i, event: evSel.value });
           ui.selected = i; paint(); root.querySelector('[data-fid="inject-out"]')?.scrollIntoView?.({ block: 'nearest' });
-        } }, t('replay.inject_go'))), out);
+        } }, t('replay.inject_go'))), desc, out);
   }
 
   paint();

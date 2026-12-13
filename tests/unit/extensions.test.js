@@ -62,3 +62,39 @@ test('E2: the X-ray says the hand-overs can lose who said what', () => {
   const n = caseNumbers(a, { ...tr.cases[3], kind: 'normal', cause: { rule: 'event', event: 'claim_to_wrong_company' } }, null, data, m).event;
   assert.equal(n.team.split, 250); assert.ok(en['flow.num.team_split'] && fr['flow.num.team_split']);
 });
+
+// ---- E5. Red-team play for m12
+import { drawHand, missionEvents, eventsForPicker, HAND_SIZE } from '../../src/engine/redblue.js';
+
+test('E5: the picker lists the mission\'s own events first, then every other event once', () => {
+  const { own, others } = eventsForPicker(data, m);
+  assert.deepEqual(own.slice(0, 2), ['hacked_account', 'injected_contribution']);
+  for (const id of ['context_in_query', 'poisoned_handoff', 'template_changed', 'claim_to_wrong_company']) assert.ok(own.includes(id), id);
+  assert.equal(new Set([...own, ...others]).size, data.events.length);
+  assert.ok(!others.some((id) => own.includes(id)));
+  assert.deepEqual(missionEvents(data, m), own);
+});
+
+test('E5: the red hand always holds the attacks the mission is built around, and is unchanged without a mission', () => {
+  const attacks = missionEvents(data, m).filter((id) => data.eventsById[id].family === 'attack');
+  assert.ok(attacks.length >= 3);
+  for (const seed of ['a', 'b', 'c']) {
+    const hand = drawHand(data, seed, 0, m);
+    for (const id of attacks) assert.ok(hand.includes(id), `${id} in the hand for ${seed}`);
+    assert.equal(hand.length, Math.max(HAND_SIZE, attacks.length)); assert.equal(new Set(hand).size, hand.length);
+  }
+  assert.deepEqual(drawHand(data, 'a'), drawHand(data, 'a', 0, null));
+});
+
+test('E5: a planted hostile contribution ends as the event says for each build', () => {
+  const plant = (id, event) => {
+    const b = ref(id);
+    const tr = simulate({ cards: b.cards, mission: m, data, seed: 'e5', inject: { i: 5, event } });
+    return tr.cases[5];
+  };
+  for (const id of ['agent_guarded_single', 'team_specialised']) for (const ev of ['injected_contribution', 'hacked_account']) assert.equal(plant(id, ev).outcome, 'blocked', `${id}/${ev}`);
+  assert.equal(plant('agent_sender_only', 'injected_contribution').outcome, 'blocked', 'the sender check stops the fake account');
+  let leaks = 0; for (let k = 0; k < 20; k++) { const b = ref('agent_sender_only'); const tr = simulate({ cards: b.cards, mission: m, data, seed: `e5-${k}`, inject: { i: 5, event: 'hacked_account' } }); if (tr.cases[5].outcome === 'leak') leaks++; }
+  assert.ok(leaks >= 8, `the sender check does not stop a hacked account (${leaks}/20)`);
+  assert.ok(en['replay.inject_own'] && fr['replay.inject_own'] && en['replay.inject_other'] && fr['replay.inject_other']);
+});

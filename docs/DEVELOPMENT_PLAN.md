@@ -474,3 +474,7 @@ New event `template_changed` (ambient, from case 20 on). Two new optional event 
 ## E2: a claim pinned on the wrong company (m12)
 
 New event `claim_to_wrong_company` replaces `false_attribution` in m12. New optional event field `perSplitBp`: each explorer that shares the reading adds to the chance, because hand-overs can lose who said what. The evidence verifier (−10) and the status register (−6) cut it. Tests: `tests/unit/extensions.test.js`; the roadmap test now checks each "(built)" heading against what exists.
+
+## E5: red-team and instructor play for a mission's own events
+
+The instructor's "plant an event" picker lists the mission's own events first (deck, then ambient) and says what each looks like in real life. The red hand (`drawHand(data, seed, extra, mission)`) always holds the attacks the mission is built around; with no mission it is unchanged. New helpers `missionEvents` and `eventsForPicker` in `src/engine/redblue.js`. Tests: `tests/unit/extensions.test.js` (picker order, hand, a planted hostile contribution against each build).

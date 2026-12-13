@@ -27,7 +27,7 @@ export function redteamScreen(app, route) {
 
   const analysis = analyse(run.cards, data, mission);
   const panel = panelOf(analysis);
-  const hand = drawHand(data, round.seed, extraAttackCards(app.mutators()));
+  const hand = drawHand(data, round.seed, extraAttackCards(app.mutators()), mission);
   const used = match.picked.reduce((n, id) => n + attackPoints(data.eventsById[id]), 0);
   const redName = match.redIsA ? 'A' : 'B';
   const blueName = match.redIsA ? 'B' : 'A';

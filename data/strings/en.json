@@ -1431,6 +1431,8 @@
  "replay.inject_event": "Event",
  "replay.inject_go": "Rerun with this event",
  "replay.inject_help": "Force one event onto one case and rerun on the same seed. This is a what-if; it does not change the round or the score.",
+ "replay.inject_other": "Other events",
+ "replay.inject_own": "This mission's events",
  "replay.inject_result": "Case {n} with {event} injected:",
  "replay.instructor": "Instructor controls",
  "replay.intro": "Every case in the run is one column. Pick a case to see what happened to it. Shapes and letters carry the meaning: ▲ attack, ● fault, R reviewer read it, B reviewer approved blind.",

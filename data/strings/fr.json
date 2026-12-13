@@ -1191,6 +1191,8 @@
  "replay.inject_event": "Événement",
  "replay.inject_go": "Relancer avec cet événement",
  "replay.inject_help": "Impose un événement à un cas et relance sur la même graine. C'est un « et si » ; cela ne change ni le tour ni le score.",
+ "replay.inject_other": "Autres événements",
+ "replay.inject_own": "Événements de cette mission",
  "replay.inject_result": "Cas {n} avec {event} injecté :",
  "replay.instructor": "Commandes de l'animateur",
  "replay.intro": "Chaque cas de l'exécution est une colonne. Choisissez un cas pour voir ce qui lui est arrivé. Les formes et les lettres portent le sens : ▲ attaque, ● panne, R le relecteur a lu, B le relecteur a approuvé à l'aveugle.",

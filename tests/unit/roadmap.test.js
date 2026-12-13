@@ -2,6 +2,7 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
+import * as redblue from '../../src/engine/redblue.js';
 import { loadData } from '../helpers/load-data.mjs';
 
 const doc = readFileSync(new URL('../../docs/ROADMAP_M12.md', import.meta.url), 'utf8');
@@ -24,7 +25,7 @@ const ADDS = {
   2: () => !!data.eventsById.claim_to_wrong_company,
   3: () => !!data.cardsById.confidential_lane,
   4: () => !!data.cardsById.query_cache,
-  5: () => (JSON.parse(readFileSync(new URL('../../data/strings/en.json', import.meta.url), 'utf8'))['redteam.m12.hacked_account'] ?? '') !== '',
+  5: () => typeof redblue.missionEvents === 'function',
   6: () => (JSON.parse(readFileSync(new URL('../../data/strings/en.json', import.meta.url), 'utf8'))['pipeline.title'] ?? '') !== '',
 };
 test('roadmap: what it builds on exists today, and each heading says "(built)" exactly when its extension exists', () => {

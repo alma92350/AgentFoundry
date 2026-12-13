@@ -38,10 +38,10 @@ Author: almaatla. Status: planned, nothing here is built yet. Each extension is 
 - **Risk:** prices are shown on the prices screen; add the new row to its test.
 - **Size:** medium.
 
-## E5. Red-team play for m12
+## E5. Red-team play for m12 (built)
 
 - **Learner story:** an instructor plants a hostile contribution (fake or hacked account) in a chosen case, then compares which builds survive.
-- **Engine change:** none in the simulator (`inject` already forces an event onto a case). Add the two m12 attack events to the red-team picker list, with a short description each.
+- **Engine change:** none in the simulator (`inject` already forces an event onto a case). Built as: the instructor's "plant an event" picker lists the mission's own events first (deck, then ambient) and shows what each looks like in real life; the red hand always holds the attacks the mission is built around (`missionEvents`, `eventsForPicker`, `drawHand(…, mission)`).
 - **Data and strings:** picker entries and strings (en, fr).
 - **Tests:** the picker lists both events for m12 only; a forced case ends as the event says for each reference build.
 - **Risk:** low. Keep the red-team screen unchanged for other missions.

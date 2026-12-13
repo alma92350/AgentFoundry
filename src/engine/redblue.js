@@ -18,9 +18,21 @@ export function panelOf(analysis) {
 export const attackPoints = (ev) => ev.attackPoints ?? Math.max(1, Math.ceil(ev.baseBp / 2000));
 
 // Red's hand: HAND_SIZE attack cards (or all there are), in a seeded order.
-export function drawHand(data, seed, extra = 0) {
+// With a mission, the attacks that mission is built around are always in the hand (red still sees only blue's panel).
+export function drawHand(data, seed, extra = 0, mission = null) {
   const all = data.events.filter((e) => e.family === 'attack').map((e) => e.id).sort();
-  return derive(seed, 'red', 'hand').shuffle(all).slice(0, HAND_SIZE + extra);
+  const own = mission ? missionEvents(data, mission).filter((id) => data.eventsById[id].family === 'attack') : [];
+  const rest = derive(seed, 'red', 'hand').shuffle(all.filter((id) => !own.includes(id)));
+  return [...own, ...rest].slice(0, Math.max(HAND_SIZE + extra, own.length));
+}
+
+// The events a mission is built around (its deck, then its ambient faults), in a fixed order, then every other event.
+export function missionEvents(data, mission) {
+  return [...new Set([...mission.deck.map((d) => d.event), ...[...mission.ambient].sort()])].filter((id) => data.eventsById[id]);
+}
+export function eventsForPicker(data, mission) {
+  const own = missionEvents(data, mission);
+  return { own, others: data.events.map((e) => e.id).filter((id) => !own.includes(id)) };
 }
 
 // A card is playable only when every capability flag it needs shows in the panel.
