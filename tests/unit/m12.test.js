@@ -23,9 +23,9 @@ const rate = (id, n = 21) => {
   return ok / n;
 };
 
-test('m12 is a level 4 mission after m11 with its new cards and events present and translated', () => {
+test('m12 is a level 4 mission after m08 (the patent landscape) with its new cards and events present and translated', () => {
   assert.equal(m.level, 4);
-  assert.equal(m.after, 'm11');
+  assert.equal(m.after, 'm08');
   for (const c of ['ftp_fetcher', 'contrib_db', 'business_context', 'patent_report_writer', 'sender_check', 'quarantine_reader']) {
     assert.ok(data.cardsById[c], c);
     for (const k of ['name', 'fixes', 'breaks', 'discuss']) assert.ok(en[`card.${c}.${k}`] && fr[`card.${c}.${k}`], `card.${c}.${k}`);

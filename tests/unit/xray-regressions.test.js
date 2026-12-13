@@ -370,7 +370,7 @@ test('learner walkthrough, level 3: damage sits where it happens, inherited righ
 test('the team of helpers has its own level 2 mission (m15); m04 to m06 teach their own lesson without it', () => {
   const TEAM = ['explorers_3', 'explorers_5', 'fanout_cap', 'helpers_small', 'reviewer_independent', 'consensus_vote', 'sandboxed_worker'];
   const m15 = data.missionsById.m15;
-  assert.equal(m15.level, 2); assert.equal(m15.after, 'm03');
+  assert.equal(m15.level, 2); assert.equal(m15.after, 'm06');
   for (const c of TEAM) assert.ok(m15.cards.includes(c), `m15 offers ${c}`);
   const ref = (id) => m15.referenceBuilds.find((b) => b.id === id);
   assert.ok(ref('team_checked').expect.pass && ref('team_small_helpers').expect.pass && ref('team_wide_checked').expect.pass);

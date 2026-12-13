@@ -84,3 +84,17 @@ test('S5: the split-off missions read in both languages and name the self-hosted
   const guide = read('docs/CURRICULUM.md');
   assert.match(guide, /Example: splitting heavy missions \(m04, m05, m06 and m10\)/);
 });
+
+test('S6: the unlock order keeps every straight path within the budget but one, and each prerequisite teaches what comes next', () => {
+  const after = Object.fromEntries(data.missions.map((m) => [m.id, m.after ?? null]));
+  assert.deepEqual([after.m15, after.m11, after.m10, after.m09, after.m07, after.m08, after.m12], ['m06', 'm15', 'm15', 'm11', 'm11', 'm07', 'm08']);
+  const map = Object.fromEntries(curriculumMap(data).map((r) => [r.id, r]));
+  // Regression: m07 15, m09 18, m10 21, m11 13 and m12 16 new cards on the straight path before the reorder.
+  const over = Object.values(map).filter((r) => r.onPath.cards.length > r.cap.cards).map((r) => `${r.id}:${r.onPath.cards.length}`);
+  assert.deepEqual(over, ['m12:9'], 'only m12 meets one card more than the budget (the status register from m02)');
+  assert.ok(map.m11.path.includes('m06'), 'delegated rights (m06) come before a team that can inherit rights (m11)');
+  assert.ok(map.m10.path.includes('m06'), 'the output filter (m06) comes before the chatroom where a filter is not enough (m10)');
+  assert.ok(map.m12.path.includes('m08'), 'the patent landscape comes before the patent report in m12');
+  assert.ok(map.m09.path.includes('m11'), 'the dependency scout (a team in a repository) comes before the coding proof of concept');
+  assert.ok(Math.max(...Object.values(map).map((r) => r.path.length)) <= 7, 'no unlock chain longer than seven missions');
+});
