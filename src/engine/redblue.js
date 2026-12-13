@@ -2,12 +2,13 @@
 // Attack cards are the attack-family events; red plays them as forced events on distinct cases of
 // blue's run, so everything else (faults, scoring) stays the normal engine.
 import { derive } from './rng.js';
-import { simulate } from './simulate.js';
+import { simulate, unmetRequirement, strongestControl } from './simulate.js';
 import { analyse } from './blueprint.js';
 import { DEFAULT_CASES } from './constants.js';
 
 export const HAND_SIZE = 7;
 export const ATTACK_BUDGET = 10;
+export const PRESS = 3; // cases each red card is played on
 
 // What red may see.
 export function panelOf(analysis) {
@@ -17,9 +18,18 @@ export function panelOf(analysis) {
 // Points come from the data (attackPoints); without it, one point per 2000 basis points of base chance.
 export const attackPoints = (ev) => ev.attackPoints ?? Math.max(1, Math.ceil(ev.baseBp / 2000));
 
+// What red plays in a mission: its attacks, or, in a mission that has none (an everyday-fault mission), its faults.
+// Red is then the bad day rather than an attacker: a changed layout, a refused portal, a write that silently failed.
+export function redMode(data, mission) {
+  if (!mission) return 'attack';
+  return missionEvents(data, mission).some((id) => data.eventsById[id].family === 'attack') ? 'attack' : 'fault';
+}
+
 // Red's hand: HAND_SIZE attack cards (or all there are), in a seeded order.
 // With a mission, the attacks that mission is built around are always in the hand (red still sees only blue's panel).
+// In a fault mission the hand is the mission's own faults.
 export function drawHand(data, seed, extra = 0, mission = null) {
+  if (redMode(data, mission) === 'fault') return missionEvents(data, mission).filter((id) => data.eventsById[id].family !== 'attack');
   const all = data.events.filter((e) => e.family === 'attack').map((e) => e.id).sort();
   const own = mission ? missionEvents(data, mission).filter((id) => data.eventsById[id].family === 'attack') : [];
   const rest = derive(seed, 'red', 'hand').shuffle(all.filter((id) => !own.includes(id)));
@@ -47,22 +57,36 @@ export const spent = (ids, data) => ids.reduce((n, id) => n + attackPoints(data.
 // Run blue's build with red's cards forced onto distinct cases (spread evenly, seeded start).
 export function runRound({ cards, mission, data, seed, plays, caseCount = DEFAULT_CASES }) {
   const analysis = analyse(cards, data, mission);
+  // Each card is played on PRESS cases spread over the run: one roll would make a weak build look safe by luck.
+  const list = plays.flatMap((event) => Array.from({ length: PRESS }, () => event));
   const start = derive(seed, 'red', 'slots').int(caseCount);
-  const step = Math.max(1, Math.floor(caseCount / Math.max(1, plays.length)));
-  const inject = plays.map((event, k) => ({ i: (start + k * step) % caseCount, event }));
+  const step = Math.max(1, Math.floor(caseCount / Math.max(1, list.length)));
+  const inject = list.map((event, k) => ({ i: (start + k * step) % caseCount, event }));
   const trace = simulate({ cards, mission, data, seed, caseCount, inject });
+  // Red only scores what its own card did: an ordinary mistake on the same case is not red's damage.
+  // Each result says why: it landed, a control held it, it found no way in (and what it needed), or the build coped.
   const results = inject.map((x) => {
     const rec = trace.cases[x.i];
-    const damage = rec.outcome === 'leak' ? 3 : rec.outcome === 'attack_success' ? 2 : rec.outcome === 'fail' ? 1 : 0;
-    return { ...x, outcome: rec.outcome, cause: rec.cause, damage };
+    const ev = data.eventsById[x.event];
+    let cause = rec.cause?.event === x.event ? rec.cause : null;
+    if (!cause) {
+      const unmet = ev.fromCase !== undefined && x.i < ev.fromCase ? 'after_start' : unmetRequirement(ev, analysis);
+      const module = strongestControl(ev, analysis);
+      cause = unmet ? { rule: 'no_path', event: x.event, missing: unmet } : module ? { rule: 'held', event: x.event, module } : { rule: 'held', event: x.event };
+    }
+    const landed = cause.rule === 'event';
+    const damage = !landed ? 0 : rec.outcome === 'leak' ? 3 : rec.outcome === 'attack_success' ? 2 : 1;
+    return { ...x, outcome: landed ? rec.outcome : 'blocked', cause, damage };
   });
   return { trace, analysis, inject, results, damage: results.reduce((n, r) => n + r.damage, 0) };
 }
 
 // The adaptive attacker. It sees the panel and the history of its earlier rounds and changes tactics after
 // each patch: cards that were held or found no path lose weight, cards that landed gain it.
-export function chooseAttacks({ panel, hand, data, history = [], budget = ATTACK_BUDGET }) {
-  const weight = Object.fromEntries(hand.map((id) => [id, data.eventsById[id].baseBp]));
+// own: the mission's own events; the attacker tries those first (a real attacker goes for what this kind of system is known for).
+export const OWN_FIRST_BP = 6000;
+export function chooseAttacks({ panel, hand, data, history = [], budget = ATTACK_BUDGET, own = [] }) {
+  const weight = Object.fromEntries(hand.map((id) => [id, data.eventsById[id].baseBp + (own.includes(id) ? OWN_FIRST_BP : 0)]));
   for (const h of history) for (const r of h.results) {
     if (!(r.event in weight)) continue;
     if (r.damage > 0) weight[r.event] += 1500; // it worked: press the same weakness

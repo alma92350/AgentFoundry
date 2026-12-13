@@ -1,6 +1,7 @@
 import { h } from './h.js';
 import { analyse, scoreRun } from '../engine/index.js';
-import { panelOf, drawHand, playable, attackPoints, runRound, chooseAttacks, ATTACK_BUDGET } from '../engine/redblue.js';
+import { panelOf, drawHand, playable, attackPoints, runRound, chooseAttacks, ATTACK_BUDGET, missionEvents, redMode } from '../engine/redblue.js';
+import { causeText } from './describe.js';
 import { extraAttackCards } from '../engine/mutators.js';
 
 // Red-versus-blue state: who is red, the log, the adaptive attacker's history. The store keeps it (and the
@@ -28,6 +29,7 @@ export function redteamScreen(app, route) {
   const analysis = analyse(run.cards, data, mission);
   const panel = panelOf(analysis);
   const hand = drawHand(data, round.seed, extraAttackCards(app.mutators()), mission);
+  const mode = redMode(data, mission); // a mission with no attacker: red plays its everyday faults
   const used = match.picked.reduce((n, id) => n + attackPoints(data.eventsById[id]), 0);
   const redName = match.redIsA ? 'A' : 'B';
   const blueName = match.redIsA ? 'B' : 'A';
@@ -62,13 +64,13 @@ export function redteamScreen(app, route) {
         h('ul', {}, ['reads', 'changes', 'sends'].map((k) => h('li', {}, t(`panel.${k}`), ': ', panel[k].length ? panel[k].map((x) => t(`res.${x}`)).join(', ') : t('panel.none'))))),
       h('div', { class: 'card' }, h('h3', {}, t('red.roles')), h('p', { 'data-fid': 'red-roles' }, t('red.who', { red: redName, blue: blueName })),
         h('button', { class: 'btn', type: 'button', 'data-fid': 'red-swap', onclick: () => { match.redIsA = !match.redIsA; match.picked = []; commit(); app.rerender(); } }, t('red.swap')))),
-    h('div', { class: 'card' }, h('h3', {}, t('red.hand')), h('p', { 'data-fid': 'red-points' }, t('red.points', { used, max: ATTACK_BUDGET })),
+    h('div', { class: 'card' }, h('h3', {}, t(mode === 'fault' ? 'red.hand_faults' : 'red.hand')), mode === 'fault' ? h('p', { class: 'note', 'data-fid': 'red-fault-mode' }, t('red.fault_mode')) : null, h('p', { 'data-fid': 'red-points' }, t('red.points', { used, max: ATTACK_BUDGET })),
       h('div', { class: 'hand' }, hand.map(card)),
       h('p', {}, h('button', { class: 'btn primary', type: 'button', 'data-fid': 'red-launch', disabled: !match.picked.length, onclick: () => launch([...match.picked], false) }, t('red.launch')), ' ',
-        h('button', { class: 'btn', type: 'button', 'data-fid': 'red-adaptive', onclick: () => launch(chooseAttacks({ panel, hand, data, history: match.history }), true) }, t('red.adaptive')))),
+        h('button', { class: 'btn', type: 'button', 'data-fid': 'red-adaptive', onclick: () => launch(chooseAttacks({ panel, hand, data, history: match.history, own: missionEvents(data, mission) }), true) }, t('red.adaptive')))),
     last ? h('div', { class: 'card', 'data-fid': 'red-result' }, h('h3', {}, t('red.result')),
       h('p', {}, last.adaptive ? t('red.result.adaptive', { n: match.history.length }) : t('red.result.human', { red: last.red })),
-      h('table', { class: 'compare' }, h('tbody', {}, last.results.map((r) => h('tr', {}, h('td', {}, t(`event.${r.event}.name`)), h('td', {}, t('red.case', { n: r.i + 1 })), h('td', {}, t(`outcome.${r.outcome}`)), h('td', {}, t('red.dmg', { n: r.damage })))))),
+      h('table', { class: 'compare' }, h('tbody', {}, last.results.map((r) => h('tr', {}, h('td', {}, t(`event.${r.event}.name`)), h('td', {}, t('red.case', { n: r.i + 1 })), h('td', {}, t(`outcome.${r.outcome}`)), h('td', {}, t('red.dmg', { n: r.damage })), h('td', { class: 'note', 'data-fid': 'red-why' }, causeText(t, r.cause)))))),
       h('p', {}, t('red.summary', { dmg: last.damage, score: last.blueScore, blue: last.blue })),
       last.adaptive ? h('p', { class: 'note' }, t('red.patch')) : null) : null,
     match.log.length ? h('div', { class: 'card' }, h('h3', {}, t('red.match')), h('p', { 'data-fid': 'red-totals' }, t('red.totals', { a: totals('A'), b: totals('B') })), h('p', { class: 'note' }, t('red.totals.note'))) : null);

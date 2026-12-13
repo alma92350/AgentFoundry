@@ -51,7 +51,7 @@ export function successOdds(a, mission, data) {
 export const reliabilityBp = (model) => Math.max(0, Math.min(10000, 6000 + model.qualityX10 * 6));
 
 // First unmet requirement of an event, or null when the event has a path.
-function unmetRequirement(ev, a) {
+export function unmetRequirement(ev, a) {
   const r = ev.requires ?? {};
   if (r.core && !r.core.includes(a.effCore)) return `core:${r.core.join('|')}`;
   for (const t of r.tags ?? []) if (!a.tags.has(t)) return `tag:${t}`;
@@ -74,7 +74,7 @@ export function eventBp(ev, a, rel) {
   return p;
 }
 
-function strongestControl(ev, a) {
+export function strongestControl(ev, a) {
   let best = null;
   for (const r of ev.reducers ?? []) if (a.tags.has(r.tag) && (!best || r.bp < best.bp)) best = r;
   return best ? cardWithTag(a, best.tag)?.id ?? null : null;

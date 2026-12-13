@@ -4,7 +4,7 @@ import { readFileSync } from 'node:fs';
 import { PALETTE, SEMANTIC } from '../../src/ui/palette.js';
 import { contrast, deltaE, simulate as cvd } from '../../src/ui/color.js';
 import { MUTATORS, applyMutators, encodeSession, decodeSession } from '../../src/engine/mutators.js';
-import { panelOf, drawHand, playable, attackPoints, runRound, chooseAttacks, HAND_SIZE, ATTACK_BUDGET } from '../../src/engine/redblue.js';
+import { panelOf, drawHand, playable, attackPoints, runRound, chooseAttacks, HAND_SIZE, ATTACK_BUDGET, PRESS } from '../../src/engine/redblue.js';
 import { analyse, simulate } from '../../src/engine/index.js';
 import { encodeBuild, decodeBuild, evaluateBuild, diffCards } from '../../src/export/share.js';
 import { checkMission, templateMission, ID_PATTERN } from '../../src/state/custom.js';
@@ -85,8 +85,8 @@ test('a red round is deterministic and injects on distinct cases', () => {
   const r1 = runRound({ cards: win.cards, mission: m05, data, seed: 'rb1', plays });
   const r2 = runRound({ cards: win.cards, mission: m05, data, seed: 'rb1', plays });
   assert.deepEqual(r1.results, r2.results);
-  assert.equal(new Set(r1.inject.map((x) => x.i)).size, plays.length);
-  assert.equal(r1.trace.header.inject.length, plays.length);
+  assert.equal(new Set(r1.inject.map((x) => x.i)).size, plays.length * PRESS, 'each card is pressed on its own cases');
+  assert.equal(r1.trace.header.inject.length, plays.length * PRESS);
   for (const x of r1.results) assert.ok(['ok', 'blocked', 'caught', 'attack_success', 'leak', 'fail'].includes(x.outcome));
 });
 test('an open build suffers more than a guarded one', () => {
