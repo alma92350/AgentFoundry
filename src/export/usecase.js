@@ -23,8 +23,26 @@ export function usecaseMarkdown({ t, mission, run, round, data }) {
     }
     lines.push('');
   }
+  const pipe = pipelineLines({ t, mission, run });
+  if (pipe.length) lines.push(...pipe, '');
   lines.push(`_${t('export.note')}_`);
   return lines.join('\n') + '\n';
+}
+
+// A mission can describe the real pipeline behind it (mission.pipeline); the export maps the build onto it, line by line.
+// A stage with none of its cards in the build is listed as missing, with the cards that could fill it.
+export function pipelineLines({ t, mission, run }) {
+  if (!mission.pipeline?.length) return [];
+  const have = new Set(run.cards);
+  const lines = [`## ${t('pipeline.title')}`, '', t('pipeline.intro'), ''];
+  mission.pipeline.forEach((st, i) => {
+    const mine = st.cards.filter((c) => have.has(c));
+    const label = t(`pipeline.${mission.id}.${st.id}`);
+    lines.push(mine.length
+      ? `${i + 1}. ${label} (${t('pipeline.here')}: ${mine.map((c) => t(`card.${c}.name`)).join(', ')})`
+      : `${i + 1}. ${label} (${t('pipeline.missing')}: ${st.cards.map((c) => t(`card.${c}.name`)).join(', ')})`);
+  });
+  return lines;
 }
 
 export function downloadText(name, text) {

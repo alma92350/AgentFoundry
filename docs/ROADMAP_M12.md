@@ -47,10 +47,10 @@ Author: almaatla. Status: planned, nothing here is built yet. Each extension is 
 - **Risk:** low. Keep the red-team screen unchanged for other missions.
 - **Size:** small.
 
-## E6. "Your real pipeline" export
+## E6. "Your real pipeline" export (built)
 
 - **Learner story:** the winning m12 build becomes a checklist (fetch, unzip, extract, database, analysts, claim check, two reports, controls) that a standards expert can map onto their own setup.
-- **Engine change:** none. Extend the use-case export (`src/export/usecase.js`) with a mission-specific section built from the build's cards and the controls that were missing.
+- **Engine change:** none. Built as: an optional mission field `pipeline` (stages, each with the cards that fill it) and `pipelineLines` in `src/export/usecase.js`, which maps the build onto the stages and lists a stage with none of its cards as missing, with the cards that could fill it. Only m12 has one.
 - **Data and strings:** a `pipeline.*` string family (en, fr) and an order for the steps.
 - **Tests:** the export contains one line per card in the right order; a missing control is listed as "not in this build"; no real names, hosts or keys in the text (the denylist and secrets scan already cover this).
 - **Risk:** the export is shared; add the section only for m12.

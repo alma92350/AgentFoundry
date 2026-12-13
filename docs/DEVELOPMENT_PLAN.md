@@ -478,3 +478,7 @@ New event `claim_to_wrong_company` replaces `false_attribution` in m12. New opti
 ## E5: red-team and instructor play for a mission's own events
 
 The instructor's "plant an event" picker lists the mission's own events first (deck, then ambient) and says what each looks like in real life. The red hand (`drawHand(data, seed, extra, mission)`) always holds the attacks the mission is built around; with no mission it is unchanged. New helpers `missionEvents` and `eventsForPicker` in `src/engine/redblue.js`. Tests: `tests/unit/extensions.test.js` (picker order, hand, a planted hostile contribution against each build).
+
+## E6: "your real pipeline" export
+
+New optional mission field `pipeline` (stages with the cards that fill them) and `pipelineLines` in `src/export/usecase.js`: the use-case card maps the build onto the stages, and a stage with none of its cards is listed as missing with the cards that could fill it. Only m12 has a pipeline. The data check requires a string and valid cards for every stage. Tests: `tests/unit/extensions.test.js`.

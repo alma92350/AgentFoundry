@@ -98,3 +98,35 @@ test('E5: a planted hostile contribution ends as the event says for each build',
   assert.ok(leaks >= 8, `the sender check does not stop a hacked account (${leaks}/20)`);
   assert.ok(en['replay.inject_own'] && fr['replay.inject_own'] && en['replay.inject_other'] && fr['replay.inject_other']);
 });
+
+// ---- E6. "Your real pipeline" export
+import { pipelineLines, usecaseMarkdown } from '../../src/export/usecase.js';
+const tt = (k, p = {}) => (en[k] === undefined ? `⟦${k}⟧` : en[k].replace(/\{(\w+)\}/g, (_, n) => p[n] ?? ''));
+const lines = (id) => pipelineLines({ t: tt, mission: m, run: { cards: ref(id).cards } });
+
+test('E6: the winning build fills every stage of the pipeline, in order, with its own cards', () => {
+  const L = lines('agent_guarded_single');
+  const stages = L.filter((x) => /^\d+\. /.test(x));
+  assert.equal(stages.length, m.pipeline.length);
+  stages.forEach((x, i) => { assert.ok(x.startsWith(`${i + 1}. ${en[`pipeline.m12.${m.pipeline[i].id}`]}`)); assert.ok(x.includes(en['pipeline.here']) && !x.includes(en['pipeline.missing']), x); });
+  assert.ok(stages[0].includes(en['card.ftp_fetcher.name']));
+});
+
+test('E6: a missing control is listed as missing, with the cards that could fill it', () => {
+  const trusting = lines('agent_trusting_reader').find((x) => x.includes(en['pipeline.m12.screen']));
+  assert.ok(trusting.includes(en['pipeline.missing']) && trusting.includes(en['card.quarantine_reader.name']) && trusting.includes(en['card.sender_check.name']));
+  const senderOnly = lines('agent_sender_only').find((x) => x.includes(en['pipeline.m12.screen']));
+  assert.ok(senderOnly.includes(en['pipeline.here']) && senderOnly.includes(en['card.sender_check.name']) && !senderOnly.includes(en['card.quarantine_reader.name']));
+});
+
+test('E6: the section appears in the use-case card for m12 only, in both languages', () => {
+  const b = ref('agent_guarded_single'); const a = an('agent_guarded_single');
+  const tr = simulate({ cards: b.cards, mission: m, data, seed: 'a' });
+  const run = { cards: b.cards, approach: 'agent', reasons: [], trace: tr, score: { pass: true, total: 80, stars: 2 } };
+  const md = usecaseMarkdown({ t: tt, mission: m, run, round: { seed: 'a' }, data });
+  assert.ok(md.includes(`## ${en['pipeline.title']}`) && a.ok);
+  const other = data.missions.find((x) => x.id === 'm11');
+  assert.ok(!usecaseMarkdown({ t: tt, mission: other, run: { ...run, cards: ref('agent_guarded_single').cards }, round: { seed: 'a' }, data }).includes(en['pipeline.title']));
+  for (const k of ['pipeline.title', 'pipeline.intro', 'pipeline.here', 'pipeline.missing', ...m.pipeline.map((s) => `pipeline.m12.${s.id}`)]) assert.ok(en[k] && fr[k], k);
+  assert.ok(!/synapse|\bA4I\b|\bCDI\b/i.test(md));
+});

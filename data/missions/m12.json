@@ -267,5 +267,75 @@
   ],
   "after": "m11",
   "unlocks": [],
-  "contextBp": 9000
+  "contextBp": 9000,
+  "pipeline": [
+    {
+      "id": "fetch",
+      "cards": [
+        "ftp_fetcher"
+      ]
+    },
+    {
+      "id": "screen",
+      "cards": [
+        "sender_check",
+        "quarantine_reader"
+      ]
+    },
+    {
+      "id": "database",
+      "cards": [
+        "contrib_db",
+        "status_register"
+      ]
+    },
+    {
+      "id": "analyse",
+      "cards": [
+        "agent_loop",
+        "workflow_engine",
+        "explorers_3",
+        "explorers_5"
+      ]
+    },
+    {
+      "id": "claims",
+      "cards": [
+        "verifier",
+        "reviewer_independent"
+      ]
+    },
+    {
+      "id": "patents",
+      "cards": [
+        "patent_search",
+        "business_context",
+        "query_redactor",
+        "egress_allowlist"
+      ]
+    },
+    {
+      "id": "report",
+      "cards": [
+        "report_writer",
+        "output_filter"
+      ]
+    },
+    {
+      "id": "patent_report",
+      "cards": [
+        "patent_report_writer",
+        "approval_gate"
+      ]
+    },
+    {
+      "id": "coverage",
+      "cards": [
+        "source_manifest",
+        "shared_notes",
+        "eval_set",
+        "budget_limit"
+      ]
+    }
+  ]
 }
