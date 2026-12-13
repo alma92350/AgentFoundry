@@ -594,3 +594,7 @@ A check of the files learners export and import found four bugs, each now with a
 ## Save backup
 
 Settings gains a Save backup box. Download my save writes agent-foundry-save.json with everything this device holds. Restore reads a backup file through restoreSave (the importSave checks, then missing parts filled from a fresh save), shows what it holds (passed missions, stars, custom missions) and replaces the progress only after the learner confirms, then reloads so custom missions are checked again at start. Tests: tests/unit/backup.test.js B1-B6 (round trip, partial and odd files, refusals, the summary cannot be inflated, nothing replaced before the confirm, strings in both languages).
+
+## PRD 1.8
+
+docs/PRD.md brought up to date with what was built since 1.7: mission 14 in the mission table, the learning-path budget and gates, the token row in the break engine, what red sees and the red-team lab for blue teams, progressive disclosure and the incident drill, the class reports and the save backup, requirements LP1, LP2, RB1, RB2, TK1 and LF1, an open question on splitting m04, m06 and m10, and the 1.8 change log. tests/unit/prd.test.js keeps the PRD in step with the code: mission count and levels, header version against the change log, and the budget, gates, disclosure levels, scout cost and patch rule.

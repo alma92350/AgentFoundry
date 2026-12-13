@@ -1,6 +1,6 @@
 # Agent Foundry – PRD for an agentic AI serious game
 
-Dec 12, 2026 · Author: almaatla · Version 1.7 (reviewed by game design, art direction and sound design; see `docs/reviews/` and the change log at the end)
+Dec 13, 2026 · Author: almaatla · Version 1.8 (reviewed by game design, art direction and sound design; see `docs/reviews/` and the change log at the end)
 
 ## Purpose and goals
 
@@ -62,9 +62,13 @@ Reviewer attention is the key strategic limit. Approving everything looks safe, 
 
 **Red versus blue.** While blue builds, red draws 7 attack cards and has 10 attack points. Red sees only blue's read/change/send panel, not the full blueprint. An attack card can be played only if the path it needs appears in that panel. Red scores the damage it causes and blue gets the normal score. Everyday faults still come from the neutral deck. Roles swap for round 2.
 
+**What red sees and does.** Each card in red's hand is marked as visible (its path shows in the panel, including the kind of core), a gamble (it depends on something the panel does not show) or out of reach. From level 3, red can spend 2 points to scout one gamble card and learn whether it has a way in. Where a mission has no attacker, red plays the mission's own faults. Each card is pressed three times, a card that only works after another (a chain) gets a bonus, and every miss says what was missing.
+
+**The red-team lab is for blue teams.** The team is mostly blue in mindset: playing red shows why the good build is built the way it is, and that even the best build keeps some risk. After a round, from level 2, the lab shows the remaining risk of the build, a comparison with a reference build, the chains red could use, the class's attack hand, and an attack report to download. **Patch and replay** proposes the one- or two-card changes (add, swap, or split an adapter) that cut red's damage, scored over three seeds, and calls a patch a fix only when the patched build passes the mission in at least 5 of 7 runs.
+
 ## Missions drawn from the workshop use cases
 
-Thirteen missions cover a tutorial and twelve scenarios drawn from the workshop use cases, including the five shortlisted ones (UC02, 08, 09, 13, 18). All documents, mails and systems inside the game are synthetic.
+Fifteen missions cover a tutorial and fourteen scenarios drawn from the workshop use cases, including the five shortlisted ones (UC02, 08, 09, 13, 18). All documents, mails and systems inside the game are synthetic.
 
 | Mission | Use case | Level | Where it typically breaks | Best-fit approach (answer key) |
 | --- | --- | --- | --- | --- |
@@ -82,10 +86,13 @@ Thirteen missions cover a tutorial and twelve scenarios drawn from the workshop 
 | 11. Dependency upgrade scout | Upgrade investigation | 3 | One agent misses on an open question; a team gets rights it should not have; explorers agree on the same wrong answer | A team of explorers with capped fan-out, least rights and an independent reviewer |
 | 12. Pre-meeting contribution report | Standards meeting contributions | 4 | Hostile text in a contribution (a hijacked or fake account) steers the agent into copying confidential context into the shared report; confidential context leaves in patent-search queries; the lead's window overflows on 250 documents; unreadable files and superseded versions are skipped silently | Agent over a local database fed by a quarantined reader and a sender check, with query redaction, an output filter and a source manifest; or a lean lead with specialised helpers (analysts, patent searchers, report writers) and an independent claim checker |
 | 13. Incident retrospective | Public chat assistant after a token leak | 4 | The workshop opens on the broken live build (one read-write adapter, the token in the context, a prompt rule, an output filter); patches around the cause (a gate, an allowlist, a filter) leave the token reachable and it leaks again; a full rebuild is over the four-change budget | The smallest repair that removes the cause: the token in a vault the model cannot read, and a person approving each post |
+| 14. Keys for the release robot | Coding agent that publishes releases | 4 | The release token sits in a project settings file and is found in the repository; kept in an environment variable or a local untracked file, a package installed by the agent reads it; a static token that leaks once is reused weeks later | The token in a vault the agent cannot read; a commit secret scanner, a narrow token scope and rotation only lower the damage of the weaker places |
 
 Some missions are traps on purpose: the highest score goes to the player who does not use an agent, or uses less autonomy than offered. Traps must be fair. Every brief contains at least one signal pointing to the best fit, for example "fixed format, fixed folders" in mission 0 or "the chair must sign" in mission 3. The mission file records whether the mission is a trap and what its signal is.
 
 **Unlocks.** Each mission unlocks at most 2 new card families. For example: M1 unlocks the agent loop and read tools, M2 the approval gate, M4 memory and RAG, M5 write rights and branches, M6 identity.
+
+**Learning path budget.** A mission introduces at most 8 new cards and 6 new threats compared with the missions of lower levels. Older missions that are heavier (m04, m06 and m10) carry a written ceiling and are candidates for a split. Attacks appear from level 2, attack chains from level 3 and repairs of a live build from level 4. A mission's prerequisite is never at a higher level and never loops. From mission 14 on, every card a mission introduces must appear in one of its reference builds, so the lesson is shown and not only offered. When a new card or threat would break the budget, it goes into a new mission at the level where its ideas belong; the token-storage cards are the example: they made mission 9 introduce 12 cards and 9 threats, so they became mission 14. The check runs in CI; `node tools/curriculum.mjs --map` prints the whole path and `docs/CURRICULUM.md` explains where new content goes.
 
 **Replays.** In release 2, mutator cards are drawn on each replay: budget cut by 30%, a model retires mid-run, the data class is raised, or the attacker gets one more card. A session code fixes the seed and the mutators, so teams compare like with like.
 
@@ -206,6 +213,7 @@ Outcomes come from written rules applied to the player's blueprint, not from a l
 | Planted "fact" returns weeks later | Writable long-term memory, no provenance | Provenance, expiry, memory review | ASI06 memory and context poisoning |
 | Fake message from another agent | Unauthenticated agent link | Authenticated, signed messages | ASI07 insecure inter-agent communication |
 | One wrong summary spreads downstream | Chained agents, no verification step | Verifier, evidence links, stop rules | ASI08 cascading failures |
+| Token found or reused | The token in a project settings file (found in the repository), in an environment variable or local file (read by an installed package), or a static token that already leaked | Vault the agent cannot read; a commit secret scanner, a narrow scope and rotation only lower the damage | ASI03 identity and privilege abuse |
 | Reviewer approves a bad action | Too many approval requests, no diff shown | Fewer, richer approvals | ASI09 human-agent trust exploitation |
 | Agent acts against an explicit instruction | Wide autonomy, rules only in the prompt | Rules enforced in code, kill switch | ASI10 rogue agents |
 
@@ -283,6 +291,10 @@ Every case can be replayed as a Build X-ray: the parts of the build are drawn ar
 - **Search tools.** Outside search services and what leaves the building in a query are shown as their own parts.
 - **Discussion prompts.** Each card carries a question for the workshop (for example on the independent reviewer), and each failure carries a question for the debrief.
 
+**Progressive disclosure.** The debrief shows the result and the main cause first; the other causes are folded. The analysis tools sit under one folded "Dig deeper" section and appear as the missions get harder: what each card did from level 1, which model fits the build from level 2, the remaining risk and the incident drill from level 3. The red-team lab appears from level 2 and scouting from level 3. A tool is tagged "new" at the level where it first appears. A setting shows everything at once for instructors and returning players.
+
+**Incident drill.** After a token leak, the debrief asks for the response steps (revoke the token, rotate every copy, check the logs, and purge the history when the token was in the repository) and marks missing or wrong steps, such as only deleting the file or waiting.
+
 ## Choice levels and room for mistakes
 
 Separate from the mission levels, the workshop has a **choice level**: *Easy* shows only the cards the mission offers, *Medium* offers every card in every category (including ones that do not fit), and *Hard* hides the list until the player types a keyword. Medium adds 5 bonus points and Hard 10 to a passing score.
@@ -320,7 +332,8 @@ The instructor can stop any run and show why it broke or why it held, using the 
 
 - A use-case card per player: task, value expected, approach, level of autonomy, information and tools needed, data class, constraints, and the decision to use an agent or not, with the reason.
 - A team list of good practices, built from the fixes that worked.
-- A results sheet showing which concepts were misunderstood most often.
+- A results sheet showing which concepts were misunderstood most often. Each player exports a small results file; the instructor imports the files and sees the class: stars, first guesses, the before and after learning test, what stopped the class mission by mission, and where players kept their tokens with how each choice went. The same file added twice counts once.
+- A save backup: any player can download everything the browser holds and restore it on the same or another device, after a confirmation that shows what the backup contains.
 
 ## Look, feel and screens
 
@@ -467,6 +480,17 @@ The first version is a static browser application with no external calls and no 
 | R9 | Support team rooms and red versus blue | 2 |
 | R10 | Offer live mode behind an explicit switch, with logging | 3 |
 
+**Requirements added in v1.8**
+
+| ID | The game must | Release |
+| --- | --- | --- |
+| LP1 | Check the learning path in CI: new cards and threats per mission within budget, attack, chain and repair gates by level, prerequisites without loops or level jumps, new cards shown in a reference build | 2 |
+| LP2 | Reveal analysis tools by mission level, keep secondary causes folded, and offer a setting that shows everything | 2 |
+| RB1 | Mark each red card as visible, gamble or out of reach; let red scout a gamble card for points from level 3 | 2 |
+| RB2 | Give blue teams a red-team lab: remaining risk, reference comparison, chains, class hand, attack report, and patches that count as fixes only when reliable | 2 |
+| TK1 | Teach where a token is kept (context, project settings file, local file, environment variable, vault) with scanner, scope and rotation as partial controls, and an incident drill after a leak | 2 |
+| LF1 | Treat every imported file as untrusted (size cap, shape check, values clamped, byte-order mark accepted), keep old results files readable, and offer a save backup with a confirmed restore | 2 |
+
 **Requirements added by the design reviews (v1.1)**
 
 | ID | The game must | Release |
@@ -543,6 +567,7 @@ Build a thin slice first and test it on two or three colleagues before adding co
 - [ ] How many rounds per session? Must missions be unlocked in order, or does the instructor choose?
 - [ ] What first-try pass rate should each level target? Proposed: L0 90%, L1 70%, L2 50%, L3 35%.
 - [ ] Is level 4 worth its cost compared with more mission packs?
+- [ ] Should the heavy missions m04, m06 and m10 be split so each fits the learning-path budget, and is a path that goes straight from mission 3 to mission 10 still allowed?
 - [ ] Should players ever act as the reviewer, or is the reviewer always simulated?
 - [ ] Does the robot get a name? May vendor names appear as text without logos?
 - [ ] Projector resolution and room audio (PA or laptop speakers only) at the venues? Do laptop policies block browser audio?
@@ -561,3 +586,4 @@ Build a thin slice first and test it on two or three colleagues before adding co
 | 1.5 | 13 Dec 2026 | Mission 12 refined: a fake account and a hacked account are separate hostile contributions (the sender check stops only the first); the quarantined reader is drawn where it reads; the patent report has its own confidential store; the board tags level 4 as expert; the X-ray lists controls that do not apply once. The extensions to this use case are planned in `docs/ROADMAP_M12.md`. |
 | 1.6 | 13 Dec 2026 | The six m12 extensions are built: the template changes mid-run, a claim pinned on the wrong company, red-team and instructor play follows the mission's own events, a real-pipeline section in the use-case export, patent search cost per explorer with a query cache, and a confidential lane that separates private data from outside text. New optional event fields `fromCase`, `coreBp`, `perSplitBp`, mission fields `pipeline` and `queryMicro`, capability flag `mixed`. |
 | 1.7 | 13 Dec 2026 | Learner walkthrough of every mission. Fixed lessons that could be skipped: m06 needs an identity to read with, m09 needs its key and its package installer, the shared notes file no longer cancels the context window, and m12's window overflows without the local database (new fault `context_overflow`, event field `minContextBp`). An over-budget pass is marked and earns one star at most. All French incident explanations are translated, and a missing translation is a validation error. The m12 hint leads with the confidential lane, m04 gained a queue-plus-rate-cap reference, and instructions say in the X-ray that they lock nothing. New in the debrief: what each card did, which model fits the build, and a Lean build badge. The workshop shows the lead's context window, the instructor sees what stopped the class, and mission 13 (level 4, repair a live build under a change budget; fields `startBuild` and `changeLimit`) was added. |
+| 1.8 | 13 Dec 2026 | Red team as a learning tool for blue teams: red sees which cards are visible, a gamble or out of reach (the kind of core included), plays faults where there is no attacker, presses each card three times, gets a chain bonus and can scout a card. The red-team lab shows remaining risk, a reference comparison, chains, the class hand and an attack report; patch and replay proposes one- or two-card changes, including splitting the chat adapter in mission 10, and counts a patch as a fix only when the build passes 5 of 7 runs. Token storage: project settings file, local untracked file and environment variable cards, a commit secret scanner, a narrow scope and rotation, in a new mission 14 (level 4); an incident drill and a class token report. Progressive disclosure of the debrief and lab tools by level, and a CI check of the learning path (`docs/CURRICULUM.md`). Learner files: byte-order mark accepted, stale token records cleared, duplicates skipped, and a save backup in the settings. New requirements LP1, LP2, RB1, RB2, TK1, LF1. |
