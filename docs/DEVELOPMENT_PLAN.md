@@ -570,3 +570,7 @@ For a blue-minded team that learns from red. (X1) The debrief shows the risk tha
 ## Two-card patches (X7)
 
 Some fixes take two cards (a sandbox and a pinned lockfile in m09, a fan-out cap and an independent reviewer in m11). When no single change makes the build pass, patchOptions also tries pairs of changes, bounded by PAIR_TRIES, and keeps a pair only if it passes the mission or does better than every single change. The second change may not undo the first, a pair may not drop a need, and the order stays deterministic. The red screen shows a pair as two steps. Tests: tests/unit/redlab.test.js X7.
+
+## m10 patch: templated poster and split patches (X8)
+
+In m10, splitting the chat adapter into a read-only reader and a templated poster changed nothing in the engine, so patch and replay never suggested it. off_policy_post now has a templated reducer (-4000): the poster can only post template replies. Patch search gains a split change (one card replaced by the two offered cards that both conflict with it, counted as one change), and pairs are also tried when the best passing single change still leaves damage. Both single-adapter references now get vault + split as the top patch: damage 7 to 0, mission passes. Tests: tests/unit/redlab.test.js X8; X1 now checks off-policy risk on self_hosted_reserved (no egress allow-list).

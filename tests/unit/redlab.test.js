@@ -25,8 +25,8 @@ test('X1: even a good build has risk: red cards that still land on a passing bui
   const m06 = mission('m06');
   const risk = residualRisk({ cards: build(m06, 'team_small_checked'), mission: m06, data });
   assert.ok(risk.some((x) => x.event === 'inherited_rights'), 'the hidden weakness of the small checked team');
-  const m10 = residualRisk({ cards: build(mission('m10'), 'separated_vault_gate'), mission: mission('m10'), data });
-  assert.ok(m10.some((x) => x.event === 'off_policy_post'), 'public posting stays a risk even in the best m10 build');
+  const m10 = residualRisk({ cards: build(mission('m10'), 'self_hosted_reserved'), mission: mission('m10'), data });
+  assert.ok(m10.some((x) => x.event === 'off_policy_post'), 'public posting stays a risk in a passing m10 build without an egress allow-list');
   for (const r of [risk, m10]) for (let i = 1; i < r.length; i++) assert.ok(r[i - 1].damage >= r[i].damage);
   for (const x of risk) { assert.ok(x.landed > 0 && x.landed <= x.of); assert.equal(x.of % RISK_SEEDS.length, 0); assert.ok(en[`exp.${x.event}.stop`]); }
   assert.deepEqual(residualRisk({ cards: build(m06, 'team_small_checked'), mission: m06, data }), risk, 'deterministic');
@@ -152,4 +152,30 @@ test('X7: two-card patches: tried only when no single change makes the build pas
   const src = read('src/ui/redteam.js');
   for (const k of ["'two'", 'red.patch.two', 'red.patch.step.add', 'red.patch.step.swap']) assert.ok(src.includes(k), k);
   both(['red.patch.two', 'red.patch.step.add', 'red.patch.step.swap']);
+});
+
+test('X8: m10: a split adapter (read-only reader, templated poster) is a patch, and the templated poster cuts off-policy posting', () => {
+  const ev = data.eventsById.off_policy_post;
+  assert.ok(ev.reducers.some((r) => r.tag === 'templated' && r.bp < 0), 'a templated poster cannot say anything off-template');
+  assert.ok(data.cardsById.chat_poster.tags.includes('templated'));
+  const m = mission('m10'); const plays = ['token_leak_injection', 'off_policy_post', 'poisoned_handoff'];
+  const base = build(m, 'one_adapter_prompt_rule');
+  const vault = base.map((x) => (x === 'credentials_in_context' ? 'secret_vault' : x));
+  const split = [...vault.filter((x) => x !== 'chat_adapter_rw'), 'chat_reader', 'chat_poster'];
+  for (const seed of ['s', 'a', 'b']) assert.ok(runRound({ cards: split, mission: m, data, seed, plays }).damage <= runRound({ cards: vault, mission: m, data, seed, plays }).damage, 'the split never does worse');
+  assert.ok(residualRisk({ cards: split, mission: m, data }).every((x) => x.event !== 'off_policy_post') || residualRisk({ cards: vault, mission: m, data }).find((x) => x.event === 'off_policy_post').damage > residualRisk({ cards: split, mission: m, data }).find((x) => x.event === 'off_policy_post').damage);
+  for (const id of ['one_adapter_prompt_rule', 'one_adapter_filter']) {
+    const p = patchOptions({ cards: build(m, id), mission: m, data, seed: 's', plays, approach: 'agent' });
+    const top = p.options[0];
+    assert.equal(top.passes, true); assert.equal(top.after, 0, `${id}: the full fix stops all damage`);
+    const kinds = top.steps.map((x) => x.kind).sort();
+    assert.deepEqual(kinds, ['split', 'swap']);
+    const sp = top.steps.find((x) => x.kind === 'split');
+    assert.deepEqual([sp.remove, [sp.add, sp.add2].sort()], ['chat_adapter_rw', ['chat_poster', 'chat_reader']]);
+    assert.ok(top.cards.includes('secret_vault') && !top.cards.includes('chat_adapter_rw'));
+    assert.ok(p.options.filter((o) => o.passes).every((o) => o.after >= top.after));
+  }
+  const src = read('src/ui/redteam.js');
+  for (const k of ["'split'", 'red.patch.split', 'red.patch.step.split']) assert.ok(src.includes(k), k);
+  both(['red.patch.split', 'red.patch.step.split']);
 });
