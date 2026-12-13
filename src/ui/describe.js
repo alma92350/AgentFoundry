@@ -4,6 +4,7 @@ export { INCIDENT, BAD, explanationId } from '../engine/outcomes.js';
 export function unmetText(t, key) {
   const [k, v] = key.split(':');
   if (k === 'cap') return t(`unmet.cap.${v}`);
+  if (k === 'context') return t('unmet.context');
   if (k === 'tag') { const named = t(`unmet.tag.${v}`); return named.startsWith('⟦') ? t('unmet.tag', { tag: v }) : named; }
   return t('unmet.core', { core: v.split('|').map((c) => t(`approach.${c}`)).join(' / ') });
 }

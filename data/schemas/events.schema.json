@@ -156,6 +156,11 @@
             "type": "integer",
             "minimum": 0
           },
+          "minContextBp": {
+            "type": "integer",
+            "minimum": 1,
+            "maximum": 10000
+          },
           "coreBp": {
             "type": "object",
             "additionalProperties": {

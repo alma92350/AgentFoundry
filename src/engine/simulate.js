@@ -55,6 +55,7 @@ function unmetRequirement(ev, a) {
   const r = ev.requires ?? {};
   if (r.core && !r.core.includes(a.effCore)) return `core:${r.core.join('|')}`;
   for (const t of r.tags ?? []) if (!a.tags.has(t)) return `tag:${t}`;
+  if (ev.minContextBp && (a.contextBp ?? 0) < ev.minContextBp) return 'context:full'; // only a window that is (nearly) full overflows
   for (const c of r.caps ?? []) if (!a.flags[c]) return `cap:${c}`;
   return null;
 }

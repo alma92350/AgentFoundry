@@ -34,3 +34,22 @@ test('I2: in m09 a build without a key or without the package installer misses a
   assert.ok(analyse(ref('m09', 'agent_secret_in_context'), data, m).missing.length === 0, 'a key in the context still meets the need (and leaks)');
   for (const s of [en, fr]) assert.ok(s['need.reads:packages']);
 });
+
+// ---- I3. The context window matters again
+test('I3: shared notes cut the forget-a-rule fault instead of cancelling it, and in m12 a full window overflows', async () => {
+  const { eventBp } = await import('../../src/engine/simulate.js');
+  const fr0 = data.eventsById.forgotten_rule; const m11 = mission('m11');
+  const full = analyse(ref('m11', 'single_agent_verified').concat('shared_notes'), data, m11);
+  assert.equal(full.contextBp, 9000);
+  assert.ok(eventBp(fr0, full, 9000) > 0, 'a full window still drops rules now and then, notes or not');
+  const ov = data.eventsById.context_overflow; const m = mission('m12');
+  assert.ok(m.ambient.includes('context_overflow'));
+  const lane = ref('m12', 'lane_split'); const noDb = lane.filter((c) => c !== 'contrib_db');
+  assert.equal(eventBp(ov, analyse(lane, data, m), 9000) > 0 && analyse(lane, data, m).contextBp >= ov.minContextBp, false, 'with the database the window never overflows');
+  assert.ok(analyse(noDb, data, m).contextBp >= ov.minContextBp);
+  assert.ok(passes('m12', noDb) <= 8, 'a single agent without the database fails');
+  const team = ref('m12', 'team_specialised').filter((c) => c !== 'contrib_db');
+  assert.ok(analyse(team, data, m).contextBp < ov.minContextBp, 'a light lead holds only summaries');
+  assert.ok(passes('m12', team) >= 19, 'a team with a light lead passes without the database');
+  for (const s of [en, fr]) { assert.ok(s['event.context_overflow.name'] && s['unmet.context']); for (const k of ['what', 'why', 'fix', 'stop', 'real', 'discuss']) assert.ok(s[`exp.context_overflow.${k}`], k); }
+});

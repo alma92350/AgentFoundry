@@ -43,7 +43,7 @@ export const DYNAMIC_KEYS = {
   luck: ['computing', 'result', 'robust', 'mixed', 'fragile', 'lucky'],
   'sandbox.block': ['tutorial', 'invalid', 'limit'],
   'unmet.cap': ['private', 'untrusted', 'outbound', 'mixed'],
-  'unmet.tag': ['output_filter', 'has_token', 'self_hosted', 'writes_remote', 'reads_portal', 'alerts_out', 'scanner', 'writes_repo', 'shared_account', 'host_shell', 'packages', 'token_in_context', 'fanout', 'delegated', 'consensus'],
+  'unmet.tag': ['output_filter', 'has_token', 'self_hosted', 'writes_remote', 'reads_portal', 'alerts_out', 'scanner', 'writes_repo', 'shared_account', 'host_shell', 'packages', 'token_in_context', 'fanout', 'delegated', 'consensus', 'runs_as'],
   'deploy.block': ['no_approach', 'invalid', 'limit'],
   'run.station': ['0', '1', '2', '3'],
   nav: ['board', 'workshop', 'run', 'debrief', 'replay', 'prices', 'results', 'redteam', 'team', 'editor', 'live', 'learn', 'about', 'notfound'],
