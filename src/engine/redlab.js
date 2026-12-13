@@ -80,13 +80,25 @@ const stepKey = (ch) => `${ch.kind}:${ch.add}:${ch.add2 ?? ''}:${ch.remove ?? ''
 // Each build is played on PATCH_SEEDS runs (the round's seed and two more): one run is luck, and luck alone can make a
 // weaker build look like a fix. Damage is the total over the runs; a patch passes when PASS_NEEDED of PASS_RUNS normal runs pass.
 export const PATCH_RUNS = 3;
-export const PASS_RUNS = 7; // whether a patched build passes the mission is decided on more runs: a pass on 2 of 3 can be luck
-export const PASS_NEEDED = 5; // and it must pass reliably: a fragile build passes some runs by luck
+// Whether a patched build passes the mission is decided on more runs, and it must pass reliably. 5 of 7 was not enough:
+// a build that passes half its runs (m09 without its lockfile pin) reached it about one time in five and was called a fix.
+// At 12 of 15 such a build gets through about one time in a hundred, while a build that passes 90% of its runs still does
+// 94 times in a hundred. The check stops as soon as the answer is settled, so a clear failure costs a few runs.
+export const PASS_RUNS = 15;
+export const PASS_NEEDED = 12;
 export function patchOptions({ cards, mission, data, seed, plays, approach = null, reasons = [], limit = 3 }) {
   const seeds = Array.from({ length: PATCH_RUNS }, (_, i) => (i ? `${seed}~${i}` : seed));
   const damageOf = (c) => seeds.reduce((n, sd) => n + runRound({ cards: c, mission, data, seed: sd, plays }).damage, 0);
   const passSeeds = Array.from({ length: PASS_RUNS }, (_, i) => (i ? `${seed}~p${i}` : seed));
-  const passesOf = (c, a) => passSeeds.filter((sd) => scoreRun({ trace: simulate({ cards: c, mission, data, seed: sd }), analysis: a, mission, approach, reasons }).pass).length >= PASS_NEEDED;
+  const passesOf = (c, a) => {
+    let ok = 0; let bad = 0;
+    for (const sd of passSeeds) {
+      if (scoreRun({ trace: simulate({ cards: c, mission, data, seed: sd }), analysis: a, mission, approach, reasons }).pass) ok++; else bad++;
+      if (ok >= PASS_NEEDED) return true;
+      if (bad > PASS_RUNS - PASS_NEEDED) return false;
+    }
+    return false;
+  };
   const before = damageOf(cards);
   if (!before) return { before, options: [] };
   const missing = (a) => a.warnings.filter((w) => w.code === 'missing_need').length;
