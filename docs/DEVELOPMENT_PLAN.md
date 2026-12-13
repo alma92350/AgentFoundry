@@ -502,3 +502,7 @@ m06: leaving out the identity passed with the same score, so the lesson about re
 ## I3: the context window matters again
 
 The shared notes file took exactly the base chance off the forget-a-rule fault, so once it was in the window's load changed nothing and the local database in m12 could be dropped for free. The notes now take 18 points off (25 before), so a full window still drops a rule now and then. New event field `minContextBp`: the event only applies when the lead's window is at least that full. New m12 fault `context_overflow` (26 points, window 90% full or more): a single agent without the local database overflows and fails, while a team keeps its lead light and passes without it. That is the hint's lesson, now enforced.
+
+## I5: the m12 hint names the lane
+
+Since E3 the lane build is the best answer in m12 (83 points, no trifecta), but the hint still prescribed only the guarded single agent. The hint now leads with the lane, keeps the guarded agent as the fallback, and still says to redact the queries and to keep the reading in a local database or with helpers.

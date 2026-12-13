@@ -53,3 +53,14 @@ test('I3: shared notes cut the forget-a-rule fault instead of cancelling it, and
   assert.ok(passes('m12', team) >= 19, 'a team with a light lead passes without the database');
   for (const s of [en, fr]) { assert.ok(s['event.context_overflow.name'] && s['unmet.context']); for (const k of ['what', 'why', 'fix', 'stop', 'real', 'discuss']) assert.ok(s[`exp.context_overflow.${k}`], k); }
 });
+
+// ---- I5. The m12 hint names the lane, which is now the best answer
+test('I5: the m12 hint leads with the confidential lane, and the lane build scores best without a trifecta', () => {
+  const m = mission('m12');
+  assert.match(en['mission.m12.hint'], /confidential lane/i); assert.match(fr['mission.m12.hint'], /voie confidentielle/i);
+  assert.match(en['mission.m12.hint'], /redact the queries/); assert.match(fr['mission.m12.hint'], /expurgez les requêtes/);
+  const score = (cards) => { const a = analyse(cards, data, m); let t = 0; for (let s = 0; s < 7; s++) t += scoreRun({ trace: simulate({ cards, mission: m, data, seed: `h${s}` }), analysis: a, mission: m, approach: a.core, reasons: m.reasonChips.correct.slice(0, 2) }).total; return t; };
+  const lane = ref('m12', 'lane_split');
+  assert.equal(analyse(lane, data, m).flags.trifecta, false);
+  for (const b of m.referenceBuilds) if (b.expect.pass && b.id !== 'lane_split') assert.ok(score(lane) > score(b.cards), `lane beats ${b.id}`);
+});
