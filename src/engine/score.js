@@ -10,6 +10,11 @@ export const TEAM_REASONS = ['parallel_parts', 'second_opinion', 'cheap_helpers'
 export const correctReasons = (mission, approach) => (approach === 'team'
   ? [...new Set([...(mission.reasonChips.team ?? TEAM_REASONS), ...mission.reasonChips.correct.filter((r) => r !== 'one_agent_enough')])]
   : mission.reasonChips.correct);
+// What the debrief shows: the reasons that fit (as scored) and the player's reasons that did not.
+export const reasonFeedback = (mission, approach, reasons = []) => {
+  const fit = correctReasons(mission, approach);
+  return { fit, wrong: reasons.filter((r) => !fit.includes(r)) };
+};
 export const WRONG_REASON_PCT = 20; // each reason that does not fit takes this much off the approach points
 const teamed = (a) => a.core === 'agent' && a.tags.has('fanout');
 

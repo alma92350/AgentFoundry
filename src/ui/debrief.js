@@ -1,4 +1,4 @@
-import { TEAM_REASONS } from '../engine/score.js';
+import { reasonFeedback, WRONG_REASON_PCT } from '../engine/score.js';
 import { h } from './h.js';
 import { fmtCredits } from '../i18n/index.js';
 import { analyse } from '../engine/index.js';
@@ -127,6 +127,8 @@ export function debriefScreen(app, route) {
     h('summary', {}, t('debrief.deeper', { n: tools.length }), fresh.length ? [' ', h('span', { class: 'tag' }, t('debrief.deeper_new', { list: fresh.map((f) => t(`debrief.tool.${f}`)).join(', ') }))] : null),
     h('p', { class: 'note' }, t('debrief.deeper_help')), ...tools.map(([, el]) => el)) : null;
 
+  // The same list scoring uses (a team keeps the mission's own reasons), and the player's reasons that did not fit.
+  const { fit, wrong } = reasonFeedback(mission, run.approach, run.reasons ?? []);
   return h('section', { class: 'debrief' },
     h('h2', {}, t(`mission.${mission.id}.title`), ' – ', t('debrief.title')),
     h('div', { class: `card result ${sc.pass ? 'pass' : 'fail'}`, role: 'status' },
@@ -136,7 +138,8 @@ export function debriefScreen(app, route) {
       h('p', { class: 'note' }, t('debrief.rule'))),
     h('div', { class: 'card' }, h('table', { class: 'score' }, h('caption', {}, t('debrief.breakdown')), h('tbody', {}, rows)),
       h('p', { class: 'note' }, t('debrief.credits', { build: sc.detail.credits.build, run: fmtCredits(tot.runMicro), sandbox: fmtCredits(tot.sandboxMicro ?? 0) })),
-      h('p', { class: 'note' }, t('debrief.reasons', { list: (run.approach === 'team' ? mission.reasonChips.team ?? TEAM_REASONS : mission.reasonChips.correct).map((c) => t(`chip.${c}`)).join(' · ') })),
+      h('p', { class: 'note', 'data-fid': 'reasons-fit' }, t('debrief.reasons', { list: fit.map((c) => t(`chip.${c}`)).join(' · ') })),
+      wrong.length ? h('p', { class: 'note', 'data-fid': 'reasons-wrong' }, t('debrief.reasons_wrong', { list: wrong.map((c) => t(`chip.${c}`)).join(' · '), pct: WRONG_REASON_PCT })) : null,
       analysis.cards.length > mission.parCards ? h('p', { class: 'note', 'data-fid': 'over-par' }, t('debrief.over_par', { n: analysis.cards.length - mission.parCards, par: mission.parCards })) : null,
       sc.detail.overrunMicro > 0 ? h('p', { class: 'alert red' }, t('debrief.overrun', { credits: fmtCredits(sc.detail.overrunMicro) })) : null,
       luckEl),

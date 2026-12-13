@@ -646,3 +646,7 @@ A miss was credited to the strongest control present however little it cut (a sa
 ## Instructor walkthrough 2
 
 With Medium as the default: the mission editor (src/state/custom.js) refuses a winning build with cards the mission does not offer, or hidden in Medium with the right approach and reasons, and says which reason to add; every built-in mission passes it. The brief has a folded answer key (answerKey in src/data/offer.js). Player files record the last run's difficulty (LEVEL_IDS) and the class report counts it per mission, with a note on what 'all cards shown' means. PRD 1.17. Tests: tests/unit/instructor2.test.js J1-J4; learner file tests updated for the level field.
+
+## Walkthrough 3 as blue and red learners
+
+Patch and replay now needs 12 of 15 runs to call a patch a pass (5 of 7 sold a coin-flip m09 swap as a fix). The debrief lists the reasons that fit as scoring counts them and names the player's reasons that did not fit.
