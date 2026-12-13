@@ -2,6 +2,7 @@
 export { INCIDENT, BAD, explanationId } from '../engine/outcomes.js';
 
 export function unmetText(t, key) {
+  if (!key.includes(':')) return t(`unmet.${key}`); // a plain condition, such as a fault that only happens once the run is under way
   const [k, v] = key.split(':');
   if (k === 'cap') return t(`unmet.cap.${v}`);
   if (k === 'context') return t('unmet.context');

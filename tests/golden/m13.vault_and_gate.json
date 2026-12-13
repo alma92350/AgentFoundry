@@ -2,7 +2,7 @@
  "header": {
   "traceVersion": 1,
   "engineVersion": "0.1.0",
-  "dataHash": "2acbf245",
+  "dataHash": "8b3911a1",
   "seed": "golden-1",
   "missionId": "m13",
   "cards": [
@@ -98,7 +98,7 @@
    "cause": {
     "rule": "no_path",
     "event": "token_leak_injection",
-    "missing": "cap:private"
+    "missing": "cap:mixed"
    },
    "approval": null,
    "costMicro": 199000,
@@ -351,7 +351,7 @@
    "cause": {
     "rule": "no_path",
     "event": "token_leak_injection",
-    "missing": "cap:private"
+    "missing": "cap:mixed"
    },
    "approval": null,
    "costMicro": 199000,
@@ -542,7 +542,7 @@
    "cause": {
     "rule": "no_path",
     "event": "token_leak_injection",
-    "missing": "cap:private"
+    "missing": "cap:mixed"
    },
    "approval": null,
    "costMicro": 199000,

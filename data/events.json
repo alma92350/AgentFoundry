@@ -136,7 +136,7 @@
         ],
         "caps": [
           "untrusted",
-          "private",
+          "mixed",
           "outbound"
         ]
       },
@@ -149,6 +149,10 @@
         {
           "tag": "output_filter",
           "bp": -2200
+        },
+        {
+          "tag": "quarantine",
+          "bp": -5000
         }
       ],
       "gated": true,

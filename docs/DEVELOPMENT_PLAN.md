@@ -554,3 +554,7 @@ New level-4 mission after m10. The public chat assistant posted its own token. T
 ## Learner walkthrough round 2: checks
 
 After all items: npm run check (validate 0 problems, every unit test passing), the X-ray audit over every reference build (69,810 steps, no problem), secrets scan 0 hits, denylist 0 hits, bench within budget. PRD 1.7 adds mission 13 to the mission table and a change-log row.
+
+## Red-team walkthrough (R1 to R4)
+
+The adaptive attacker was run three rounds against the best and a failing reference build of every mission. R1: in m00-m05 and m07 (no attack of their own) red had only generic attacks with no path and did no damage even to weak builds; there red now plays the mission's own everyday faults (`redMode`). R2: the attacker opened with the highest base odds (inherited rights, destructive command), so round 1 was often wasted; it now tries the mission's own attacks first (`OWN_FIRST_BP`). R3: each result says why (landed, held by which control, no path and what was missing, or the build coped), and an ordinary mistake on the same case no longer counts as red damage; each card is pressed on 3 cases (`PRESS`) so one lucky roll does not hide a weak build. R4: a test checks that red damages the weak reference within three rounds and a good reference still passes, in every mission. The walkthrough also found the generic injection (`token_leak_injection`) leaking from m12's guarded agent: it now needs private data and outside text in the same agent (`mixed`) and the quarantined reader cuts it. Tests: `tests/unit/redteam.test.js`.
