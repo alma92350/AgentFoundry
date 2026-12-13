@@ -490,3 +490,11 @@ New mission field `queryMicro` (m12: 0.2 credits per search): every explorer pay
 ## E3: a confidential lane (m12)
 
 New card `confidential_lane` (identity family, tag `lane`; a second agent costs 30,000 extra input tokens per case) and a capability flag `mixed` (private data and outside text in the same agent). The hostile-contribution events and `context_in_report` require `mixed`, so with a lane they find no way in; the trifecta warning needs `mixed` as well. The patent search still sends queries, so `context_in_query` still applies and still needs the redactor. New reference build `lane_split` passes with three controls fewer. Other missions are unchanged (`mixed` equals `private` there). Tests: `tests/unit/extensions.test.js`.
+
+# Learner walkthrough round 2 (m00 to m12)
+
+A walkthrough of every mission as a learner, with every card dropped and added in turn on the best reference build over 21 seeds, found lessons that could be skipped and results that misled. Each item below is one commit with its tests in `tests/unit/learner.test.js`.
+
+## I1, I2: needs that were never enforced
+
+m06: leaving out the identity passed with the same score, so the lesson about reading with the reader's own rights could be skipped. `delegated_rights` and `shared_account` now carry the tag `runs_as` and m06 needs it. m09: the brief says the agent needs a deploy key and installs packages, but neither was needed, and without the installer the pin and the egress allowlist could go too. m09 now needs `tag:has_token` and `reads:packages`; the host-shell reference builds gained the installer so they still fail for the destructive command.

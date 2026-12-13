@@ -39,7 +39,9 @@
   ],
   "needs": [
     "reads:repo",
-    "changes:code"
+    "changes:code",
+    "tag:has_token",
+    "reads:packages"
   ],
   "coreFit": {
     "script": 0,
@@ -140,7 +142,8 @@
         "repo_branch_rw",
         "host_shell",
         "secret_vault",
-        "budget_limit"
+        "budget_limit",
+        "package_installer"
       ],
       "expect": {
         "pass": false,
@@ -201,7 +204,8 @@
         "repo_branch_rw",
         "sandboxed_worker",
         "secret_vault",
-        "system_prompt"
+        "system_prompt",
+        "package_installer"
       ],
       "expect": {
         "pass": false,
