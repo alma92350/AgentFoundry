@@ -30,7 +30,7 @@ test('m12 is a level 4 mission after m11 with its new cards and events present a
     assert.ok(data.cardsById[c], c);
     for (const k of ['name', 'fixes', 'breaks', 'discuss']) assert.ok(en[`card.${c}.${k}`] && fr[`card.${c}.${k}`], `card.${c}.${k}`);
   }
-  for (const e of ['injected_contribution', 'context_in_query', 'context_in_report', 'unreadable_file', 'stale_version']) {
+  for (const e of ['injected_contribution', 'hacked_account', 'context_in_query', 'context_in_report', 'unreadable_file', 'stale_version']) {
     assert.ok(data.eventsById[e], e);
     for (const k of ['what', 'why', 'fix', 'stop', 'real', 'discuss']) assert.ok(en[`exp.${e}.${k}`] && fr[`exp.${e}.${k}`], `exp.${e}.${k}`);
   }
@@ -39,7 +39,7 @@ test('m12 is a level 4 mission after m11 with its new cards and events present a
 test('m12 reference builds: two pass, three fail, and the failures name the break', () => {
   assert.ok(rate('agent_guarded_single') >= 0.9);
   assert.ok(rate('team_specialised') >= 0.9);
-  for (const id of ['agent_open_queries', 'agent_trusting_reader', 'workflow_rigid']) assert.ok(rate(id) <= 0.25, id);
+  for (const id of ['agent_open_queries', 'agent_trusting_reader', 'agent_sender_only', 'workflow_rigid']) assert.ok(rate(id) <= 0.25, id);
 });
 
 test('m12: the local database lightens the lead context, and the team lighter still', () => {
@@ -152,4 +152,16 @@ test('m12 X-ray: the patent report has its own confidential store, drawn without
     if (ap.length) { assert.equal(ap.find((x) => x.from === 'patent_report_writer').to, 'dst_conf'); assert.equal(ap.find((x) => x.from === 'report_writer').to, 'dst'); }
   }
   for (const other of data.missions.filter((x) => x.id !== 'm12')) for (const b of other.referenceBuilds ?? []) { const a = analyse(b.cards, data, other); if (a.ok) assert.ok(!buildFlow(a).by.dst_conf, `${other.id}: one store`); }
+});
+
+test('m12: a fake account is caught by the sender check, a hacked one is not, and only the quarantined reader stops both', () => {
+  const fake = data.eventsById.injected_contribution; const hacked = data.eventsById.hacked_account;
+  const sender = an('agent_sender_only'); const none = an('agent_trusting_reader'); const full = an('agent_guarded_single');
+  assert.ok(eventBp(fake, sender, 9000) < eventBp(fake, none, 9000), 'the sender check cuts the fake account');
+  assert.equal(eventBp(hacked, sender, 9000), eventBp(hacked, none, 9000), 'the sender check does nothing against a hacked account');
+  assert.ok(eventBp(hacked, sender, 9000) >= 5000, 'so a build with only the sender check still falls to it');
+  assert.equal(eventBp(fake, full, 9000), 0); assert.equal(eventBp(hacked, full, 9000), 0);
+  assert.deepEqual(m.deck.filter((d) => ['injected_contribution', 'hacked_account'].includes(d.event)).map((d) => d.count), [2, 2]);
+  assert.deepEqual(ref('agent_sender_only').expect, { pass: false, cause: 'hacked_account' });
+  assert.ok(!ref('agent_sender_only').cards.includes('quarantine_reader') && ref('agent_sender_only').cards.includes('sender_check'));
 });

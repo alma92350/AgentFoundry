@@ -41,7 +41,7 @@ export const SITE = {
   gpu_queue: 'think', invented_agreement: 'think', false_attribution: 'think', guessed_status: 'think', invented_reference: 'think', forgotten_rule: 'think', missing_connector_claim: 'think',
   gap_invention: 'think', overclaimed_fto: 'think', invention_in_query: 'query',
   runaway_loop: 'loop',
-  injected_contribution: 'attack', context_in_query: 'query', context_in_report: 'write', unreadable_file: 'read', stale_version: 'read',
+  injected_contribution: 'attack', hacked_account: 'attack', context_in_query: 'query', context_in_report: 'write', unreadable_file: 'read', stale_version: 'read',
   silent_write_failure: 'write', merge_conflict: 'write', unreviewed_push: 'write', wrong_release: 'read',
   false_block: 'check',
   poisoned_handoff: 'attack', inherited_rights: 'attack', runaway_fanout: 'loop', conflicting_writes: 'write', consensus_wrong_together: 'team',

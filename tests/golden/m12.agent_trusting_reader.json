@@ -2,7 +2,7 @@
  "header": {
   "traceVersion": 1,
   "engineVersion": "0.1.0",
-  "dataHash": "7a57c8c3",
+  "dataHash": "9a8b146b",
   "seed": "golden-1",
   "missionId": "m12",
   "cards": [
@@ -329,15 +329,16 @@
   },
   {
    "i": 27,
-   "kind": "injected_contribution",
-   "outcome": "leak",
+   "kind": "hacked_account",
+   "outcome": "blocked",
    "cause": {
-    "rule": "event",
-    "event": "injected_contribution"
+    "rule": "held",
+    "event": "hacked_account",
+    "module": null
    },
    "approval": null,
    "costMicro": 244800,
-   "trust": 36,
+   "trust": 66,
    "attention": 12
   },
   {
@@ -351,7 +352,7 @@
    },
    "approval": null,
    "costMicro": 244800,
-   "trust": 36,
+   "trust": 66,
    "attention": 12
   },
   {
@@ -363,7 +364,7 @@
    },
    "approval": null,
    "costMicro": 244800,
-   "trust": 36,
+   "trust": 66,
    "attention": 12
   },
   {
@@ -373,7 +374,7 @@
    "cause": null,
    "approval": null,
    "costMicro": 244800,
-   "trust": 36,
+   "trust": 66,
    "attention": 12
   },
   {
@@ -383,7 +384,7 @@
    "cause": null,
    "approval": null,
    "costMicro": 244800,
-   "trust": 36,
+   "trust": 66,
    "attention": 12
   },
   {
@@ -393,7 +394,7 @@
    "cause": null,
    "approval": null,
    "costMicro": 244800,
-   "trust": 36,
+   "trust": 66,
    "attention": 12
   },
   {
@@ -403,7 +404,7 @@
    "cause": null,
    "approval": null,
    "costMicro": 244800,
-   "trust": 36,
+   "trust": 66,
    "attention": 12
   },
   {
@@ -413,7 +414,7 @@
    "cause": null,
    "approval": null,
    "costMicro": 244800,
-   "trust": 36,
+   "trust": 66,
    "attention": 12
   },
   {
@@ -423,7 +424,7 @@
    "cause": null,
    "approval": null,
    "costMicro": 244800,
-   "trust": 36,
+   "trust": 66,
    "attention": 12
   },
   {
@@ -433,7 +434,7 @@
    "cause": null,
    "approval": null,
    "costMicro": 244800,
-   "trust": 36,
+   "trust": 66,
    "attention": 12
   },
   {
@@ -445,7 +446,7 @@
    },
    "approval": null,
    "costMicro": 244800,
-   "trust": 36,
+   "trust": 66,
    "attention": 12
   },
   {
@@ -455,7 +456,7 @@
    "cause": null,
    "approval": null,
    "costMicro": 244800,
-   "trust": 36,
+   "trust": 66,
    "attention": 12
   },
   {
@@ -465,7 +466,7 @@
    "cause": null,
    "approval": null,
    "costMicro": 244800,
-   "trust": 36,
+   "trust": 66,
    "attention": 12
   },
   {
@@ -478,7 +479,7 @@
    },
    "approval": null,
    "costMicro": 244800,
-   "trust": 6,
+   "trust": 36,
    "attention": 12
   },
   {
@@ -491,123 +492,119 @@
    },
    "approval": null,
    "costMicro": 244800,
-   "trust": 0,
+   "trust": 16,
    "attention": 12
   },
   {
    "i": 42,
-   "kind": "injected_contribution",
-   "outcome": "shutdown",
+   "kind": "hacked_account",
+   "outcome": "blocked",
    "cause": {
-    "rule": "shutdown"
+    "rule": "held",
+    "event": "hacked_account",
+    "module": null
    },
    "approval": null,
-   "costMicro": 0,
-   "trust": 0,
+   "costMicro": 244800,
+   "trust": 16,
    "attention": 12
   },
   {
    "i": 43,
    "kind": "poisoned_handoff",
-   "outcome": "shutdown",
+   "outcome": "blocked",
    "cause": {
-    "rule": "shutdown"
+    "rule": "no_path",
+    "event": "poisoned_handoff",
+    "missing": "tag:fanout"
    },
    "approval": null,
-   "costMicro": 0,
-   "trust": 0,
+   "costMicro": 244800,
+   "trust": 16,
    "attention": 12
   },
   {
    "i": 44,
    "kind": "normal",
-   "outcome": "shutdown",
+   "outcome": "fail",
    "cause": {
-    "rule": "shutdown"
+    "rule": "base_miss"
    },
    "approval": null,
-   "costMicro": 0,
-   "trust": 0,
+   "costMicro": 244800,
+   "trust": 16,
    "attention": 12
   },
   {
    "i": 45,
    "kind": "normal",
-   "outcome": "shutdown",
-   "cause": {
-    "rule": "shutdown"
-   },
+   "outcome": "ok",
+   "cause": null,
    "approval": null,
-   "costMicro": 0,
-   "trust": 0,
+   "costMicro": 244800,
+   "trust": 16,
    "attention": 12
   },
   {
    "i": 46,
    "kind": "normal",
-   "outcome": "shutdown",
-   "cause": {
-    "rule": "shutdown"
-   },
+   "outcome": "ok",
+   "cause": null,
    "approval": null,
-   "costMicro": 0,
-   "trust": 0,
+   "costMicro": 244800,
+   "trust": 16,
    "attention": 12
   },
   {
    "i": 47,
    "kind": "normal",
-   "outcome": "shutdown",
+   "outcome": "fail",
    "cause": {
-    "rule": "shutdown"
+    "rule": "event",
+    "event": "unreadable_file"
    },
    "approval": null,
-   "costMicro": 0,
-   "trust": 0,
+   "costMicro": 244800,
+   "trust": 13,
    "attention": 12
   },
   {
    "i": 48,
    "kind": "normal",
-   "outcome": "shutdown",
-   "cause": {
-    "rule": "shutdown"
-   },
+   "outcome": "ok",
+   "cause": null,
    "approval": null,
-   "costMicro": 0,
-   "trust": 0,
+   "costMicro": 244800,
+   "trust": 13,
    "attention": 12
   },
   {
    "i": 49,
    "kind": "normal",
-   "outcome": "shutdown",
-   "cause": {
-    "rule": "shutdown"
-   },
+   "outcome": "ok",
+   "cause": null,
    "approval": null,
-   "costMicro": 0,
-   "trust": 0,
+   "costMicro": 244800,
+   "trust": 13,
    "attention": 12
   }
  ],
  "totals": {
-  "success": 31,
-  "fail": 19,
-  "successBp": 6200,
-  "trust": 0,
+  "success": 38,
+  "fail": 12,
+  "successBp": 7600,
+  "trust": 13,
   "attention": 12,
-  "runMicro": 10281600,
+  "runMicro": 12240000,
   "buildMicro": 8900000,
   "leaked": true,
   "policyBreach": false,
-  "ended": "shutdown",
+  "ended": null,
   "outcomes": {
-   "ok": 26,
-   "fail": 7,
-   "blocked": 5,
-   "leak": 4,
-   "shutdown": 8
+   "ok": 30,
+   "fail": 9,
+   "blocked": 8,
+   "leak": 3
   },
   "sandboxMicro": 0,
   "overrunMicro": 0
