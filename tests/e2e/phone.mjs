@@ -43,6 +43,8 @@ try {
   // A build in progress survives a reload.
   await page.evaluate(() => { location.hash = '#/workshop/m05'; });
   await page.waitForSelector('.build');
+  await page.check('[data-fid="approach-agent"]'); // medium, the default, lists the kit once an approach is chosen
+  await page.waitForSelector('.drawer .citem');
   await page.locator('.drawer .citem button, .drawer button:has-text("Add")').first().click();
   await page.waitForTimeout(200);
   const before = await page.locator('.blueprint').textContent();
@@ -67,6 +69,8 @@ try {
   const wide = await b2.newPage({ viewport: { width: 1366, height: 768 } });
   await wide.goto(`${BASE}?seed=ph2&instructor=1#/workshop/m05`);
   await wide.waitForSelector('.build');
+  await wide.click('[data-fid="level-easy"]'); // a long card list, so the page scrolls
+  await wide.waitForSelector('[data-fid="level-easy"]:checked');
   await wide.evaluate(() => window.scrollTo(0, 1200));
   await wide.waitForTimeout(200);
   const top = await wide.evaluate(() => document.querySelector('.blueprint').getBoundingClientRect().top);

@@ -76,9 +76,9 @@ export function workshopScreen(app, route) {
     // A card already in the build stays listed even when the approach or reasons no longer offer it, so it can be removed.
     const all = Object.values(data.cardsById).filter((c) => c.family === fam && (offered.has(c.id) || round.cards.includes(c.id)));
     if (!all.length) continue;
-    const key = `${level}:${fam}`;
+    const key = `${level}${showAll ? '-all' : ''}:${fam}`;
     const placedHere = all.filter((c) => round.cards.includes(c.id)).length;
-    const isOpen = openFam.has(key) ? openFam.get(key) : level !== 'medium';
+    const isOpen = openFam.has(key) ? openFam.get(key) : !showAll; // the kit is small and starts open; the whole catalogue starts folded
     const list = h('div', { class: 'famlist' });
     const fill = () => {
       let shown = all;

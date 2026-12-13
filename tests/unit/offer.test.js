@@ -96,6 +96,10 @@ test('O8: medium is the default and comes before the approach; a build from outs
   assert.match(w, /const offKit = !!kit && round\.cards\.some\(\(id\) => !kit\.has\(id\)\)/);
   assert.match(w, /const runLevel = level === 'medium' && \(showAll \|\| offKit\) \? 'medium_all' : level/);
   assert.match(w, /deploy\(round, mission, data, instructor, runLevel\)/);
+  // Regression (deploy smoke test): medium folded every category, as it did when it listed the whole catalogue, so
+  // the kit's cards were hidden. The kit starts open; only "show all" starts folded.
+  assert.match(w, /const isOpen = openFam\.has\(key\) \? openFam\.get\(key\) : !showAll;/);
+  assert.doesNotMatch(w, /: level !== 'medium';/);
   assert.match(w, /c\.family === fam && \(offered\.has\(c\.id\) \|\| round\.cards\.includes\(c\.id\)\)/, 'a placed card stays listed so it can be removed');
   for (const s of [en, fr]) for (const k of ['workshop.show_all', 'workshop.kit_note', 'workshop.kit_none', 'workshop.off_kit', 'workshop.no_bonus_all', 'workshop.no_bonus_off', 'workshop.level.medium_all']) assert.ok(s[k], k);
   assert.match(en['approach.title'], /^2\./); assert.match(en['workshop.level.title'], /^1\./);

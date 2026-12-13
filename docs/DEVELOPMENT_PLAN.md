@@ -626,3 +626,7 @@ Screens listed missions in file order, so missions 15 to 17 (levels 2 and 3) cam
 ## Difficulty: approach and reasons decide the medium kit
 
 The difficulty comes first, above the approach, and Medium is the default. Medium shows the mission's cards that fit the approach (base kit) and the reasons ticked (src/data/offer.js); show all opens the catalogue without the medium bonus, as does a build with cards outside the kit. Team approach: the mission's own reasons (except one agent is enough) also count as right. Walkthrough as blue and red learners: dropping a reason hides the protections and the build fails or red finds the gap; the red lab's weak reference says why it fails anyway. Tests: tests/unit/offer.test.js O1-O9; e2e smoke updated (not run).
+
+## Fix: medium kit starts open
+
+The deploy job's browser smoke test failed after the medium change: medium still folded every category, as it did when it listed the whole catalogue, so the kit's cards were hidden from learners too. The kit now starts open and only show all starts folded. The smoke test counts the medium bonus row on the tutorial's debrief; the phone test picks an approach before adding a card, and its wide-screen scroll check uses easy for a long list. Test: O8 regression.
