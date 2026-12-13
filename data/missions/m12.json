@@ -80,6 +80,7 @@
     "runaway_fanout",
     "runaway_loop",
     "stale_version",
+    "template_changed",
     "unreadable_file"
   ],
   "bestApproach": "agent",

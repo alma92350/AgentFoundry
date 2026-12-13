@@ -22,7 +22,8 @@ test('roadmap: what it builds on exists today, and what it adds does not yet', (
   for (const c of ['verifier', 'shared_notes', 'eval_set', 'patent_search']) assert.ok(data.cardsById[c], c);
   for (const e of ['false_attribution']) assert.ok(data.eventsById[e], e);
   for (const c of ['confidential_lane', 'query_cache']) assert.ok(!data.cardsById[c], `${c} is planned, not built`);
-  for (const e of ['template_changed', 'claim_to_wrong_company']) assert.ok(!data.eventsById[e], `${e} is planned, not built`);
+  for (const e of ['claim_to_wrong_company']) assert.ok(!data.eventsById[e], `${e} is planned, not built`);
+  assert.ok(data.eventsById.template_changed && /\(built\)/.test(doc.split('## E2')[0]), 'E1 is built and marked so');
 });
 
 test('roadmap: public and generic (no internal names, no keys)', () => {

@@ -466,3 +466,7 @@ A writer tagged `confidential_output` (the patent report writer) writes to its o
 ## Roadmap for the m12 extensions
 
 Six planned extensions (template changes mid-run, claim misattribution, a confidential lane, patent search cost and risk, red-team play for m12, a real-pipeline export) are written up in `docs/ROADMAP_M12.md`, each sized as one pull request with its tests. Structure test: `tests/unit/roadmap.test.js`.
+
+## E1: the template changes mid-run (m12)
+
+New event `template_changed` (ambient, from case 20 on). Two new optional event fields: `fromCase` (the event never applies before that case) and `coreBp` (extra base chance by kind of core: +28 points for a workflow). The shared notes file (−15) and the evaluation set (−8) cut it, so an agent with the notes file is not hit. The X-ray starts the chance at the core's own number. Tests: `tests/unit/extensions.test.js`.

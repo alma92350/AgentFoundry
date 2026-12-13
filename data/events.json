@@ -1050,6 +1050,37 @@
         "fail": true,
         "trust": -3
       }
+    },
+    {
+      "id": "template_changed",
+      "family": "fault",
+      "mode": "ambient",
+      "requires": {
+        "core": [
+          "workflow",
+          "agent"
+        ]
+      },
+      "baseBp": 1200,
+      "coreBp": {
+        "workflow": 2800
+      },
+      "fromCase": 20,
+      "reducers": [
+        {
+          "tag": "shared_notes",
+          "bp": -1500
+        },
+        {
+          "tag": "eval_set",
+          "bp": -800
+        }
+      ],
+      "gated": false,
+      "effect": {
+        "fail": true,
+        "trust": -3
+      }
     }
   ]
 }

@@ -2,7 +2,7 @@
 
 Author: almaatla. Status: planned, nothing here is built yet. Each extension is one pull request with its own tests. Order is by learning value per effort. All content stays synthetic and generic.
 
-## E1. The template changes mid-run
+## E1. The template changes mid-run (built)
 
 - **Learner story:** the expert refines the report template over time. Halfway through a run the template changes, and a rigid workflow keeps filling the old one while an agent with the shared notes file adapts.
 - **Engine change:** new ambient event `template_changed` with `pressure`-style timing (it only applies to cases after a given index, via a new optional event field `fromCase`); reducers `shared_notes` and `eval_set`; a workflow core is hit hard, an agent less.
