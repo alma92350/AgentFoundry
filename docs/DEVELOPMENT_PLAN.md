@@ -522,3 +522,7 @@ In m04 the build with every control stacked on (79) beat the best reference (74)
 ## I8: instructions say what they are
 
 System instructions changed the score by 0 to 2 points almost everywhere, and nothing said why. In the X-ray, the step where the instructions reach the model now explains that they act only on the model's own answer: they lower the odds of a wrong step but lock nothing. A rule check by the instructions (should one ever stop a case) has its own wording too. An agent build with instructions gets a debrief note saying what does lock a step: fixed steps, narrow tools, a check, a vault.
+
+## I4 follow-up
+
+When the 20 hidden seeds came back, the debrief raised any robust pass to three stars, including one that went over budget. The upgrade now skips an over-budget pass and uses the shared ROBUST_AT constant instead of a copied 16.

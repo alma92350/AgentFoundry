@@ -130,3 +130,8 @@ test('I8: in the X-ray the instructions check the model answer and say they lock
   assert.match(readFileSync(new URL('../../src/ui/debrief.js', import.meta.url), 'utf8'), /debrief\.prompt_note/);
   assert.ok(en['debrief.prompt_note'] && fr['debrief.prompt_note']);
 });
+
+test('I4: the debrief never raises an over-budget pass to three stars when the hidden seeds come back', () => {
+  const src = readFileSync(new URL('../../src/ui/debrief.js', import.meta.url), 'utf8');
+  assert.match(src, /sc\.pass && !sc\.overBudget && lk\.passes >= ROBUST_AT \? 3/);
+});

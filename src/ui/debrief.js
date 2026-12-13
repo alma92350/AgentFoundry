@@ -2,6 +2,7 @@ import { TEAM_REASONS } from '../engine/score.js';
 import { h } from './h.js';
 import { fmtCredits } from '../i18n/index.js';
 import { analyse } from '../engine/index.js';
+import { ROBUST_AT } from '../engine/constants.js';
 import { causeText, explanationId } from './describe.js';
 import { newRound } from '../state/round.js';
 import { usecaseMarkdown, downloadText } from '../export/usecase.js';
@@ -27,7 +28,7 @@ export function debriefScreen(app, route) {
   const starsEl = h('span', { class: 'stars', 'aria-label': t('board.stars', { n: sc.stars }) }, '★'.repeat(sc.stars) + '☆'.repeat(3 - sc.stars));
   const luckEl = h('p', { class: 'luck', 'aria-live': 'polite', 'data-fid': 'luck' }, t('luck.computing'));
   computeLuck(app, { cards: run.cards, missionId: mission.id, seed: round.seed, approach: run.approach, reasons: run.reasons, spentMicro: run.spentMicro ?? 0, extraHalfDays: run.extraHalfDays ?? 0 }).then((lk) => {
-    const stars = sc.pass && lk.passes >= 16 ? 3 : sc.stars;
+    const stars = sc.pass && !sc.overBudget && lk.passes >= ROBUST_AT ? 3 : sc.stars; // an over-budget pass keeps its one star
     const prior = store.get().save.progress[mission.id];
     if (stars > (prior?.stars ?? 0)) app.saveProgress(mission.id, { stars, best: Math.max(sc.total, prior?.best ?? 0) });
     starsEl.textContent = '★'.repeat(stars) + '☆'.repeat(3 - stars);
