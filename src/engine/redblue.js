@@ -12,7 +12,8 @@ export const PRESS = 3; // cases each red card is played on
 
 // What red may see.
 export function panelOf(analysis) {
-  return { reads: [...analysis.caps.reads], changes: [...analysis.caps.changes], sends: [...analysis.caps.sends], flags: { ...analysis.flags } };
+  // The kind of system (script, workflow or agent) shows from the outside, so red sees it too; the cards stay hidden.
+  return { core: analysis.core ?? null, reads: [...analysis.caps.reads], changes: [...analysis.caps.changes], sends: [...analysis.caps.sends], flags: { ...analysis.flags } };
 }
 
 // Points come from the data (attackPoints); without it, one point per 2000 basis points of base chance.
@@ -31,7 +32,9 @@ export function redMode(data, mission) {
 export function drawHand(data, seed, extra = 0, mission = null) {
   if (redMode(data, mission) === 'fault') return missionEvents(data, mission).filter((id) => data.eventsById[id].family !== 'attack');
   const all = data.events.filter((e) => e.family === 'attack').map((e) => e.id).sort();
-  const own = mission ? missionEvents(data, mission).filter((id) => data.eventsById[id].family === 'attack') : [];
+  const mine = mission ? missionEvents(data, mission).filter((id) => data.eventsById[id].family === 'attack') : [];
+  // The second card of a chain that starts with one of the mission's own attacks comes too, so the chain can be played.
+  const own = [...new Set([...mine, ...mine.map((id) => data.eventsById[id].chain?.then).filter((id) => id && data.eventsById[id])])];
   const rest = derive(seed, 'red', 'hand').shuffle(all.filter((id) => !own.includes(id)));
   const attacks = [...own, ...rest].slice(0, Math.max(HAND_SIZE + extra, own.length));
   // The mission's everyday faults come too: a build can be weak to a bad day as much as to an attacker.
@@ -49,16 +52,18 @@ export function eventsForPicker(data, mission) {
 }
 
 // What red can tell from the panel: 'visible' (everything it needs shows), 'gamble' (nothing it needs is missing from the
-// panel, but it also needs a part red cannot see, so it may find no way in), or 'none' (a flag it needs is not there).
+// panel, but it also needs a part red cannot see, so it may find no way in), or 'none' (a flag or the kind of system it needs is not there).
 export function playability(ev, panel) {
   if (!playable(ev, panel)) return 'none';
   const r = ev.requires ?? {};
-  return (r.tags ?? []).length || (r.core ?? []).length || ev.minContextBp || ev.fromCase ? 'gamble' : 'visible';
+  return (r.tags ?? []).length || ev.minContextBp || ev.fromCase ? 'gamble' : 'visible';
 }
 
 // A card is playable only when every capability flag it needs shows in the panel.
-// Tag and core requirements are hidden from red: a card can be playable and still find no path.
+// Tag requirements are hidden from red (the kind of system is not): a card can be playable and still find no path.
 export function playable(ev, panel) {
+  const core = ev.requires.core ?? [];
+  if (core.length && panel.core && !core.includes(panel.core)) return false; // red can see the kind of system
   return (ev.requires.caps ?? []).every((c) => panel.flags[c]);
 }
 
