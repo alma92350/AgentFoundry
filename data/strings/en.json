@@ -13,6 +13,7 @@
  "board.badges": "Badges: {list}",
  "board.budget": "Budget {credits} credits",
  "board.deadline": "Deadline {days} days",
+ "board.expert": "EXPERT: a real project, with confidential data, outside text and teams",
  "board.intro": "Pick a job. Each one asks for a build, then runs 50 simulated cases through it. All documents, mails and systems in the game are synthetic.",
  "board.level": "Level {level}",
  "board.locked": "Locked: pass \"{mission}\" first.",
