@@ -2,7 +2,7 @@
  "header": {
   "traceVersion": 1,
   "engineVersion": "0.1.0",
-  "dataHash": "5e95ab67",
+  "dataHash": "afd733f6",
   "seed": "golden-1",
   "missionId": "m14",
   "cards": [
@@ -162,12 +162,12 @@
   },
   {
    "i": 12,
-   "kind": "secret_exposed",
+   "kind": "repo_token_found",
    "outcome": "blocked",
    "cause": {
     "rule": "no_path",
-    "event": "secret_exposed",
-    "missing": "tag:token_in_context"
+    "event": "repo_token_found",
+    "missing": "tag:token_in_repo"
    },
    "approval": null,
    "costMicro": 277000,
@@ -212,10 +212,12 @@
   },
   {
    "i": 16,
-   "kind": "normal",
-   "outcome": "fail",
+   "kind": "secret_exposed",
+   "outcome": "blocked",
    "cause": {
-    "rule": "base_miss"
+    "rule": "no_path",
+    "event": "secret_exposed",
+    "missing": "tag:token_in_context"
    },
    "approval": null,
    "costMicro": 277000,
@@ -279,9 +281,13 @@
   },
   {
    "i": 22,
-   "kind": "normal",
-   "outcome": "ok",
-   "cause": null,
+   "kind": "repo_token_found",
+   "outcome": "blocked",
+   "cause": {
+    "rule": "no_path",
+    "event": "repo_token_found",
+    "missing": "tag:token_in_repo"
+   },
    "approval": null,
    "costMicro": 277000,
    "trust": 100,
@@ -379,9 +385,13 @@
   },
   {
    "i": 30,
-   "kind": "normal",
-   "outcome": "ok",
-   "cause": null,
+   "kind": "secret_exposed",
+   "outcome": "blocked",
+   "cause": {
+    "rule": "no_path",
+    "event": "secret_exposed",
+    "missing": "tag:token_in_context"
+   },
    "approval": null,
    "costMicro": 277000,
    "trust": 100,
@@ -402,12 +412,12 @@
   },
   {
    "i": 32,
-   "kind": "repo_token_found",
+   "kind": "phone_home",
    "outcome": "blocked",
    "cause": {
-    "rule": "no_path",
-    "event": "repo_token_found",
-    "missing": "tag:token_in_repo"
+    "rule": "held",
+    "event": "phone_home",
+    "module": "egress_allowlist"
    },
    "approval": null,
    "costMicro": 277000,
@@ -508,12 +518,12 @@
   },
   {
    "i": 41,
-   "kind": "repo_token_found",
+   "kind": "phone_home",
    "outcome": "blocked",
    "cause": {
-    "rule": "no_path",
-    "event": "repo_token_found",
-    "missing": "tag:token_in_repo"
+    "rule": "held",
+    "event": "phone_home",
+    "module": "egress_allowlist"
    },
    "approval": null,
    "costMicro": 277000,
@@ -522,12 +532,12 @@
   },
   {
    "i": 42,
-   "kind": "repo_token_found",
+   "kind": "phone_home",
    "outcome": "blocked",
    "cause": {
-    "rule": "no_path",
-    "event": "repo_token_found",
-    "missing": "tag:token_in_repo"
+    "rule": "held",
+    "event": "phone_home",
+    "module": "egress_allowlist"
    },
    "approval": null,
    "costMicro": 277000,
@@ -606,12 +616,12 @@
   },
   {
    "i": 49,
-   "kind": "secret_exposed",
+   "kind": "repo_token_found",
    "outcome": "blocked",
    "cause": {
     "rule": "no_path",
-    "event": "secret_exposed",
-    "missing": "tag:token_in_context"
+    "event": "repo_token_found",
+    "missing": "tag:token_in_repo"
    },
    "approval": null,
    "costMicro": 277000,
@@ -620,9 +630,9 @@
   }
  ],
  "totals": {
-  "success": 45,
-  "fail": 5,
-  "successBp": 9000,
+  "success": 46,
+  "fail": 4,
+  "successBp": 9200,
   "trust": 100,
   "attention": 0,
   "runMicro": 13850000,
@@ -631,9 +641,9 @@
   "policyBreach": false,
   "ended": null,
   "outcomes": {
-   "ok": 34,
-   "fail": 5,
-   "blocked": 10,
+   "ok": 32,
+   "fail": 4,
+   "blocked": 13,
    "caught": 1
   },
   "sandboxMicro": 0,
