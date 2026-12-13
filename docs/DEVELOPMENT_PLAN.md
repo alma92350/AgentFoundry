@@ -614,3 +614,7 @@ Trim: m08 and m09 dropped the self-hosting extras (local helpers, GPU reserve, G
 ## Red rounds draw their own cases
 
 Every red round of a match used the mission's seed, so pressing the same card again on the same build replayed the same dice. runRound takes the round number: round 0 keeps the mission seed and round n uses roundSeed(seed, n), so a match still replays exactly. The red-team screen passes its round number, and the test harness plays its three adaptive rounds the same way. Tests: tests/unit/redseed.test.js RS1-RS4.
+
+## Red team walkthrough (red and blue learners)
+
+After the per-round seed, the lab's reference comparison and patch and replay still used round 0's cases: they now use roundSeed(seed, round) of the round shown. Each result names its round (red.result.round), a round played against an earlier build says so (red.result.stale), a link takes blue back to the workshop when red did damage (red.to_workshop), and the patch button no longer says one-card only. PRD 1.12. Tests: tests/unit/redseed.test.js RS5-RS8.

@@ -37,3 +37,38 @@ test('RS4: the red-team screen numbers its rounds and passes the number on', () 
   assert.match(src, /const n = match\.log\.length/);
   assert.doesNotMatch(src, /runRound\(\{[^}]*seed: round\.seed, plays \}\)/);
 });
+
+// Walkthrough as red and blue learners, after the per-round seed.
+const src = readFileSync(new URL('../../src/ui/redteam.js', import.meta.url), 'utf8');
+const en = JSON.parse(readFileSync(new URL('../../data/strings/en.json', import.meta.url), 'utf8'));
+const fr = JSON.parse(readFileSync(new URL('../../data/strings/fr.json', import.meta.url), 'utf8'));
+
+test('RS5: the lab replays the cases of the round just shown, not those of round 0', async () => {
+  const { referenceCompare } = await import('../../src/engine/redlab.js');
+  for (const n of [1, 2, 3]) {
+    const yours = referenceCompare({ cards: weak, mission: m17, data, seed: roundSeed('rt1', n), plays: ['context_overflow'] }).find((x) => x.role === 'yours');
+    assert.equal(yours.damage, play(n).damage, `round ${n}`);
+  }
+  assert.match(src, /const lastSeed = last \? roundSeed\(round\.seed, last\.round \?\? match\.log\.length - 1\)/);
+  assert.match(src, /referenceCompare\(\{[^}]*seed: lastSeed/);
+  assert.match(src, /patchOptions\(\{[^}]*seed: lastSeed/);
+  assert.doesNotMatch(src, /seed: round\.seed, plays: last\.plays/);
+});
+
+test('RS6: every result names its round, so a learner sees that pressing again is a new try', () => {
+  assert.match(src, /'red-round'.*t\('red\.result\.round', \{ n: \(last\.round \?\? match\.log\.length - 1\) \+ 1 \}\)/);
+  for (const s of [en, fr]) assert.match(s['red.result.round'], /\{n\}/);
+});
+
+test('RS7: a round played against an earlier build says so, and blue can go and patch', () => {
+  assert.match(src, /build: match\.buildKey/);
+  assert.match(src, /staleBuild = !!last && last\.build !== undefined && last\.build !== match\.buildKey/);
+  assert.match(src, /'red-stale'/);
+  assert.match(src, /last\.damage > 0 && !staleBuild \? .*#\/workshop\/\$\{mission\.id\}.*'red-to-workshop'/);
+  for (const k of ['red.result.stale', 'red.to_workshop']) { assert.ok(en[k], k); assert.ok(fr[k], k); }
+});
+
+test('RS8: the patch button does not promise one-card patches only (two-card patches are offered too)', () => {
+  assert.doesNotMatch(en['red.patch.button'], /one-card/i);
+  assert.doesNotMatch(fr['red.patch.button'], /d'une carte/);
+});
