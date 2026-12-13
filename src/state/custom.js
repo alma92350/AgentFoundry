@@ -1,7 +1,8 @@
 // Instructor-made missions. A mission file is data only: it is validated with the shared schema validator
 // and checked by simulating its reference builds; nothing in it is ever executed.
 import { validateSchema } from '../data/validate.js';
-import { analyse, simulate, scoreRun } from '../engine/index.js';
+import { analyse, simulate, scoreRun, correctReasons } from '../engine/index.js';
+import { mediumOffer } from '../data/offer.js';
 
 export const MAX_MISSION_BYTES = 64 * 1024;
 export const MAX_CUSTOM = 10;
@@ -49,6 +50,12 @@ export function checkMission(text, data, strings, schema, existingIds = []) {
   if (wins < 1 || m.referenceBuilds.length - wins < 1) problems.push('add at least one winning and one losing reference build');
   for (const b of m.referenceBuilds) for (const c of b.cards) if (!data.cardsById[c]) problems.push(`reference build ${b.id}: unknown card "${c}"`);
   if (problems.length) return done();
+  // Easy and Medium show only the mission's own cards, so a winner must be built from them.
+  for (const b of m.referenceBuilds.filter((x) => x.expect.pass)) {
+    const off = b.cards.filter((c) => !m.cards.includes(c));
+    if (off.length) problems.push(`winning build ${b.id} uses cards the mission does not offer (${off.join(', ')}): add them to "cards"`);
+  }
+  if (problems.length) return done();
 
   // The mission is playable only if its winners win and its losers lose.
   const mission = { ...m };
@@ -60,6 +67,13 @@ export function checkMission(text, data, strings, schema, existingIds = []) {
     for (let i = 0; i < REF_SEEDS; i++) {
       const trace = simulate({ cards: b.cards, mission, data: withIt, seed: `ref-${i}` });
       if (scoreRun({ trace, analysis: a, mission, approach: a.core, reasons: m.reasonChips.correct }).pass) pass++;
+    }
+    // Medium, the default level, shows the cards that fit the approach and the reasons: the right ones must show the winner.
+    if (b.expect.pass) {
+      const approach = b.cards.some((c) => data.cardsById[c].family === 'multiagent') ? 'team' : a.core;
+      const kit = mediumOffer(data, approach, correctReasons(m, approach), m.cards);
+      const hidden = b.cards.filter((c) => !kit.has(c));
+      if (hidden.length) problems.push(`winning build ${b.id}: in Medium, the ${approach} approach with the right reasons does not show ${hidden.join(', ')}; add the reason that calls for it to reasonChips.correct (see src/data/offer.js)`);
     }
     const rate = Math.round((pass * 100) / REF_SEEDS);
     const ok = b.expect.pass ? rate >= 90 : rate <= 25;

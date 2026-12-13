@@ -5,7 +5,7 @@ import { contextGauge } from '../engine/blueprint.js';
 import { fmtDays, fmtCredits } from '../i18n/index.js';
 import { cityMap } from '../render/map.js';
 import { isUnlocked } from '../state/unlocks.js';
-import { mediumOffer } from '../data/offer.js';
+import { mediumOffer, answerKey } from '../data/offer.js';
 import { canDeploy, canSandbox, deploy, sandbox, MAX_DEPLOYS, MAX_SANDBOX, setApproach, toggleCard, toggleReason } from '../state/round.js';
 
 const APPROACHES = ['script', 'workflow', 'agent', 'team'];
@@ -27,7 +27,7 @@ export function workshopScreen(app, route) {
   const update = (r) => { app.setRound(r); app.rerender(); };
 
   const root = h('section', { class: 'workshop' }, h('h2', {}, t(`mission.${mission.id}.title`)));
-  root.append(briefCard(t, mission, instructor));
+  root.append(briefCard(t, mission, instructor, data));
 
   // Scripted tutorial, step 1: run the agent the brief suggests, see it fail, then rebuild.
   if (round.tutorial?.step === 'demo') {
@@ -166,7 +166,9 @@ function roundTimer(app, round, instructor, update) {
   return { el, locked, dispose: () => clearInterval(iv) };
 }
 
-function briefCard(t, mission, instructor) {
+function briefCard(t, mission, instructor, data) {
+  const key = instructor ? answerKey(mission, data) : null;
+  const chips = (rs) => rs.map((r) => t(`chip.${r}`)).join(' · ');
   return h('div', { class: 'card brief' },
     h('p', {}, t(`mission.${mission.id}.brief`)),
     h('ul', { class: 'facts' },
@@ -175,7 +177,10 @@ function briefCard(t, mission, instructor) {
       h('li', {}, t('board.deadline', { days: mission.deadlineDays })),
       h('li', {}, t('brief.class', { cls: t(`class.${mission.dataClass}`) })),
       h('li', {}, t('brief.tests'))),
-    instructor ? h('p', { class: 'note' }, t('brief.instructor', { hint: t(`mission.${mission.id}.hint`), trap: mission.trap ? t('brief.trap_yes') : t('brief.trap_no') })) : null);
+    instructor ? h('p', { class: 'note' }, t('brief.instructor', { hint: t(`mission.${mission.id}.hint`), trap: mission.trap ? t('brief.trap_yes') : t('brief.trap_no') })) : null,
+    key ? h('details', { class: 'note', 'data-fid': 'answer-key' }, h('summary', {}, t('brief.key.title')),
+      h('p', {}, t('brief.key', { approach: t(`approach.${key.approach}`), reasons: chips(key.reasons) })),
+      key.alsoTeam ? h('p', {}, t('brief.key_team', { reasons: chips(key.teamReasons) })) : null) : null);
 }
 
 function approachCard(t, mission, round, update) {

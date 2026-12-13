@@ -233,7 +233,7 @@ test('X5: player files carry the causes of the last run, safely, and the class r
   assert.deepEqual(m06.causes, [{ cause: 'rights_overreach', n: 2 }, { cause: 'base_miss', n: 1 }], 'unknown causes are ignored; most common first');
   assert.ok(!rows.some((r) => r.mission === 'm00'), 'missions nobody played are left out');
   const csv = classCausesCsv(rows, (c) => (c === 'base_miss' ? '=Ordinary' : c));
-  assert.match(csv, /^mission,players,passed,causes\n/); assert.match(csv, /"m06","3","1","rights_overreach \(2\); =Ordinary \(1\)"/);
+  assert.match(csv, /^mission,players,passed,causes,levels\n/); assert.match(csv, /"m06","3","1","rights_overreach \(2\); =Ordinary \(1\)"/);
   assert.match(classCausesCsv([{ mission: '=m', players: 1, passed: 0, causes: [] }]), /"'=m"/, 'formula injection is defused');
   const dbg = readFileSync(new URL('../../src/ui/debrief.js', import.meta.url), 'utf8'); assert.match(dbg, /saveProgress\(mission\.id, \{ causes:/);
   const res = readFileSync(new URL('../../src/ui/results.js', import.meta.url), 'utf8'); assert.match(res, /classCauses\(/);

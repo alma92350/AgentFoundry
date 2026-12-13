@@ -13,11 +13,15 @@ export const stripBom = (text) => (typeof text === 'string' && text.charCodeAt(0
 const flag = (x) => (typeof x === 'boolean' ? x : null);
 const clean = (s) => String(s ?? '').replace(/[\u0000-\u001f\u007f]/g, ' ').trim().slice(0, 40);
 
+// The difficulty a mission's last run was built at (src/ui/workshop.js); anything else in a file is dropped.
+export const LEVEL_IDS = ['easy', 'medium', 'medium_all', 'hard'];
+const levelId = (x) => (LEVEL_IDS.includes(x) ? x : null);
+
 export function playerSheet(save, missions, name = '') {
   const first = (save.guesses ?? []).filter((g) => g.first);
   return {
     app: 'agent-foundry', kind: 'results', v: 1, name: clean(name),
-    missions: missions.map((m) => ({ id: m.id, stars: num(save.progress?.[m.id]?.stars, 0, 3), best: num(save.progress?.[m.id]?.best, 0, 100), causes: causeList(save.progress?.[m.id]?.causes), token: tokenId(save.progress?.[m.id]?.token), tokenPass: tokenId(save.progress?.[m.id]?.token) ? flag(save.progress?.[m.id]?.tokenPass) : null })).filter((m) => m.stars || m.best || m.causes.length),
+    missions: missions.map((m) => ({ id: m.id, stars: num(save.progress?.[m.id]?.stars, 0, 3), best: num(save.progress?.[m.id]?.best, 0, 100), causes: causeList(save.progress?.[m.id]?.causes), token: tokenId(save.progress?.[m.id]?.token), tokenPass: tokenId(save.progress?.[m.id]?.token) ? flag(save.progress?.[m.id]?.tokenPass) : null, level: levelId(save.progress?.[m.id]?.level) })).filter((m) => m.stars || m.best || m.causes.length),
     firstGuesses: first.length, firstCorrect: first.filter((g) => g.ok).length,
     before: Number.isInteger(save.learning?.before?.score) ? save.learning.before.score : null,
     after: Number.isInteger(save.learning?.after?.score) ? save.learning.after.score : null,
@@ -34,7 +38,7 @@ export function decodeSheet(text) {
     ok: true,
     sheet: {
       name: clean(o.name),
-      missions: o.missions.slice(0, 40).map((m) => ({ id: clean(m?.id).slice(0, 8), stars: num(m?.stars, 0, 3), best: num(m?.best, 0, 100), causes: causeList(m?.causes), token: tokenId(m?.token), tokenPass: tokenId(m?.token) ? flag(m?.tokenPass) : null })),
+      missions: o.missions.slice(0, 40).map((m) => ({ id: clean(m?.id).slice(0, 8), stars: num(m?.stars, 0, 3), best: num(m?.best, 0, 100), causes: causeList(m?.causes), token: tokenId(m?.token), tokenPass: tokenId(m?.token) ? flag(m?.tokenPass) : null, level: levelId(m?.level) })),
       firstGuesses: fg, firstCorrect: Math.min(fg, num(o.firstCorrect, 0, 1000)),
       before: o.before === null || o.before === undefined ? null : num(o.before, 0, 5),
       after: o.after === null || o.after === undefined ? null : num(o.after, 0, 5),
@@ -86,14 +90,15 @@ export function classCauses(sheets, missionIds, known) {
     const count = new Map();
     for (const r of rows) for (const c of new Set(r.causes ?? [])) if (known.has(c)) count.set(c, (count.get(c) ?? 0) + 1);
     const top = [...count.entries()].sort((a, b) => b[1] - a[1] || (a[0] < b[0] ? -1 : 1)).slice(0, 3);
-    out.push({ mission: id, players: rows.length, passed: rows.filter((r) => r.stars > 0).length, causes: top.map(([cause, n]) => ({ cause, n })) });
+    const levels = LEVEL_IDS.map((level) => ({ level, n: rows.filter((r) => r.level === level).length })).filter((x) => x.n); // at which difficulty the class built it
+    out.push({ mission: id, players: rows.length, passed: rows.filter((r) => r.stars > 0).length, causes: top.map(([cause, n]) => ({ cause, n })), levels });
   }
   return out;
 }
 
-export function classCausesCsv(rows, name = (c) => c) {
-  const cols = ['mission', 'players', 'passed', 'causes'];
-  const val = (r, c) => (c === 'causes' ? r.causes.map((x) => `${name(x.cause)} (${x.n})`).join('; ') : r[c]);
+export function classCausesCsv(rows, name = (c) => c, levelName = (l) => l) {
+  const cols = ['mission', 'players', 'passed', 'causes', 'levels'];
+  const val = (r, c) => (c === 'causes' ? r.causes.map((x) => `${name(x.cause)} (${x.n})`).join('; ') : c === 'levels' ? (r.levels ?? []).map((x) => `${levelName(x.level)} (${x.n})`).join('; ') : r[c]);
   return [cols.join(','), ...rows.map((r) => cols.map((c) => `"${safe(val(r, c)).replace(/"/g, '""')}"`).join(','))].join('\n') + '\n';
 }
 

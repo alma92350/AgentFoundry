@@ -1,3 +1,5 @@
+import { correctReasons } from '../engine/score.js';
+
 // Medium choice level: which of the mission's cards the drawer shows. The approach gives the base kit (its core card
 // and the families that approach uses); each reason the player ticks adds the cards that answer it. The pool is the
 // mission's own cards, so the drawer stays small on early missions; "show all" opens the whole catalogue instead. A card listed under no reason is in
@@ -43,4 +45,14 @@ export function mediumOffer(data, approach, reasons = [], pool = null) {
   const from = pool ? new Set(pool) : null;
   return new Set(data.cards.filter((c) => !from || from.has(c.id)).filter((c) => fams.includes(c.family === 'core' ? `core:${c.core}` : c.family))
     .filter((c) => { const need = reasonsFor(c.id); return !need.length || need.some((r) => ticked.has(r)); }).map((c) => c.id));
+}
+
+// The instructor's answer key, folded so that a projected screen does not give it away: the approach and the reasons
+// that fit (in Medium they decide which cards the class sees), and whether a team also works.
+export function answerKey(mission, data) {
+  const wins = mission.referenceBuilds.filter((b) => b.expect.pass);
+  const teamed = (b) => b.cards.some((c) => data.cardsById[c]?.family === 'multiagent');
+  const approach = wins.length && wins.every(teamed) ? 'team' : mission.bestApproach;
+  const alsoTeam = approach !== 'team' && wins.some(teamed);
+  return { approach, reasons: correctReasons(mission, approach), alsoTeam, teamReasons: alsoTeam ? correctReasons(mission, 'team') : [] };
 }
