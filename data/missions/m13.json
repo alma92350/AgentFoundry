@@ -34,8 +34,8 @@
     "shared_notes",
     "system_prompt",
     "workflow_engine",
-    "token_settings_file",
-    "token_env_var"
+    "token_env_var",
+    "token_rotation"
   ],
   "needs": [
     "reads:chat",
@@ -187,24 +187,6 @@
       "expect": {
         "pass": false,
         "cause": "static_token_reuse"
-      }
-    },
-    {
-      "id": "settings_gate_egress",
-      "cards": [
-        "agent_loop",
-        "approval_gate",
-        "chat_adapter_rw",
-        "egress_allowlist",
-        "model_workhorse",
-        "output_filter",
-        "prompt_rules",
-        "system_prompt",
-        "token_settings_file"
-      ],
-      "expect": {
-        "pass": false,
-        "cause": "token_leak_injection"
       }
     }
   ]

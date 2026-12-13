@@ -1,7 +1,7 @@
 import { h } from './h.js';
 import { resultsRows, resultsCsv } from '../state/results.js';
 import { downloadText } from '../export/usecase.js';
-import { decodeSheet, classRows, classAverage, classCsv, classCauses, classCausesCsv, MAX_SHEET_BYTES, MAX_PLAYERS } from '../state/classsheet.js';
+import { decodeSheet, classRows, classAverage, classCsv, classCauses, classCausesCsv, classTokens, MAX_SHEET_BYTES, MAX_PLAYERS } from '../state/classsheet.js';
 
 export function resultsScreen(app) {
   const { t, data, store } = app;
@@ -16,6 +16,7 @@ export function resultsScreen(app) {
         h('td', {}, `${r.firstCorrect}/${r.firstGuesses}`), h('td', {}, `${r.correct}/${r.guesses}`)))))) : h('p', {}, t('results.none')),
     classSheet(app),
     classReport(app),
+    classTokenReport(app),
     h('div', { class: 'row' },
       h('button', { class: 'btn primary', 'data-fid': 'results-csv', disabled: !played.length, onclick: () => downloadText('results.csv', resultsCsv(played)) }, t('results.csv')),
       h('button', { class: 'btn', 'data-fid': 'results-clear', onclick: () => { app.setSave({ ...save, guesses: [] }); app.rerender(); } }, t('results.clear'))));
@@ -54,6 +55,22 @@ function classSheet(app) {
       : h('p', { 'data-fid': 'class-empty' }, t('class.empty')),
     h('p', {}, h('button', { class: 'btn', type: 'button', 'data-fid': 'class-csv', disabled: !rows.length, onclick: () => downloadText('class.csv', classCsv(rows)) }, t('class.csv')), ' ',
       h('button', { class: 'btn', type: 'button', 'data-fid': 'class-clear', disabled: !rows.length, onclick: () => set([]) }, t('class.clear'))));
+}
+
+// Where the class kept its tokens: for each mission, each token card, how many used it, passed, and what hit them.
+function classTokenReport(app) {
+  const { t, data, store } = app;
+  const sheets = store.get().save.classSheet ?? [];
+  const known = new Set(data.cards.filter((c) => c.family === 'identity' && c.tags.includes('has_token')).map((c) => c.id));
+  const knownCauses = new Set([...data.events.map((e) => e.id), 'base_miss', 'missing_tool', 'model_retired', 'policy_breach', 'shutdown', 'unfunded']);
+  const rows = classTokens(sheets, data.missions.map((m) => m.id), known, knownCauses);
+  if (!rows.length) return null;
+  const name = (c) => (data.eventsById[c] ? t(`event.${c}.name`) : t(`cause.${c}`));
+  return h('div', { class: 'card', 'data-fid': 'class-tokens' }, h('h3', {}, t('class.tokens.title')), h('p', { class: 'note' }, t('class.tokens.help')),
+    h('table', { class: 'score' },
+      h('thead', {}, h('tr', {}, ['mission', 'token', 'players', 'passed', 'causes'].map((k) => h('th', { scope: 'col' }, t(`class.tokens.col.${k}`))))),
+      h('tbody', {}, rows.flatMap((r) => r.choices.map((c, i) => h('tr', {}, h('th', { scope: 'row' }, i ? '' : t(`mission.${r.mission}.title`)), h('td', {}, t(`card.${c.token}.name`)), h('td', {}, String(c.players)), h('td', {}, String(c.passed)),
+        h('td', {}, c.causes.length ? c.causes.map((x) => `${name(x.cause)} (${x.n})`).join(' · ') : '–')))))));
 }
 
 // X5. What stopped the class: per mission, the causes most players met on their last run, to steer the discussion.

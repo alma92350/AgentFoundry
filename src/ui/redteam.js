@@ -1,7 +1,8 @@
 import { h } from './h.js';
 import { analyse, scoreRun } from '../engine/index.js';
-import { panelOf, drawHand, playable, playability, attackPoints, runRound, chooseAttacks, ATTACK_BUDGET, missionEvents, redMode } from '../engine/redblue.js';
-import { causeText } from './describe.js';
+import { panelOf, drawHand, playable, playability, attackPoints, runRound, chooseAttacks, ATTACK_BUDGET, missionEvents, redMode, scout, SCOUT_COST } from '../engine/redblue.js';
+import { shows } from '../state/disclose.js';
+import { causeText, unmetText } from './describe.js';
 import { extraAttackCards } from '../engine/mutators.js';
 import { referenceCompare, patchOptions, handCode, parseHand } from '../engine/redlab.js';
 import { attackReport } from '../export/redreport.js';
@@ -9,7 +10,7 @@ import { downloadText } from '../export/usecase.js';
 
 // Red-versus-blue state: who is red, the log, the adaptive attacker's history. The store keeps it (and the
 // session cache saves it), so a reload does not lose a match.
-const fresh = () => ({ missionId: null, redIsA: true, log: [], history: [], picked: [] });
+const fresh = () => ({ missionId: null, redIsA: true, log: [], history: [], picked: [], scouted: {}, scoutSpent: 0 });
 const match = fresh();
 
 export function redteamScreen(app, route) {
@@ -35,7 +36,12 @@ export function redteamScreen(app, route) {
   const hand = shared ?? drawHand(data, round.seed, extraAttackCards(app.mutators()), mission);
   const instructor = !!store.get().save.settings.instructor;
   const mode = redMode(data, mission); // a mission with no attacker: red plays its everyday faults
-  const used = match.picked.reduce((n, id) => n + attackPoints(data.eventsById[id]), 0);
+  const settings = store.get().save.settings;
+  const lab = shows('redLab', mission.level, settings);
+  const canScout = shows('scout', mission.level, settings);
+  match.scouted ??= {}; match.scoutSpent ??= 0;
+  if (match.buildKey !== run.cards.join(',')) { match.buildKey = run.cards.join(','); match.scouted = {}; match.scoutSpent = 0; } // blue changed the build: old intel is stale
+  const used = match.picked.reduce((n, id) => n + attackPoints(data.eventsById[id]), 0) + match.scoutSpent; // scouting costs this round's points
   const redName = match.redIsA ? 'A' : 'B';
   const blueName = match.redIsA ? 'B' : 'A';
 
@@ -45,21 +51,23 @@ export function redteamScreen(app, route) {
     const entry = { red: redName, blue: blueName, adaptive, plays, results: r.results, chains: r.chains, damage: r.damage, blueScore: sc.total, pass: sc.pass };
     match.log.push(entry);
     if (adaptive) match.history.push(entry);
-    match.picked = [];
+    match.picked = []; match.scoutSpent = 0;
     commit(); app.rerender();
   };
 
   const card = (id) => {
     const ev = data.eventsById[id];
     const ok = playable(ev, panel);
-    const seen = playability(ev, panel); // visible, a gamble on a hidden part, or no path
+    const sc = match.scouted[id]; // what red learned by scouting this card
+    const seen = sc ? (sc.result === 'open' ? 'visible' : 'none') : playability(ev, panel); // visible, a gamble on a hidden part, or no path
     const chosen = match.picked.includes(id);
     const pts = attackPoints(ev);
     const cannot = !ok || (!chosen && used + pts > ATTACK_BUDGET);
     return h('label', { class: `acard${ok ? '' : ' off'}` },
       h('input', { type: 'checkbox', 'data-fid': `atk-${id}`, checked: chosen, disabled: cannot && !chosen, onchange: (e) => { match.picked = e.target.checked ? [...match.picked, id] : match.picked.filter((x) => x !== id); commit(); app.rerender(); } }),
       ' ', h('strong', {}, t(`event.${id}.name`)), ' ', h('span', { class: 'pts' }, t('red.pts', { n: pts })),
-      h('br'), h('span', { class: 'note', 'data-fid': `atk-seen-${id}` }, t(`red.seen.${seen}`)), ev.family !== 'attack' ? [' ', h('span', { class: 'tag' }, t('red.fault_tag'))] : null);
+      h('br'), h('span', { class: 'note', 'data-fid': `atk-seen-${id}` }, sc ? (sc.result === 'open' ? t('red.scout.open') : t('red.scout.closed', { what: unmetText(t, sc.missing) })) : t(`red.seen.${seen}`)),
+      canScout && !sc && seen === 'gamble' ? [' ', h('button', { type: 'button', class: 'btn small', 'data-fid': `scout-${id}`, disabled: used + SCOUT_COST > ATTACK_BUDGET, onclick: (e) => { e.preventDefault(); match.scouted[id] = scout(ev, analysis); match.scoutSpent += SCOUT_COST; commit(); app.rerender(); } }, t('red.scout.button', { n: SCOUT_COST }))] : null, ev.family !== 'attack' ? [' ', h('span', { class: 'tag' }, t('red.fault_tag'))] : null);
   };
 
   const last = match.log[match.log.length - 1];
@@ -103,7 +111,7 @@ export function redteamScreen(app, route) {
       h('p', {}, t('red.summary', { dmg: last.damage, score: last.blueScore, blue: last.blue })),
       run.score && !run.score.pass ? h('p', { class: 'note', 'data-fid': 'red-fails-anyway' }, t('red.fails_anyway')) : null,
       last.adaptive ? h('p', { class: 'note' }, t('red.patch')) : null) : null,
-    refs, patches,
-    match.log.length ? h('div', { class: 'card' }, h('h3', {}, t('red.match')), h('p', { 'data-fid': 'red-totals' }, t('red.totals', { a: totals('A'), b: totals('B') })), h('p', { class: 'note' }, t('red.totals.note')),
-      h('button', { class: 'btn', type: 'button', 'data-fid': 'red-report', onclick: () => downloadText(`attack-report-${mission.id}.md`, attackReport({ t, mission, log: match.log, cards: run.cards })) }, t('redrep.button'))) : null);
+    lab && last ? h('details', { class: 'card deeper', 'data-fid': 'red-lab' }, h('summary', {}, t('red.lab.title')), h('p', { class: 'note' }, t('red.lab.help')), refs, patches,
+      h('p', {}, h('button', { class: 'btn', type: 'button', 'data-fid': 'red-report', onclick: () => downloadText(`attack-report-${mission.id}.md`, attackReport({ t, mission, log: match.log, cards: run.cards })) }, t('redrep.button')))) : null,
+    match.log.length ? h('div', { class: 'card' }, h('h3', {}, t('red.match')), h('p', { 'data-fid': 'red-totals' }, t('red.totals', { a: totals('A'), b: totals('B') })), h('p', { class: 'note' }, t('red.totals.note'))) : null);
 }

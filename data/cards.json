@@ -241,7 +241,8 @@
       "conflicts": [
         "secret_vault",
         "token_settings_file",
-        "token_env_var"
+        "token_env_var",
+        "token_local_settings"
       ]
     },
     {
@@ -258,7 +259,8 @@
       "conflicts": [
         "credentials_in_context",
         "token_settings_file",
-        "token_env_var"
+        "token_env_var",
+        "token_local_settings"
       ]
     },
     {
@@ -1050,7 +1052,8 @@
       "tags": [
         "has_token",
         "token_in_repo",
-        "static_token"
+        "static_token",
+        "token_readable"
       ],
       "caps": {
         "private": true
@@ -1058,7 +1061,8 @@
       "conflicts": [
         "credentials_in_context",
         "secret_vault",
-        "token_env_var"
+        "token_env_var",
+        "token_local_settings"
       ]
     },
     {
@@ -1070,14 +1074,70 @@
       "tags": [
         "has_token",
         "token_in_env",
-        "static_token"
+        "static_token",
+        "token_readable"
       ],
       "caps": {},
       "conflicts": [
         "credentials_in_context",
         "secret_vault",
-        "token_settings_file"
+        "token_settings_file",
+        "token_local_settings"
       ]
+    },
+    {
+      "id": "token_local_settings",
+      "family": "identity",
+      "buildHalfDays": 1,
+      "buildCredits": 1,
+      "zone": "inside",
+      "tags": [
+        "has_token",
+        "static_token",
+        "token_readable"
+      ],
+      "caps": {
+        "private": true
+      },
+      "conflicts": [
+        "credentials_in_context",
+        "secret_vault",
+        "token_settings_file",
+        "token_env_var"
+      ]
+    },
+    {
+      "id": "commit_secret_scanner",
+      "family": "controls",
+      "buildHalfDays": 2,
+      "buildCredits": 4,
+      "zone": "inside",
+      "tags": [
+        "secret_scan"
+      ],
+      "caps": {}
+    },
+    {
+      "id": "token_rotation",
+      "family": "controls",
+      "buildHalfDays": 1,
+      "buildCredits": 3,
+      "zone": "inside",
+      "tags": [
+        "rotation"
+      ],
+      "caps": {}
+    },
+    {
+      "id": "token_scoped",
+      "family": "controls",
+      "buildHalfDays": 1,
+      "buildCredits": 2,
+      "zone": "inside",
+      "tags": [
+        "scoped_token"
+      ],
+      "caps": {}
     }
   ]
 }

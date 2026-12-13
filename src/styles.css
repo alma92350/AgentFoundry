@@ -291,3 +291,9 @@ details.fam input[type="search"] { font: inherit; min-width: 12rem; max-width: 1
 .capdig { margin: 6px 0 0; } .capdig summary { cursor: pointer; font-weight: 700; } .digrow { margin: 3px 0; font-size: .9rem; }
 .ctx-gauge meter { width: 100%; height: 12px; }
 .ctx-gauge p { margin: 4px 0; }
+
+/* Progressive disclosure: folded analysis tools, small inline buttons. */
+details.deeper > summary { cursor: pointer; font-weight: 700; }
+details.deeper[open] > summary { margin-bottom: 8px; }
+.btn.small { padding: 2px 8px; font-size: 0.85rem; }
+ul.plain { list-style: none; padding-left: 0; }

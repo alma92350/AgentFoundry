@@ -30,8 +30,8 @@ try {
   page.on('dialog', (d) => d.accept());
   await page.goto(`${BASE}?seed=e2e-1`);
   check((await h2('Mission board')) === 'Mission board', 'board renders with 12 missions');
-  check(await page.locator('.poster').count() === 14, 'fourteen mission posters');
-  check(await page.locator('.poster.expert .tag-expert').count() === 2, 'two expert (level 4) posters are tagged');
+  check(await page.locator('.poster').count() === 15, 'fifteen mission posters');
+  check(await page.locator('.poster.expert .tag-expert').count() === 3, 'three expert (level 4) posters are tagged');
   await axe('board');
 
   // Mission 0: scripted tutorial. Step 1 runs the suggested agent.

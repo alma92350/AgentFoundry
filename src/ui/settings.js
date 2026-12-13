@@ -26,6 +26,7 @@ export function settingsPanel(app) {
     h('div', { class: 'settings-body' },
       h('p', {}, h('label', { for: 'lang-sel' }, t('settings.language'), ' '), lang),
       h('p', {}, h('label', { for: 'theme-sel' }, t('settings.theme'), ' '), h('select', { id: 'theme-sel', 'data-fid': 'theme', onchange: (e) => set({ theme: e.target.value }) }, ['auto', 'light', 'dark'].map((v) => h('option', { value: v, selected: (s.theme ?? 'auto') === v }, t(`settings.theme.${v}`))))),
+      check('set-showall', t('settings.showall'), !!s.showAll, (v) => ({ showAll: v })),
       check('set-contrast', t('settings.contrast'), !!s.contrast, (v) => ({ contrast: v })),
       check('set-projector', t('settings.projector'), !!s.projector, (v) => ({ projector: v })),
       check('set-motion', t('settings.motion'), s.reducedMotion ?? window.matchMedia('(prefers-reduced-motion: reduce)').matches, (v) => ({ reducedMotion: v })),

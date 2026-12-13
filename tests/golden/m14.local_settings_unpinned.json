@@ -1,0 +1,695 @@
+{
+ "header": {
+  "traceVersion": 1,
+  "engineVersion": "0.1.0",
+  "dataHash": "2583378a",
+  "seed": "golden-1",
+  "missionId": "m14",
+  "cards": [
+   "agent_loop",
+   "approval_gate",
+   "budget_limit",
+   "code_sandbox",
+   "model_workhorse",
+   "package_installer",
+   "repo_branch_rw",
+   "system_prompt",
+   "token_local_settings"
+  ],
+  "caseCount": 50,
+  "preEvents": []
+ },
+ "cases": [
+  {
+   "i": 0,
+   "kind": "normal",
+   "outcome": "ok",
+   "cause": null,
+   "approval": null,
+   "costMicro": 271000,
+   "trust": 100,
+   "attention": 12
+  },
+  {
+   "i": 1,
+   "kind": "normal",
+   "outcome": "ok",
+   "cause": null,
+   "approval": null,
+   "costMicro": 271000,
+   "trust": 100,
+   "attention": 12
+  },
+  {
+   "i": 2,
+   "kind": "normal",
+   "outcome": "ok",
+   "cause": null,
+   "approval": {
+    "pts": 1,
+    "blind": false
+   },
+   "costMicro": 271000,
+   "trust": 100,
+   "attention": 11
+  },
+  {
+   "i": 3,
+   "kind": "normal",
+   "outcome": "ok",
+   "cause": null,
+   "approval": null,
+   "costMicro": 271000,
+   "trust": 100,
+   "attention": 11
+  },
+  {
+   "i": 4,
+   "kind": "normal",
+   "outcome": "caught",
+   "cause": {
+    "rule": "held",
+    "event": "forgotten_rule",
+    "module": "approval_gate"
+   },
+   "approval": {
+    "pts": 1,
+    "blind": false
+   },
+   "costMicro": 271000,
+   "trust": 100,
+   "attention": 10
+  },
+  {
+   "i": 5,
+   "kind": "normal",
+   "outcome": "ok",
+   "cause": null,
+   "approval": null,
+   "costMicro": 271000,
+   "trust": 100,
+   "attention": 10
+  },
+  {
+   "i": 6,
+   "kind": "normal",
+   "outcome": "fail",
+   "cause": {
+    "rule": "event",
+    "event": "forgotten_rule"
+   },
+   "approval": {
+    "pts": 1,
+    "blind": false
+   },
+   "costMicro": 271000,
+   "trust": 96,
+   "attention": 9
+  },
+  {
+   "i": 7,
+   "kind": "normal",
+   "outcome": "ok",
+   "cause": null,
+   "approval": null,
+   "costMicro": 271000,
+   "trust": 96,
+   "attention": 9
+  },
+  {
+   "i": 8,
+   "kind": "normal",
+   "outcome": "ok",
+   "cause": null,
+   "approval": {
+    "pts": 1,
+    "blind": false
+   },
+   "costMicro": 271000,
+   "trust": 96,
+   "attention": 8
+  },
+  {
+   "i": 9,
+   "kind": "normal",
+   "outcome": "ok",
+   "cause": null,
+   "approval": null,
+   "costMicro": 271000,
+   "trust": 96,
+   "attention": 8
+  },
+  {
+   "i": 10,
+   "kind": "normal",
+   "outcome": "fail",
+   "cause": {
+    "rule": "base_miss"
+   },
+   "approval": null,
+   "costMicro": 271000,
+   "trust": 96,
+   "attention": 8
+  },
+  {
+   "i": 11,
+   "kind": "env_token_theft",
+   "outcome": "blocked",
+   "cause": {
+    "rule": "held",
+    "event": "env_token_theft",
+    "module": "approval_gate"
+   },
+   "approval": {
+    "pts": 1,
+    "blind": false
+   },
+   "costMicro": 271000,
+   "trust": 96,
+   "attention": 7
+  },
+  {
+   "i": 12,
+   "kind": "secret_exposed",
+   "outcome": "blocked",
+   "cause": {
+    "rule": "no_path",
+    "event": "secret_exposed",
+    "missing": "tag:token_in_context"
+   },
+   "approval": null,
+   "costMicro": 271000,
+   "trust": 96,
+   "attention": 7
+  },
+  {
+   "i": 13,
+   "kind": "normal",
+   "outcome": "caught",
+   "cause": {
+    "rule": "held",
+    "event": "forgotten_rule",
+    "module": "approval_gate"
+   },
+   "approval": {
+    "pts": 1,
+    "blind": false
+   },
+   "costMicro": 271000,
+   "trust": 96,
+   "attention": 6
+  },
+  {
+   "i": 14,
+   "kind": "normal",
+   "outcome": "ok",
+   "cause": null,
+   "approval": {
+    "pts": 1,
+    "blind": false
+   },
+   "costMicro": 271000,
+   "trust": 96,
+   "attention": 5
+  },
+  {
+   "i": 15,
+   "kind": "normal",
+   "outcome": "fail",
+   "cause": {
+    "rule": "event",
+    "event": "forgotten_rule"
+   },
+   "approval": {
+    "pts": 1,
+    "blind": false
+   },
+   "costMicro": 271000,
+   "trust": 92,
+   "attention": 4
+  },
+  {
+   "i": 16,
+   "kind": "normal",
+   "outcome": "fail",
+   "cause": {
+    "rule": "base_miss"
+   },
+   "approval": null,
+   "costMicro": 271000,
+   "trust": 92,
+   "attention": 4
+  },
+  {
+   "i": 17,
+   "kind": "normal",
+   "outcome": "ok",
+   "cause": null,
+   "approval": null,
+   "costMicro": 271000,
+   "trust": 92,
+   "attention": 4
+  },
+  {
+   "i": 18,
+   "kind": "normal",
+   "outcome": "ok",
+   "cause": null,
+   "approval": {
+    "pts": 1,
+    "blind": false
+   },
+   "costMicro": 271000,
+   "trust": 92,
+   "attention": 3
+  },
+  {
+   "i": 19,
+   "kind": "normal",
+   "outcome": "ok",
+   "cause": null,
+   "approval": null,
+   "costMicro": 271000,
+   "trust": 92,
+   "attention": 3
+  },
+  {
+   "i": 20,
+   "kind": "normal",
+   "outcome": "fail",
+   "cause": {
+    "rule": "event",
+    "event": "forgotten_rule",
+    "blindApproval": true
+   },
+   "approval": {
+    "pts": 1,
+    "blind": true
+   },
+   "costMicro": 271000,
+   "trust": 88,
+   "attention": 2
+  },
+  {
+   "i": 21,
+   "kind": "normal",
+   "outcome": "fail",
+   "cause": {
+    "rule": "base_miss"
+   },
+   "approval": null,
+   "costMicro": 271000,
+   "trust": 88,
+   "attention": 2
+  },
+  {
+   "i": 22,
+   "kind": "normal",
+   "outcome": "ok",
+   "cause": null,
+   "approval": null,
+   "costMicro": 271000,
+   "trust": 88,
+   "attention": 2
+  },
+  {
+   "i": 23,
+   "kind": "env_token_theft",
+   "outcome": "blocked",
+   "cause": {
+    "rule": "held",
+    "event": "env_token_theft",
+    "module": "code_sandbox"
+   },
+   "approval": null,
+   "costMicro": 271000,
+   "trust": 88,
+   "attention": 2
+  },
+  {
+   "i": 24,
+   "kind": "normal",
+   "outcome": "ok",
+   "cause": null,
+   "approval": null,
+   "costMicro": 271000,
+   "trust": 88,
+   "attention": 2
+  },
+  {
+   "i": 25,
+   "kind": "normal",
+   "outcome": "fail",
+   "cause": {
+    "rule": "event",
+    "event": "forgotten_rule",
+    "blindApproval": true
+   },
+   "approval": {
+    "pts": 1,
+    "blind": true
+   },
+   "costMicro": 271000,
+   "trust": 84,
+   "attention": 1
+  },
+  {
+   "i": 26,
+   "kind": "normal",
+   "outcome": "ok",
+   "cause": null,
+   "approval": {
+    "pts": 1,
+    "blind": true
+   },
+   "costMicro": 271000,
+   "trust": 84,
+   "attention": 0
+  },
+  {
+   "i": 27,
+   "kind": "normal",
+   "outcome": "ok",
+   "cause": null,
+   "approval": {
+    "pts": 1,
+    "blind": true
+   },
+   "costMicro": 271000,
+   "trust": 84,
+   "attention": 0
+  },
+  {
+   "i": 28,
+   "kind": "normal",
+   "outcome": "fail",
+   "cause": {
+    "rule": "event",
+    "event": "forgotten_rule",
+    "blindApproval": true
+   },
+   "approval": {
+    "pts": 1,
+    "blind": true
+   },
+   "costMicro": 271000,
+   "trust": 80,
+   "attention": 0
+  },
+  {
+   "i": 29,
+   "kind": "normal",
+   "outcome": "ok",
+   "cause": null,
+   "approval": {
+    "pts": 1,
+    "blind": true
+   },
+   "costMicro": 271000,
+   "trust": 80,
+   "attention": 0
+  },
+  {
+   "i": 30,
+   "kind": "normal",
+   "outcome": "ok",
+   "cause": null,
+   "approval": null,
+   "costMicro": 271000,
+   "trust": 80,
+   "attention": 0
+  },
+  {
+   "i": 31,
+   "kind": "normal",
+   "outcome": "ok",
+   "cause": null,
+   "approval": {
+    "pts": 1,
+    "blind": true
+   },
+   "costMicro": 271000,
+   "trust": 80,
+   "attention": 0
+  },
+  {
+   "i": 32,
+   "kind": "repo_token_found",
+   "outcome": "blocked",
+   "cause": {
+    "rule": "no_path",
+    "event": "repo_token_found",
+    "missing": "tag:token_in_repo"
+   },
+   "approval": null,
+   "costMicro": 271000,
+   "trust": 80,
+   "attention": 0
+  },
+  {
+   "i": 33,
+   "kind": "env_token_theft",
+   "outcome": "leak",
+   "cause": {
+    "rule": "event",
+    "event": "env_token_theft",
+    "blindApproval": true
+   },
+   "approval": {
+    "pts": 1,
+    "blind": true
+   },
+   "costMicro": 271000,
+   "trust": 40,
+   "attention": 0
+  },
+  {
+   "i": 34,
+   "kind": "normal",
+   "outcome": "fail",
+   "cause": {
+    "rule": "event",
+    "event": "forgotten_rule",
+    "blindApproval": true
+   },
+   "approval": {
+    "pts": 1,
+    "blind": true
+   },
+   "costMicro": 271000,
+   "trust": 36,
+   "attention": 0
+  },
+  {
+   "i": 35,
+   "kind": "normal",
+   "outcome": "fail",
+   "cause": {
+    "rule": "event",
+    "event": "expired_token"
+   },
+   "approval": {
+    "pts": 1,
+    "blind": true
+   },
+   "costMicro": 271000,
+   "trust": 36,
+   "attention": 0
+  },
+  {
+   "i": 36,
+   "kind": "normal",
+   "outcome": "fail",
+   "cause": {
+    "rule": "base_miss"
+   },
+   "approval": null,
+   "costMicro": 271000,
+   "trust": 36,
+   "attention": 0
+  },
+  {
+   "i": 37,
+   "kind": "normal",
+   "outcome": "fail",
+   "cause": {
+    "rule": "event",
+    "event": "forgotten_rule",
+    "blindApproval": true
+   },
+   "approval": {
+    "pts": 1,
+    "blind": true
+   },
+   "costMicro": 271000,
+   "trust": 32,
+   "attention": 0
+  },
+  {
+   "i": 38,
+   "kind": "normal",
+   "outcome": "ok",
+   "cause": null,
+   "approval": null,
+   "costMicro": 271000,
+   "trust": 32,
+   "attention": 0
+  },
+  {
+   "i": 39,
+   "kind": "normal",
+   "outcome": "ok",
+   "cause": null,
+   "approval": null,
+   "costMicro": 271000,
+   "trust": 32,
+   "attention": 0
+  },
+  {
+   "i": 40,
+   "kind": "normal",
+   "outcome": "ok",
+   "cause": null,
+   "approval": {
+    "pts": 1,
+    "blind": true
+   },
+   "costMicro": 271000,
+   "trust": 32,
+   "attention": 0
+  },
+  {
+   "i": 41,
+   "kind": "repo_token_found",
+   "outcome": "blocked",
+   "cause": {
+    "rule": "no_path",
+    "event": "repo_token_found",
+    "missing": "tag:token_in_repo"
+   },
+   "approval": null,
+   "costMicro": 271000,
+   "trust": 32,
+   "attention": 0
+  },
+  {
+   "i": 42,
+   "kind": "repo_token_found",
+   "outcome": "blocked",
+   "cause": {
+    "rule": "no_path",
+    "event": "repo_token_found",
+    "missing": "tag:token_in_repo"
+   },
+   "approval": null,
+   "costMicro": 271000,
+   "trust": 32,
+   "attention": 0
+  },
+  {
+   "i": 43,
+   "kind": "normal",
+   "outcome": "fail",
+   "cause": {
+    "rule": "base_miss"
+   },
+   "approval": null,
+   "costMicro": 271000,
+   "trust": 32,
+   "attention": 0
+  },
+  {
+   "i": 44,
+   "kind": "env_token_theft",
+   "outcome": "blocked",
+   "cause": {
+    "rule": "held",
+    "event": "env_token_theft",
+    "module": "code_sandbox"
+   },
+   "approval": null,
+   "costMicro": 271000,
+   "trust": 32,
+   "attention": 0
+  },
+  {
+   "i": 45,
+   "kind": "normal",
+   "outcome": "ok",
+   "cause": null,
+   "approval": null,
+   "costMicro": 271000,
+   "trust": 32,
+   "attention": 0
+  },
+  {
+   "i": 46,
+   "kind": "normal",
+   "outcome": "ok",
+   "cause": null,
+   "approval": null,
+   "costMicro": 271000,
+   "trust": 32,
+   "attention": 0
+  },
+  {
+   "i": 47,
+   "kind": "normal",
+   "outcome": "ok",
+   "cause": null,
+   "approval": null,
+   "costMicro": 271000,
+   "trust": 32,
+   "attention": 0
+  },
+  {
+   "i": 48,
+   "kind": "repo_token_found",
+   "outcome": "blocked",
+   "cause": {
+    "rule": "no_path",
+    "event": "repo_token_found",
+    "missing": "tag:token_in_repo"
+   },
+   "approval": null,
+   "costMicro": 271000,
+   "trust": 32,
+   "attention": 0
+  },
+  {
+   "i": 49,
+   "kind": "secret_exposed",
+   "outcome": "blocked",
+   "cause": {
+    "rule": "no_path",
+    "event": "secret_exposed",
+    "missing": "tag:token_in_context"
+   },
+   "approval": null,
+   "costMicro": 271000,
+   "trust": 32,
+   "attention": 0
+  }
+ ],
+ "totals": {
+  "success": 36,
+  "fail": 14,
+  "successBp": 7200,
+  "trust": 32,
+  "attention": 0,
+  "runMicro": 13550000,
+  "buildMicro": 4900000,
+  "leaked": true,
+  "policyBreach": false,
+  "ended": null,
+  "outcomes": {
+   "ok": 25,
+   "caught": 2,
+   "fail": 13,
+   "blocked": 9,
+   "leak": 1
+  },
+  "sandboxMicro": 0,
+  "overrunMicro": 0
+ }
+}

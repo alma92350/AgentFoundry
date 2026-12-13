@@ -59,6 +59,15 @@ export function playability(ev, panel) {
   return (r.tags ?? []).length || ev.minContextBp || ev.fromCase ? 'gamble' : 'visible';
 }
 
+// Reconnaissance: red pays SCOUT_COST points to learn whether one card has a way in (a real attacker scans a public
+// repository or probes an endpoint before attacking). 'open': nothing it needs is missing; 'closed': something is, and
+// the result says what.
+export const SCOUT_COST = 2;
+export function scout(ev, analysis) {
+  const missing = unmetRequirement(ev, analysis);
+  return missing ? { result: 'closed', missing } : { result: 'open' };
+}
+
 // A card is playable only when every capability flag it needs shows in the panel.
 // Tag requirements are hidden from red (the kind of system is not): a card can be playable and still find no path.
 export function playable(ev, panel) {
