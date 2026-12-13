@@ -113,8 +113,10 @@ test('the state after k steps does not depend on how it was reached (Back, Resta
 
 // ---- Vault and credentials (parts with their own state and data).
 test('the secret vault says its token is sealed and credentials in context say the token is exposed', () => {
-  const vault = runs.filter((r) => r.g.ctx.some((n) => n.card.tags.includes('vault')));
-  const exposed = runs.filter((r) => r.g.ctx.some((n) => n.card.tags.includes('has_token') && !n.card.tags.includes('vault')));
+  // A build that cannot run (a mission need is missing, so every case fails at the start) has no step to show the vault in.
+  const runnable = runs.filter((r) => !r.trace.cases.every((x) => x.cause?.rule === 'missing_tool'));
+  const vault = runnable.filter((r) => r.g.ctx.some((n) => n.card.tags.includes('vault')));
+  const exposed = runnable.filter((r) => r.g.ctx.some((n) => n.card.tags.includes('has_token') && !n.card.tags.includes('vault')));
   assert.ok(vault.length && exposed.length, 'reference builds with each exist');
   for (const [list, fact] of [[vault, 'sealed'], [exposed, 'exposed']]) {
     for (const r of list) { const c = r.trace.cases.find((x) => x.outcome === 'ok') ?? r.trace.cases[0]; assert.ok(Object.values(stepStates(r.g, flowScript(r.g, c, data)).pop().facts).includes(fact), `${r.b.id}: ${fact}`); }
@@ -219,13 +221,16 @@ test('a restricted document served by a shared account is a wrong answer, not a 
 });
 
 // ---- Teams in the level 3 missions, and explorers on their own model.
+// m10 lost its self-hosting side lesson (local helpers, GPU reserve) to m16 in the split, so it offers the level-2 team kit only.
 const L3 = ['m07', 'm08', 'm09', 'm10', 'm11'];
-test('every level 3 mission offers the whole team toolkit and has a checked and a failing team build', () => {
-  const kit = ['explorers_3', 'explorers_5', 'reviewer_independent', 'consensus_vote', 'sandboxed_worker', 'fanout_cap', 'helpers_small', 'helpers_local'];
+test('every level 3 mission offers the team toolkit and has a checked and a failing team build', () => {
+  const kit = ['explorers_3', 'explorers_5', 'reviewer_independent', 'consensus_vote', 'sandboxed_worker', 'fanout_cap', 'helpers_small'];
   for (const id of L3) {
     const m = data.missions.find((x) => x.id === id);
     for (const c of kit) assert.ok(m.cards.includes(c), `${id} offers ${c}`);
+    if (id !== 'm10') assert.ok(m.cards.includes('helpers_local'), `${id} offers helpers_local`);
   }
+  assert.ok(!data.missionsById.m10.cards.includes('helpers_local') && data.missionsById.m16.cards.includes('gpu_reserve'), 'self-hosting is m16\'s lesson');
   for (const id of L3.slice(0, 4)) { // m11 already had its failing team builds
     const m = data.missions.find((x) => x.id === id); const refs = m.referenceBuilds.filter((b) => b.id.startsWith('team_'));
     assert.ok(refs.some((b) => b.expect.pass) && refs.some((b) => !b.expect.pass && b.expect.cause), `${id} has team builds that pass and fail`);
@@ -362,12 +367,18 @@ test('learner walkthrough, level 3: damage sits where it happens, inherited righ
   }
 });
 
-test('level 2 missions (m04 to m06) offer a team toolkit and a checked team build that passes', () => {
+test('the team of helpers has its own level 2 mission (m15); m04 to m06 teach their own lesson without it', () => {
+  const TEAM = ['explorers_3', 'explorers_5', 'fanout_cap', 'helpers_small', 'reviewer_independent', 'consensus_vote', 'sandboxed_worker'];
+  const m15 = data.missionsById.m15;
+  assert.equal(m15.level, 2); assert.equal(m15.after, 'm03');
+  for (const c of TEAM) assert.ok(m15.cards.includes(c), `m15 offers ${c}`);
+  const ref = (id) => m15.referenceBuilds.find((b) => b.id === id);
+  assert.ok(ref('team_checked').expect.pass && ref('team_small_helpers').expect.pass && ref('team_wide_checked').expect.pass);
+  assert.deepEqual(['single_agent', 'team_uncapped', 'same_model_vote'].map((id) => ref(id).expect.cause), ['base_miss', 'runaway_fanout', 'consensus_wrong_together'], 'one agent misses, an uncapped team overspends, a vote of one model agrees on its mistakes');
   for (const id of ['m04', 'm05', 'm06']) {
-    const m = data.missions.find((x) => x.id === id);
-    for (const c of ['explorers_3', 'fanout_cap', 'helpers_small', 'reviewer_independent']) assert.ok(m.cards.includes(c), `${id} offers ${c}`);
-    assert.ok(m.referenceBuilds.some((b) => b.id === 'team_small_checked' && b.expect.pass), `${id} has a passing team build`);
-    assert.ok(m.referenceBuilds.some((b) => b.id.startsWith('team_') && !b.expect.pass && b.expect.cause), `${id} has a failing team build with its cause`);
+    const m = data.missionsById[id];
+    assert.deepEqual(m.cards.filter((c) => TEAM.includes(c)), [], `${id} no longer carries the team family`);
+    assert.ok(m.referenceBuilds.every((b) => !b.cards.some((c) => TEAM.includes(c))), `${id} has no team reference build`);
   }
 });
 

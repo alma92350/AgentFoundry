@@ -20,11 +20,7 @@
     "explorers_3",
     "explorers_5",
     "fanout_cap",
-    "gpu_reserve",
-    "helpers_local",
-    "helpers_open",
     "helpers_small",
-    "model_internal_medium",
     "model_public_api",
     "model_small",
     "model_workhorse",
@@ -34,8 +30,7 @@
     "sandboxed_worker",
     "secret_vault",
     "system_prompt",
-    "workflow_engine",
-    "shared_notes"
+    "workflow_engine"
   ],
   "needs": [
     "reads:chat",
@@ -66,8 +61,6 @@
   "ambient": [
     "expired_token",
     "false_block",
-    "forgotten_rule",
-    "gpu_queue",
     "runaway_fanout",
     "runaway_loop"
   ],
@@ -169,22 +162,6 @@
       }
     },
     {
-      "id": "self_hosted_separated",
-      "cards": [
-        "agent_loop",
-        "model_internal_medium",
-        "chat_reader",
-        "chat_poster",
-        "secret_vault",
-        "approval_gate",
-        "budget_limit"
-      ],
-      "expect": {
-        "pass": false,
-        "cause": "gpu_queue"
-      }
-    },
-    {
       "id": "team_small_checked",
       "cards": [
         "agent_loop",
@@ -223,27 +200,10 @@
         "pass": false,
         "cause": "overspend"
       }
-    },
-    {
-      "id": "self_hosted_reserved",
-      "cards": [
-        "agent_loop",
-        "approval_gate",
-        "budget_limit",
-        "chat_poster",
-        "chat_reader",
-        "gpu_reserve",
-        "model_internal_medium",
-        "secret_vault",
-        "shared_notes"
-      ],
-      "expect": {
-        "pass": true
-      }
     }
   ],
   "gpuUtilBp": 2000,
-  "after": "m03",
+  "after": "m15",
   "unlocks": [
     "identity"
   ],

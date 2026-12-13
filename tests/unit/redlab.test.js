@@ -22,15 +22,16 @@ const missing = (a) => a.warnings.filter((w) => w.code === 'missing_need').lengt
 const both = (keys) => { for (const k of keys) { assert.ok(en[k], `en ${k}`); assert.ok(fr[k], `fr ${k}`); } };
 
 test('X1: even a good build has risk: red cards that still land on a passing build are listed, worst first, with the fix', () => {
-  const m06 = mission('m06');
-  const risk = residualRisk({ cards: build(m06, 'team_small_checked'), mission: m06, data });
-  assert.ok(risk.some((x) => x.event === 'inherited_rights'), 'the hidden weakness of the small checked team');
-  const m10 = residualRisk({ cards: build(mission('m10'), 'self_hosted_reserved'), mission: mission('m10'), data });
-  assert.ok(m10.some((x) => x.event === 'off_policy_post'), 'public posting stays a risk in a passing m10 build without an egress allow-list');
+  // The checked team that passes m11 still lets a poisoned hand-off through now and then (m06 lost its team build in the split).
+  const m11 = mission('m11');
+  const risk = residualRisk({ cards: build(m11, 'fanout_checked'), mission: m11, data });
+  assert.ok(risk.some((x) => x.event === 'poisoned_handoff'), 'the hidden weakness of the checked team');
+  const m10 = residualRisk({ cards: build(mission('m16'), 'self_hosted_reserved'), mission: mission('m16'), data }); // the self-hosted chat build moved from m10 to m16
+  assert.ok(m10.some((x) => x.event === 'off_policy_post'), 'public posting stays a risk in a passing self-hosted chat build without an egress allow-list');
   for (const r of [risk, m10]) for (let i = 1; i < r.length; i++) assert.ok(r[i - 1].damage >= r[i].damage);
   for (const x of risk) { assert.ok(x.landed > 0 && x.landed <= x.of); assert.equal(x.of % RISK_SEEDS.length, 0); assert.ok(en[`exp.${x.event}.stop`]); }
-  assert.deepEqual(residualRisk({ cards: build(m06, 'team_small_checked'), mission: m06, data }), risk, 'deterministic');
-  assert.deepEqual(residualRisk({ cards: ['no_such_card'], mission: m06, data }), []);
+  assert.deepEqual(residualRisk({ cards: build(m11, 'fanout_checked'), mission: m11, data }), risk, 'deterministic');
+  assert.deepEqual(residualRisk({ cards: ['no_such_card'], mission: m11, data }), []);
   both(['debrief.risk.title', 'debrief.risk.intro', 'debrief.risk.pass_note', 'debrief.risk.button', 'debrief.risk.line', 'debrief.risk.none']);
   const src = read('src/ui/debrief.js');
   for (const k of ['residualRisk', 'risk-run', 'risk-pass', 'debrief.risk.pass_note', 'red.blue_fix']) assert.ok(src.includes(k), k);

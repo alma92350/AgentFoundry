@@ -15,8 +15,8 @@ The map lists, for each mission, the cards and threats it introduces, its budget
 |---|---|---|
 | 0 | m00 | The three approaches (script, workflow, agent), models, files, a budget limit |
 | 1 | m01–m03 | Checks on what was written, approval gates, verifiers; everyday faults only |
-| 2 | m04–m06 | Teams of agents, branches, identities; the first attacks |
-| 3 | m07–m11 | Research, patents, code execution, chat, secrets in the vault; attack chains |
+| 2 | m04–m06, m15 | Early warnings, branches, identities; the first attacks; a team of helpers (m15) |
+| 3 | m07–m11, m16 | Research, patents, code execution, chat, secrets in the vault, running a model on our own GPUs (m16); attack chains |
 | 4 | m12–m14 | Expert work: confidential context, repairing a live build, where keys are kept |
 
 ## The rules the check enforces
@@ -24,6 +24,8 @@ The map lists, for each mission, the cards and threats it introduces, its budget
 - **Budget.** A mission may introduce at most **8 new cards** and **6 new threats** (events), counted against every mission
   of a lower level. A few older missions were already heavier when the check came in. Their current load is a
   ceiling (`CEILING` in `src/data/curriculum.js`): it may shrink, never grow, and each is a candidate for splitting.
+  A ceiling is exact: once a mission fits the budget or needs less, the check asks for its ceiling to be removed or lowered.
+  m04, m05, m06 and m10 were split this way (see below), and the ceilings left are m00, m08, m09 and m12.
 - **Gates.** Attacks appear from level 2, attack chains from level 3, and repair missions (a `startBuild`) from level 4.
 - **Prerequisites.** A mission comes `after` a mission of the same or a lower level, and the chain never loops.
 - **Show what you teach.** From m14 on, every card a mission introduces must appear in one of its reference builds.
@@ -79,3 +81,19 @@ The screens follow the same idea (`src/state/disclose.js`):
 - The setting **Show every analysis tool now** opens everything at once, for instructors and experienced players.
 
 When you add a screen tool, give it a level in `UNLOCK_AT` rather than showing it to everyone.
+
+## Example: splitting heavy missions (m04, m05, m06 and m10)
+
+The level-2 missions m04, m05 and m06 each offered the whole team family (explorers, fan-out cap, small helpers,
+independent reviewer, consensus vote, sandboxed worker) beside their own lesson, so each introduced 9 to 13 cards.
+m10 added a self-hosting side lesson (internal model, GPU reserve, local helpers, shared notes, GPU queue) to its chat
+lesson and introduced 13 cards and 7 threats; a learner coming straight from m03 met 21 new cards.
+
+- **m15 "Minutes for a busy week"** (level 2, after m03) now teaches the team: one agent cannot read twelve parallel
+  sessions, an uncapped team overspends, and helpers that vote with one model agree on the same mistakes.
+- m04, m05 and m06 keep their own lesson without the team cards (6, 2 and 6 new cards).
+- **m16 "Chat on our own GPUs"** (level 3, after m10) teaches self-hosting: the data must stay on company servers
+  (the mission needs `tag:self_hosted`), and the busy hours queue on shared GPUs without a reservation.
+- m10 keeps the chat lesson (8 new cards, 4 threats) and now comes after m15, so its team builds are no longer new;
+  the straight path to it meets 9 new cards instead of 21.
+

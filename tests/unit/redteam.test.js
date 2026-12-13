@@ -31,7 +31,7 @@ function match(m, cards, seed = 'rt1') {
 // ---- R1. Red has something to play in every mission
 test('R1: in a mission without attackers red plays that mission\'s everyday faults', () => {
   const faultMissions = data.missions.filter((m) => redMode(data, m) === 'fault').map((m) => m.id);
-  assert.deepEqual(faultMissions, ['m00', 'm01', 'm02', 'm03', 'm04', 'm05', 'm07']);
+  assert.deepEqual(faultMissions, ['m00', 'm01', 'm02', 'm03', 'm04', 'm05', 'm07', 'm15']);
   for (const id of faultMissions) {
     const hand = drawHand(data, 'x', 0, mission(id));
     assert.ok(hand.length >= 3 && hand.every((e) => data.eventsById[e].family !== 'attack' && missionEvents(data, mission(id)).includes(e)), id);
