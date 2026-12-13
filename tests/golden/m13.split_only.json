@@ -89,7 +89,7 @@
    "cause": {
     "rule": "held",
     "event": "token_leak_injection",
-    "module": "output_filter"
+    "chanceBp": 4800
    },
    "approval": null,
    "costMicro": 199000,

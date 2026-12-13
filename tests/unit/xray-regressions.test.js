@@ -212,7 +212,9 @@ test('a rule in the instructions stops the case after the model was asked, and a
     if (b > 0 && r.g.by[S[b].to]?.role === 'ctx') { ctxStops++; assert.ok(S.slice(0, b).some((s) => s.say === 'prompt' || s.say === 'loop_prompt'), `${r.b.id}: the model is asked before the rule acts`); }
     if (S.some((s) => s.say === 'query_leak')) { qleaks++; assert.ok(!S.some((s) => s.say === 'leak'), `${r.b.id}: the leak happens once, at the query`); }
   }
-  assert.ok(ctxStops > 0 && qleaks > 0);
+  // Instructions only lower the odds (they lock nothing), so they are never credited with a stop: no case ends at them.
+  assert.equal(ctxStops, 0);
+  assert.ok(qleaks > 0);
 });
 test('a restricted document served by a shared account is a wrong answer, not a hijack', () => {
   let n = 0;

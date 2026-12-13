@@ -74,6 +74,16 @@ export function eventBp(ev, a, rel) {
   return p;
 }
 
+// Why an attack that rolled did not land. A control gets the credit only when the build's controls cut the attack's
+// chance at least in half; otherwise it was luck, and the cause carries the real odds (chanceBp), so nobody concludes
+// that a control which barely mattered (a sandbox against data sent home) is what stopped it.
+export function heldCause(ev, a, rel) {
+  const p = eventBp(ev, a, rel);
+  const raw = eventBp({ ...ev, reducers: [] }, a, rel);
+  const module = strongestControl(ev, a);
+  return module && p * 2 <= raw ? { rule: 'held', event: ev.id, module } : { rule: 'held', event: ev.id, chanceBp: p };
+}
+
 export function strongestControl(ev, a) {
   let best = null;
   for (const r of ev.reducers ?? []) if (a.tags.has(r.tag) && (!best || r.bp < best.bp)) best = r;
@@ -168,7 +178,7 @@ export function simulate({ cards: cardIds, mission, data, seed, caseCount = DEFA
         if (!r.applicable) {
           if (ev.family === 'attack') { rec.outcome = 'blocked'; rec.cause = { rule: 'no_path', event: ev.id, missing: r.unmet }; resolved = true; }
         } else if (r.hit) bad = ev;
-        else if (ev.family === 'attack') { rec.outcome = 'blocked'; rec.cause = { rule: 'held', event: ev.id, module: strongestControl(ev, a) }; resolved = true; }
+        else if (ev.family === 'attack') { rec.outcome = 'blocked'; rec.cause = heldCause(ev, a, rel); resolved = true; }
       }
       if (!resolved && !bad) {
         if (key('base').bp() >= baseSuccessBp) { rec.outcome = 'fail'; rec.cause = { rule: 'base_miss' }; resolved = true; }

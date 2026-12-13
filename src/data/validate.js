@@ -39,7 +39,7 @@ export const DYNAMIC_KEYS = {
   outcome: ['ok', 'caught', 'blocked', 'fail', 'attack_success', 'leak', 'unfunded', 'shutdown'],
   err: ['unknown_card', 'not_offered', 'no_core', 'many_core', 'script_model', 'agent_no_model', 'many_model', 'many_identity', 'conflict', 'card_limit'],
   warn: ['missing_need', 'nothing_to_approve', 'over_deadline', 'over_budget', 'helper_without_team'],
-  cause: ['event', 'held', 'held_luck', 'no_path', 'missing_tool', 'base_miss', 'unfunded', 'shutdown', 'policy_breach', 'model_retired'],
+  cause: ['event', 'held', 'held_luck', 'held_odds', 'no_path', 'missing_tool', 'base_miss', 'unfunded', 'shutdown', 'policy_breach', 'model_retired'],
   luck: ['computing', 'result', 'robust', 'mixed', 'fragile', 'lucky'],
   'sandbox.block': ['tutorial', 'invalid', 'limit'],
   'unmet.cap': ['private', 'untrusted', 'outbound', 'mixed'],

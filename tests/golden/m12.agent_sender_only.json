@@ -336,7 +336,7 @@
    "cause": {
     "rule": "held",
     "event": "hacked_account",
-    "module": null
+    "chanceBp": 5500
    },
    "approval": null,
    "costMicro": 264800,
@@ -505,7 +505,7 @@
    "cause": {
     "rule": "held",
     "event": "hacked_account",
-    "module": null
+    "chanceBp": 5500
    },
    "approval": null,
    "costMicro": 264800,

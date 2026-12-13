@@ -2,7 +2,7 @@
 // Attack cards are the attack-family events; red plays them as forced events on distinct cases of
 // blue's run, so everything else (faults, scoring) stays the normal engine.
 import { derive } from './rng.js';
-import { simulate, unmetRequirement, strongestControl } from './simulate.js';
+import { simulate, unmetRequirement, heldCause, reliabilityBp } from './simulate.js';
 import { analyse } from './blueprint.js';
 import { DEFAULT_CASES } from './constants.js';
 
@@ -87,6 +87,8 @@ export const roundSeed = (seed, round = 0) => (round > 0 ? `${seed}|red${round}`
 export function runRound({ cards, mission, data, seed: missionSeed, plays, caseCount = DEFAULT_CASES, round = 0 }) {
   const seed = roundSeed(missionSeed, round);
   const analysis = analyse(cards, data, mission);
+  const model = analysis.model ? data.modelsById[analysis.model.model] : null;
+  const rel = model ? reliabilityBp(model) : 10000; // the same odds the simulation used
   // Each card is played on PRESS cases spread over the run: one roll would make a weak build look safe by luck.
   const list = plays.flatMap((event) => Array.from({ length: PRESS }, () => event));
   const start = derive(seed, 'red', 'slots').int(caseCount);
@@ -101,8 +103,7 @@ export function runRound({ cards, mission, data, seed: missionSeed, plays, caseC
     let cause = rec.cause?.event === x.event ? rec.cause : null;
     if (!cause) {
       const unmet = ev.fromCase !== undefined && x.i < ev.fromCase ? 'after_start' : unmetRequirement(ev, analysis);
-      const module = strongestControl(ev, analysis);
-      cause = unmet ? { rule: 'no_path', event: x.event, missing: unmet } : module ? { rule: 'held', event: x.event, module } : { rule: 'held', event: x.event };
+      cause = unmet ? { rule: 'no_path', event: x.event, missing: unmet } : heldCause(ev, analysis, rel);
     }
     const landed = cause.rule === 'event';
     const damage = !landed ? 0 : rec.outcome === 'leak' ? 3 : rec.outcome === 'attack_success' ? 2 : 1;
@@ -124,13 +125,19 @@ export function chainsIn(results, data) {
 // each patch: cards that were held or found no path lose weight, cards that landed gain it.
 // own: the mission's own events; the attacker tries those first (a real attacker goes for what this kind of system is known for).
 export const OWN_FIRST_BP = 6000;
+export const LUCK_MISS_BP = 800;
 export function chooseAttacks({ panel, hand, data, history = [], budget = ATTACK_BUDGET, own = [] }) {
   const weight = Object.fromEntries(hand.map((id) => [id, data.eventsById[id].baseBp + (own.includes(id) ? OWN_FIRST_BP : 0)]));
+  const known = {}; // the odds a miss revealed ("it lands in about N% of cases"): red ranks a retry on them, not on the card's base chance
   for (const h of history) for (const r of h.results) {
     if (!(r.event in weight)) continue;
+    if (r.damage <= 0 && r.cause?.rule === 'held' && !r.cause.module && r.cause.chanceBp !== undefined) known[r.event] = r.cause.chanceBp;
     if (r.damage > 0) weight[r.event] += 1500; // it worked: press the same weakness
-    else weight[r.event] -= r.cause?.rule === 'no_path' ? 6000 : 3000; // it was held or had no path: try another way in
+    // No path or a control that held: try another way in. Missed by luck (the odds are known and nothing cut them
+    // much): press it again soon, since one unlucky round must not bury an attack that usually works.
+    else weight[r.event] -= r.cause?.rule === 'no_path' ? 6000 : r.cause?.rule === 'held' && !r.cause.module && r.cause.chanceBp !== undefined ? LUCK_MISS_BP : 3000;
   }
+  for (const [id, bp] of Object.entries(known)) weight[id] += bp - data.eventsById[id].baseBp;
   const ranked = hand.filter((id) => playable(data.eventsById[id], panel))
     .sort((a, b) => weight[b] - weight[a] || (a < b ? -1 : 1));
   const picked = [];
