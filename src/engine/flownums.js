@@ -14,11 +14,11 @@ export function caseNumbers(a, c, prev, data, mission) {
     const applied = (ev.reducers ?? []).filter((r) => a.tags.has(r.tag)).map((r) => ({ tag: r.tag, bp: r.bp, card: a.cards.find((x) => (x.tags ?? []).includes(r.tag))?.id ?? null }));
     const n = teamWidth(a);
     // A team makes some events more likely: each explorer sends its own queries, or one more job lands on the same GPU.
-    const team = n > 1 && (ev.perExplorerPct || ev.perExplorerBp) ? { n, pct: ev.perExplorerPct ?? 0, bp: ev.perExplorerBp ?? 0 } : null;
+    const team = n > 1 && (ev.perExplorerPct || ev.perExplorerBp || ev.perSplitBp) ? { n, pct: ev.perExplorerPct ?? 0, bp: ev.perExplorerBp ?? 0, split: ev.perSplitBp ?? 0 } : null;
     // What the context load and the model's strength add or take off, before the controls (the same order as eventBp), so a chance
     // that the controls push below zero is not reported as the model's doing.
     const start = ev.baseBp + (ev.coreBp?.[a.effCore] ?? 0); // the chance it starts at for this kind of core
-    const p0 = start + (ev.perExplorerBp ?? 0) * (n - 1);
+    const p0 = start + ((ev.perExplorerBp ?? 0) + (ev.perSplitBp ?? 0)) * (n - 1);
     let p = p0;
     if (ev.pressure) p = Math.floor((p * (a.contextBp ?? 0)) / 10000);
     if (ev.modelScale) p = Math.floor((p * (11000 - odds.rel)) / 2000);

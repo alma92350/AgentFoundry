@@ -11,10 +11,10 @@ Author: almaatla. Status: planned, nothing here is built yet. Each extension is 
 - **Risk:** `fromCase` touches the deck builder, so golden traces change for m12 only.
 - **Size:** medium. Do first: it makes the "refined over time" requirement playable.
 
-## E2. Claim misattribution as a real event
+## E2. Claim misattribution as a real event (built)
 
 - **Learner story:** a claim checker matches each claim to the company and contribution number that made it. When work is split among helpers, a claim can be pinned to the wrong company.
-- **Engine change:** `false_attribution` already exists in the pool; give m12 its own stronger variant `claim_to_wrong_company` with a team-width increase (`perExplorerBp`) and a reducer `verifier` plus a new tag `source_cite` on the status register.
+- **Engine change:** `false_attribution` stays for the other missions; m12 uses its own `claim_to_wrong_company`, with a new event field `perSplitBp` (each explorer sharing the reading adds to the chance, because hand-overs can lose who said what) and the reducers `verifier` and `register`. (Built without a new tag: the status register's existing `register` tag does the work.)
 - **Data and strings:** event, strings, a note in the `verifier` card's `breaks` text.
 - **Tests:** more explorers raise the chance; the verifier and register lower it; the X-ray names the wrong company.
 - **Risk:** the verifier already has many roles; keep its text short (the explanation limit is 260 characters).

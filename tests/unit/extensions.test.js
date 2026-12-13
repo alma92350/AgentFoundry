@@ -43,3 +43,22 @@ test('E1: it never happens before its starting case, and the X-ray starts at the
   }
   assert.ok(after > 0, 'it does happen later in the run');
 });
+
+// ---- E2. Claim misattribution
+test('E2: a claim pinned on the wrong company is likelier with a split team, and the verifier and register cut it', () => {
+  const ev = data.eventsById.claim_to_wrong_company; strings('claim_to_wrong_company');
+  assert.equal(SITE.claim_to_wrong_company, 'think'); assert.ok(m.ambient.includes('claim_to_wrong_company') && !m.ambient.includes('false_attribution'));
+  const one = analyse(ref('agent_guarded_single').cards.filter((c) => !['verifier', 'status_register'].includes(c)), data, m);
+  const team = analyse(ref('team_specialised').cards.filter((c) => !['verifier', 'status_register'].includes(c)), data, m);
+  assert.ok(eventBp(ev, team, 9000) > eventBp(ev, one, 9000), 'splitting the reading raises it');
+  assert.equal(eventBp(ev, team, 9000) - eventBp(ev, one, 9000), ev.perSplitBp * 2, 'by its per-explorer amount');
+  assert.ok(eventBp(ev, an('team_specialised'), 9000) < eventBp(ev, team, 9000), 'the verifier and register cut it');
+  assert.equal(eventBp(ev, an('agent_guarded_single'), 9000), 0);
+});
+
+test('E2: the X-ray says the hand-overs can lose who said what', () => {
+  const b = ref('team_specialised'); const a = an('team_specialised');
+  const tr = simulate({ cards: b.cards, mission: m, data, seed: 'a' });
+  const n = caseNumbers(a, { ...tr.cases[3], kind: 'normal', cause: { rule: 'event', event: 'claim_to_wrong_company' } }, null, data, m).event;
+  assert.equal(n.team.split, 250); assert.ok(en['flow.num.team_split'] && fr['flow.num.team_split']);
+});

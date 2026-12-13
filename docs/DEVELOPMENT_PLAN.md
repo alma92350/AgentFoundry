@@ -470,3 +470,7 @@ Six planned extensions (template changes mid-run, claim misattribution, a confid
 ## E1: the template changes mid-run (m12)
 
 New event `template_changed` (ambient, from case 20 on). Two new optional event fields: `fromCase` (the event never applies before that case) and `coreBp` (extra base chance by kind of core: +28 points for a workflow). The shared notes file (−15) and the evaluation set (−8) cut it, so an agent with the notes file is not hit. The X-ray starts the chance at the core's own number. Tests: `tests/unit/extensions.test.js`.
+
+## E2: a claim pinned on the wrong company (m12)
+
+New event `claim_to_wrong_company` replaces `false_attribution` in m12. New optional event field `perSplitBp`: each explorer that shares the reading adds to the chance, because hand-overs can lose who said what. The evidence verifier (−10) and the status register (−6) cut it. Tests: `tests/unit/extensions.test.js`; the roadmap test now checks each "(built)" heading against what exists.

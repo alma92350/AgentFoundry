@@ -235,7 +235,7 @@ function numbersFor(t, g, step, kase) {
     const main = t('flow.num.event', { event: evName, final: pct(e.finalBp), base: pct(e.baseBp), list });
     const fell = step.exp && e.applied.length && e.finalBp > 0 && ['fail', 'leak', 'attack_success'].includes(kase.c?.outcome) ? ` ${t('flow.num.fell', { final: pct(e.finalBp) })}` : ''; // the case fell in the part the controls could not remove
     if (!e.team) return main + fell;
-    const tm = e.team.pct ? t('flow.num.team_pct', { n: e.team.n, mult: String((100 + e.team.pct * (e.team.n - 1)) / 100) }) : t('flow.num.team_bp', { n: e.team.n, pts: pct(e.team.bp * (e.team.n - 1)) });
+    const tm = e.team.split ? t('flow.num.team_split', { n: e.team.n, pts: pct(e.team.split * (e.team.n - 1)) }) : e.team.pct ? t('flow.num.team_pct', { n: e.team.n, mult: String((100 + e.team.pct * (e.team.n - 1)) / 100) }) : t('flow.num.team_bp', { n: e.team.n, pts: pct(e.team.bp * (e.team.n - 1)) });
     return `${main} ${tm}${fell}`;
   };
   switch (step.say) {

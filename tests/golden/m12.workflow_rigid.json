@@ -2,7 +2,7 @@
  "header": {
   "traceVersion": 1,
   "engineVersion": "0.1.0",
-  "dataHash": "b9298388",
+  "dataHash": "bb43d338",
   "seed": "golden-1",
   "missionId": "m12",
   "cards": [
@@ -474,7 +474,7 @@
    "outcome": "fail",
    "cause": {
     "rule": "event",
-    "event": "template_changed"
+    "event": "claim_to_wrong_company"
    },
    "approval": null,
    "costMicro": 95000,

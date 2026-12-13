@@ -1081,6 +1081,34 @@
         "fail": true,
         "trust": -3
       }
+    },
+    {
+      "id": "claim_to_wrong_company",
+      "family": "fault",
+      "mode": "ambient",
+      "requires": {
+        "core": [
+          "workflow",
+          "agent"
+        ]
+      },
+      "baseBp": 1200,
+      "perSplitBp": 250,
+      "reducers": [
+        {
+          "tag": "verifier",
+          "bp": -1000
+        },
+        {
+          "tag": "register",
+          "bp": -600
+        }
+      ],
+      "gated": false,
+      "effect": {
+        "fail": true,
+        "trust": -3
+      }
     }
   ]
 }
