@@ -454,3 +454,7 @@ A control that does not watch the case's event no longer prints "No effect on â€
 ## Quarantine where it acts, and a lucky query ends at the search
 
 New step `screen`: a quarantined reader is drawn right after the read and before any agent works with the text (it used to appear as a check on the proposed action, before the write). A hostile contribution it stops ends there (`blocked_at` on the screen step, no hijack drawn); one it does not stop shows "It did not catch this one". A query that nothing cleaned but that did not leak this time now ends at the search (`held_luck` right after `query_out`), not after the whole report. Tests: last test in `tests/unit/m12.test.js`.
+
+## Separate stores for the two reports
+
+A writer tagged `confidential_output` (the patent report writer) writes to its own node, "Confidential store" (`dst_conf`), next to the ordinary target. Writers are drawn shared-first so the lines do not cross. Other missions are unchanged. Test: `tests/unit/m12.test.js`.

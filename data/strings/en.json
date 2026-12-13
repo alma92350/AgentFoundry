@@ -898,6 +898,7 @@
  "flow.mem.title": "Working memory",
  "flow.mem.verdict": "Verdict",
  "flow.node.dst": "Target systems",
+ "flow.node.dst_conf": "Confidential store",
  "flow.node.ext_out": "Outside world",
  "flow.node.ghost_attack": "Attacker",
  "flow.node.ghost_missing": "Missing tool",
