@@ -423,3 +423,14 @@ test('level 4 walkthrough (m12): a stopped case never "fell in" a chance, the cl
   assert.ok(stopped > 0 && lead > 0 && shut > 0);
   assert.ok(leak > 0, "an m12 leak into the shared report is checked");
 });
+
+test('quieter X-ray: controls that do not watch the case are listed once at the write, not on every step', () => {
+  let listed = 0;
+  eachStep((r, c, s) => {
+    const x = captionFor(t, r.g, s, [], cap(r, c));
+    assert.ok(!/^No effect on/.test(x.num), `${r.m.id}/${r.b.id}: no per-step "No effect" line`);
+    if (s.say === 'act' && /do not watch/.test(x.num)) { listed++; assert.ok(s.firstAct); }
+    if (s.say === 'act' && !s.firstAct) assert.equal(x.num, '');
+  });
+  assert.ok(listed > 0);
+});

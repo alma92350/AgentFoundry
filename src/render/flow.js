@@ -253,7 +253,12 @@ function numbersFor(t, g, step, kase) {
       const r = nu.event?.applied.find((x) => to?.card?.tags?.includes(x.tag));
       if (nu.event && r) return t('flow.num.guard', { event: evName, pts: Math.abs(r.bp / 100), final: pct(nu.event.finalBp) }) + (['fail', 'leak', 'attack_success'].includes(kase.c.outcome) && nu.event.finalBp > 0 && caseEvent(kase.c) === nu.event.id ? ` ${t('flow.num.guard_hit', { final: pct(nu.event.finalBp) })}` : '');
       if (nu.event?.id === 'consensus_wrong_together' && to?.card?.tags?.includes('consensus')) return t('flow.num.vote_blind', { event: evName });
-      return nu.event ? t('flow.num.guard_none', { event: evName }) : '';
+      return ''; // controls that do not watch this case are listed once, at the write
+    }
+    case 'act': {
+      if (!step.firstAct || !nu.event) return '';
+      const quiet = g.guards.filter((x) => !x.card.reviewCatchBp && !x.card.tags.includes('consensus') && !nu.event.applied.some((r) => x.card.tags.includes(r.tag)));
+      return quiet.length ? t('flow.num.guards_quiet', { event: evName, list: quiet.map((x) => nodeName(t, x)).join(', ') }) : '';
     }
     case 'no_way': return nu.event ? t('flow.num.no_path', { event: evName, final: pct(nu.event.finalBp) }) : '';
     case 'done': case 'fail_end': return t('flow.num.end', { cost: kase.fmt ? kase.fmt(nu.costMicro) : String(nu.costMicro), tb: nu.trustBefore, ta: nu.trustAfter });

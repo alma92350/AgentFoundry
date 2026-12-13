@@ -676,6 +676,7 @@
  "flow.num.guard": "Contre « {event} » : baisse la chance de dégâts de {pts} points, à {final} % avec tout ce que contient cet assemblage.",
  "flow.num.guard_hit": "Ce cas est tombé dans ces {final} % : le contrôle a réduit le risque sans le supprimer.",
  "flow.num.guard_none": "Aucun effet sur « {event} » : ce n'est pas ce que ce contrôle surveille.",
+ "flow.num.guards_quiet": "Contrôles sur le chemin qui ne surveillent pas « {event} » : {list}.",
  "flow.num.miss": "Ce cas fait partie des {miss} % où une tentative ordinaire se trompe.",
  "flow.num.model_adj": "Le modèle",
  "flow.num.no_control": "rien dans cet assemblage ne la réduit",
