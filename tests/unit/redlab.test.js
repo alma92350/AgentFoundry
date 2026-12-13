@@ -127,3 +127,29 @@ test('X6: the attack report is Markdown with each round, why each card landed or
   assert.ok(read('src/ui/redteam.js').includes('attackReport'));
   both(['redrep.button', 'redrep.title', 'redrep.round', 'redrep.adaptive', 'redrep.lessons', 'redrep.none', 'redrep.note']);
 });
+
+test('X7: two-card patches: tried only when no single change makes the build pass, and kept only when better than every single change', async () => {
+  const { PAIR_TRIES } = await import('../../src/engine/redlab.js');
+  assert.ok(PAIR_TRIES > 0);
+  const m = mission('m09'); const cards = build(m, 'agent_host_shell');
+  const plays = ['destructive_command', 'malicious_package'];
+  const p = patchOptions({ cards, mission: m, data, seed: 's', plays, approach: m.bestApproach });
+  const top = p.options[0];
+  assert.equal(top.kind, 'two'); assert.equal(top.steps.length, 2); assert.equal(top.passes, true, 'a two-card fix that passes the mission');
+  const singles = patchOptions({ cards, mission: m, data, seed: 's', plays, approach: m.bestApproach, limit: 999 }).options.filter((o) => o.steps.length === 1);
+  assert.ok(!singles.some((o) => o.passes), 'no single change was enough');
+  for (const o of p.options.filter((x) => x.kind === 'two')) {
+    assert.ok(o.passes || o.after < Math.min(p.before, ...singles.map((x) => x.after)), 'a pair beats every single change');
+    assert.equal(runRound({ cards: o.cards, mission: m, data, seed: 's', plays }).damage, o.after);
+    assert.ok(missing(analyse(o.cards, data, m)) <= missing(analyse(cards, data, m)));
+    const [a, b] = o.steps; assert.notEqual(b.remove, a.add, 'the second change does not undo the first');
+  }
+  // when a single change already passes, no pairs are offered
+  const m06 = mission('m06');
+  const q = patchOptions({ cards: build(m06, 'agent_shared_account'), mission: m06, data, seed: 'a', plays: ['rights_overreach'], limit: 999 });
+  assert.ok(q.options.some((o) => o.passes) && q.options.every((o) => o.steps.length === 1));
+  assert.deepEqual(patchOptions({ cards, mission: m, data, seed: 's', plays, approach: m.bestApproach }), p, 'deterministic');
+  const src = read('src/ui/redteam.js');
+  for (const k of ["'two'", 'red.patch.two', 'red.patch.step.add', 'red.patch.step.swap']) assert.ok(src.includes(k), k);
+  both(['red.patch.two', 'red.patch.step.add', 'red.patch.step.swap']);
+});
