@@ -210,6 +210,7 @@ function livePanel(t, mission, a, count, data) {
     h('p', {}, t('panel.credits', { used: a.buildCredits, budget: mission.budgetCredits })),
     h('p', {}, t('panel.days', { used: days, deadline: mission.deadlineDays })),
     h('p', {}, mission.cardLimit ? t('panel.cards_limit', { n: count, limit: mission.cardLimit }) : t('panel.cards', { n: count })),
+    mission.startBuild ? h('p', { 'data-fid': 'changes' }, t('panel.changes', { n: a.changes, limit: mission.changeLimit })) : null,
     a.errors.length ? h('ul', { class: 'msgs err' }, a.errors.map((e) => h('li', {}, '✕ ', t(`err.${e.code}`, { id: e.id ? t(`card.${e.id}.name`) : '', a: e.a ? t(`card.${e.a}.name`) : '', b: e.b ? t(`card.${e.b}.name`) : '', limit: e.limit ?? '', credits: e.credits ?? '', budget: e.budget ?? '' })))) : null,
     a.warnings.filter((w) => w.code !== 'trifecta').length ? h('ul', { class: 'msgs warn' }, a.warnings.filter((w) => w.code !== 'trifecta').map((w) => h('li', {}, '⚠ ', t(`warn.${w.code}`, { need: w.need ? t(`need.${w.need}`) : '' })))) : null);
 }

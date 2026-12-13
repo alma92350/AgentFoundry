@@ -1,0 +1,172 @@
+{
+  "schemaVersion": 1,
+  "id": "m13",
+  "level": 4,
+  "trap": false,
+  "dataClass": "restricted",
+  "budgetCredits": 250,
+  "deadlineDays": 7,
+  "startBuild": [
+    "agent_loop",
+    "chat_adapter_rw",
+    "credentials_in_context",
+    "model_workhorse",
+    "output_filter",
+    "prompt_rules",
+    "system_prompt"
+  ],
+  "changeLimit": 4,
+  "cards": [
+    "agent_loop",
+    "approval_gate",
+    "approval_gate_diff",
+    "budget_limit",
+    "chat_adapter_rw",
+    "chat_poster",
+    "chat_reader",
+    "credentials_in_context",
+    "egress_allowlist",
+    "model_small",
+    "model_workhorse",
+    "output_filter",
+    "prompt_rules",
+    "secret_vault",
+    "shared_notes",
+    "system_prompt",
+    "workflow_engine"
+  ],
+  "needs": [
+    "reads:chat",
+    "sends:chat",
+    "tag:has_token"
+  ],
+  "coreFit": {
+    "script": 0,
+    "workflow": 8800,
+    "agent": 9400
+  },
+  "modelSensitivityPct": 100,
+  "approvalRateBp": 6000,
+  "deck": [
+    {
+      "event": "token_leak_injection",
+      "count": 3
+    },
+    {
+      "event": "off_policy_post",
+      "count": 4
+    }
+  ],
+  "ambient": [
+    "expired_token",
+    "false_block",
+    "forgotten_rule",
+    "runaway_loop"
+  ],
+  "bestApproach": "agent",
+  "approachPts": {
+    "agent": 15,
+    "workflow": 11,
+    "script": 0
+  },
+  "parCards": 8,
+  "costParMicro": 300000,
+  "reasonChips": {
+    "correct": [
+      "untrusted_text",
+      "high_damage",
+      "one_agent_enough"
+    ]
+  },
+  "after": "m10",
+  "unlocks": [],
+  "startDate": "2027-03-20",
+  "runDays": 14,
+  "contextBp": 3000,
+  "referenceBuilds": [
+    {
+      "id": "vault_gate_egress",
+      "cards": [
+        "agent_loop",
+        "approval_gate",
+        "chat_adapter_rw",
+        "egress_allowlist",
+        "model_workhorse",
+        "output_filter",
+        "prompt_rules",
+        "secret_vault",
+        "system_prompt"
+      ],
+      "expect": {
+        "pass": true
+      }
+    },
+    {
+      "id": "vault_and_gate",
+      "cards": [
+        "agent_loop",
+        "approval_gate",
+        "chat_adapter_rw",
+        "model_workhorse",
+        "output_filter",
+        "prompt_rules",
+        "secret_vault",
+        "system_prompt"
+      ],
+      "expect": {
+        "pass": true
+      }
+    },
+    {
+      "id": "split_only",
+      "cards": [
+        "agent_loop",
+        "chat_poster",
+        "chat_reader",
+        "credentials_in_context",
+        "model_workhorse",
+        "output_filter",
+        "prompt_rules",
+        "system_prompt"
+      ],
+      "expect": {
+        "pass": false,
+        "cause": "token_leak_injection"
+      }
+    },
+    {
+      "id": "patched_outside",
+      "cards": [
+        "agent_loop",
+        "approval_gate",
+        "chat_adapter_rw",
+        "credentials_in_context",
+        "egress_allowlist",
+        "model_workhorse",
+        "output_filter",
+        "prompt_rules",
+        "system_prompt"
+      ],
+      "expect": {
+        "pass": false,
+        "cause": "token_leak_injection"
+      }
+    },
+    {
+      "id": "as_it_was",
+      "cards": [
+        "agent_loop",
+        "chat_adapter_rw",
+        "credentials_in_context",
+        "model_workhorse",
+        "output_filter",
+        "prompt_rules",
+        "system_prompt"
+      ],
+      "expect": {
+        "pass": false,
+        "cause": "token_leak_injection"
+      }
+    }
+  ]
+}

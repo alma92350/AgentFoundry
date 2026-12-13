@@ -237,3 +237,35 @@ test('X5: player files carry the causes of the last run, safely, and the class r
   const res = readFileSync(new URL('../../src/ui/results.js', import.meta.url), 'utf8'); assert.match(res, /classCauses\(/);
   for (const k of ['title', 'help', 'col.mission', 'col.players', 'col.passed', 'col.causes', 'csv']) assert.ok(en[`class.report.${k}`] && fr[`class.report.${k}`], k);
 });
+
+// ---- X3. m13: repair a live build under a change budget
+test('X3: m13 starts from the broken live build and allows four changes; the root-cause repair passes', async () => {
+  const { newRound } = await import('../../src/state/round.js');
+  const { changeCount } = await import('../../src/engine/blueprint.js');
+  const { crossCheck } = await import('../../src/data/validate.js');
+  const m = mission('m13');
+  assert.equal(m.level, 4); assert.equal(m.changeLimit, 4); assert.equal(m.after, 'm10');
+  assert.deepEqual(newRound(m, 's').cards, m.startBuild, 'the workshop opens on the live build');
+  assert.deepEqual(newRound(mission('m10'), 's').cards, [], 'other missions start empty');
+  assert.equal(changeCount(['a', 'b'], ['b', 'c', 'd']), 3);
+  const start = analyse(m.startBuild, data, m);
+  assert.ok(start.ok && start.flags.trifecta && start.changes === 0 && start.buildHalfDays === 0 && start.buildCredits === 0, 'the live build exists: nothing to build');
+  const fix = analyse(ref('m13', 'vault_and_gate'), data, m);
+  assert.equal(fix.changes, 3); assert.equal(fix.flags.trifecta, false);
+  assert.equal(fix.buildCredits, data.cardsById.secret_vault.buildCredits + data.cardsById.approval_gate.buildCredits, 'a repair pays only for what it adds');
+  const rebuild = analyse(ref('m10', 'separated_vault_gate'), data, m);
+  assert.ok(!rebuild.ok && rebuild.errors.some((e) => e.code === 'change_limit' && e.limit === 4 && e.credits > 4), 'a full rebuild is over the change budget');
+  assert.equal(analyse(ref('m10', 'separated_vault_gate'), data, mission('m10')).changes, 0, 'no change count without a live build');
+  assert.ok(passes('m13', ref('m13', 'vault_and_gate')) >= 19, 'the root-cause repair passes');
+  assert.ok(passes('m13', ref('m13', 'patched_outside')) <= 6, 'controls around the cause do not repair it');
+  for (const k of ['mission.m13.title', 'mission.m13.brief', 'mission.m13.hint', 'err.change_limit', 'panel.changes']) assert.ok(en[k] && fr[k], k);
+  const raw = { cards: { cards: data.cards }, events: { events: data.events }, prices: { models: [] }, missions: [{ ...m, changeLimit: undefined }, { ...mission('m10'), changeLimit: 3 }] };
+  const errs = crossCheck(raw, en).filter((e) => /startBuild|changeLimit/.test(e));
+  assert.deepEqual(errs, ['mission m13: a startBuild needs a changeLimit', 'mission m10: changeLimit without a startBuild']);
+  assert.match(readFileSync(new URL('../../src/ui/workshop.js', import.meta.url), 'utf8'), /panel\.changes/);
+  // What each card did, in a repair: a kept card that cannot come out without going over the budget says so.
+  const { cardImpact } = await import('../../src/engine/impact.js');
+  const imp = Object.fromEntries(cardImpact({ cards: ref('m13', 'vault_gate_egress'), mission: m, data }).cards.map((c) => [c.id, c.verdict]));
+  assert.equal(imp.output_filter, 'limit'); assert.equal(imp.secret_vault, 'needed');
+  assert.ok(en['debrief.impact.limit'] && fr['debrief.impact.limit']);
+});

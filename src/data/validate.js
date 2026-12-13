@@ -69,7 +69,7 @@ export const DYNAMIC_KEYS = {
   'flow.end': ENDS,
   'flow.mem': ['title', 'task', 'obs', 'plan', 'act', 'verdict'],
   'flow.coretype': ['script', 'workflow', 'agent'],
-  'debrief.impact': ['needed', 'helps', 'hurts', 'none'],
+  'debrief.impact': ['needed', 'helps', 'hurts', 'none', 'limit'],
   'flow.node': ['task', 'src_in', 'src_ext', 'dst', 'ext_out', 'ghost_missing', 'ghost_attack', 'src_search'],
 };
 
@@ -117,6 +117,10 @@ export function crossCheck({ cards, events, prices, missions }, strings) {
     for (const c of m.reasonChips.correct) if (!(`chip.${c}` in strings)) errs.push(`strings: missing chip.${c}`);
     for (const c of m.tutorial?.suggestedCards ?? []) if (!m.cards.includes(c)) errs.push(`mission ${m.id}: suggested card "${c}" not offered`);
     if (m.level === 0 && m.cardLimit === undefined) errs.push(`mission ${m.id}: level 0 needs cardLimit`);
+    if (m.startBuild) {
+      if (m.changeLimit === undefined) errs.push(`mission ${m.id}: a startBuild needs a changeLimit`);
+      for (const c of m.startBuild) if (!m.cards.includes(c)) errs.push(`mission ${m.id}: startBuild card "${c}" is not offered`);
+    } else if (m.changeLimit !== undefined) errs.push(`mission ${m.id}: changeLimit without a startBuild`);
     const wins = m.referenceBuilds.filter((b) => b.expect.pass).length;
     if (wins < 2 || m.referenceBuilds.length - wins < 2) errs.push(`mission ${m.id}: needs >= 2 winning and >= 2 failing reference builds`);
     for (const st of m.pipeline ?? []) {

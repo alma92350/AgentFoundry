@@ -8,7 +8,7 @@ const KEEP = new Set(['core', 'model']); // the core and the model are choices, 
 
 function measure(cards, mission, data, seeds, approach, reasons) {
   const a = analyse(cards, data, mission);
-  if (!a.ok) return { ok: false, missing: [], passes: 0, total: 0 };
+  if (!a.ok) return { ok: false, overLimit: a.errors.every((e) => e.code === 'change_limit'), missing: [], passes: 0, total: 0 };
   let passes = 0, total = 0;
   for (let s = 0; s < seeds; s++) {
     const r = scoreRun({ trace: simulate({ cards, mission, data, seed: `impact${s}` }), analysis: a, mission, approach: approach ?? a.core, reasons });
@@ -18,7 +18,8 @@ function measure(cards, mission, data, seeds, approach, reasons) {
 }
 
 // verdict per card: needed (the build breaks or misses a need without it), helps (it adds 2 points or more),
-// hurts (the build scores 2 points or more without it), none (it makes no real difference).
+// hurts (the build scores 2 points or more without it), none (it makes no real difference),
+// limit (in a repair mission, taking it out would go over the change budget).
 export function cardImpact({ cards, mission, data, approach = null, reasons = [], seeds = IMPACT_SEEDS }) {
   const base = measure(cards, mission, data, seeds, approach, reasons);
   const list = [];
@@ -27,10 +28,10 @@ export function cardImpact({ cards, mission, data, approach = null, reasons = []
     const m = measure(cards.filter((c) => c !== id), mission, data, seeds, approach, reasons);
     const delta = Math.round(base.total - m.total);
     const newMissing = m.missing.filter((x) => !base.missing.includes(x));
-    const verdict = !m.ok || newMissing.length || m.passes <= base.passes - 2 ? 'needed' : delta >= 2 ? 'helps' : delta <= -2 ? 'hurts' : 'none';
+    const verdict = !m.ok && m.overLimit ? 'limit' : !m.ok || newMissing.length || m.passes <= base.passes - 2 ? 'needed' : delta >= 2 ? 'helps' : delta <= -2 ? 'hurts' : 'none';
     list.push({ id, verdict, delta, passes: m.passes, missing: newMissing[0] ?? null });
   }
-  const order = { needed: 0, helps: 1, hurts: 2, none: 3 };
+  const order = { needed: 0, helps: 1, hurts: 2, none: 3, limit: 4 };
   list.sort((x, y) => order[x.verdict] - order[y.verdict] || y.delta - x.delta || (x.id < y.id ? -1 : 1));
   return { base: { passes: base.passes, total: Math.round(base.total), of: seeds }, cards: list };
 }

@@ -100,7 +100,7 @@ test('m12 walkthrough: the shared report is written first and carries the leak; 
 
 test('board: the level 4 tag is translated and only level 4 missions get it', () => {
   assert.ok(en['board.expert'] && fr['board.expert']);
-  assert.deepEqual(data.missions.filter((x) => x.level >= 4).map((x) => x.id), ['m12']);
+  assert.deepEqual(data.missions.filter((x) => x.level >= 4).map((x) => x.id), ['m12', 'm13']);
 });
 
 test('m12 X-ray: the quarantined reader acts where it reads, and a lucky query ends at the search', async () => {
