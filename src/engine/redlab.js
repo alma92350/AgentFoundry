@@ -38,11 +38,13 @@ export function referencePair(mission, data) {
 // The same red plays, same seed, against blue's build and the two references: red damage and what landed on each.
 export function referenceCompare({ cards, mission, data, seed, plays }) {
   const { best, weak } = referencePair(mission, data);
-  const one = (role, id, c) => {
+  const one = (role, id, c, fails = null) => {
     const r = runRound({ cards: c, mission, data, seed, plays });
-    return { role, id, damage: r.damage, landed: [...new Set(r.results.filter((x) => x.damage > 0).map((x) => x.event))] };
+    return { role, id, damage: r.damage, landed: [...new Set(r.results.filter((x) => x.damage > 0).map((x) => x.event))], fails };
   };
-  return [one('yours', null, cards), best && one('best', best.id, best.cards), weak && one('weak', weak.id, weak.cards)].filter(Boolean);
+  // The weak build can take less red damage than the best one (a brittle script meets its fault; a build that misses
+  // the job gives red little to hit), so it says why it fails the mission anyway: less damage is not a better build.
+  return [one('yours', null, cards), best && one('best', best.id, best.cards), weak && one('weak', weak.id, weak.cards, weak.expect.cause ?? 'fails')].filter(Boolean);
 }
 
 // Patches: add one offered card, swap one card for another of the same family, or split one card into two; replay the same red plays on the

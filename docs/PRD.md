@@ -1,6 +1,6 @@
 # Agent Foundry – PRD for an agentic AI serious game
 
-Dec 13, 2026 · Author: almaatla · Version 1.13 (reviewed by game design, art direction and sound design; see `docs/reviews/` and the change log at the end)
+Dec 13, 2026 · Author: almaatla · Version 1.14 (reviewed by game design, art direction and sound design; see `docs/reviews/` and the change log at the end)
 
 ## Purpose and goals
 
@@ -300,7 +300,13 @@ Every case can be replayed as a Build X-ray: the parts of the build are drawn ar
 
 ## Choice levels and room for mistakes
 
-Separate from the mission levels, the workshop has a **choice level**: *Easy* shows only the cards the mission offers, *Medium* offers every card in every category (including ones that do not fit), and *Hard* hides the list until the player types a keyword. Medium adds 5 bonus points and Hard 10 to a passing score.
+Separate from the mission levels, the workshop has a **choice level** (the difficulty), chosen first, above the approach, because it decides what the approach does to the drawer:
+
+- *Easy* shows only the cards the mission offers, whatever the approach.
+- *Medium*, the default, shows the mission's cards that fit the approach and the reasons ticked. The approach gives a base kit (its core card and the families it uses: no models for a script, team cards only for a team); each reason adds the cards that answer it, such as a read-only reader, a sandbox and a quarantine for "it reads text from strangers", or approval gates, a verifier and branch-only access for "a mistake does real damage". A wrong approach or a missing reason hides cards the build needs, and each reason that does not fit still costs points, so ticking every reason does not pay. "Show all cards" opens the whole catalogue, and a run built with any card outside the kit earns no medium bonus. The map is `src/data/offer.js`; CI checks on every mission that the right approach and reasons show each passing reference build, and that the approach alone does not.
+- *Hard* offers every card, whatever the approach, but lists a category only once the player types a keyword.
+
+Medium adds 5 bonus points and Hard 10 to a passing score. With the team approach, the right reasons are the team ones plus the mission's own (except "one agent is enough").
 
 Learners should be able to over-build and then see for themselves that a simpler build would have been enough:
 
@@ -596,3 +602,4 @@ Build a thin slice first and test it on two or three colleagues before adding co
 | 1.11 | 13 Dec 2026 | Mission 17, Collect the contributions (level 3, after mission 8), is a faults-only bridge before mission 12: context overflow, superseded versions, unreadable files and a changed template, with the local database, version register and source manifest as controls. Mission 12 now introduces 6 cards and 5 threats and needs no ceiling; context overflow starts at 40% (was 26%) and only meets builds whose window is full; superseded versions start at 28% (was 18%), and a version register still brings them to 2%. m08 and m09 dropped their self-hosting extras (local helpers, GPU reserve, GPU queue) and need no ceiling. Mission 15 also introduces shared notes and the forgotten rule (a week of transcripts fills the lead's window), so neither counts as new at level 3; its vote build trusts the vote instead of a verifier. Only mission 0 keeps a ceiling, and no straight path exceeds the budget. |
 | 1.12 | 13 Dec 2026 | Red rounds no longer reuse the mission's seed: each round of a match draws its own cases (round 0 keeps the mission seed), so pressing the same card again is a new try and a match still replays exactly. From a walkthrough as red and blue learners: the lab's reference comparison and patch and replay use the cases of the round shown; each result names its round; a round played against an earlier build says so; a link takes blue back to the workshop to patch; the patch button no longer says one-card only. |
 | 1.13 | 13 Dec 2026 | Walkthrough as an instructor. The mission board, the results sheet, the class reports, and the replay, red-team and team lists follow the learning path (by level, then along the unlock tree), not file order: missions 15 to 17 no longer appear after the level-4 missions. Clearing the class sheet or the logged guesses asks a second time and says how much goes. Importing several player files reports every file (refused, duplicate, class full) and how many were added. With explanations hidden, the red-team result no longer shows how blue stops red. |
+| 1.14 | 13 Dec 2026 | Difficulty above the approach, Medium by default. Medium shows the mission's cards that fit the approach and the reasons ticked; "show all cards" opens the catalogue without the medium bonus, and so does a build with cards outside the kit. With the team approach, the mission's own risk reasons also count as right. From a walkthrough as blue and red learners: forgetting a reason hides the protections it calls for and the build fails or red finds the gap; the red lab's weak reference now says why it fails the mission anyway, so taking less red damage does not read as a better build. |
