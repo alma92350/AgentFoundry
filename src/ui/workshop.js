@@ -6,7 +6,8 @@ import { fmtDays, fmtCredits } from '../i18n/index.js';
 import { cityMap } from '../render/map.js';
 import { isUnlocked } from '../state/unlocks.js';
 import { mediumOffer, answerKey } from '../data/offer.js';
-import { canDeploy, canSandbox, deploy, sandbox, MAX_DEPLOYS, MAX_SANDBOX, setApproach, toggleCard, toggleReason } from '../state/round.js';
+import { canDeploy, canSandbox, deploy, sandbox, MAX_DEPLOYS, MAX_SANDBOX, setApproach, toggleCard, toggleReason, restartRound, untouched } from '../state/round.js';
+import { twice } from './results.js';
 
 const APPROACHES = ['script', 'workflow', 'agent', 'team', 'hybrid'];
 // A workflow with agent steps is offered only where it can be built: the mission offers a workflow engine and an agent card
@@ -129,7 +130,11 @@ export function workshopScreen(app, route) {
       t('workshop.deploy', { n: Math.min(round.deploys + 1, MAX_DEPLOYS), max: MAX_DEPLOYS })),
     !chk.ok ? h('span', { class: 'note' }, t(`deploy.block.${chk.reason}`)) : h('span', { class: 'note' }, t('workshop.deploys_left', { n: Math.max(left, 0) })),
     runLevel === 'medium_all' && round.cards.length ? h('span', { class: 'note', 'data-fid': 'no-bonus' }, t(showAll ? 'workshop.no_bonus_all' : 'workshop.no_bonus_off')) : null,
-    round.runs.length ? h('a', { class: 'btn', href: `#/debrief/${mission.id}` }, t('workshop.ship')) : null);
+    round.runs.length ? h('a', { class: 'btn', href: `#/debrief/${mission.id}` }, t('workshop.ship')) : null,
+    // Starting over is always reachable here: out of deploys, out of sandbox tests, a wrecked repair or a timer that has run out
+    // left the round stuck, and a reload brings the same round back (the only way out was the debrief's button).
+    untouched(round, mission) ? null : twice({ type: 'button', class: chk.reason === 'limit' || timerUi.locked ? 'btn primary' : 'btn', 'data-fid': 'restart' },
+      t('workshop.restart'), t(mission.startBuild ? 'workshop.restart_sure_repair' : 'workshop.restart_sure'), () => update(restartRound(round, mission))));
   root.append(bar);
   if (timerUi.locked) {
     // Time is up: the build is frozen, but deploying is still allowed.

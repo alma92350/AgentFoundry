@@ -1,6 +1,6 @@
 # Agent Foundry – PRD for an agentic AI serious game
 
-Dec 13, 2026 · Author: almaatla · Version 1.21 (reviewed by game design, art direction and sound design; see `docs/reviews/` and the change log at the end)
+Dec 13, 2026 · Author: almaatla · Version 1.22 (reviewed by game design, art direction and sound design; see `docs/reviews/` and the change log at the end)
 
 ## Purpose and goals
 
@@ -316,7 +316,7 @@ Medium adds 5 bonus points and Hard 10 to a passing score. With the team approac
 
 Learners should be able to over-build and then see for themselves that a simpler build would have been enough:
 
-- A round allows 5 deploys.
+- A round allows 5 deploys. The workshop always offers "Start this mission over" (two clicks) once the round has changed. It stays usable when the deploys or sandbox tests are used up, when a build timer has run out, or when a repair went wrong. It starts a fresh round on the same seed: a repair gets its live build back, the tutorial demo is not replayed, and stars and best scores stay. If a screen cannot be drawn, a recovery screen offers to start that mission over, clear every round in progress, or go back to the board, instead of a blank page. At start, rounds kept in the browser that do not fit this version are dropped.
 - A build that costs more than the credit budget can still be deployed. With a **Budget limit** card the run stops at the budget and the remaining cases are left undone; without it the run keeps spending, the overrun is shown in the debrief and the run earns no cost points.
 - A plan that runs past the deadline can still be deployed; only the time points shrink. Deadlines are generous enough for the longest sensible build.
 - Pass or fail depends on the work, trust and safety, not on money or days.
@@ -618,3 +618,4 @@ Build a thin slice first and test it on two or three colleagues before adding co
 | 1.19 | 14 Dec 2026 | Walkthrough of every way to approach each mission: for each mission and approach, the best build a Medium player can reach. Where one agent is enough, a cheap team outscored the single agent (m07: 95 against 90). A team there now earns no approach points. A lead with only a reviewer now counts as a team. m17's answer key says team (93 against 86), and that one agent also passes. The debrief explains an approach mismatch and a team that was not needed. |
 | 1.20 | 14 Dec 2026 | Walkthrough as red, blue and instructor after every approach was checked. Blue: choosing one agent and building a team (possible in Hard or with every card shown) is now a mismatch too, so m11 and m15 reward choosing the team. Red: "patch and replay" never changes the core card. On m15 its first patch for an uncapped team was to swap the agent for a workflow, ahead of the fan-out cap. Instructor: player files carry the shape chosen and built, and the class report has an approach column. |
 | 1.21 | 14 Dec 2026 | Workflow with agent steps. A workflow with agent cards was allowed but scored as a plain workflow, which slipped past the team rules (in m07 it scored 87). It is now its own shape and a fifth approach with its own Medium kit, reasons and engine rules. Agent steps need a model; without one they never erred. Mission 18, Assess the change requests (level 3, after mission 17), teaches it. The "volume" reason now also shows the local database. CI checks the answer key against the best reachable build for each approach. |
+| 1.22 | 14 Dec 2026 | Walkthrough after a player could not restart a mission. A round got stuck with no way back from the workshop: out of deploys or sandbox tests, a build timer that ran out for a player outside instructor mode, or a wrecked repair. The only restart was on the debrief, and a reload brought the stuck round back. The workshop now always offers "Start this mission over". A screen that cannot be drawn shows a recovery screen instead of a blank page, and rounds that do not fit this version are dropped at start. |

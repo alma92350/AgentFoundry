@@ -12,6 +12,32 @@ export function newRound(mission, seed) {
   };
 }
 
+// Starting a mission over: a fresh round on the same seed (a repair mission gets its live build back). Stars and best scores
+// live in the save, not in the round, so they stay. Nothing to start over when the round is still as it began.
+export const restartRound = (round, mission) => {
+  const r = newRound(mission, round.seed);
+  return round.tutorial && round.tutorial.step !== 'demo' ? { ...r, tutorial: round.tutorial, demo: round.demo } : r; // the tutorial demo is not replayed
+};
+export const untouched = (round, mission) => !round.approach && !round.reasons.length && !round.runs.length && !round.deploys
+  && !(round.sandboxes ?? []).length && !round.timer && round.cards.length === (mission.startBuild ?? []).length && round.cards.every((c) => (mission.startBuild ?? []).includes(c));
+
+// The rounds kept in this browser come back on every start. One that does not fit this version of the game (a mission
+// that is gone, a broken shape) would break its screen again after every reload, so it is dropped; a fresh round is made
+// when the mission is opened.
+const strs = (x) => Array.isArray(x) && x.every((v) => typeof v === 'string');
+export function cleanRounds(rounds, missionIds) {
+  const ok = new Set(missionIds); const out = {};
+  for (const [id, r] of Object.entries(rounds && typeof rounds === 'object' ? rounds : {})) {
+    if (!ok.has(id) || !r || typeof r !== 'object' || r.missionId !== id || typeof r.seed !== 'string') continue;
+    if (!strs(r.cards) || !strs(r.reasons) || !Array.isArray(r.runs) || !Number.isInteger(r.deploys) || !Array.isArray(r.sandboxes ?? [])) continue;
+    if (!r.runs.every((x) => x && typeof x === 'object' && x.trace && Array.isArray(x.trace.cases) && x.score && typeof x.score === 'object')) continue;
+    if (r.approach !== null && typeof r.approach !== 'string') continue;
+    out[id] = r;
+  }
+  return out;
+}
+export const withoutRound = (rounds, id) => Object.fromEntries(Object.entries(rounds).filter(([k]) => k !== id));
+
 export const toggleCard = (round, id) => ({ ...round, cards: round.cards.includes(id) ? round.cards.filter((c) => c !== id) : [...round.cards, id] });
 export const setApproach = (round, approach) => ({ ...round, approach });
 export const toggleReason = (round, id) => ({ ...round, reasons: round.reasons.includes(id) ? round.reasons.filter((r) => r !== id) : [...round.reasons, id] });

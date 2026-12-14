@@ -666,3 +666,7 @@ A workflow core with agent cards is its own shape: scored as a hybrid (mismatch 
 ## Fix: approach picker data
 
 The workshop called the approach card without data, so it threw once a full workshop was shown (caught by the deploy's browser smoke test; the site stayed on the previous version). Regression test checks every call site.
+
+## Restart walkthrough
+
+A stuck round (out of deploys or sandbox tests, timer up outside instructor mode, wrecked repair) can be started over from the workshop. A screen that throws shows a recovery screen; kept rounds that do not fit are dropped at start.

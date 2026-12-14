@@ -6,7 +6,8 @@ import { loadAll } from './data/load.js';
 import { translator } from './i18n/index.js';
 import { createAudio } from './audio/audio.js';
 import { applySettings, settingsPanel } from './ui/settings.js';
-import { newRound } from './state/round.js';
+import { newRound, cleanRounds } from './state/round.js';
+import { recoverScreen } from './ui/recover.js';
 import { h } from './ui/h.js';
 import { prepareData } from './engine/data.js';
 import { applyMutators, encodeSession, decodeSession } from './engine/mutators.js';
@@ -54,7 +55,7 @@ async function boot() {
   // Pick up the round in progress, unless the link names a different seed.
   const kept = loadSession(window.localStorage);
   const resume = kept && (!query.get('seed') || query.get('seed') === kept.seed) ? kept : null;
-  const store = createStore({ save: persisted, route: parseHash(location.hash), seed: resume?.seed ?? (query.get('seed') || randomSeed()), rounds: resume?.rounds ?? {}, match: resume?.match ?? null, session: { mutators: resume?.mutators ?? [] } });
+  const store = createStore({ save: persisted, route: parseHash(location.hash), seed: resume?.seed ?? (query.get('seed') || randomSeed()), rounds: cleanRounds(resume?.rounds ?? {}, data.missions.map((m) => m.id)), match: resume?.match ?? null, session: { mutators: resume?.mutators ?? [] } });
   store.subscribe((s) => { save(window.localStorage, s.save); saveSession(window.localStorage, s); });
   let dispose = null;
 
@@ -113,7 +114,9 @@ async function boot() {
     const focusId = document.activeElement?.dataset?.fid;
     const route = store.get().route;
     dispose?.();
-    const node = screens[route.name](app, route);
+    let node;
+    // A screen that throws shows a way back instead of a blank page (and the round that broke it can be started over).
+    try { node = screens[route.name](app, route); } catch (e) { console.error(e); node = recoverScreen(app, route); }
     dispose = node.__dispose ?? null;
     main.replaceChildren(node);
     document.title = `Agent Foundry – ${app.t(`nav.${route.name}`)}`;
