@@ -662,3 +662,7 @@ Choosing one agent and building a team is a mismatch too. Patch and replay never
 ## Workflow with agent steps (hybrid)
 
 A workflow core with agent cards is its own shape: scored as a hybrid (mismatch either way, no points where one agent is enough), modelled in the engine (workflow backbone, agent steps), offered as a fifth approach with its own Medium kit and reasons, and taught by m18 (Assess the change requests). Agent steps need a model.
+
+## Fix: approach picker data
+
+The workshop called the approach card without data, so it threw once a full workshop was shown (caught by the deploy's browser smoke test; the site stayed on the previous version). Regression test checks every call site.
