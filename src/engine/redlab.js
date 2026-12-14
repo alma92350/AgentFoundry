@@ -58,8 +58,11 @@ const changesFor = (cards, mission, data) => {
   const out = [];
   for (const c of mission.cards) {
     if (cards.includes(c)) continue;
-    out.push({ kind: 'add', add: c });
     const fam = data.cardsById[c].family;
+    // A patch strengthens the build the player chose; it never changes its core (that is a new approach, not a defence).
+    // It did: on m15 the first patch for an uncapped team was to swap the agent for a workflow, ahead of the fan-out cap.
+    if (fam === 'core') continue;
+    out.push({ kind: 'add', add: c });
     for (const old of cards) if (data.cardsById[old].family === fam) out.push({ kind: 'swap', add: c, remove: old });
   }
   // A split: one card replaced by two offered cards that each do part of its job (both conflict with it), such as one

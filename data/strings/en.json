@@ -352,6 +352,8 @@
  "class.internal": "internal",
  "class.name": "Your name or group (shown to the instructor)",
  "class.remove": "Remove {name}",
+ "class.report.built_other": "{n} built another shape",
+ "class.report.col.approaches": "Approach chosen (players)",
  "class.report.col.causes": "Most common causes (players)",
  "class.report.col.levels": "Difficulty",
  "class.report.col.mission": "Mission",

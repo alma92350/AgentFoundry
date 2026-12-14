@@ -77,3 +77,14 @@ test('the instructor\'s key says when a team earns no points, in both languages'
   assert.ok(read('src/ui/workshop.js').includes("key.teamNoPoints ? 'brief.key_team_nopts'"));
   for (const l of ['en', 'fr']) { const S = JSON.parse(read(`data/strings/${l}.json`)); assert.ok(S['brief.key_team_nopts']); assert.match(S['brief.key_agent'], /\{reasons\}/); }
 });
+
+test('the mismatch is checked both ways: one agent chosen and a team built halves the approach points too', async () => {
+  const { builtShape } = await import('../../src/engine/score.js');
+  const m = data.missionsById.m11; const b = m.referenceBuilds.find((x) => x.id === 'fanout_checked'); const a = analyse(b.cards, data, m);
+  assert.equal(builtShape(a), 'team');
+  const run = (ap) => scoreRun({ trace: simulate({ cards: b.cards, mission: m, data, seed: 'both' }), analysis: a, mission: m, approach: ap, reasons: correctReasons(m, ap) });
+  const asTeam = run('team'); const asAgent = run('agent');
+  assert.equal(asTeam.detail.mismatch, false); assert.equal(asAgent.detail.mismatch, true);
+  assert.ok(asAgent.parts.approach < asTeam.parts.approach, 'm11 needs a team: calling it one agent is the wrong answer');
+  assert.equal(asAgent.detail.built, 'team');
+});
