@@ -790,7 +790,8 @@
       "mode": "ambient",
       "requires": {
         "core": [
-          "agent"
+          "agent",
+          "hybrid"
         ],
         "tags": [
           "fanout"

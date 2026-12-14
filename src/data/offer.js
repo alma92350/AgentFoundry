@@ -1,4 +1,5 @@
 import { correctReasons } from '../engine/score.js';
+import { analyse } from '../engine/blueprint.js';
 
 // Medium choice level: which of the mission's cards the drawer shows. The approach gives the base kit (its core card
 // and the families that approach uses); each reason the player ticks adds the cards that answer it. The pool is the
@@ -12,6 +13,7 @@ export const APPROACH_FAMILIES = {
   workflow: ['core:workflow', 'model', 'context', 'tools', 'identity', 'controls', 'operations', 'memory'],
   agent: ['core:agent', 'model', 'context', 'tools', 'identity', 'controls', 'operations', 'memory'],
   team: ['core:agent', 'model', 'context', 'tools', 'identity', 'controls', 'operations', 'memory', 'multiagent'],
+  hybrid: ['core:workflow', 'model', 'context', 'tools', 'identity', 'controls', 'operations', 'memory', 'multiagent'],
 };
 
 export const REASON_CARDS = {
@@ -22,7 +24,7 @@ export const REASON_CARDS = {
   fixed_steps: ['status_register'],
   light_lead: ['contrib_db'],
   cost: ['rate_cap', 'query_cache'],
-  volume: ['rate_cap', 'review_queue'],
+  volume: ['rate_cap', 'review_queue', 'contrib_db'], // far too much text: keep it in a local database
   parallel_parts: ['explorers_3', 'explorers_5', 'fanout_cap', 'query_cache'],
   second_opinion: ['reviewer_independent', 'consensus_vote'],
   cheap_helpers: ['helpers_small', 'helpers_local', 'helpers_open'],
@@ -48,18 +50,19 @@ export function mediumOffer(data, approach, reasons = [], pool = null) {
 }
 
 // The instructor's answer key, folded so that a projected screen does not give it away: the approach and the reasons
-// that fit (in Medium they decide which cards the class sees), and the other shape that also passes. A team is the answer
-// when every winning build is one, or when the mission says so (teamBest: a team clearly outscores the single agent).
-// Where one agent is enough, a team still passes but earns no approach points, and the key says so.
+// that fit (in Medium they decide which cards the class sees), and the other shape that also passes. The answer is the
+// shape every winning build shares (a team, a workflow with agent steps), or a team where the mission says so (teamBest:
+// a team clearly outscores the single agent), or the mission's best approach. Where one agent is enough, a team still
+// passes but earns no approach points, and the key says so.
 export function answerKey(mission, data) {
   const wins = mission.referenceBuilds.filter((b) => b.expect.pass);
-  const teamed = (b) => b.cards.some((c) => data.cardsById[c]?.family === 'multiagent');
-  const approach = (wins.length && wins.every(teamed)) || mission.teamBest ? 'team' : mission.bestApproach;
-  const alsoTeam = approach !== 'team' && wins.some(teamed);
+  const shapes = wins.map((b) => analyse(b.cards, data, mission).shape);
+  const approach = mission.teamBest ? 'team' : shapes.length && shapes.every((s) => s === shapes[0]) && ['team', 'hybrid'].includes(shapes[0]) ? shapes[0] : mission.bestApproach;
+  const alsoTeam = approach !== 'team' && shapes.includes('team');
+  const alsoAgent = approach !== 'agent' && ['team', 'hybrid'].includes(approach) && shapes.includes('agent');
   return {
     approach, reasons: correctReasons(mission, approach), alsoTeam, teamReasons: alsoTeam ? correctReasons(mission, 'team') : [],
     teamNoPoints: alsoTeam && mission.reasonChips.correct.includes('one_agent_enough'),
-    alsoAgent: approach === 'team' && wins.some((b) => !teamed(b)),
-    agentReasons: approach === 'team' && wins.some((b) => !teamed(b)) ? correctReasons(mission, 'agent') : [],
+    alsoAgent, agentReasons: alsoAgent ? correctReasons(mission, 'agent') : [],
   };
 }

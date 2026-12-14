@@ -70,7 +70,7 @@ export function checkMission(text, data, strings, schema, existingIds = []) {
     }
     // Medium, the default level, shows the cards that fit the approach and the reasons: the right ones must show the winner.
     if (b.expect.pass) {
-      const approach = b.cards.some((c) => data.cardsById[c].family === 'multiagent') ? 'team' : a.core;
+      const approach = a.shape; // the shape the build is: a team, a workflow with agent steps, or its core
       const kit = mediumOffer(data, approach, correctReasons(m, approach), m.cards);
       const hidden = b.cards.filter((c) => !kit.has(c));
       if (hidden.length) problems.push(`winning build ${b.id}: in Medium, the ${approach} approach with the right reasons does not show ${hidden.join(', ')}; add the reason that calls for it to reasonChips.correct (see src/data/offer.js)`);

@@ -13,13 +13,12 @@ const { data } = await loadData();
 const read = (p) => readFileSync(new URL(`../../${p}`, import.meta.url), 'utf8');
 const en = JSON.parse(read('data/strings/en.json'));
 const fr = JSON.parse(read('data/strings/fr.json'));
-const isTeam = (cards) => cards.some((id) => data.cardsById[id].family === 'multiagent');
-const approachOf = (m, cards) => (isTeam(cards) ? 'team' : analyse(cards, data, m).core);
+const approachOf = (m, cards) => analyse(cards, data, m).shape; // a team, a workflow with agent steps, or the core
 const passing = (m) => m.referenceBuilds.filter((b) => b.expect.pass);
 const passes = (cards, m, approach, reasons) => { const a = analyse(cards, data, m); if (!a.ok) return 0; let n = 0; for (let i = 0; i < 21; i++) { const tr = simulate({ cards, mission: m, data, seed: `ref-${i}` }); if (scoreRun({ trace: tr, analysis: a, mission: m, approach, reasons }).pass && !tr.totals.overrunMicro) n++; } return n; };
 
 test('O1: the kit map names real cards, chips, approaches and families', () => {
-  assert.deepEqual(Object.keys(APPROACH_FAMILIES).sort(), ['agent', 'script', 'team', 'workflow']);
+  assert.deepEqual(Object.keys(APPROACH_FAMILIES).sort(), ['agent', 'hybrid', 'script', 'team', 'workflow']);
   const fams = new Set(data.cards.map((c) => (c.family === 'core' ? `core:${c.core}` : c.family)));
   for (const list of Object.values(APPROACH_FAMILIES)) for (const f of list) assert.ok(fams.has(f), f);
   for (const [chip, ids] of Object.entries(REASON_CARDS)) { assert.ok(REASON_CHIPS.includes(chip), chip); for (const id of ids) assert.ok(data.cardsById[id], id); }
@@ -45,7 +44,7 @@ test('O3: past the tutorial, the approach alone hides cards every passing build 
 test('O4: a wrong approach hides cards the right build needs; an agent never sees the team cards', () => {
   for (const m of data.missions) for (const b of passing(m)) {
     const own = approachOf(m, b.cards);
-    for (const ap of Object.keys(APPROACH_FAMILIES).filter((x) => x !== own && !(own === 'agent' && x === 'team'))) {
+    for (const ap of Object.keys(APPROACH_FAMILIES).filter((x) => x !== own && !(own === 'agent' && x === 'team') && !(own === 'workflow' && x === 'hybrid'))) {
       const kit = mediumOffer(data, ap, correctReasons(m, ap), m.cards);
       assert.ok(b.cards.some((id) => !kit.has(id)), `${m.id} ${b.id} under ${ap}`);
     }

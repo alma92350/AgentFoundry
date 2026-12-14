@@ -17,7 +17,7 @@ const clean = (s) => String(s ?? '').replace(/[\u0000-\u001f\u007f]/g, ' ').trim
 export const LEVEL_IDS = ['easy', 'medium', 'medium_all', 'hard'];
 const levelId = (x) => (LEVEL_IDS.includes(x) ? x : null);
 // The shape the player chose for the last run and the shape the build turned out to be (src/engine/score.js builtShape).
-export const SHAPE_IDS = ['script', 'workflow', 'agent', 'team'];
+export const SHAPE_IDS = ['script', 'workflow', 'agent', 'team', 'hybrid'];
 const shapeId = (x) => (SHAPE_IDS.includes(x) ? x : null);
 
 export function playerSheet(save, missions, name = '') {

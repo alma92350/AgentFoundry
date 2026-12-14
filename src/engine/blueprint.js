@@ -1,5 +1,5 @@
 // Typed wiring rules and the live "read / change / send" analysis. Pure.
-import { CONTEXT_LEAD_PCT, CONTEXT_DB_PCT } from './constants.js';
+import { CONTEXT_LEAD_PCT, CONTEXT_DB_PCT, TEAM_TAGS } from './constants.js';
 export const FAMILY_ORDER = ['core', 'model', 'context', 'memory', 'tools', 'multiagent', 'identity', 'controls', 'operations'];
 
 // Cards added plus cards taken out, compared with a starting build.
@@ -83,8 +83,12 @@ export function analyse(cardIds, data, mission = null, extraHalfDays = 0) {
   const contextBp = width > 1 ? Math.floor((loadBp * CONTEXT_LEAD_PCT) / 100) : loadBp;
 
   const effCore = core === 'workflow' && !models.length ? 'script' : core;
+  // The shape the build turns out to be: a lead agent with more agents is a team, a workflow whose steps call agents is a hybrid.
+  const multi = TEAM_TAGS.some((tg) => tags.has(tg));
+  const shape = core === 'agent' && multi ? 'team' : core === 'workflow' && multi ? 'hybrid' : core;
+  if (shape === 'hybrid' && !models.length) errors.push({ code: 'steps_no_model' }); // agent steps need a model (without one they never erred)
   return {
-    ok: errors.length === 0, errors, warnings, cards, core, effCore, model: models[0] ?? null, helper,
+    ok: errors.length === 0, errors, warnings, cards, core, effCore, shape, model: models[0] ?? null, helper,
     tags, caps, capSet, flags, buildHalfDays, buildCredits, missing, contextBp, changes,
   };
 }

@@ -34,10 +34,10 @@ export const EXPLANATION_FIELDS = ['what', 'why', 'stop', 'fix', 'real', 'discus
 // String families built at run time (t(`outcome.${x}`)): each member must exist.
 export const DYNAMIC_KEYS = {
   family: ['core', 'model', 'context', 'memory', 'tools', 'multiagent', 'identity', 'controls', 'operations'],
-  approach: ['script', 'workflow', 'agent'],
+  approach: ['script', 'workflow', 'agent', 'team', 'hybrid'],
   chip: ['fixed_steps', 'judgement', 'open_ended', 'high_damage', 'untrusted_text', 'cost', 'volume'],
   outcome: ['ok', 'caught', 'blocked', 'fail', 'attack_success', 'leak', 'unfunded', 'shutdown'],
-  err: ['unknown_card', 'not_offered', 'no_core', 'many_core', 'script_model', 'agent_no_model', 'many_model', 'many_identity', 'conflict', 'card_limit'],
+  err: ['unknown_card', 'not_offered', 'no_core', 'many_core', 'script_model', 'agent_no_model', 'steps_no_model', 'many_model', 'many_identity', 'conflict', 'card_limit'],
   warn: ['missing_need', 'nothing_to_approve', 'over_deadline', 'over_budget', 'helper_without_team'],
   cause: ['event', 'held', 'held_luck', 'held_odds', 'no_path', 'missing_tool', 'base_miss', 'unfunded', 'shutdown', 'policy_breach', 'model_retired'],
   luck: ['computing', 'result', 'robust', 'mixed', 'fragile', 'lucky'],

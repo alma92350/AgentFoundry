@@ -30,7 +30,7 @@ try {
   page.on('dialog', (d) => d.accept());
   await page.goto(`${BASE}?seed=e2e-1`);
   check((await h2('Mission board')) === 'Mission board', 'board renders with 12 missions');
-  check(await page.locator('.poster').count() === 18, 'eighteen mission posters');
+  check(await page.locator('.poster').count() === 19, 'nineteen mission posters');
   check(await page.locator('.poster.expert .tag-expert').count() === 3, 'three expert (level 4) posters are tagged');
   await axe('board');
 

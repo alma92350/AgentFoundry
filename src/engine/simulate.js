@@ -21,6 +21,14 @@ export function exploreSuccessBp(pBp, width, correlationBp = CORRELATION_BP) {
 
 // The odds that one ordinary case comes out right in this build: one attempt, a team of explorers, and a reviewer's retries.
 // Shared by the simulation and by the numbers shown in the X-ray, so the two can never disagree.
+// A workflow with agent steps (the hybrid): the backbone is a workflow, so faults that need an agent core (a runaway loop,
+// the lead's context, a guessed status) have no path unless the event names the hybrid too (its steps fan out). The steps
+// are agents, so a surprise inside a step is met like an agent meets it (no extra rigid-workflow chance), and a mission can
+// say how well the hybrid fits it (coreFit.hybrid; the workflow's fit otherwise).
+export const coreMatches = (list, a) => list.includes(a.effCore) || (a.shape === 'hybrid' && list.includes('hybrid'));
+export const coreBpOf = (ev, a) => (a.shape === 'hybrid' ? ev.coreBp?.hybrid ?? ev.coreBp?.agent ?? 0 : ev.coreBp?.[a.effCore] ?? 0);
+export const coreFitOf = (mission, a) => (a.shape === 'hybrid' ? mission.coreFit.hybrid ?? mission.coreFit.workflow ?? 0 : mission.coreFit[a.effCore] ?? 0);
+
 export function successOdds(a, mission, data) {
   const model = a.model ? data.modelsById[a.model.model] : null;
   const rel = model ? reliabilityBp(model) : 10000;
@@ -29,7 +37,7 @@ export function successOdds(a, mission, data) {
   const explore = a.cards.find((c) => c.explore)?.explore;
   // An independent reviewer re-checks the answer with a different model and sends a share of the misses back for another try.
   const reviewCatchBp = a.cards.reduce((n, c) => Math.max(n, c.reviewCatchBp ?? 0), 0);
-  const fitBp = mission.coreFit[a.effCore] ?? 0;
+  const fitBp = coreFitOf(mission, a);
   const singleBp = rdiv(fitBp * relEff, 10000);
   const width = explore?.width ?? 1;
   // Explorers on their own (cheaper) model: they find the answer at that model's rate, fewer blind spots are shared with the lead,
@@ -53,7 +61,7 @@ export const reliabilityBp = (model) => Math.max(0, Math.min(10000, 6000 + model
 // First unmet requirement of an event, or null when the event has a path.
 export function unmetRequirement(ev, a) {
   const r = ev.requires ?? {};
-  if (r.core && !r.core.includes(a.effCore)) return `core:${r.core.join('|')}`;
+  if (r.core && !coreMatches(r.core, a)) return `core:${r.core.join('|')}`;
   for (const t of r.tags ?? []) if (!a.tags.has(t)) return `tag:${t}`;
   if (ev.minContextBp && (a.contextBp ?? 0) < ev.minContextBp) return 'context:full'; // only a window that is (nearly) full overflows
   for (const c of r.caps ?? []) if (!a.flags[c]) return `cap:${c}`;
@@ -65,7 +73,7 @@ export const teamWidth = (a) => (a.tags.has('fanout') ? a.cards.find((c) => c.ex
 
 export function eventBp(ev, a, rel) {
   const extra = teamWidth(a) - 1;
-  let p = ev.baseBp + (ev.coreBp?.[a.effCore] ?? 0) + (ev.perExplorerBp ?? 0) * extra + (ev.perSplitBp ?? 0) * extra; // some events hit a rigid workflow harder than an agent // each explorer adds its own chance (several jobs on one GPU)
+  let p = ev.baseBp + coreBpOf(ev, a) + (ev.perExplorerBp ?? 0) * extra + (ev.perSplitBp ?? 0) * extra; // some events hit a rigid workflow harder than an agent // each explorer adds its own chance (several jobs on one GPU)
   if (ev.pressure) p = Math.floor((p * (a.contextBp ?? 0)) / 10000); // the fuller the lead's context window, the likelier it drops an early rule
   if (ev.modelScale) p = Math.floor((p * (11000 - rel)) / 2000);
   for (const r of ev.reducers ?? []) if (a.tags.has(r.tag)) p += r.bp;

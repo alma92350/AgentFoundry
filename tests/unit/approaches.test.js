@@ -24,6 +24,8 @@ test('where one agent is enough, the best single agent beats the best team', () 
     assert.equal(a.pass, a.runs, `${m.id}: a reliable single agent exists`);
     assert.ok(tm.pass === tm.runs, `${m.id}: a team still passes (it is not a wrong build, only the wrong shape)`);
     assert.ok(a.mean > tm.mean, `${m.id}: agent ${a.mean} against team ${tm.mean}`);
+    const hy = of(m, 'hybrid'); // a workflow with agent steps is more agents too
+    assert.ok(a.mean >= hy.mean, `${m.id}: agent ${a.mean} against a workflow with agent steps ${hy.mean}`);
   }
 });
 
@@ -63,11 +65,14 @@ test('m17: a team clearly beats the single agent, so the answer key says team, a
   assert.equal(k.approach, 'team'); assert.equal(k.alsoAgent, true); assert.deepEqual(k.agentReasons, m.reasonChips.correct);
 });
 
-test('the answer key is the approach that scores best, for every mission with a team build', () => {
+test('the answer key is the approach that scores best (within 3 points), for every mission with team cards', () => {
   for (const m of data.missions.filter((x) => x.cards.some((c) => data.cardsById[c].family === 'multiagent'))) {
-    const k = answerKey(m, data); const tm = of(m, 'team'); const a = of(m, 'agent');
-    if (k.approach === 'team') assert.ok(!a || a.pass < a.runs || tm.mean >= a.mean, `${m.id}: the key says team`);
-    else assert.ok(!tm || a.mean + 3 >= tm.mean, `${m.id}: the key says ${k.approach}, but a team scores ${tm.mean} against ${a.mean}`);
+    const k = answerKey(m, data); const mine = of(m, k.approach);
+    assert.ok(mine && mine.pass === mine.runs, `${m.id}: the key's approach ${k.approach} has a reliable build`);
+    for (const ap of ['workflow', 'agent', 'team', 'hybrid'].filter((x) => x !== k.approach)) {
+      const o = of(m, ap); if (!o || o.pass < o.runs) continue;
+      assert.ok(mine.mean + 3 >= o.mean, `${m.id}: the key says ${k.approach} (${mine.mean}), but ${ap} scores ${o.mean}`);
+    }
     assert.equal(k.teamNoPoints, k.alsoTeam && m.reasonChips.correct.includes('one_agent_enough'), m.id);
   }
 });
