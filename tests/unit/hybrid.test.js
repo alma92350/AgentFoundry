@@ -54,6 +54,10 @@ test('the picker offers it only where it can be built, and its Medium kit is the
   const ws = read('src/ui/workshop.js');
   assert.ok(ws.includes("const APPROACHES = ['script', 'workflow', 'agent', 'team', 'hybrid'];"));
   assert.ok(ws.includes('approachesFor(mission, data).map('));
+  // Regression (deploy of v1.21): the call site was not given data, so the workshop threw and never showed (caught only by
+  // the browser smoke test). Every call passes it.
+  const calls = ws.match(/approachCard\([^)]*\)/g);
+  assert.ok(calls.length >= 2); for (const c of calls) assert.match(c, /, data\)$/, c);
   const kit = mediumOffer(data, 'hybrid', correctReasons(m18, 'hybrid'), m18.cards);
   assert.ok(kit.has('workflow_engine') && !kit.has('agent_loop'));
   for (const c of hy) assert.ok(kit.has(c), c);

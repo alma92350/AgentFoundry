@@ -115,7 +115,7 @@ export function workshopScreen(app, route) {
   });
 
   root.append(levelBox);
-  root.append(approachCard(t, mission, round, update));
+  root.append(approachCard(t, mission, round, update, data));
   root.append(h('div', { class: 'build' }, drawer, blueprint, livePanel(t, mission, analysis, round.cards.length, data)));
 
   root.append(h('div', { class: 'card mapcard' }, h('h3', {}, t('map.title')), h('p', { class: 'note' }, t('map.help')), cityMap(t, analysis)));
