@@ -16,7 +16,10 @@ export const reasonFeedback = (mission, approach, reasons = []) => {
   return { fit, wrong: reasons.filter((r) => !fit.includes(r)) };
 };
 export const WRONG_REASON_PCT = 20; // each reason that does not fit takes this much off the approach points
-const teamed = (a) => a.core === 'agent' && a.tags.has('fanout');
+// A team is an agent with at least one more agent working for it: explorers, an independent reviewer, a vote, a sandboxed
+// worker or helper models. (It was explorers only, so a lead with a reviewer chosen as a team lost half its approach points.)
+export const TEAM_TAGS = ['fanout', 'independent_review', 'consensus', 'sandboxed_agents', 'helper_model'];
+export const teamed = (a) => a.core === 'agent' && TEAM_TAGS.some((tg) => a.tags.has(tg));
 
 // Score out of 100 (PRD). Safety, approach, cost and time are gated by the task success rate.
 // luck: optional { passes } from the 20 hidden seeds; with it a robust passing build earns the third star.
@@ -37,12 +40,16 @@ export function scoreRun({ trace, analysis, mission, approach = null, reasons = 
 
   let approachPts = 0;
   let reasonPct = 0;
+  let mismatch = false; let teamNotNeeded = false;
   if (rate >= PASS_RATE_BP) {
     const correct = correctReasons(mission, approach);
     const hits = reasons.filter((r) => correct.includes(r)).length;
     reasonPct = hits >= 2 ? 100 : hits === 1 ? 60 : 30;
     reasonPct = Math.max(0, reasonPct - WRONG_REASON_PCT * (reasons.length - hits)); // ticking every box no longer pays
-    if (approach !== analysis.core && !(approach === 'team' && teamed(analysis))) reasonPct = rdiv(reasonPct, 2);
+    if (approach !== analysis.core && !(approach === 'team' && teamed(analysis))) { reasonPct = rdiv(reasonPct, 2); mismatch = !!approach; }
+    // Where the mission's own reasons say one agent is enough, a team is the wrong shape: it can still pass, but it earns no
+    // approach points. Halving was not enough: in m07 cheap helpers made a team more reliable than the best single agent.
+    if (teamed(analysis) && mission.reasonChips.correct.includes('one_agent_enough')) { reasonPct = 0; teamNotNeeded = true; }
     const base = Math.max(0, (mission.approachPts[analysis.core] ?? 0) - Math.max(0, analysis.cards.length - mission.parCards));
     approachPts = rdiv(base * reasonPct, 100);
   }
@@ -70,6 +77,6 @@ export function scoreRun({ trace, analysis, mission, approach = null, reasons = 
   total += bonus;
   return {
     parts: { task, safety, approach: approachPts, cost, time }, total, capped, pass, overBudget, stars, bonus, level,
-    detail: { overrunMicro, rateBp: rate, perSuccessMicro: perSuccess, reasonPct, credits: { build: t.buildMicro / CREDIT_MICRO, run: t.runMicro / CREDIT_MICRO, sandbox: (t.sandboxMicro ?? 0) / CREDIT_MICRO } },
+    detail: { overrunMicro, rateBp: rate, perSuccessMicro: perSuccess, reasonPct, mismatch, teamNotNeeded, built: teamed(analysis) ? 'team' : analysis.core, credits: { build: t.buildMicro / CREDIT_MICRO, run: t.runMicro / CREDIT_MICRO, sandbox: (t.sandboxMicro ?? 0) / CREDIT_MICRO } },
   };
 }

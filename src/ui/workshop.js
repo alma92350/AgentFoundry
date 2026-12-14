@@ -180,7 +180,8 @@ function briefCard(t, mission, instructor, data) {
     instructor ? h('p', { class: 'note' }, t('brief.instructor', { hint: t(`mission.${mission.id}.hint`), trap: mission.trap ? t('brief.trap_yes') : t('brief.trap_no') })) : null,
     key ? h('details', { class: 'note', 'data-fid': 'answer-key' }, h('summary', {}, t('brief.key.title')),
       h('p', {}, t('brief.key', { approach: t(`approach.${key.approach}`), reasons: chips(key.reasons) })),
-      key.alsoTeam ? h('p', {}, t('brief.key_team', { reasons: chips(key.teamReasons) })) : null) : null);
+      key.alsoTeam ? h('p', {}, t(key.teamNoPoints ? 'brief.key_team_nopts' : 'brief.key_team', { reasons: chips(key.teamReasons) })) : null,
+      key.alsoAgent ? h('p', {}, t('brief.key_agent', { reasons: chips(key.agentReasons) })) : null) : null);
 }
 
 function approachCard(t, mission, round, update) {

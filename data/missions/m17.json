@@ -47,6 +47,7 @@
     "runaway_loop"
   ],
   "bestApproach": "agent",
+  "teamBest": true,
   "approachPts": {
     "agent": 15,
     "workflow": 11,

@@ -139,6 +139,8 @@ export function debriefScreen(app, route) {
     h('div', { class: 'card' }, h('table', { class: 'score' }, h('caption', {}, t('debrief.breakdown')), h('tbody', {}, rows)),
       h('p', { class: 'note' }, t('debrief.credits', { build: sc.detail.credits.build, run: fmtCredits(tot.runMicro), sandbox: fmtCredits(tot.sandboxMicro ?? 0) })),
       h('p', { class: 'note', 'data-fid': 'reasons-fit' }, t('debrief.reasons', { list: fit.map((c) => t(`chip.${c}`)).join(' · ') })),
+      sc.detail.teamNotNeeded ? h('p', { class: 'note', 'data-fid': 'team-not-needed' }, t('debrief.team_not_needed')) : null,
+      sc.detail.mismatch && !sc.detail.teamNotNeeded ? h('p', { class: 'note', 'data-fid': 'approach-mismatch' }, t('debrief.approach_mismatch', { chosen: t(`approach.${run.approach}`), built: t(`approach.${sc.detail.built}`) })) : null,
       wrong.length ? h('p', { class: 'note', 'data-fid': 'reasons-wrong' }, t('debrief.reasons_wrong', { list: wrong.map((c) => t(`chip.${c}`)).join(' · '), pct: WRONG_REASON_PCT })) : null,
       analysis.cards.length > mission.parCards ? h('p', { class: 'note', 'data-fid': 'over-par' }, t('debrief.over_par', { n: analysis.cards.length - mission.parCards, par: mission.parCards })) : null,
       sc.detail.overrunMicro > 0 ? h('p', { class: 'alert red' }, t('debrief.overrun', { credits: fmtCredits(sc.detail.overrunMicro) })) : null,
