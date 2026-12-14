@@ -650,3 +650,7 @@ With Medium as the default: the mission editor (src/state/custom.js) refuses a w
 ## Walkthrough 3 as blue and red learners
 
 Patch and replay now needs 12 of 15 runs to call a patch a pass (5 of 7 sold a coin-flip m09 swap as a fix). The debrief lists the reasons that fit as scoring counts them and names the player's reasons that did not fit.
+
+## Walkthrough of every approach
+
+Best Medium build per mission and approach (tests/helpers/climb.mjs). A team earns no approach points where one agent is enough; any second agent makes a team; m17 teamBest; debrief explains mismatches; answer key names the other shape that also passes.

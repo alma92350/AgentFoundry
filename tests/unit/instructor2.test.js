@@ -38,7 +38,7 @@ test('J3: the answer key gives the approach and reasons, and in Medium they show
   assert.equal(answerKey(data.missionsById.m11, data).approach, 'team');
   assert.equal(answerKey(data.missionsById.m15, data).approach, 'team');
   const m07 = answerKey(data.missionsById.m07, data); assert.equal(m07.approach, 'agent'); assert.equal(m07.alsoTeam, true); assert.ok(m07.teamReasons.includes('parallel_parts'));
-  assert.deepEqual(answerKey(data.missionsById.m00, data), { approach: 'script', reasons: ['fixed_steps', 'cost'], alsoTeam: false, teamReasons: [] });
+  assert.deepEqual(answerKey(data.missionsById.m00, data), { approach: 'script', reasons: ['fixed_steps', 'cost'], alsoTeam: false, teamReasons: [], teamNoPoints: false, alsoAgent: false, agentReasons: [] });
   for (const m of data.missions) {
     const k = answerKey(m, data); const kit = mediumOffer(data, k.approach, k.reasons, m.cards);
     assert.ok(m.referenceBuilds.some((b) => b.expect.pass && b.cards.every((c) => kit.has(c))), `${m.id}: the key shows a winner`);

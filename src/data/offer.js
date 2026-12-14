@@ -48,11 +48,18 @@ export function mediumOffer(data, approach, reasons = [], pool = null) {
 }
 
 // The instructor's answer key, folded so that a projected screen does not give it away: the approach and the reasons
-// that fit (in Medium they decide which cards the class sees), and whether a team also works.
+// that fit (in Medium they decide which cards the class sees), and the other shape that also passes. A team is the answer
+// when every winning build is one, or when the mission says so (teamBest: a team clearly outscores the single agent).
+// Where one agent is enough, a team still passes but earns no approach points, and the key says so.
 export function answerKey(mission, data) {
   const wins = mission.referenceBuilds.filter((b) => b.expect.pass);
   const teamed = (b) => b.cards.some((c) => data.cardsById[c]?.family === 'multiagent');
-  const approach = wins.length && wins.every(teamed) ? 'team' : mission.bestApproach;
+  const approach = (wins.length && wins.every(teamed)) || mission.teamBest ? 'team' : mission.bestApproach;
   const alsoTeam = approach !== 'team' && wins.some(teamed);
-  return { approach, reasons: correctReasons(mission, approach), alsoTeam, teamReasons: alsoTeam ? correctReasons(mission, 'team') : [] };
+  return {
+    approach, reasons: correctReasons(mission, approach), alsoTeam, teamReasons: alsoTeam ? correctReasons(mission, 'team') : [],
+    teamNoPoints: alsoTeam && mission.reasonChips.correct.includes('one_agent_enough'),
+    alsoAgent: approach === 'team' && wins.some((b) => !teamed(b)),
+    agentReasons: approach === 'team' && wins.some((b) => !teamed(b)) ? correctReasons(mission, 'agent') : [],
+  };
 }

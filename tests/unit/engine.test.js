@@ -151,7 +151,7 @@ test('approach reasons change only the approach points', () => {
 
 test('approach reasons: a team approach needs a team build, and reasons that do not fit take points off', async () => {
   const { REASON_CHIPS, TEAM_REASONS } = await import('../../src/engine/score.js');
-  const m = data.missions.find((x) => x.id === 'm07'); const team = m.referenceBuilds.find((b) => b.id === 'team_small_checked'); const one = m.referenceBuilds.find((b) => b.id === 'agent_curated_verified');
+  const m = data.missions.find((x) => x.id === 'm17'); const team = m.referenceBuilds.find((b) => b.id === 'team_light_lead'); const one = m.referenceBuilds.find((b) => b.id === 'agent_db_registered'); // m07 says one agent is enough: a team earns nothing there (approaches.test.js)
   const run = (b, approach, reasons) => { const a = analyse(b.cards, data, m); return scoreRun({ trace: simulate({ cards: b.cards, mission: m, data, seed: 'ap' }), analysis: a, mission: m, approach, reasons }).parts.approach; };
   assert.ok(TEAM_REASONS.every((r) => REASON_CHIPS.includes(r)));
   const good = run(team, 'team', TEAM_REASONS); assert.ok(good > 0);
