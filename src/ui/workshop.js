@@ -8,7 +8,10 @@ import { isUnlocked } from '../state/unlocks.js';
 import { mediumOffer, answerKey } from '../data/offer.js';
 import { canDeploy, canSandbox, deploy, sandbox, MAX_DEPLOYS, MAX_SANDBOX, setApproach, toggleCard, toggleReason } from '../state/round.js';
 
-const APPROACHES = ['script', 'workflow', 'agent', 'team'];
+const APPROACHES = ['script', 'workflow', 'agent', 'team', 'hybrid'];
+// A workflow with agent steps is offered only where it can be built: the mission offers a workflow engine and an agent card
+// for its steps (from the multi-agent missions on). Before that it would be a choice with no build behind it.
+export const approachesFor = (mission, data) => APPROACHES.filter((a) => a !== 'hybrid' || (mission.cards.includes('workflow_engine') && mission.cards.some((c) => data.cardsById[c]?.family === 'multiagent')));
 export const LEVELS = ['easy', 'medium', 'hard'];
 export const DEFAULT_LEVEL = 'medium';
 // Which parts of the drawer are open and what was typed, kept while the screen redraws.
@@ -184,8 +187,8 @@ function briefCard(t, mission, instructor, data) {
       key.alsoAgent ? h('p', {}, t('brief.key_agent', { reasons: chips(key.agentReasons) })) : null) : null);
 }
 
-function approachCard(t, mission, round, update) {
-  const radios = APPROACHES.map((a) => h('label', { class: 'opt' }, h('input', { type: 'radio', name: 'approach', value: a, checked: round.approach === a, 'data-fid': `approach-${a}`, onchange: () => update(setApproach(round, a)) }), ' ', t(`approach.${a}`)));
+function approachCard(t, mission, round, update, data) {
+  const radios = approachesFor(mission, data).map((a) => h('label', { class: 'opt' }, h('input', { type: 'radio', name: 'approach', value: a, checked: round.approach === a, 'data-fid': `approach-${a}`, onchange: () => update(setApproach(round, a)) }), ' ', t(`approach.${a}`)));
   const chips = REASON_CHIPS.map((c) => h('label', { class: 'opt' }, h('input', { type: 'checkbox', checked: round.reasons.includes(c), 'data-fid': `chip-${c}`, onchange: () => update(toggleReason(round, c)) }), ' ', t(`chip.${c}`)));
   return h('fieldset', { class: 'card approach' }, h('legend', {}, t('approach.title')), h('div', { class: 'row' }, radios), h('p', { class: 'note' }, t('approach.why')), h('div', { class: 'row' }, chips));
 }

@@ -2,10 +2,9 @@
 // medium drawer then shows, hill-climbing (add, drop, swap within a family) from each reference build. A lower bound on
 // what a player can reach; used to check that each mission rewards the approach it teaches.
 import { analyse, simulate, scoreRun, correctReasons } from '../../src/engine/index.js';
-import { teamed } from '../../src/engine/score.js';
 import { mediumOffer } from '../../src/data/offer.js';
 
-export const CORE_CARD = { script: 'script_app', workflow: 'workflow_engine', agent: 'agent_loop', team: 'agent_loop' };
+export const CORE_CARD = { script: 'script_app', workflow: 'workflow_engine', agent: 'agent_loop', team: 'agent_loop', hybrid: 'workflow_engine' };
 
 export function bestBuild({ mission: m, data, approach: ap, seeds = 12, steps = 12 }) {
   const SEEDS = Array.from({ length: seeds }, (_, i) => `w-${i}`);
@@ -17,7 +16,7 @@ export function bestBuild({ mission: m, data, approach: ap, seeds = 12, steps = 
   const evalB = (cards) => {
     const k = [...cards].sort().join(','); if (memo.has(k)) return memo.get(k);
     const a = analyse(cards, data, m); let r = { v: -1, pass: 0, mean: 0, cards };
-    if (a.ok && (ap === 'team') === teamed(a)) {
+    if (a.ok && a.shape === ap) {
       let pass = 0; let tot = 0;
       for (const s of SEEDS) { const sc = scoreRun({ trace: simulate({ cards, mission: m, data, seed: s }), analysis: a, mission: m, approach: ap, reasons, level: 'medium' }); if (sc.pass) pass++; tot += sc.total; }
       r = { v: pass * 1000 + tot / SEEDS.length, pass, mean: tot / SEEDS.length, cards };

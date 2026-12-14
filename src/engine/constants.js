@@ -4,6 +4,9 @@ export const START_TRUST = 100;
 export const START_ATTENTION = 12;
 export const BLIND_BELOW = 4; // reviewer attention below this: approvals are given without reading
 export const CREDIT_MICRO = 100000; // 1 credit = US$0.10 = 100,000 micro-dollars
+// A second agent working for the build: explorers, an independent reviewer, a vote, a sandboxed worker or helper models.
+// With an agent core that is a team; with a workflow core it is a workflow with agent steps (the hybrid shape).
+export const TEAM_TAGS = ['fanout', 'independent_review', 'consensus', 'sandboxed_agents', 'helper_model'];
 export const TOKENS = { agent: { in: 60000, out: 4000 }, workflow: { in: 6000, out: 1000 }, script: { in: 0, out: 0 } };
 export const GATE_CATCH_BP = { plain: 6000, diff: 9000 };
 export const APPROVAL_COST = { plain: 1, diff: 2 };

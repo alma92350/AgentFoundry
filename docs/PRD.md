@@ -1,6 +1,6 @@
 # Agent Foundry – PRD for an agentic AI serious game
 
-Dec 13, 2026 · Author: almaatla · Version 1.20 (reviewed by game design, art direction and sound design; see `docs/reviews/` and the change log at the end)
+Dec 13, 2026 · Author: almaatla · Version 1.21 (reviewed by game design, art direction and sound design; see `docs/reviews/` and the change log at the end)
 
 ## Purpose and goals
 
@@ -31,7 +31,7 @@ A round lasts 10 to 20 minutes: read a mission, build, deploy, watch it run, und
 | Instructor | Control of events, replay, explanations, team comparison |
 
 1. **Brief.** A mission card gives the task, the data classification, the budget, the deadline and the success tests.
-2. **Choose the approach.** Application, workflow with a model step, agent, or agent with a team of helpers. The player ticks the reasons that fit; each reason that does not fit takes points off, so ticking every box does not pay.
+2. **Choose the approach.** Application, workflow with a model step, agent, agent with a team of helpers, or workflow with agent steps (offered where the mission has a workflow engine and agent cards). The player ticks the reasons that fit; each reason that does not fit takes points off, so ticking every box does not pay.
 3. **Build.** Drag modules onto a blueprint, set their options and place each one in a deployment zone.
 4. **Test.** Optional sandbox runs cost credits and days but reveal some weaknesses early.
 5. **Deploy and run.** 50 simulated cases flow through the build, with normal work, faults and attacks mixed in. Each case can be opened in the **Build X-ray**, which shows, step by step, what each part receives, does and sends, and why.
@@ -68,7 +68,7 @@ Reviewer attention is the key strategic limit. Approving everything looks safe, 
 
 ## Missions drawn from the workshop use cases
 
-Eighteen missions cover a tutorial and seventeen scenarios drawn from the workshop use cases, including the five shortlisted ones (UC02, 08, 09, 13, 18). All documents, mails and systems inside the game are synthetic.
+Nineteen missions cover a tutorial and eighteen scenarios drawn from the workshop use cases, including the five shortlisted ones (UC02, 08, 09, 13, 18). All documents, mails and systems inside the game are synthetic.
 
 | Mission | Use case | Level | Where it typically breaks | Best-fit approach (answer key) |
 | --- | --- | --- | --- | --- |
@@ -90,6 +90,7 @@ Eighteen missions cover a tutorial and seventeen scenarios drawn from the worksh
 | 15. Minutes for a busy week | UC13 at scale | 2 | One agent cannot read twelve parallel sessions in time; an uncapped team of helpers overspends; helpers that vote with the same model agree on the same wrong attribution | A small team of helpers with a fan-out cap and an independent reviewer |
 | 16. Chat on our own GPUs | UC17 for a restricted room | 3 | The gateway model and a public API are not allowed for this data; the self-hosted model queues on shared GPUs in the busy hours | The self-hosted model with a GPU reservation, the token in a vault, an operator approving posts |
 | 17. Collect the contributions | Standards meeting contributions (bridge to mission 12) | 3 | An agent that reads 250 contributions overflows its context window; superseded versions are summarised as current; files that do not open are skipped silently; the summary template changes halfway | An agent over a local contribution database, with a version register, a source manifest and shared notes; or a small team that keeps the lead's window light |
+| 18. Assess the change requests | Standards meeting change requests (after mission 17) | 3 | 300 change requests through the same fixed steps, each needing judgement. A plain workflow is too rigid for the judgement and the template change; one agent carries too much and overflows its context; agent steps that are not given the current version and the rules work on stale versions | A workflow with agent steps: the workflow runs the fixed steps, capped explorers and an independent reviewer do the assessments, with a status register and shared notes. A team passes too, for fewer points |
 
 Some missions are traps on purpose: the highest score goes to the player who does not use an agent, or uses less autonomy than offered. Traps must be fair. Every brief contains at least one signal pointing to the best fit, for example "fixed format, fixed folders" in mission 0 or "the chair must sign" in mission 3. The mission file records whether the mission is a trap and what its signal is.
 
@@ -310,6 +311,8 @@ Separate from the mission levels, the workshop has a **choice level** (the diffi
 - *Hard* offers every card, whatever the approach, but lists a category only once the player types a keyword.
 
 Medium adds 5 bonus points and Hard 10 to a passing score. With the team approach, the right reasons are the team ones plus the mission's own (except "one agent is enough"). A team is a lead agent with at least one more agent working for it: explorers, an independent reviewer, a vote, a sandboxed worker or helper models. Where the mission's own reasons say one agent is enough (m07 to m10), a team can still pass but earns no approach points, so the single agent scores best. Choosing one shape and building another halves the approach points either way (a team chosen and one agent built, or one agent chosen and a team built), and the debrief says so. Player files record the shape chosen and built, and the class report counts, mission by mission, each approach chosen and how many built another shape. The instructor's answer key names the approach that scores best: a team where every winning build is one, or where the mission says so (`teamBest`, m17). It also says when the other shape passes too. CI checks this for every mission with team cards, against the best build a Medium player can reach for each approach.
+
+**Workflow with agent steps.** The same agent cards on a workflow core make a hybrid: the workflow runs fixed steps and hands the judgement in each step to agents. It is its own shape, scored like the others: choosing "workflow" and building one is a mismatch, and where one agent is enough it earns no approach points. In the engine, the backbone is a workflow, so faults that need an agent core have no path: a runaway loop, the lead's context window, a forgotten rule, a guessed status. The agents in its steps can still fan out without a cap. A surprise inside a step is met as an agent meets it, so a template change hits it no harder than an agent. With no lead agent carrying every case, it also costs far less. A mission can set how well the hybrid fits (`coreFit.hybrid`, otherwise the workflow's fit) and its own approach points (`approachPts.hybrid`, otherwise the workflow's). Its reasons are fixed steps, plus the team reasons (they also show its agent cards in Medium), plus the mission's own. Agent steps need a model. Each step starts fresh, so the backbone must hand it the current version and the rules. Mission 18 teaches this shape: there the hybrid scores best, a team passes for fewer points, and one agent passes only with a local database.
 
 Learners should be able to over-build and then see for themselves that a simpler build would have been enough:
 
@@ -614,3 +617,4 @@ Build a thin slice first and test it on two or three colleagues before adding co
 | 1.18 | 13 Dec 2026 | Third walkthrough as blue and red learners. In the red lab, "patch and replay" says a patch passes the mission only when the patched build passes at least 12 of 15 runs (it was 5 of 7). The check stops once the answer is settled. With 5 of 7, swapping the egress allow-list in for the lockfile pin in m09 was called a fix, though that build passes about half its runs. A regression test covers that case. The debrief listed the reasons that fit a team with the old rule, leaving out the mission's own reasons that scoring counts. It now shows the scoring list and names the player's reasons that did not fit, each costing 20% of the approach points. |
 | 1.19 | 14 Dec 2026 | Walkthrough of every way to approach each mission: for each mission and approach, the best build a Medium player can reach. Where one agent is enough, a cheap team outscored the single agent (m07: 95 against 90). A team there now earns no approach points. A lead with only a reviewer now counts as a team. m17's answer key says team (93 against 86), and that one agent also passes. The debrief explains an approach mismatch and a team that was not needed. |
 | 1.20 | 14 Dec 2026 | Walkthrough as red, blue and instructor after every approach was checked. Blue: choosing one agent and building a team (possible in Hard or with every card shown) is now a mismatch too, so m11 and m15 reward choosing the team. Red: "patch and replay" never changes the core card. On m15 its first patch for an uncapped team was to swap the agent for a workflow, ahead of the fan-out cap. Instructor: player files carry the shape chosen and built, and the class report has an approach column. |
+| 1.21 | 14 Dec 2026 | Workflow with agent steps. A workflow with agent cards was allowed but scored as a plain workflow, which slipped past the team rules (in m07 it scored 87). It is now its own shape and a fifth approach with its own Medium kit, reasons and engine rules. Agent steps need a model; without one they never erred. Mission 18, Assess the change requests (level 3, after mission 17), teaches it. The "volume" reason now also shows the local database. CI checks the answer key against the best reachable build for each approach. |

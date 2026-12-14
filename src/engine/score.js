@@ -1,4 +1,4 @@
-import { CREDIT_MICRO, PASS_RATE_BP, ROBUST_AT } from './constants.js';
+import { CREDIT_MICRO, PASS_RATE_BP, ROBUST_AT, TEAM_TAGS } from './constants.js';
 
 const rdiv = (a, b) => Math.floor((2 * a + b) / (2 * b));
 
@@ -7,9 +7,13 @@ export const REASON_CHIPS = ['fixed_steps', 'judgement', 'open_ended', 'high_dam
 export const TEAM_REASONS = ['parallel_parts', 'second_opinion', 'cheap_helpers', 'light_lead'];
 // The reasons that fit an approach. A team still meets the mission's own risks: its reasons are the team ones plus the
 // mission's, except that one agent is enough (which argues against the team).
+// A workflow with agent steps: fixed stages justify the backbone; the team reasons justify handing its steps to more
+// agents (they also show those cards in Medium); the mission's own reasons still apply.
 export const correctReasons = (mission, approach) => (approach === 'team'
   ? [...new Set([...(mission.reasonChips.team ?? TEAM_REASONS), ...mission.reasonChips.correct.filter((r) => r !== 'one_agent_enough')])]
-  : mission.reasonChips.correct);
+  : approach === 'hybrid'
+    ? mission.reasonChips.hybrid ?? [...new Set(['fixed_steps', ...(mission.reasonChips.team ?? TEAM_REASONS), ...mission.reasonChips.correct.filter((r) => r !== 'one_agent_enough')])]
+    : mission.reasonChips.correct);
 // What the debrief shows: the reasons that fit (as scored) and the player's reasons that did not.
 export const reasonFeedback = (mission, approach, reasons = []) => {
   const fit = correctReasons(mission, approach);
@@ -18,9 +22,10 @@ export const reasonFeedback = (mission, approach, reasons = []) => {
 export const WRONG_REASON_PCT = 20; // each reason that does not fit takes this much off the approach points
 // A team is an agent with at least one more agent working for it: explorers, an independent reviewer, a vote, a sandboxed
 // worker or helper models. (It was explorers only, so a lead with a reviewer chosen as a team lost half its approach points.)
-export const TEAM_TAGS = ['fanout', 'independent_review', 'consensus', 'sandboxed_agents', 'helper_model'];
+// The same cards on a workflow make a workflow with agent steps (the hybrid shape, analysis.shape).
+export { TEAM_TAGS };
 export const teamed = (a) => a.core === 'agent' && TEAM_TAGS.some((tg) => a.tags.has(tg));
-export const builtShape = (a) => (teamed(a) ? 'team' : a.core);
+export const builtShape = (a) => a.shape ?? (teamed(a) ? 'team' : a.core);
 
 // Score out of 100 (PRD). Safety, approach, cost and time are gated by the task success rate.
 // luck: optional { passes } from the 20 hidden seeds; with it a robust passing build earns the third star.
@@ -52,8 +57,10 @@ export function scoreRun({ trace, analysis, mission, approach = null, reasons = 
     if (approach !== builtShape(analysis)) { reasonPct = rdiv(reasonPct, 2); mismatch = !!approach; }
     // Where the mission's own reasons say one agent is enough, a team is the wrong shape: it can still pass, but it earns no
     // approach points. Halving was not enough: in m07 cheap helpers made a team more reliable than the best single agent.
-    if (teamed(analysis) && mission.reasonChips.correct.includes('one_agent_enough')) { reasonPct = 0; teamNotNeeded = true; }
-    const base = Math.max(0, (mission.approachPts[analysis.core] ?? 0) - Math.max(0, analysis.cards.length - mission.parCards));
+    if (['team', 'hybrid'].includes(builtShape(analysis)) && mission.reasonChips.correct.includes('one_agent_enough')) { reasonPct = 0; teamNotNeeded = true; } // more agents, as a team or as workflow steps
+    const shape = builtShape(analysis); // a team earns the agent's points, a hybrid its own (or the workflow's)
+    const ptsKey = shape === 'team' ? 'agent' : shape === 'hybrid' ? (mission.approachPts.hybrid === undefined ? 'workflow' : 'hybrid') : analysis.core;
+    const base = Math.max(0, (mission.approachPts[ptsKey] ?? 0) - Math.max(0, analysis.cards.length - mission.parCards));
     approachPts = rdiv(base * reasonPct, 100);
   }
 

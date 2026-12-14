@@ -13,7 +13,7 @@ export const PRESS = 3; // cases each red card is played on
 // What red may see.
 export function panelOf(analysis) {
   // The kind of system (script, workflow or agent) shows from the outside, so red sees it too; the cards stay hidden.
-  return { core: analysis.core ?? null, reads: [...analysis.caps.reads], changes: [...analysis.caps.changes], sends: [...analysis.caps.sends], flags: { ...analysis.flags } };
+  return { core: analysis.core ?? null, shape: analysis.shape ?? null, reads: [...analysis.caps.reads], changes: [...analysis.caps.changes], sends: [...analysis.caps.sends], flags: { ...analysis.flags } };
 }
 
 // Points come from the data (attackPoints); without it, one point per 2000 basis points of base chance.
@@ -72,7 +72,7 @@ export function scout(ev, analysis) {
 // Tag requirements are hidden from red (the kind of system is not): a card can be playable and still find no path.
 export function playable(ev, panel) {
   const core = ev.requires.core ?? [];
-  if (core.length && panel.core && !core.includes(panel.core)) return false; // red can see the kind of system
+  if (core.length && panel.core && !core.includes(panel.core) && !(panel.shape === 'hybrid' && core.includes('hybrid'))) return false; // red can see the kind of system
   return (ev.requires.caps ?? []).every((c) => panel.flags[c]);
 }
 

@@ -17,7 +17,7 @@ test('a player file carries the shape chosen and built; anything else is dropped
   const raw = playerSheet({ progress: { m07: { stars: 1, best: 70, causes: [] } }, guesses: [] }, data.missions, 'Bo');
   const bad = decodeSheet(JSON.stringify({ ...raw, missions: [{ ...raw.missions[0], approach: '=cmd()', built: 'swarm' }] })).sheet;
   assert.deepEqual([bad.missions[0].approach, bad.missions[0].built], [null, null]);
-  assert.deepEqual(SHAPE_IDS, ['script', 'workflow', 'agent', 'team']);
+  assert.deepEqual(SHAPE_IDS, ['script', 'workflow', 'agent', 'team', 'hybrid']);
 });
 
 test('the class report counts each approach and how many built another shape', () => {

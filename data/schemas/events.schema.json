@@ -59,7 +59,8 @@
                   "enum": [
                     "script",
                     "workflow",
-                    "agent"
+                    "agent",
+                    "hybrid"
                   ]
                 }
               },

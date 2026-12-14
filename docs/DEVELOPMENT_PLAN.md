@@ -658,3 +658,7 @@ Best Medium build per mission and approach (tests/helpers/climb.mjs). A team ear
 ## Walkthrough as red, blue and instructor (approaches)
 
 Choosing one agent and building a team is a mismatch too. Patch and replay never changes the core card (m15 swapped a team for a workflow ahead of the fan-out cap). Player files record the shape chosen and built; the class report has an approach column.
+
+## Workflow with agent steps (hybrid)
+
+A workflow core with agent cards is its own shape: scored as a hybrid (mismatch either way, no points where one agent is enough), modelled in the engine (workflow backbone, agent steps), offered as a fifth approach with its own Medium kit and reasons, and taught by m18 (Assess the change requests). Agent steps need a model.
