@@ -2,7 +2,7 @@ import { h } from './h.js';
 import { resultsRows, resultsCsv } from '../state/results.js';
 import { downloadText } from '../export/usecase.js';
 import { pathOrder } from '../state/unlocks.js';
-import { decodeSheet, classRows, classAverage, classCsv, classCauses, classCausesCsv, classTokens, sameSheet, MAX_SHEET_BYTES, MAX_PLAYERS } from '../state/classsheet.js';
+import { decodeSheet, classRows, classAverage, classCsv, classCauses, classCausesCsv, approachCell, classTokens, sameSheet, MAX_SHEET_BYTES, MAX_PLAYERS } from '../state/classsheet.js';
 
 // A button that wipes data asks once more on the first click: one stray click mid-class must not lose everyone's files.
 export function twice(attrs, label, sure, act) {
@@ -94,12 +94,14 @@ function classReport(app) {
   const rows = classCauses(sheets, pathOrder(data.missions).map((m) => m.id), known);
   if (!rows.length) return null;
   const levelName = (l) => t(`workshop.level.${l}`);
+  const approachName = (a) => t(`approach.${a}`); const otherNote = (n) => t('class.report.built_other', { n });
   return h('div', { class: 'card', 'data-fid': 'class-report' }, h('h3', {}, t('class.report.title')), h('p', { class: 'note' }, t('class.report.help')),
     h('table', { class: 'score' },
-      h('thead', {}, h('tr', {}, ['mission', 'players', 'passed', 'causes', 'levels'].map((k) => h('th', { scope: 'col' }, t(`class.report.col.${k}`))))),
+      h('thead', {}, h('tr', {}, ['mission', 'players', 'passed', 'causes', 'levels', 'approaches'].map((k) => h('th', { scope: 'col' }, t(`class.report.col.${k}`))))),
       h('tbody', {}, rows.map((r) => h('tr', {}, h('th', { scope: 'row' }, t(`mission.${r.mission}.title`)), h('td', {}, String(r.players)), h('td', {}, String(r.passed)),
         h('td', {}, r.causes.length ? r.causes.map((x) => `${name(x.cause)} (${x.n})`).join(' · ') : '–'),
-        h('td', { 'data-fid': `class-levels-${r.mission}` }, r.levels.length ? r.levels.map((x) => `${levelName(x.level)} (${x.n})`).join(' · ') : '–'))))),
+        h('td', { 'data-fid': `class-levels-${r.mission}` }, r.levels.length ? r.levels.map((x) => `${levelName(x.level)} (${x.n})`).join(' · ') : '–'),
+        h('td', { 'data-fid': `class-approaches-${r.mission}` }, r.approaches.length ? approachCell(r, approachName, otherNote, ' · ') : '–'))))),
     h('p', { class: 'note' }, t('class.report.levels_note')),
-    h('p', {}, h('button', { class: 'btn', type: 'button', 'data-fid': 'class-report-csv', onclick: () => downloadText('class-causes.csv', classCausesCsv(rows, name, levelName)) }, t('class.report.csv'))));
+    h('p', {}, h('button', { class: 'btn', type: 'button', 'data-fid': 'class-report-csv', onclick: () => downloadText('class-causes.csv', classCausesCsv(rows, name, levelName, approachName, otherNote)) }, t('class.report.csv'))));
 }

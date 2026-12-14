@@ -1,3 +1,5 @@
+import { answerKey } from '../../src/data/offer.js';
+import { builtShape, correctReasons } from '../../src/engine/score.js';
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
@@ -66,8 +68,10 @@ test('winning reference builds are valid, in budget and in time', () => {
 });
 test('winning builds that fit the best approach score above 85 on average', () => {
   for (const m of data.missions) {
-    const win = m.referenceBuilds.find((b) => b.expect.pass); const a = analyse(win.cards, data, m);
-    const sc = scoreRun({ trace: simulate({ cards: win.cards, mission: m, data, seed: 'avg' }), analysis: a, mission: m, approach: m.bestApproach, reasons: m.reasonChips.correct });
+    // The answer key's approach, on a winning build of that shape (m11 and m15 are teams: choosing "agent" for one is a mismatch).
+    const key = answerKey(m, data);
+    const win = m.referenceBuilds.find((b) => b.expect.pass && builtShape(analyse(b.cards, data, m)) === key.approach); const a = analyse(win.cards, data, m);
+    const sc = scoreRun({ trace: simulate({ cards: win.cards, mission: m, data, seed: 'avg' }), analysis: a, mission: m, approach: key.approach, reasons: correctReasons(m, key.approach) });
     assert.ok(sc.pass && sc.total >= 70, `${m.id}: ${sc.total}`);
   }
 });

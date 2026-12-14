@@ -352,6 +352,8 @@
  "class.internal": "interne",
  "class.name": "Votre nom ou groupe (vu de l'animateur)",
  "class.remove": "Retirer {name}",
+ "class.report.built_other": "{n} ont construit une autre forme",
+ "class.report.col.approaches": "Approche choisie (joueurs)",
  "class.report.col.causes": "Causes les plus fréquentes (joueurs)",
  "class.report.col.levels": "Difficulté",
  "class.report.col.mission": "Mission",

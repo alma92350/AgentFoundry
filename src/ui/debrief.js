@@ -61,6 +61,8 @@ export function debriefScreen(app, route) {
   const top = [...counts.entries()].sort((a, b) => a[1].sev - b[1].sev || b[1].n - a[1].n || (a[0] < b[0] ? -1 : 1)).slice(0, 3);
   if (JSON.stringify(prev?.causes ?? []) !== JSON.stringify(top.map(([id]) => id))) app.saveProgress(mission.id, { causes: top.map(([id]) => id) }); // for the class report: what stopped the last run
   if (run.level && store.get().save.progress[mission.id]?.level !== run.level) app.saveProgress(mission.id, { level: run.level }); // and at which difficulty it was built
+  const pg = store.get().save.progress[mission.id];
+  if (run.approach && (pg?.approach !== run.approach || pg?.built !== sc.detail.built)) app.saveProgress(mission.id, { approach: run.approach, built: sc.detail.built }); // and the shape chosen and built
   const instructor = !!store.get().save.settings.instructor;
   const hidden = instructor && !!store.get().save.settings.hideExpl;
   const cards = hidden ? [h('div', { class: 'card', 'data-fid': 'expl-hidden' }, h('p', {}, t('debrief.hidden_expl')),
