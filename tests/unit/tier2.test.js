@@ -55,7 +55,7 @@ test('class sheet: hostile files are refused or cleaned', () => {
   assert.equal(decodeSheet('{"app":"agent-foundry","kind":"build"}').reason, 'format');
   const r = decodeSheet(JSON.stringify({ app: 'agent-foundry', kind: 'results', v: 1, name: '=cmd|calc', missions: [{ id: 'm00', stars: 99, best: -5 }], firstGuesses: 5, firstCorrect: 50, before: 99, after: 'x' }));
   assert.equal(r.ok, true);
-  assert.deepEqual([r.sheet.missions[0].stars, r.sheet.missions[0].best, r.sheet.firstCorrect, r.sheet.before, r.sheet.after], [3, 0, 5, 5, 0]);
+  assert.deepEqual([r.sheet.missions[0].stars, r.sheet.missions[0].best, r.sheet.firstCorrect, r.sheet.before, r.sheet.after], [3, 0, 5, 5, null]); // a score that is not a number is no score (breakwalk.test.js)
   assert.ok(classCsv(classRows([r.sheet])).includes("\"'=cmd|calc\""), 'spreadsheet formulas are neutralised');
 });
 test('attack points come from the data', () => {

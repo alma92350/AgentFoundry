@@ -678,3 +678,7 @@ A walkthrough that pushes the limits instead of playing for the objective, using
 ## Blue, red and instructor walkthrough (PRD 1.24)
 
 Blue: reasons that argue for another shape no longer fit. The volume reason reads high. Red: patches never open an exposure door, and each step of a two-step patch must help. The panel names the shape. Instructor: injected faults say what became of them. The panel.changes label no longer shows raw placeholders. Tests: tests/unit/rolewalk.test.js and a smoke check.
+
+## Break walk in CI (PRD 1.25)
+
+The break walk now runs in CI: sweeps in tests/unit/breakwalk.test.js, and tampered rounds, hostile input boxes, a fixed monkey and a stray-text check in the smoke test. Findings: mission schema upper bounds and a check that never throws; no null handed to replaceChildren; non-number class scores are null; a null backup is refused cleanly; only known mutators are kept.

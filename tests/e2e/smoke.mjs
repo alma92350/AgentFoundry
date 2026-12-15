@@ -497,6 +497,64 @@ try {
   const raw = [];
   for (const r of ['#/workshop/m00', '#/redteam']) { await p2.goto('about:blank'); await p2.goto(BASE + r); await p2.waitForSelector('main h2'); if (/\{[a-z]+\}/.test(await p2.textContent('main'))) raw.push(r); }
   check(raw.length === 0, `no raw {placeholder} on the workshop or red team (${raw.join(', ') || 'none'})`);
+
+  // The break walk, run on every deploy (tests/unit/breakwalk.test.js holds the rules). Stray text is a value that leaked to
+  // the screen: null, undefined, NaN, [object Object] or a raw {placeholder}.
+  const strayOn = () => p2.evaluate(() => { const w = document.createTreeWalker(document.getElementById('main'), NodeFilter.SHOW_TEXT); const out = []; let n; while ((n = w.nextNode())) { if (/(^|[^A-Za-z])(null|undefined|NaN)([^A-Za-z]|$)|\[object Object\]|\{[a-z]+\}/.test(n.nodeValue) && !n.parentElement.closest('textarea,input,code,.codebox')) out.push(n.nodeValue.trim().slice(0, 60)); } return out; });
+  const openAll = () => p2.evaluate(() => document.querySelectorAll('details').forEach((d) => { d.open = true; }));
+  const fresh = async (hash, extra = {}) => {
+    await p2.goto(BASE); await p2.evaluate(([a]) => { localStorage.clear(); localStorage.setItem('agentfoundry:v1:save', a); }, [JSON.stringify({ saveVersion: 1, settings: { locale: 'en', choiceLevel: 'medium', instructor: true, ...extra }, progress: Object.fromEntries(Array.from({ length: 19 }, (_, i) => [`m${String(i).padStart(2, '0')}`, { stars: 3, best: 90 }])), custom: [], team: [], learning: {}, classSheet: [] })]);
+    await p2.goto('about:blank'); await p2.goto(BASE + hash); await p2.waitForSelector('main h2', { timeout: 5000 }).catch(() => {}); await openAll();
+  };
+  const errs3 = []; p2.on('pageerror', (e) => errs3.push(String(e)));
+  // Each tampered kept round on the screens that read it.
+  const R1 = { missionId: 'm03', seed: 'abc', approach: 'workflow', reasons: ['fixed_steps'], cards: [], runs: [], deploys: 0, tutorial: null, demo: null, lastRun: null, sandboxes: [], sandboxMicro: 0, sandboxHalfDays: 0, sandboxError: null };
+  const tamper = { negDeploys: { deploys: -100 }, badSandboxes: { sandboxes: [null, 5, {}] }, badLastRun: { lastRun: { kind: 'main', trace: null } }, badTimer: { timer: { minutes: 'x', endsAt: 'y' } }, badMicro: { sandboxMicro: 'lots' }, badApproach: { approach: 'constructor', reasons: ['x', 'x'] }, unknownCards: { cards: ['nope', 'workflow_engine', 'workflow_engine'] } };
+  const broke = [];
+  for (const [name, patch] of Object.entries(tamper)) {
+    await fresh('#/board');
+    await p2.evaluate((s) => localStorage.setItem('agentfoundry:v1:session', s), JSON.stringify({ seed: 'abc', mutators: ['nope', 'budget_cut', 'budget_cut'], rounds: { m03: { ...R1, ...patch } }, match: { log: [null, 5] } }));
+    for (const r of ['#/workshop/m03', '#/run/m03', '#/redteam/m03']) {
+      await p2.goto('about:blank'); await p2.goto(BASE + r); await p2.waitForSelector('main h2', { timeout: 5000 }).catch(() => {});
+      if (await p2.locator('[data-fid="recover"]').count() || (await strayOn()).length) broke.push(`${name} ${r}`);
+    }
+  }
+  check(broke.length === 0, `every tampered kept round draws cleanly (${broke.join(', ') || 'all'})`);
+  // Hostile text in every box answers with a message, never a crash or stray text.
+  await fresh('#/board');
+  const said = [];
+  for (const v of ['', 'garbage', `AF1.${'a'.repeat(3000)}.0.abcd`, 'AF1.seed.f.0000']) { await p2.fill('[data-fid="session-code"]', v); await p2.click('[data-fid="session-apply"]'); said.push(await p2.textContent('[data-fid="session-msg"]')); }
+  await fresh('#/team');
+  for (const v of ['', 'x'.repeat(20000), 'AFB1.abc.def']) { await p2.fill('[data-fid="team-paste"]', v); await p2.click('[data-fid="team-add"]'); said.push(await p2.textContent('[data-fid="team-msg"]')); }
+  check(said.every((x) => x && x.trim()), 'session and team codes: hostile text gets a message');
+  await fresh('#/editor');
+  const reports = [];
+  for (const v of ['', 'x'.repeat(70000), '['.repeat(5000), '{"app":"agent-foundry","kind":"mission","mission":{"id":"m55","cards":5},"text":{"title":"T","brief":"B","hint":"H"}}']) { await p2.fill('[data-fid="editor-text"]', v); await p2.click('[data-fid="editor-check"]'); reports.push(await p2.textContent('[data-fid="editor-report"]')); }
+  check(reports.every((x) => /problem/.test(x) && !/null|undefined/.test(x)), `the editor lists problems for hostile files, with no stray "null" (${reports.map((x) => x.slice(-30)).join(' | ')})`);
+  await fresh('#/workshop/m03', { choiceLevel: 'hard' });
+  for (const box of await p2.$$('[data-fid^="search-"]')) for (const v of ['(((', '.*', '\\', 'x'.repeat(3000)]) await box.fill(v);
+  check(!(await strayOn()).length, 'hard-mode search takes regex characters and long text');
+  // A short fixed monkey: random clicks and typing on the busiest screens.
+  let seedN = 7; const rnd = (n) => { seedN = (seedN * 1103515245 + 12345) % 2147483648; return seedN % n; };
+  const monkeyBad = [];
+  for (const r of ['#/workshop/m03', '#/workshop/m18', '#/team', '#/results', '#/replay/m03']) {
+    await fresh(r);
+    for (let k = 0; k < 25; k++) {
+      const els = await p2.$$('#main button:not([disabled]), #main input:not([type="file"]), #main select, #main textarea');
+      if (!els.length) break;
+      const el = els[rnd(els.length)];
+      const tag = await el.evaluate((e) => `${e.tagName}:${e.type || ''}`);
+      try {
+        if (/INPUT:(text|search|number)|TEXTAREA/.test(tag)) await el.fill(['', '-1', '1e309', 'x'.repeat(5000), '<b>x</b>'][rnd(5)], { timeout: 500 });
+        else if (tag.startsWith('SELECT')) { const o = await el.$$eval('option', (os) => os.map((x) => x.value)); if (o.length) await el.selectOption(o[rnd(o.length)], { timeout: 500 }); }
+        else await el.click({ timeout: 500 });
+      } catch { /* the element went away with a redraw */ }
+      if (!p2.url().startsWith(BASE)) await p2.goto(BASE + r);
+    }
+    if (await p2.locator('[data-fid="recover"]').count() || (await strayOn()).length) monkeyBad.push(`${r}: ${(await strayOn()).join(' / ')}`);
+  }
+  check(monkeyBad.length === 0, `random clicks and typing leave no broken screen or stray text (${monkeyBad.join(', ') || 'none'})`);
+  check(errs3.length === 0, `no page errors during the break walk (${errs3.join(' | ') || 'none'})`);
   await ctx2.close();
   await browser.close();
 } catch (e) {

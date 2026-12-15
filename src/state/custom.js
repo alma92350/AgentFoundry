@@ -26,7 +26,13 @@ export function templateMission() {
 }
 
 // Returns { ok, problems: [string], refs: [{id, expect, passRate, ok}] }.
+// A file that breaks the check itself is a problem, never a crash: the editor and every start run this on untrusted files.
 export function checkMission(text, data, strings, schema, existingIds = []) {
+  try { return checkMissionUnsafe(text, data, strings, schema, existingIds); } catch (e) {
+    return { ok: false, problems: [`the mission could not be checked (${String(e?.message ?? e).slice(0, 80)})`], refs: [], wrapper: null };
+  }
+}
+function checkMissionUnsafe(text, data, strings, schema, existingIds) {
   const problems = [];
   const done = () => ({ ok: problems.length === 0, problems, refs, wrapper });
   const refs = [];

@@ -1,6 +1,7 @@
 // Namespaced, versioned persistence. The github.io origin is shared with the owner's other
 // repositories, so every key is prefixed. Reads never throw: a bad save falls back to fresh state.
 import { decodeSheet } from './classsheet.js';
+import { MUTATORS } from '../engine/mutators.js';
 
 export const NAMESPACE = 'agentfoundry:v1:';
 export const SAVE_VERSION = 1;
@@ -51,7 +52,9 @@ export function exportSave(state) {
 // Imported files are untrusted: size cap, parse, shape check. Never executed.
 export function importSave(text) {
   if (typeof text !== 'string' || text.length > MAX_IMPORT_BYTES) throw new Error('file too large');
-  const { app, ...rest } = JSON.parse(text.charCodeAt(0) === 0xfeff ? text.slice(1) : text); // some editors add a byte-order mark
+  const parsed = JSON.parse(text.charCodeAt(0) === 0xfeff ? text.slice(1) : text); // some editors add a byte-order mark
+  if (!parsed || typeof parsed !== 'object' || Array.isArray(parsed)) throw new Error('not an Agent Foundry save'); // null, a list, a number
+  const { app, ...rest } = parsed;
   if (app !== 'agent-foundry') throw new Error('not an Agent Foundry save');
   const s = migrate(rest);
   if (!validShape(s)) throw new Error('invalid save');
@@ -133,7 +136,8 @@ export function loadSession(storage) {
     if (!raw || raw.length > MAX_SESSION_BYTES) return null;
     const s = JSON.parse(raw);
     if (!s || typeof s.seed !== 'string' || !s.rounds || typeof s.rounds !== 'object' || !Array.isArray(s.mutators)) return null;
-    return { seed: s.seed, mutators: s.mutators.filter((m) => typeof m === 'string'), rounds: s.rounds, match: s.match && typeof s.match === 'object' && Array.isArray(s.match.log) ? s.match : null };
+    return { seed: s.seed, mutators: [...new Set(s.mutators.filter((m) => MUTATORS.includes(m)))], // known mutators, once each
+      rounds: s.rounds, match: s.match && typeof s.match === 'object' && Array.isArray(s.match.log) ? s.match : null };
   } catch { return null; }
 }
 
