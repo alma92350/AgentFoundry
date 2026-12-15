@@ -682,7 +682,3 @@ Blue: reasons that argue for another shape no longer fit. The volume reason read
 ## Break walk in CI (PRD 1.25)
 
 The break walk now runs in CI: sweeps in tests/unit/breakwalk.test.js, and tampered rounds, hostile input boxes, a fixed monkey and a stray-text check in the smoke test. Findings: mission schema upper bounds and a check that never throws; no null handed to replaceChildren; non-number class scores are null; a null backup is refused cleanly; only known mutators are kept.
-
-## Break walk in CI (PRD 1.25)
-
-The break walk now runs in CI: sweeps in tests/unit/breakwalk.test.js, and tampered rounds, hostile input boxes, a fixed monkey and a stray-text check in the smoke test. Findings: mission schema upper bounds and a check that never throws; no null handed to replaceChildren; non-number class scores are null; a null backup is refused cleanly; only known mutators are kept.
