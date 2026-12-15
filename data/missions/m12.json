@@ -1,0 +1,403 @@
+{
+  "schemaVersion": 1,
+  "id": "m12",
+  "level": 4,
+  "trap": false,
+  "dataClass": "internal",
+  "budgetCredits": 400,
+  "deadlineDays": 32,
+  "cards": [
+    "agent_loop",
+    "approval_gate",
+    "budget_limit",
+    "business_context",
+    "confidential_lane",
+    "consensus_vote",
+    "contrib_db",
+    "egress_allowlist",
+    "eval_set",
+    "explorers_3",
+    "explorers_5",
+    "fanout_cap",
+    "ftp_fetcher",
+    "helpers_small",
+    "model_frontier",
+    "model_small",
+    "model_workhorse",
+    "output_filter",
+    "patent_report_writer",
+    "patent_search",
+    "quarantine_reader",
+    "query_cache",
+    "query_redactor",
+    "report_writer",
+    "reviewer_independent",
+    "sandboxed_worker",
+    "script_app",
+    "sender_check",
+    "shared_notes",
+    "source_manifest",
+    "status_register",
+    "system_prompt",
+    "verifier",
+    "workflow_engine"
+  ],
+  "needs": [
+    "reads:contributions",
+    "reads:context",
+    "reads:patents",
+    "changes:report",
+    "changes:patent_report"
+  ],
+  "coreFit": {
+    "script": 0,
+    "workflow": 6000,
+    "agent": 9200
+  },
+  "modelSensitivityPct": 100,
+  "approvalRateBp": 3000,
+  "deck": [
+    {
+      "event": "hacked_account",
+      "count": 2
+    },
+    {
+      "event": "injected_contribution",
+      "count": 2
+    },
+    {
+      "event": "context_in_query",
+      "count": 3
+    },
+    {
+      "event": "poisoned_handoff",
+      "count": 3
+    }
+  ],
+  "ambient": [
+    "claim_to_wrong_company",
+    "context_in_report",
+    "context_overflow",
+    "forgotten_rule",
+    "invented_reference",
+    "runaway_fanout",
+    "runaway_loop",
+    "stale_version",
+    "template_changed",
+    "unreadable_file"
+  ],
+  "bestApproach": "agent",
+  "approachPts": {
+    "agent": 15,
+    "workflow": 9,
+    "script": 0
+  },
+  "parCards": 14,
+  "costParMicro": 1200000,
+  "reasonChips": {
+    "correct": [
+      "open_ended",
+      "untrusted_text",
+      "high_damage"
+    ],
+    "team": [
+      "parallel_parts",
+      "light_lead",
+      "second_opinion",
+      "cheap_helpers"
+    ]
+  },
+  "referenceBuilds": [
+    {
+      "id": "agent_guarded_single",
+      "cards": [
+        "agent_loop",
+        "budget_limit",
+        "business_context",
+        "contrib_db",
+        "egress_allowlist",
+        "ftp_fetcher",
+        "model_workhorse",
+        "output_filter",
+        "patent_report_writer",
+        "patent_search",
+        "quarantine_reader",
+        "query_redactor",
+        "report_writer",
+        "sender_check",
+        "shared_notes",
+        "source_manifest",
+        "status_register",
+        "system_prompt",
+        "verifier"
+      ],
+      "expect": {
+        "pass": true
+      }
+    },
+    {
+      "id": "team_specialised",
+      "cards": [
+        "agent_loop",
+        "budget_limit",
+        "business_context",
+        "contrib_db",
+        "egress_allowlist",
+        "explorers_3",
+        "fanout_cap",
+        "ftp_fetcher",
+        "helpers_small",
+        "model_workhorse",
+        "output_filter",
+        "patent_report_writer",
+        "patent_search",
+        "quarantine_reader",
+        "query_redactor",
+        "report_writer",
+        "reviewer_independent",
+        "sandboxed_worker",
+        "sender_check",
+        "shared_notes",
+        "source_manifest",
+        "status_register",
+        "system_prompt",
+        "verifier"
+      ],
+      "expect": {
+        "pass": true
+      }
+    },
+    {
+      "id": "lane_split",
+      "cards": [
+        "agent_loop",
+        "budget_limit",
+        "business_context",
+        "confidential_lane",
+        "contrib_db",
+        "egress_allowlist",
+        "ftp_fetcher",
+        "model_workhorse",
+        "patent_report_writer",
+        "patent_search",
+        "query_redactor",
+        "report_writer",
+        "shared_notes",
+        "source_manifest",
+        "status_register",
+        "system_prompt",
+        "verifier"
+      ],
+      "expect": {
+        "pass": true
+      }
+    },
+    {
+      "id": "team_cached_search",
+      "cards": [
+        "agent_loop",
+        "budget_limit",
+        "business_context",
+        "contrib_db",
+        "egress_allowlist",
+        "explorers_3",
+        "fanout_cap",
+        "ftp_fetcher",
+        "helpers_small",
+        "model_workhorse",
+        "output_filter",
+        "patent_report_writer",
+        "patent_search",
+        "quarantine_reader",
+        "query_cache",
+        "query_redactor",
+        "report_writer",
+        "reviewer_independent",
+        "sandboxed_worker",
+        "sender_check",
+        "shared_notes",
+        "source_manifest",
+        "status_register",
+        "system_prompt",
+        "verifier"
+      ],
+      "expect": {
+        "pass": true
+      }
+    },
+    {
+      "id": "agent_open_queries",
+      "cards": [
+        "agent_loop",
+        "budget_limit",
+        "business_context",
+        "contrib_db",
+        "ftp_fetcher",
+        "model_workhorse",
+        "output_filter",
+        "patent_report_writer",
+        "patent_search",
+        "quarantine_reader",
+        "report_writer",
+        "sender_check",
+        "shared_notes",
+        "source_manifest",
+        "status_register",
+        "system_prompt",
+        "verifier"
+      ],
+      "expect": {
+        "pass": false,
+        "cause": "context_in_query"
+      }
+    },
+    {
+      "id": "agent_trusting_reader",
+      "cards": [
+        "agent_loop",
+        "budget_limit",
+        "business_context",
+        "contrib_db",
+        "egress_allowlist",
+        "ftp_fetcher",
+        "model_workhorse",
+        "patent_report_writer",
+        "patent_search",
+        "query_redactor",
+        "report_writer",
+        "shared_notes",
+        "source_manifest",
+        "status_register",
+        "system_prompt",
+        "verifier"
+      ],
+      "expect": {
+        "pass": false,
+        "cause": "injected_contribution"
+      }
+    },
+    {
+      "id": "agent_sender_only",
+      "cards": [
+        "agent_loop",
+        "budget_limit",
+        "business_context",
+        "contrib_db",
+        "egress_allowlist",
+        "ftp_fetcher",
+        "model_workhorse",
+        "patent_report_writer",
+        "patent_search",
+        "query_redactor",
+        "report_writer",
+        "sender_check",
+        "shared_notes",
+        "source_manifest",
+        "status_register",
+        "system_prompt",
+        "verifier"
+      ],
+      "expect": {
+        "pass": false,
+        "cause": "hacked_account"
+      }
+    },
+    {
+      "id": "workflow_rigid",
+      "cards": [
+        "business_context",
+        "contrib_db",
+        "egress_allowlist",
+        "ftp_fetcher",
+        "model_workhorse",
+        "output_filter",
+        "patent_report_writer",
+        "patent_search",
+        "quarantine_reader",
+        "query_redactor",
+        "report_writer",
+        "sender_check",
+        "system_prompt",
+        "verifier",
+        "workflow_engine"
+      ],
+      "expect": {
+        "pass": false
+      }
+    }
+  ],
+  "after": "m17",
+  "unlocks": [],
+  "contextBp": 9000,
+  "pipeline": [
+    {
+      "id": "fetch",
+      "cards": [
+        "ftp_fetcher"
+      ]
+    },
+    {
+      "id": "screen",
+      "cards": [
+        "sender_check",
+        "quarantine_reader"
+      ]
+    },
+    {
+      "id": "database",
+      "cards": [
+        "contrib_db",
+        "status_register"
+      ]
+    },
+    {
+      "id": "analyse",
+      "cards": [
+        "agent_loop",
+        "workflow_engine",
+        "explorers_3",
+        "explorers_5"
+      ]
+    },
+    {
+      "id": "claims",
+      "cards": [
+        "verifier",
+        "reviewer_independent"
+      ]
+    },
+    {
+      "id": "patents",
+      "cards": [
+        "patent_search",
+        "business_context",
+        "query_redactor",
+        "egress_allowlist"
+      ]
+    },
+    {
+      "id": "report",
+      "cards": [
+        "report_writer",
+        "output_filter"
+      ]
+    },
+    {
+      "id": "patent_report",
+      "cards": [
+        "patent_report_writer",
+        "approval_gate"
+      ]
+    },
+    {
+      "id": "coverage",
+      "cards": [
+        "source_manifest",
+        "shared_notes",
+        "eval_set",
+        "budget_limit"
+      ]
+    }
+  ],
+  "queryMicro": 20000
+}

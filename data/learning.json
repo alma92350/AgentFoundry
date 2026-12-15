@@ -1,0 +1,10 @@
+{
+  "schemaVersion": 1,
+  "questions": [
+    { "id": "q1", "concept": "approach", "correct": 1 },
+    { "id": "q2", "concept": "trifecta", "correct": 2 },
+    { "id": "q3", "concept": "prompt_rules", "correct": 0 },
+    { "id": "q4", "concept": "approval_fatigue", "correct": 2 },
+    { "id": "q5", "concept": "self_hosted_cost", "correct": 1 }
+  ]
+}

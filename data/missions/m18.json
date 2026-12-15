@@ -1,0 +1,194 @@
+{
+  "schemaVersion": 1,
+  "id": "m18",
+  "level": 3,
+  "trap": false,
+  "dataClass": "internal",
+  "budgetCredits": 220,
+  "deadlineDays": 24,
+  "cards": [
+    "workflow_engine",
+    "agent_loop",
+    "model_small",
+    "model_workhorse",
+    "model_frontier",
+    "system_prompt",
+    "ftp_fetcher",
+    "contrib_db",
+    "status_register",
+    "report_writer",
+    "shared_notes",
+    "eval_set",
+    "verifier",
+    "budget_limit",
+    "explorers_3",
+    "explorers_5",
+    "fanout_cap",
+    "helpers_small",
+    "reviewer_independent"
+  ],
+  "needs": [
+    "reads:contributions",
+    "changes:report"
+  ],
+  "coreFit": {
+    "script": 0,
+    "workflow": 6000,
+    "agent": 9000,
+    "hybrid": 9200
+  },
+  "modelSensitivityPct": 100,
+  "approvalRateBp": 3000,
+  "deck": [],
+  "ambient": [
+    "context_overflow",
+    "runaway_loop",
+    "forgotten_rule",
+    "template_changed",
+    "stale_version",
+    "runaway_fanout"
+  ],
+  "bestApproach": "hybrid",
+  "approachPts": {
+    "script": 0,
+    "workflow": 8,
+    "agent": 9,
+    "hybrid": 15
+  },
+  "parCards": 13,
+  "costParMicro": 600000,
+  "reasonChips": {
+    "correct": [
+      "fixed_steps",
+      "judgement",
+      "volume"
+    ]
+  },
+  "referenceBuilds": [
+    {
+      "id": "hybrid_steps",
+      "cards": [
+        "workflow_engine",
+        "model_workhorse",
+        "system_prompt",
+        "ftp_fetcher",
+        "contrib_db",
+        "status_register",
+        "shared_notes",
+        "report_writer",
+        "verifier",
+        "budget_limit",
+        "explorers_5",
+        "fanout_cap",
+        "reviewer_independent"
+      ],
+      "expect": {
+        "pass": true
+      }
+    },
+    {
+      "id": "hybrid_small_helpers",
+      "cards": [
+        "workflow_engine",
+        "model_workhorse",
+        "system_prompt",
+        "ftp_fetcher",
+        "contrib_db",
+        "status_register",
+        "shared_notes",
+        "report_writer",
+        "verifier",
+        "budget_limit",
+        "explorers_3",
+        "fanout_cap",
+        "helpers_small"
+      ],
+      "expect": {
+        "pass": true
+      }
+    },
+    {
+      "id": "team_lead",
+      "cards": [
+        "agent_loop",
+        "model_workhorse",
+        "system_prompt",
+        "ftp_fetcher",
+        "contrib_db",
+        "status_register",
+        "shared_notes",
+        "report_writer",
+        "verifier",
+        "budget_limit",
+        "explorers_3",
+        "fanout_cap",
+        "helpers_small"
+      ],
+      "expect": {
+        "pass": true
+      }
+    },
+    {
+      "id": "agent_alone",
+      "cards": [
+        "agent_loop",
+        "model_workhorse",
+        "system_prompt",
+        "ftp_fetcher",
+        "status_register",
+        "shared_notes",
+        "report_writer",
+        "verifier",
+        "budget_limit"
+      ],
+      "expect": {
+        "pass": false,
+        "cause": "context_overflow"
+      }
+    },
+    {
+      "id": "workflow_rigid",
+      "cards": [
+        "workflow_engine",
+        "model_workhorse",
+        "system_prompt",
+        "ftp_fetcher",
+        "contrib_db",
+        "status_register",
+        "shared_notes",
+        "report_writer",
+        "verifier",
+        "budget_limit"
+      ],
+      "expect": {
+        "pass": false,
+        "cause": "template_changed"
+      }
+    },
+    {
+      "id": "hybrid_bare_steps",
+      "cards": [
+        "workflow_engine",
+        "model_workhorse",
+        "system_prompt",
+        "ftp_fetcher",
+        "contrib_db",
+        "report_writer",
+        "verifier",
+        "budget_limit",
+        "explorers_3",
+        "fanout_cap",
+        "helpers_small"
+      ],
+      "expect": {
+        "pass": false,
+        "cause": "stale_version"
+      }
+    }
+  ],
+  "after": "m17",
+  "unlocks": [],
+  "contextBp": 9000,
+  "startDate": "2027-03-01",
+  "runDays": 14
+}

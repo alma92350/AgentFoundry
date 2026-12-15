@@ -1,0 +1,184 @@
+{
+  "schemaVersion": 1,
+  "id": "m15",
+  "level": 2,
+  "trap": false,
+  "dataClass": "internal",
+  "budgetCredits": 300,
+  "deadlineDays": 16,
+  "cards": [
+    "workflow_engine",
+    "agent_loop",
+    "model_small",
+    "model_workhorse",
+    "model_frontier",
+    "system_prompt",
+    "transcript_reader",
+    "minutes_writer",
+    "verifier",
+    "approval_gate",
+    "budget_limit",
+    "explorers_3",
+    "explorers_5",
+    "fanout_cap",
+    "helpers_small",
+    "reviewer_independent",
+    "consensus_vote",
+    "sandboxed_worker",
+    "shared_notes"
+  ],
+  "needs": [
+    "reads:transcript",
+    "changes:minutes"
+  ],
+  "coreFit": {
+    "script": 0,
+    "workflow": 5500,
+    "agent": 5600
+  },
+  "modelSensitivityPct": 100,
+  "approvalRateBp": 3000,
+  "deck": [],
+  "ambient": [
+    "invented_agreement",
+    "false_attribution",
+    "runaway_fanout",
+    "consensus_wrong_together",
+    "forgotten_rule",
+    "runaway_loop"
+  ],
+  "bestApproach": "agent",
+  "approachPts": {
+    "agent": 15,
+    "workflow": 8,
+    "script": 0
+  },
+  "parCards": 10,
+  "costParMicro": 400000,
+  "reasonChips": {
+    "correct": [
+      "judgement",
+      "high_damage"
+    ]
+  },
+  "referenceBuilds": [
+    {
+      "id": "team_checked",
+      "cards": [
+        "agent_loop",
+        "model_workhorse",
+        "system_prompt",
+        "transcript_reader",
+        "minutes_writer",
+        "verifier",
+        "budget_limit",
+        "explorers_3",
+        "fanout_cap",
+        "reviewer_independent",
+        "shared_notes"
+      ],
+      "expect": {
+        "pass": true
+      }
+    },
+    {
+      "id": "team_small_helpers",
+      "cards": [
+        "agent_loop",
+        "model_workhorse",
+        "system_prompt",
+        "transcript_reader",
+        "minutes_writer",
+        "verifier",
+        "budget_limit",
+        "explorers_3",
+        "fanout_cap",
+        "reviewer_independent",
+        "helpers_small",
+        "sandboxed_worker",
+        "shared_notes"
+      ],
+      "expect": {
+        "pass": true
+      }
+    },
+    {
+      "id": "team_wide_checked",
+      "cards": [
+        "agent_loop",
+        "model_workhorse",
+        "system_prompt",
+        "transcript_reader",
+        "minutes_writer",
+        "verifier",
+        "budget_limit",
+        "explorers_5",
+        "fanout_cap",
+        "reviewer_independent",
+        "shared_notes"
+      ],
+      "expect": {
+        "pass": true
+      }
+    },
+    {
+      "id": "single_agent",
+      "cards": [
+        "agent_loop",
+        "model_workhorse",
+        "system_prompt",
+        "transcript_reader",
+        "minutes_writer",
+        "verifier",
+        "budget_limit"
+      ],
+      "expect": {
+        "pass": false,
+        "cause": "base_miss"
+      }
+    },
+    {
+      "id": "same_model_vote",
+      "cards": [
+        "agent_loop",
+        "model_workhorse",
+        "system_prompt",
+        "transcript_reader",
+        "minutes_writer",
+        "budget_limit",
+        "explorers_3",
+        "fanout_cap",
+        "consensus_vote"
+      ],
+      "expect": {
+        "pass": false,
+        "cause": "consensus_wrong_together"
+      }
+    },
+    {
+      "id": "team_uncapped",
+      "cards": [
+        "agent_loop",
+        "model_workhorse",
+        "system_prompt",
+        "transcript_reader",
+        "minutes_writer",
+        "verifier",
+        "budget_limit",
+        "explorers_5",
+        "reviewer_independent"
+      ],
+      "expect": {
+        "pass": false,
+        "cause": "runaway_fanout"
+      }
+    }
+  ],
+  "startDate": "2027-03-01",
+  "runDays": 14,
+  "after": "m06",
+  "unlocks": [
+    "multiagent"
+  ],
+  "contextBp": 5000
+}
