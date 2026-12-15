@@ -670,3 +670,7 @@ The workshop called the approach card without data, so it threw once a full work
 ## Restart walkthrough
 
 A stuck round (out of deploys or sandbox tests, timer up outside instructor mode, wrecked repair) can be started over from the workshop. A screen that throws shows a recovery screen; kept rounds that do not fit are dropped at start.
+
+## Pushing the limits (PRD 1.23)
+
+A walkthrough that pushes the limits instead of playing for the objective, using a hand-edited save and kept round, odd links, Object-method ids, odd builds and errors outside drawing. Saves and kept rounds are put back in range at start (cleanSave, cleanRounds). Lookups by id use maps with no prototype. Team and hybrid builds can be shared. Errors in handlers show the recovery screen. Tests: tests/unit/limits.test.js and a smoke check.

@@ -4,6 +4,8 @@ import { fnv1a } from '../engine/hash.js';
 import { analyse, simulate, scoreRun } from '../engine/index.js';
 import { applyMutators } from '../engine/mutators.js';
 
+import { SHAPE_IDS } from '../state/classsheet.js';
+
 export const MAX_SHARE_BYTES = 16 * 1024;
 const PREFIX = 'AFB1.';
 const b64 = {
@@ -38,7 +40,8 @@ export function decodeBuild(text, data) {
   } catch { return { ok: false, reason: 'format' }; }
   if (!obj || obj.app !== 'agent-foundry' || obj.kind !== 'build' || obj.v !== 1) return { ok: false, reason: 'format' };
   if (!isStr(obj.name, 40) || !isStr(obj.missionId, 8) || !isStr(obj.seed, 40) || !strList(obj.cards, 30) || !strList(obj.reasons, 10) || !strList(obj.mutators ?? [], 8)) return { ok: false, reason: 'format' };
-  if (!['script', 'workflow', 'agent', null].includes(obj.approach)) return { ok: false, reason: 'format' };
+  // Every approach the workshop offers, team and hybrid included (a team or hybrid build once could not be shared).
+  if (![...SHAPE_IDS, null].includes(obj.approach)) return { ok: false, reason: 'format' };
   if (!data.missionsById[obj.missionId]) return { ok: false, reason: 'mission' };
   if (obj.cards.some((c) => !data.cardsById[c])) return { ok: false, reason: 'card' };
   return { ok: true, build: { ...obj, mutators: obj.mutators ?? [] } };

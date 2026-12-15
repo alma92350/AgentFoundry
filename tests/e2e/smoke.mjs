@@ -474,6 +474,26 @@ try {
   check(nf.status() === 404 && (await nf.text()).includes('./#/board'), '404 page is served and redirects to the game');
   check(external.length === 0, `no requests leave the origin (${external.join(', ') || 'none'})`);
   check(problems.length === 0, `no console errors or CSP violations (${problems.join(' | ') || 'none'})`);
+
+  // Pushing the limits: a hand-edited save and kept round, odd links and an error in a button's handler never leave a
+  // broken or blank screen (tests/unit/limits.test.js holds the rules; this checks them in the browser).
+  const ctx2 = await browser.newContext(); const p2 = await ctx2.newPage(); const errs2 = [];
+  p2.on('pageerror', (e) => errs2.push(String(e)));
+  const R0 = { missionId: 'm03', seed: 'abc', approach: 'constructor', reasons: ['x', 'x'], cards: ['nope', 'workflow_engine', 'workflow_engine'], runs: [], deploys: -100, tutorial: null, demo: null, lastRun: { kind: 'main', trace: null }, sandboxes: [null], sandboxMicro: 'lots', sandboxHalfDays: 0, sandboxError: null, timer: { minutes: 'x' } };
+  const tampered = { saveVersion: 1, settings: { volume: 'loud', locale: 'xx', theme: 42, choiceLevel: 'insane', cats: null }, progress: { m00: { stars: 99, best: -5 }, m01: { stars: 3 }, m02: { stars: 3 }, m05: null, m07: 'x' }, custom: [null, 's'], team: 'nope', learning: [1], classSheet: [null, { name: 5, missions: 'x' }], guesses: 'x' };
+  await p2.goto(BASE);
+  await p2.evaluate(([a, s]) => { localStorage.setItem('agentfoundry:v1:save', a); localStorage.setItem('agentfoundry:v1:session', s); }, [JSON.stringify(tampered), JSON.stringify({ seed: 'abc', mutators: ['nope'], rounds: { m03: R0 }, match: null })]);
+  let fell = [];
+  for (const r of ['#/board', '#/team', '#/results', '#/workshop/m03', '#/run/m03', '#/debrief/m03', '#/redteam/m03', '#/workshop/constructor', '#/redteam/__proto__']) {
+    await p2.goto('about:blank'); await p2.goto(BASE + r); await p2.waitForSelector('main h2', { timeout: 5000 }).catch(() => {});
+    if (await p2.locator('[data-fid="recover"]').count() || !(await p2.textContent('main')).trim()) fell.push(r);
+  }
+  check(fell.length === 0 && errs2.length === 0, `a hand-edited save and kept round are put back in range: every screen draws (${fell.join(', ') || 'all'} ${errs2.join(' | ')})`);
+  await p2.goto(`${BASE}#/board`); await p2.waitForSelector('main h2');
+  await p2.evaluate(() => { const b = document.createElement('button'); b.id = 'boom'; b.addEventListener('click', () => { throw new Error('boom'); }); document.getElementById('main').append(b); });
+  await p2.click('#boom'); await p2.waitForSelector('[data-fid="recover"]', { timeout: 3000 }).catch(() => {});
+  check(await p2.locator('[data-fid="recover"]').count() === 1, 'an error in a button handler shows the way back, not a half-updated screen');
+  await ctx2.close();
   await browser.close();
 } catch (e) {
   console.error(e); failed = true;

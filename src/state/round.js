@@ -25,14 +25,29 @@ export const untouched = (round, mission) => !round.approach && !round.reasons.l
 // that is gone, a broken shape) would break its screen again after every reload, so it is dropped; a fresh round is made
 // when the mission is opened.
 const strs = (x) => Array.isArray(x) && x.every((v) => typeof v === 'string');
-export function cleanRounds(rounds, missionIds) {
-  const ok = new Set(missionIds); const out = {};
+// The approaches a round can hold (src/ui/workshop.js APPROACHES).
+export const APPROACH_IDS = ['script', 'workflow', 'agent', 'team', 'hybrid'];
+const isObj = (x) => !!x && typeof x === 'object' && !Array.isArray(x);
+const goodRun = (x) => isObj(x) && isObj(x.trace) && Array.isArray(x.trace.cases) && x.trace.cases.every(isObj) && isObj(x.trace.totals) && isObj(x.score) && strs(x.cards) && (x.reasons === undefined || strs(x.reasons));
+const goodSandbox = (x) => isObj(x) && Number.isInteger(x.k) && Number.isFinite(x.ok) && Number.isFinite(x.n) && Number.isFinite(x.costMicro) && Array.isArray(x.causes) && x.causes.every((c) => Array.isArray(c) && typeof c[0] === 'string' && Number.isFinite(c[1]));
+export function cleanRounds(rounds, missionIds, cards = null) {
+  const ok = new Set(missionIds); const out = {}; const cardIds = cards && new Set(cards);
   for (const [id, r] of Object.entries(rounds && typeof rounds === 'object' ? rounds : {})) {
     if (!ok.has(id) || !r || typeof r !== 'object' || r.missionId !== id || typeof r.seed !== 'string') continue;
     if (!strs(r.cards) || !strs(r.reasons) || !Array.isArray(r.runs) || !Number.isInteger(r.deploys) || !Array.isArray(r.sandboxes ?? [])) continue;
-    if (!r.runs.every((x) => x && typeof x === 'object' && x.trace && Array.isArray(x.trace.cases) && x.score && typeof x.score === 'object')) continue;
-    if (r.approach !== null && typeof r.approach !== 'string') continue;
-    out[id] = r;
+    if (!r.runs.every(goodRun)) continue;
+    if (r.lastRun != null && !goodRun(r.lastRun)) continue; // the run screen, the debrief and red team read the last run
+    if (r.demo != null && !goodRun(r.demo)) continue;
+    if (r.approach !== null && !APPROACH_IDS.includes(r.approach)) continue; // a name such as constructor once read off an object's prototype
+    if (!(r.sandboxes ?? []).every(goodSandbox)) continue;
+    if (r.tutorial != null && (typeof r.tutorial !== 'object' || typeof r.tutorial.step !== 'string')) continue;
+    // The limits hold for a kept round too: deploys stay within 0..MAX_DEPLOYS (a negative count gave extra deploys),
+    // and the build keeps each known card once.
+    if (r.deploys < 0 || r.deploys > MAX_DEPLOYS || (r.sandboxes ?? []).length > MAX_SANDBOX) continue;
+    const cards = [...new Set(r.cards)].filter((c) => !cardIds || cardIds.has(c));
+    const timer = r.timer && Number.isFinite(r.timer.minutes) && Number.isFinite(r.timer.endsAt) ? r.timer : null; // a broken timer is dropped
+    const count = (v) => (Number.isFinite(v) && v > 0 ? v : 0);
+    out[id] = { ...r, cards, reasons: [...new Set(r.reasons)], timer, sandboxMicro: count(r.sandboxMicro), sandboxHalfDays: count(r.sandboxHalfDays) };
   }
   return out;
 }

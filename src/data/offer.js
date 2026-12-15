@@ -41,7 +41,7 @@ export const reasonsFor = (cardId) => GATED.get(cardId) ?? [];
 // The card ids the medium drawer shows for this approach and these reasons, out of pool (the mission's cards; by
 // default every card). Empty with no approach.
 export function mediumOffer(data, approach, reasons = [], pool = null) {
-  const fams = APPROACH_FAMILIES[approach];
+  const fams = Object.hasOwn(APPROACH_FAMILIES, approach) ? APPROACH_FAMILIES[approach] : null; // own keys only: never a prototype name
   if (!fams) return new Set();
   const ticked = new Set(reasons);
   const from = pool ? new Set(pool) : null;

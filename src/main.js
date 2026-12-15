@@ -55,7 +55,7 @@ async function boot() {
   // Pick up the round in progress, unless the link names a different seed.
   const kept = loadSession(window.localStorage);
   const resume = kept && (!query.get('seed') || query.get('seed') === kept.seed) ? kept : null;
-  const store = createStore({ save: persisted, route: parseHash(location.hash), seed: resume?.seed ?? (query.get('seed') || randomSeed()), rounds: cleanRounds(resume?.rounds ?? {}, data.missions.map((m) => m.id)), match: resume?.match ?? null, session: { mutators: resume?.mutators ?? [] } });
+  const store = createStore({ save: persisted, route: parseHash(location.hash), seed: resume?.seed ?? (query.get('seed') || randomSeed()), rounds: cleanRounds(resume?.rounds ?? {}, data.missions.map((m) => m.id), Object.keys(data.cardsById)), match: resume?.match ?? null, session: { mutators: resume?.mutators ?? [] } });
   store.subscribe((s) => { save(window.localStorage, s.save); saveSession(window.localStorage, s); });
   let dispose = null;
 
@@ -113,7 +113,7 @@ async function boot() {
   function render() {
     const focusId = document.activeElement?.dataset?.fid;
     const route = store.get().route;
-    dispose?.();
+    try { dispose?.(); } catch (e) { console.error(e); }
     let node;
     // A screen that throws shows a way back instead of a blank page (and the round that broke it can be started over).
     try { node = screens[route.name](app, route); } catch (e) { console.error(e); node = recoverScreen(app, route); }
@@ -130,6 +130,18 @@ async function boot() {
   }
 
   window.addEventListener('hashchange', () => { store.set({ route: parseHash(location.hash) }); window.scrollTo(0, 0); render(); });
+
+  // An error in a button's handler or a late callback (not while a screen is drawn) would leave a half-updated screen:
+  // show the same way back. Only this game's own errors count; a browser extension's are not ours to handle.
+  const crashed = (err) => {
+    if (!(err instanceof Error)) return;
+    console.error(err);
+    try { dispose?.(); } catch { /* already broken */ }
+    dispose = null;
+    main.replaceChildren(recoverScreen(app, store.get().route));
+  };
+  window.addEventListener('error', (e) => { if (!e.filename || e.filename.startsWith(location.origin)) crashed(e.error); });
+  window.addEventListener('unhandledrejection', (e) => crashed(e.reason));
 
   const toggle = document.getElementById('instructor');
   toggle.checked = !!persisted.settings.instructor;

@@ -13,7 +13,7 @@ function played() {
   s.progress = { m00: { stars: 3, best: 95 }, m01: { stars: 1, best: 60 }, m02: { stars: 0, best: 30 }, m14: { stars: 2, best: 80, token: 'secret_vault', tokenPass: true } };
   s.settings.locale = 'fr'; s.settings.showAll = true;
   s.custom = [{ mission: { id: 'c01' } }];
-  s.classSheet = [{ name: 'A', missions: [] }];
+  s.classSheet = [{ name: 'A', missions: [], firstGuesses: 0, firstCorrect: 0, before: null, after: null }]; // a class sheet as imported (decodeSheet)
   s.guesses = [{ first: true, ok: true }];
   return s;
 }

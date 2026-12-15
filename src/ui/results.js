@@ -39,7 +39,7 @@ function classSheet(app) {
   const msg = h('p', { class: 'note', role: 'status', 'data-fid': 'class-msg' }, classMsg);
   const file = h('input', { type: 'file', accept: '.json,application/json', multiple: true, 'data-fid': 'class-file', 'aria-label': t('class.add'), onchange: (e) => {
     const files = [...e.target.files];
-    Promise.all(files.map((f) => (f.size > MAX_SHEET_BYTES ? Promise.resolve({ ok: false, reason: 'size' }) : f.text().then(decodeSheet)))).then((rs) => {
+    Promise.all(files.map((f) => (f.size > MAX_SHEET_BYTES ? Promise.resolve({ ok: false, reason: 'size' }) : f.text().then(decodeSheet).catch(() => ({ ok: false, reason: 'format' }))))).then((rs) => { // a file that cannot be read is a bad file, not a crash
       let list = [...sheets];
       const notes = []; // every file gets its say: one bad file among thirty must not hide the others' fate
       rs.forEach((r, k) => {
