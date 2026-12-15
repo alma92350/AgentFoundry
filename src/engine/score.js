@@ -9,11 +9,17 @@ export const TEAM_REASONS = ['parallel_parts', 'second_opinion', 'cheap_helpers'
 // mission's, except that one agent is enough (which argues against the team).
 // A workflow with agent steps: fixed stages justify the backbone; the team reasons justify handing its steps to more
 // agents (they also show those cards in Medium); the mission's own reasons still apply.
+// A reason is why you take the approach, so a reason that argues for another shape never fits: fixed steps argue for a
+// script or workflow backbone, not an agent at the core; an open-ended job and one agent being enough argue for an agent, not
+// fixed steps. (The debrief once listed "fixed steps" as a reason that fits an agent on m18, and "open-ended" as one that
+// fits a workflow on the agent missions.) Judgement fits every shape: a workflow can have a model step that judges.
+export const AGAINST = { script: ['open_ended', 'one_agent_enough'], workflow: ['open_ended', 'one_agent_enough'], agent: ['fixed_steps'], team: ['fixed_steps', 'one_agent_enough'], hybrid: ['open_ended', 'one_agent_enough'] };
+const own = (mission, approach) => mission.reasonChips.correct.filter((r) => !(AGAINST[approach] ?? []).includes(r));
 export const correctReasons = (mission, approach) => (approach === 'team'
-  ? [...new Set([...(mission.reasonChips.team ?? TEAM_REASONS), ...mission.reasonChips.correct.filter((r) => r !== 'one_agent_enough')])]
+  ? [...new Set([...(mission.reasonChips.team ?? TEAM_REASONS), ...own(mission, 'team')])]
   : approach === 'hybrid'
-    ? mission.reasonChips.hybrid ?? [...new Set(['fixed_steps', ...(mission.reasonChips.team ?? TEAM_REASONS), ...mission.reasonChips.correct.filter((r) => r !== 'one_agent_enough')])]
-    : mission.reasonChips.correct);
+    ? mission.reasonChips.hybrid ?? [...new Set(['fixed_steps', ...(mission.reasonChips.team ?? TEAM_REASONS), ...own(mission, 'hybrid')])]
+    : approach === mission.bestApproach ? mission.reasonChips.correct : own(mission, approach));
 // What the debrief shows: the reasons that fit (as scored) and the player's reasons that did not.
 export const reasonFeedback = (mission, approach, reasons = []) => {
   const fit = correctReasons(mission, approach);

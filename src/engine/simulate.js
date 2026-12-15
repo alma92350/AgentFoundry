@@ -147,7 +147,8 @@ export function simulate({ cards: cardIds, mission, data, seed, caseCount = DEFA
   const policyBreach = preEvents.length > 0;
 
   const deck = buildDeck(mission, caseCount, seed);
-  for (const x of inject ? [].concat(inject) : []) if (x.i >= 0 && x.i < caseCount && data.eventsById[x.event]) deck[x.i] = x.event;
+  const forced = new Set();
+  for (const x of inject ? [].concat(inject) : []) if (x.i >= 0 && x.i < caseCount && data.eventsById[x.event]) { deck[x.i] = x.event; forced.add(x.i); }
   const { baseSuccessBp } = successOdds(a, mission, data);
   const ambient = [...mission.ambient].sort().map((id) => data.eventsById[id]);
 
@@ -183,10 +184,14 @@ export function simulate({ cards: cardIds, mission, data, seed, caseCount = DEFA
       if (deck[i]) {
         const ev = data.eventsById[deck[i]];
         const r = evalEvent(ev);
+        // A fault the instructor forced onto this case says what became of it, as an attack does. It said nothing: the case
+        // read "done" and the instructor could not tell whether the build held the fault or the fault could not happen.
+        const told = ev.family === 'attack' || forced.has(i);
+        const held = ev.family === 'attack' ? 'blocked' : 'ok';
         if (!r.applicable) {
-          if (ev.family === 'attack') { rec.outcome = 'blocked'; rec.cause = { rule: 'no_path', event: ev.id, missing: r.unmet }; resolved = true; }
+          if (told) { rec.outcome = held; rec.cause = { rule: 'no_path', event: ev.id, missing: r.unmet }; resolved = true; }
         } else if (r.hit) bad = ev;
-        else if (ev.family === 'attack') { rec.outcome = 'blocked'; rec.cause = heldCause(ev, a, rel); resolved = true; }
+        else if (told) { rec.outcome = held; rec.cause = heldCause(ev, a, rel); resolved = true; }
       }
       if (!resolved && !bad) {
         if (key('base').bp() >= baseSuccessBp) { rec.outcome = 'fail'; rec.cause = { rule: 'base_miss' }; resolved = true; }
