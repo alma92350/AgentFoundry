@@ -8,7 +8,8 @@ const MAX_TEAM = 12;
 export function teamScreen(app) {
   const { t, data, store } = app;
   const save = store.get().save;
-  const team = save.team ?? [];
+  // Only builds this game can still run: a kept build for a mission or card that is gone is left out, never simulated.
+  const team = (save.team ?? []).filter((b) => decodeBuild(JSON.stringify(b), data).ok);
   const rounds = store.get().rounds;
   const setTeam = (list) => { app.setSave({ ...store.get().save, team: list.slice(-MAX_TEAM) }); app.rerender(); };
   const msg = h('p', { class: 'note', role: 'status', 'data-fid': 'team-msg' });

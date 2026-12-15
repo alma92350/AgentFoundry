@@ -11,6 +11,7 @@ import { buildFlow, flowScript } from '../../src/engine/flow.js';
 import { mediumOffer, answerKey } from '../../src/data/offer.js';
 import { bestBuild } from '../helpers/climb.mjs';
 import { loadData } from '../helpers/load-data.mjs';
+import { APPROACH_IDS } from '../../src/state/round.js';
 
 const { data } = await loadData();
 const read = (p) => readFileSync(new URL(`../../${p}`, import.meta.url), 'utf8');
@@ -52,7 +53,8 @@ test('scoring: its own approach points and reasons; a mismatch either way; nothi
 
 test('the picker offers it only where it can be built, and its Medium kit is the workflow\'s plus the agent cards', () => {
   const ws = read('src/ui/workshop.js');
-  assert.ok(ws.includes("const APPROACHES = ['script', 'workflow', 'agent', 'team', 'hybrid'];"));
+  assert.ok(ws.includes('const APPROACHES = APPROACH_IDS;'));
+  assert.deepEqual(APPROACH_IDS, ['script', 'workflow', 'agent', 'team', 'hybrid']);
   assert.ok(ws.includes('approachesFor(mission, data).map('));
   // Regression (deploy of v1.21): the call site was not given data, so the workshop threw and never showed (caught only by
   // the browser smoke test). Every call passes it.

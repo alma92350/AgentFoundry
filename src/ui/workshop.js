@@ -6,10 +6,10 @@ import { fmtDays, fmtCredits } from '../i18n/index.js';
 import { cityMap } from '../render/map.js';
 import { isUnlocked } from '../state/unlocks.js';
 import { mediumOffer, answerKey } from '../data/offer.js';
-import { canDeploy, canSandbox, deploy, sandbox, MAX_DEPLOYS, MAX_SANDBOX, setApproach, toggleCard, toggleReason, restartRound, untouched } from '../state/round.js';
+import { canDeploy, canSandbox, deploy, sandbox, MAX_DEPLOYS, MAX_SANDBOX, setApproach, toggleCard, toggleReason, restartRound, untouched, APPROACH_IDS } from '../state/round.js';
 import { twice } from './results.js';
 
-const APPROACHES = ['script', 'workflow', 'agent', 'team', 'hybrid'];
+const APPROACHES = APPROACH_IDS;
 // A workflow with agent steps is offered only where it can be built: the mission offers a workflow engine and an agent card
 // for its steps (from the multi-agent missions on). Before that it would be a choice with no build behind it.
 export const approachesFor = (mission, data) => APPROACHES.filter((a) => a !== 'hybrid' || (mission.cards.includes('workflow_engine') && mission.cards.some((c) => data.cardsById[c]?.family === 'multiagent')));

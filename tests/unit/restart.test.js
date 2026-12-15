@@ -42,7 +42,7 @@ test('the button shows only when there is something to start over', () => {
 
 test('rounds kept in the browser that do not fit this version are dropped at start; good ones are kept', () => {
   const good = newRound(m03, 's');
-  const run = { kind: 'main', trace: { cases: [] }, score: {} };
+  const run = { kind: 'main', trace: { cases: [], totals: {} }, score: {}, cards: [], reasons: [] };
   const kept = cleanRounds({
     m03: { ...good, runs: [run] },
     m99: { ...good, missionId: 'm99' }, // a mission that is gone
@@ -69,7 +69,7 @@ test('the workshop always offers starting over (two clicks), and the timer freez
 test('a screen that throws shows a way back, and the kept rounds are cleaned at start', () => {
   const main = read('src/main.js');
   assert.match(main, /try \{ node = screens\[route\.name\]\(app, route\); \} catch \(e\) \{ console\.error\(e\); node = recoverScreen\(app, route\); \}/);
-  assert.ok(main.includes('rounds: cleanRounds(resume?.rounds ?? {}, data.missions.map((m) => m.id)),'));
+  assert.ok(main.includes('rounds: cleanRounds(resume?.rounds ?? {}, data.missions.map((m) => m.id), Object.keys(data.cardsById)),'));
   const rec = read('src/ui/recover.js');
   for (const fid of ['recover-restart', 'recover-fresh', 'recover-board']) assert.ok(rec.includes(`'data-fid': '${fid}'`), fid);
   assert.ok(rec.includes('withoutRound(store.get().rounds, id)'));

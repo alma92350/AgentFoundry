@@ -35,7 +35,7 @@ export function backupBox(app) {
         app.setSave(next);
         location.reload();
       } }, t('backup.confirm')), ' ', h('button', { type: 'button', class: 'btn', 'data-fid': 'backup-cancel', onclick: () => { confirmBox.replaceChildren(); msg.textContent = t('backup.cancelled'); file.value = ''; } }, t('backup.cancel')));
-    });
+    }).catch(() => { msg.textContent = t('backup.err.format'); }); // a file that cannot be read
   } });
   return h('fieldset', { 'data-fid': 'backup' }, h('legend', {}, t('backup.title')), h('p', { class: 'note' }, t('backup.help')),
     h('p', {}, h('button', { type: 'button', class: 'btn', 'data-fid': 'backup-download', onclick: () => downloadText(BACKUP_FILE, exportSave(store.get().save)) }, t('backup.download'))),

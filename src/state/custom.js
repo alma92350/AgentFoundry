@@ -59,7 +59,7 @@ export function checkMission(text, data, strings, schema, existingIds = []) {
 
   // The mission is playable only if its winners win and its losers lose.
   const mission = { ...m };
-  const withIt = { ...data, missionsById: { ...data.missionsById, [m.id]: mission } };
+  const withIt = { ...data, missionsById: Object.assign(Object.create(null), data.missionsById, { [m.id]: mission }) };
   for (const b of m.referenceBuilds) {
     const a = analyse(b.cards, withIt, mission);
     if (!a.ok) { problems.push(`reference build ${b.id} is not a valid blueprint (${a.errors.map((e) => e.code).join(', ')})`); refs.push({ id: b.id, expect: b.expect.pass, passRate: 0, ok: false }); continue; }
