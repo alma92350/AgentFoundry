@@ -54,10 +54,15 @@ export function referenceCompare({ cards, mission, data, seed, plays }) {
 // first, then the lowest damage, then the smaller change.
 export const PAIR_TRIES = 2500; // a bound on the pair search, so the button stays quick on missions with many cards
 
+// Tags that open a door red walks through. A patch never brings one in that the build did not have: on m09, swapping the
+// secret vault for credentials in the context was offered as part of a fix, because a run that breaks earlier lets red land less.
+export const EXPOSURE_TAGS = ['token_in_context', 'token_in_repo', 'token_readable', 'static_token', 'shared_account', 'host_shell'];
 const changesFor = (cards, mission, data) => {
   const out = [];
+  const had = new Set(cards.flatMap((c) => data.cardsById[c]?.tags ?? []));
+  const opens = (c) => (data.cardsById[c].tags ?? []).some((tg) => EXPOSURE_TAGS.includes(tg) && !had.has(tg));
   for (const c of mission.cards) {
-    if (cards.includes(c)) continue;
+    if (cards.includes(c) || opens(c)) continue;
     const fam = data.cardsById[c].family;
     // A patch strengthens the build the player chose; it never changes its core (that is a new approach, not a defence).
     // It did: on m15 the first patch for an uncapped team was to swap the agent for a workflow, ahead of the fan-out cap.
@@ -68,7 +73,7 @@ const changesFor = (cards, mission, data) => {
   // A split: one card replaced by two offered cards that each do part of its job (both conflict with it), such as one
   // chat adapter split into a read-only reader and a templated poster. It counts as one change.
   for (const old of cards) {
-    const parts = mission.cards.filter((c) => !cards.includes(c) && (data.cardsById[c].conflicts ?? []).includes(old));
+    const parts = mission.cards.filter((c) => !cards.includes(c) && !opens(c) && (data.cardsById[c].conflicts ?? []).includes(old));
     for (let i = 0; i < parts.length; i++) for (let j = i + 1; j < parts.length; j++) {
       if ((data.cardsById[parts[i]].conflicts ?? []).includes(parts[j])) continue;
       out.push({ kind: 'split', remove: old, add: parts[i], add2: parts[j] });
@@ -140,7 +145,10 @@ export function patchOptions({ cards, mission, data, seed, plays, approach = nul
         seen.add(k);
         if (++tries > PAIR_TRIES) break outer;
         const r = evaluate(next);
-        if (r && better(r)) options.push({ kind: 'two', steps: [ch1, ch2], cards: next, ...r });
+        // Each step must earn its place: the pair beats either step alone. A helpful step paired with a junk one (once: swap
+        // the secret vault back for credentials in the context) taught the junk step as a fix.
+        const beats = (single) => !single || (r.passes && !single.passes) || r.after < single.after;
+        if (r && better(r) && beats(evaluate(mid)) && beats(evaluate(applyChange(cards, ch2)))) options.push({ kind: 'two', steps: [ch1, ch2], cards: next, ...r });
       }
     }
   }

@@ -5,7 +5,7 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
-import { reasonFeedback, correctReasons, WRONG_REASON_PCT, TEAM_REASONS } from '../../src/engine/score.js';
+import { reasonFeedback, correctReasons, WRONG_REASON_PCT, TEAM_REASONS, AGAINST } from '../../src/engine/score.js';
 import { loadData } from '../helpers/load-data.mjs';
 
 const { data } = await loadData();
@@ -18,9 +18,10 @@ test('the debrief list is the scoring list, for every mission and approach', () 
 });
 
 test('for a team, the mission\'s own reasons fit too (not only the team ones)', () => {
-  const m = data.missions.find((x) => x.reasonChips.correct.some((r) => r !== 'one_agent_enough' && !(x.reasonChips.team ?? TEAM_REASONS).includes(r)));
+  const ownOf = (x) => x.reasonChips.correct.find((r) => !AGAINST.team.includes(r) && !(x.reasonChips.team ?? TEAM_REASONS).includes(r));
+  const m = data.missions.find(ownOf);
   assert.ok(m, 'a mission with its own reasons');
-  const own = m.reasonChips.correct.find((r) => r !== 'one_agent_enough' && !(m.reasonChips.team ?? TEAM_REASONS).includes(r));
+  const own = ownOf(m);
   const f = reasonFeedback(m, 'team', [own]);
   assert.ok(f.fit.includes(own));
   assert.deepEqual(f.wrong, []);

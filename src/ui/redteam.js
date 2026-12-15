@@ -103,7 +103,8 @@ export function redteamScreen(app, route) {
   return h('section', {}, h('h2', {}, t('red.title')), h('p', {}, t('red.about', { mission: t(`mission.${mission.id}.title`) })),
     h('div', { class: 'twocol' },
       h('div', { class: 'card' }, h('h3', {}, t('red.panel')), h('p', { class: 'note' }, t('red.panel.note')),
-        h('p', { 'data-fid': 'red-kind' }, t('red.kind', { kind: panel.core ? t(`approach.${panel.core}`) : t('panel.none') })),
+        // The shape: a workflow with agent steps or a team, not only its core.
+        h('p', { 'data-fid': 'red-kind' }, t('red.kind', { kind: panel.shape || panel.core ? t(`approach.${panel.shape ?? panel.core}`) : t('panel.none') })),
         h('ul', {}, ['reads', 'changes', 'sends'].map((k) => h('li', {}, t(`panel.${k}`), ': ', panel[k].length ? panel[k].map((x) => t(`res.${x}`)).join(', ') : t('panel.none'))))),
       h('div', { class: 'card' }, h('h3', {}, t('red.roles')), h('p', { 'data-fid': 'red-roles' }, t('red.who', { red: redName, blue: blueName })),
         h('button', { class: 'btn', type: 'button', 'data-fid': 'red-swap', onclick: () => { match.redIsA = !match.redIsA; match.picked = []; commit(); app.rerender(); } }, t('red.swap')))),

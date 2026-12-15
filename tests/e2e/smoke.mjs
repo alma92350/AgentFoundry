@@ -493,6 +493,10 @@ try {
   await p2.evaluate(() => { const b = document.createElement('button'); b.id = 'boom'; b.addEventListener('click', () => { throw new Error('boom'); }); document.getElementById('main').append(b); });
   await p2.click('#boom'); await p2.waitForSelector('[data-fid="recover"]', { timeout: 3000 }).catch(() => {});
   check(await p2.locator('[data-fid="recover"]').count() === 1, 'an error in a button handler shows the way back, not a half-updated screen');
+  // No raw {placeholder} on a screen (the live check's "changes" row read "Changes from the live build: {n} / {limit}").
+  const raw = [];
+  for (const r of ['#/workshop/m00', '#/redteam']) { await p2.goto('about:blank'); await p2.goto(BASE + r); await p2.waitForSelector('main h2'); if (/\{[a-z]+\}/.test(await p2.textContent('main'))) raw.push(r); }
+  check(raw.length === 0, `no raw {placeholder} on the workshop or red team (${raw.join(', ') || 'none'})`);
   await ctx2.close();
   await browser.close();
 } catch (e) {

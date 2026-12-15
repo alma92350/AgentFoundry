@@ -260,7 +260,7 @@ test('X3: m13 starts from the broken live build and allows four changes; the roo
   assert.equal(analyse(ref('m10', 'separated_vault_gate'), data, mission('m10')).changes, 0, 'no change count without a live build');
   assert.ok(passes('m13', ref('m13', 'vault_and_gate')) >= 19, 'the root-cause repair passes');
   assert.ok(passes('m13', ref('m13', 'patched_outside')) <= 6, 'controls around the cause do not repair it');
-  for (const k of ['mission.m13.title', 'mission.m13.brief', 'mission.m13.hint', 'err.change_limit', 'panel.changes']) assert.ok(en[k] && fr[k], k);
+  for (const k of ['mission.m13.title', 'mission.m13.brief', 'mission.m13.hint', 'err.change_limit', 'panel.changes_live']) assert.ok(en[k] && fr[k], k);
   const raw = { cards: { cards: data.cards }, events: { events: data.events }, prices: { models: [] }, missions: [{ ...m, changeLimit: undefined }, { ...mission('m10'), changeLimit: 3 }] };
   const errs = crossCheck(raw, en).filter((e) => /startBuild|changeLimit/.test(e));
   assert.deepEqual(errs, ['mission m13: a startBuild needs a changeLimit', 'mission m10: changeLimit without a startBuild']);
