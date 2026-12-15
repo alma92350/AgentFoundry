@@ -43,8 +43,9 @@ export function decodeSheet(text) {
       name: clean(o.name),
       missions: o.missions.slice(0, 40).map((m) => ({ id: clean(m?.id).slice(0, 8), stars: num(m?.stars, 0, 3), best: num(m?.best, 0, 100), causes: causeList(m?.causes), token: tokenId(m?.token), tokenPass: tokenId(m?.token) ? flag(m?.tokenPass) : null, level: levelId(m?.level), approach: shapeId(m?.approach), built: shapeId(m?.built) })),
       firstGuesses: fg, firstCorrect: Math.min(fg, num(o.firstCorrect, 0, 1000)),
-      before: o.before === null || o.before === undefined ? null : num(o.before, 0, 5),
-      after: o.after === null || o.after === undefined ? null : num(o.after, 0, 5),
+      // A score that is not a number is no score (it read as 0 and pulled the class gain down).
+      before: Number.isFinite(o.before) ? num(o.before, 0, 5) : null,
+      after: Number.isFinite(o.after) ? num(o.after, 0, 5) : null,
     },
   };
 }

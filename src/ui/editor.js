@@ -67,9 +67,10 @@ export function editorScreen(app) {
   const out = h('div', { role: 'status', 'data-fid': 'editor-report' });
   const show = (r) => {
     report = r;
-    out.replaceChildren(r.ok ? h('p', { class: 'alert ok' }, t('editor.ok')) : h('div', { class: 'alert red' }, h('p', {}, t('editor.problems', { n: r.problems.length })), h('ul', {}, r.problems.map((p) => h('li', {}, p)))),
+    // Native replaceChildren writes a null as the text "null" ("not valid JSONnull" with no reference builds to show).
+    out.replaceChildren(...[r.ok ? h('p', { class: 'alert ok' }, t('editor.ok')) : h('div', { class: 'alert red' }, h('p', {}, t('editor.problems', { n: r.problems.length })), h('ul', {}, r.problems.map((p) => h('li', {}, p)))),
       r.refs.length ? h('table', { class: 'compare' }, h('thead', {}, h('tr', {}, h('th', {}, t('editor.ref')), h('th', {}, t('editor.expect')), h('th', {}, t('editor.rate')))),
-        h('tbody', {}, r.refs.map((x) => h('tr', {}, h('td', {}, x.id), h('td', {}, x.expect ? t('editor.win') : t('editor.lose')), h('td', {}, `${x.passRate}% ${x.ok ? '✓' : '✗'}`))))) : null);
+        h('tbody', {}, r.refs.map((x) => h('tr', {}, h('td', {}, x.id), h('td', {}, x.expect ? t('editor.win') : t('editor.lose')), h('td', {}, `${x.passRate}% ${x.ok ? '✓' : '✗'}`))))) : null].filter(Boolean));
   };
   if (report) show(report);
   const file = h('input', { type: 'file', accept: '.json,application/json', 'data-fid': 'editor-file', 'aria-label': t('editor.import'), onchange: (e) => {

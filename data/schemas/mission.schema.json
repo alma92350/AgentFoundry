@@ -52,15 +52,18 @@
     },
     "budgetCredits": {
       "type": "integer",
-      "minimum": 1
+      "minimum": 1,
+      "maximum": 10000
     },
     "deadlineDays": {
       "type": "integer",
-      "minimum": 1
+      "minimum": 1,
+      "maximum": 365
     },
     "cardLimit": {
       "type": "integer",
-      "minimum": 1
+      "minimum": 1,
+      "maximum": 60
     },
     "startBuild": {
       "type": "array",
@@ -71,7 +74,8 @@
     },
     "changeLimit": {
       "type": "integer",
-      "minimum": 1
+      "minimum": 1,
+      "maximum": 60
     },
     "cards": {
       "type": "array",
@@ -142,7 +146,8 @@
           },
           "count": {
             "type": "integer",
-            "minimum": 1
+            "minimum": 1,
+            "maximum": 50
           }
         }
       }
@@ -199,11 +204,13 @@
     },
     "parCards": {
       "type": "integer",
-      "minimum": 1
+      "minimum": 1,
+      "maximum": 60
     },
     "costParMicro": {
       "type": "integer",
-      "minimum": 1
+      "minimum": 1,
+      "maximum": 50000000
     },
     "reasonChips": {
       "type": "object",
@@ -241,7 +248,8 @@
       "properties": {
         "demoCases": {
           "type": "integer",
-          "minimum": 5
+          "minimum": 5,
+          "maximum": 50
         },
         "suggestedCards": {
           "type": "array",
@@ -294,7 +302,8 @@
     },
     "runDays": {
       "type": "integer",
-      "minimum": 1
+      "minimum": 1,
+      "maximum": 365
     },
     "gpuUtilBp": {
       "type": "integer",
@@ -338,7 +347,8 @@
     },
     "queryMicro": {
       "type": "integer",
-      "minimum": 0
+      "minimum": 0,
+      "maximum": 10000000
     },
     "teamBest": {
       "type": "boolean"

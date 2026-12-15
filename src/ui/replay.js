@@ -105,10 +105,11 @@ export function replayScreen(app, route) {
       h('div', { class: 'row' }, submit, ' ', !prior && instructor ? h('button', { type: 'button', class: 'btn', 'data-fid': `reveal-${i}`, onclick: () => { ui.revealed.add(i); paint(); } }, t('replay.reveal')) : null), result);
     if (prior || ui.revealed.has(i)) {
       const stepOk = prior ? prior.stepOk : null;
-      result.replaceChildren(
+      // Native replaceChildren writes a null as the text "null" (an instructor's reveal before any guess showed it).
+      result.replaceChildren(...[
         prior ? h('p', { class: `alert ${prior.ok ? 'ok' : 'red'}`, role: 'status', 'data-fid': `verdict-${i}` }, prior.ok ? t('replay.right') : t('replay.wrong', { step: t(`run.station.${answer.step}`), cause: pickLabel(answer.pick, picks) }),
           prior.ok && prior.first ? [' ', h('b', {}, `🏅 ${t('replay.badge')}`)] : null, stepOk === false && prior.pickOk ? [' ', t('replay.step_off')] : null) : null,
-        h('p', {}, causeText(t, c.cause)), explanation(c));
+        h('p', {}, causeText(t, c.cause)), explanation(c)].filter(Boolean));
     }
     return box;
   }
